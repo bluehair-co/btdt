@@ -54,7 +54,8 @@ The JSON Schema is published with the app at [`schema/myrules-0.2.json`](../sche
   "corrections": [ … ],
   "gps_spots": [ … ],
   "splits": [ … ],
-  "place_merges": [ … ]
+  "place_merges": [ … ],
+  "stay_notes": [ … ]
 }
 ```
 
@@ -329,6 +330,14 @@ Changes you make to how trips and places are cut up live here too, so they trave
 | `at` | *Split trip* by hand: cuts, each at the GPS point nearest that moment (UTC). |
 | `keep` | *Keep as one trip*: no cuts at all, not even BT•DT's own. |
 | `split` | *Split into legs* on a trip BT•DT only offered to split. `split` and `at` can go together. |
+
+`stay_notes` holds notes you wrote on single stays. A stay is named by its start (local time to the minute with the UTC offset, as trips are), with `at` as its position.
+
+```json
+{ "id": "stay-note-2026-11-12", "stay": { "start": "2026-11-12T09:30+01:00", "at": [52.37, 4.89] }, "note": "Swimming with Sam" }
+```
+
+In BT•DT: a place page's *Visits* list has *Add note* on each visit (*Edit note* once it has one). The notes also list under *Places › Notes on stays* in *My Edits*.
 
 `place_merges` holds places you merged on a place page: the stays at Google place ID `from` count as stays at `into`.
 

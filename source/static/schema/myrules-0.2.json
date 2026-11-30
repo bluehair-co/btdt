@@ -105,6 +105,27 @@
         }
       }
     },
+    "stay_notes": {
+      "type": "array",
+      "description": "Notes you wrote on single stays (a place page's visits). The stay is named by its start, as trips are.",
+      "items": {
+        "type": "object",
+        "required": ["id", "stay", "note"],
+        "properties": {
+          "id": { "type": "string" },
+          "enabled": { "type": "boolean" },
+          "stay": {
+            "type": "object",
+            "required": ["start"],
+            "properties": {
+              "start": { "type": "string", "description": "Local start time to the minute with the UTC offset, e.g. 2026-11-12T09:30+01:00" },
+              "at": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2, "description": "[lat, lng] of the stay, to tell stays that start together apart" }
+            }
+          },
+          "note": { "type": "string" }
+        }
+      }
+    },
     "myrules": {
       "type": "string",
       "pattern": "^0\\.[0-9]+$"

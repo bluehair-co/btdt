@@ -6,7 +6,7 @@
 // "corrections" with trip: { trips: [{ start, mode }, …] }); each trip's details can detach it.
 // ⋯ › Export trips downloads the picked trips, as JSON or CSV (the same files as Menu › Your data).
 var SEL = null, SEL_TAP_PX = 6;
-function selStart() {
+function selStart(preset) {
   if (!D) { toast('Load your Timeline file first'); return; }
   closeSheets(true);
   if (PREFS.proj !== 'merc') setProj('merc');
@@ -26,7 +26,18 @@ function selStart() {
   map.getContainer().classList.add('sel-on');
   document.body.classList.add('sel-mode');
   selBars();
-  selRender();
+  if (preset && preset.length) {
+    // Opened with trips already picked (a route in Insights): pick them, then fit them once the map has drawn them.
+    preset.forEach(function (i) { selToggle(i, true); });
+    var fit = function () {
+      if (!SEL) return;
+      selRender();
+      var b = L.latLngBounds([]);
+      SEL.picked.forEach(function (i) { var h = selHit(i); if (h) h.parts[0].forEach(function (q) { b.extend(q); }); });
+      if (b.isValid()) map.fitBounds(b, { padding: [60, 60], maxZoom: 14 });
+    };
+    fit(); setTimeout(fit, 500);
+  } else selRender();
 }
 function selBars() {
   var top = $('selTop');
