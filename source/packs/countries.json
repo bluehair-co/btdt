@@ -4,126 +4,150 @@
   {
    "cc": "AL",
    "name": "Albania",
-   "extract": "europe/albania"
+   "extract": "europe/albania",
+   "roads": true
   },
   {
    "cc": "AT",
    "name": "Austria",
-   "extract": "europe/austria"
+   "extract": "europe/austria",
+   "roads": true
   },
   {
    "cc": "BY",
    "name": "Belarus",
-   "extract": "europe/belarus"
+   "extract": "europe/belarus",
+   "roads": true
   },
   {
    "cc": "BE",
    "name": "Belgium",
-   "extract": "europe/belgium"
+   "extract": "europe/belgium",
+   "roads": true
   },
   {
    "cc": "BA",
    "name": "Bosnia and Herzegovina",
    "extract": "europe/bosnia-herzegovina",
-   "mirror": "europe/bosnia_herzegovina"
+   "mirror": "europe/bosnia_herzegovina",
+   "roads": true
   },
   {
    "cc": "BG",
    "name": "Bulgaria",
-   "extract": "europe/bulgaria"
+   "extract": "europe/bulgaria",
+   "roads": true
   },
   {
    "cc": "HR",
    "name": "Croatia",
-   "extract": "europe/croatia"
+   "extract": "europe/croatia",
+   "roads": true
   },
   {
    "cc": "CZ",
    "name": "Czechia",
    "extract": "europe/czech-republic",
-   "mirror": "europe/czech_republic"
+   "mirror": "europe/czech_republic",
+   "roads": true
   },
   {
    "cc": "DK",
    "name": "Denmark",
-   "extract": "europe/denmark"
+   "extract": "europe/denmark",
+   "roads": true
   },
   {
    "cc": "EE",
    "name": "Estonia",
-   "extract": "europe/estonia"
+   "extract": "europe/estonia",
+   "roads": true
   },
   {
    "cc": "FI",
    "name": "Finland",
-   "extract": "europe/finland"
+   "extract": "europe/finland",
+   "roads": true
   },
   {
    "cc": "FR",
    "name": "France",
-   "extract": "europe/france"
+   "extract": "europe/france",
+   "roads": true
   },
   {
    "cc": "DE",
    "name": "Germany",
-   "extract": "europe/germany"
+   "extract": "europe/germany",
+   "roads": true
   },
   {
    "cc": "GB",
    "name": "United Kingdom",
    "extract": "europe/great-britain",
-   "mirror": "europe/united_kingdom"
+   "mirror": "europe/united_kingdom",
+   "roads": true
   },
   {
    "cc": "GR",
    "name": "Greece",
-   "extract": "europe/greece"
+   "extract": "europe/greece",
+   "roads": true
   },
   {
    "cc": "HU",
    "name": "Hungary",
-   "extract": "europe/hungary"
+   "extract": "europe/hungary",
+   "roads": true
   },
   {
    "cc": "IE",
    "name": "Ireland",
    "extract": "europe/ireland-and-northern-ireland",
-   "mirror": "europe/ireland"
+   "mirror": "europe/ireland",
+   "roads": true
   },
   {
    "cc": "IT",
    "name": "Italy",
-   "extract": "europe/italy"
+   "extract": "europe/italy",
+   "roads": true
   },
   {
    "cc": "LV",
    "name": "Latvia",
-   "extract": "europe/latvia"
+   "extract": "europe/latvia",
+   "roads": true
   },
   {
    "cc": "LT",
    "name": "Lithuania",
-   "extract": "europe/lithuania"
+   "extract": "europe/lithuania",
+   "roads": true
   },
   {
    "cc": "LU",
    "name": "Luxembourg",
-   "extract": "europe/luxembourg"
+   "extract": "europe/luxembourg",
+   "roads": true
   },
   {
    "cc": "MK",
    "name": "North Macedonia",
-   "extract": "europe/macedonia"
+   "extract": "europe/macedonia",
+   "roads": true
   },
   {
    "cc": "MD",
    "name": "Moldova",
-   "extract": "europe/moldova"
+   "extract": "europe/moldova",
+   "roads": true
   },
   {
    "cc": "ME",
    "name": "Montenegro",
-   "extract": "europe/montenegro"
+   "extract": "europe/montenegro",
+   "roads": true
   },
   {
    "cc": "NL",
@@ -134,62 +158,74 @@
   {
    "cc": "NO",
    "name": "Norway",
-   "extract": "europe/norway"
+   "extract": "europe/norway",
+   "roads": true
   },
   {
    "cc": "PL",
    "name": "Poland",
-   "extract": "europe/poland"
+   "extract": "europe/poland",
+   "roads": true
   },
   {
    "cc": "PT",
    "name": "Portugal",
-   "extract": "europe/portugal"
+   "extract": "europe/portugal",
+   "roads": true
   },
   {
    "cc": "RO",
    "name": "Romania",
-   "extract": "europe/romania"
+   "extract": "europe/romania",
+   "roads": true
   },
   {
    "cc": "RS",
    "name": "Serbia",
-   "extract": "europe/serbia"
+   "extract": "europe/serbia",
+   "roads": true
   },
   {
    "cc": "SK",
    "name": "Slovakia",
-   "extract": "europe/slovakia"
+   "extract": "europe/slovakia",
+   "roads": true
   },
   {
    "cc": "SI",
    "name": "Slovenia",
-   "extract": "europe/slovenia"
+   "extract": "europe/slovenia",
+   "roads": true
   },
   {
    "cc": "ES",
    "name": "Spain",
-   "extract": "europe/spain"
+   "extract": "europe/spain",
+   "roads": true
   },
   {
    "cc": "SE",
    "name": "Sweden",
-   "extract": "europe/sweden"
+   "extract": "europe/sweden",
+   "roads": true
   },
   {
    "cc": "CH",
    "name": "Switzerland",
-   "extract": "europe/switzerland"
+   "extract": "europe/switzerland",
+   "roads": true
   },
   {
    "cc": "TR",
    "name": "Türkiye",
-   "extract": "europe/turkey"
+   "extract": "europe/turkey",
+   "roads": true
   },
   {
    "cc": "UA",
    "name": "Ukraine",
-   "extract": "europe/ukraine"
+   "extract": "europe/ukraine",
+   "roads": true
   },
   {
    "cc": "JP",
