@@ -702,26 +702,43 @@ svg text { font-family: var(--font-body); font-size: var(--fs-2xs); fill: var(--
 #timelinePage { display: flex; flex-direction: column; }
 .tl-head { padding: calc(var(--sp-6) + var(--safe-t)) var(--sp-6) var(--sp-5); }
 .tl-search { position: relative; width: min(560px, 100%); margin: var(--sp-4) auto 0; }
-.tl-search input[type="search"] { height: 44px; padding: 0 44px 0 42px; font-size: var(--fs-xl); border-radius: var(--r-xl); background: var(--glass); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: var(--shadow); -webkit-appearance: none; appearance: none; }
+.tl-search input[type="search"] { height: 44px; padding: 0 44px 0 42px; font-size: var(--fs-lg); -webkit-appearance: none; appearance: none; }
+/* It sits on the picture: the field's print goes on paper, so the picture doesn't show through. */
+.tl-search input[type="search"] { background: var(--grain), linear-gradient(var(--tint), var(--tint)), var(--panel); }
+.tl-search input[type="search"]:focus { background: var(--grain), linear-gradient(var(--tint-hi), var(--tint-hi)), var(--panel); }
 .tl-search input[type="search"]::placeholder { color: var(--muted); opacity: 1; }
 .tl-search input[type="search"]::-webkit-search-cancel-button { display: none; }
-.tl-search input[type="search"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; }
-.tl-search-icon { position: absolute; z-index: 1; left: 13px; top: 50%; transform: translateY(-50%); display: flex; color: var(--muted); pointer-events: none; }
+.tl-search-icon { position: absolute; z-index: 1; left: 13px; top: 50%; transform: translateY(-50%); display: flex; color: var(--fg); pointer-events: none; }
 .tl-search-icon svg { width: 20px; height: 20px; }
-.tl-search-clear { position: absolute; z-index: 1; right: 4px; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; border: 0; border-radius: 50%; background: none; color: var(--muted); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.tl-search-clear { position: absolute; z-index: 1; right: 4px; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; border: 0; border-radius: 3px; background: none; color: var(--fg); display: flex; align-items: center; justify-content: center; cursor: pointer; }
 .tl-search-clear[hidden] { display: none; }
-.tl-search-clear:hover { background: var(--grid); color: var(--fg); }
 .tl-search-clear svg { width: 18px; height: 18px; }
 .tl-end mark { background: none; color: var(--fg); font-weight: 600; }
 .trip-map { height: 190px; margin: -4px 0 var(--sp-7); border-radius: var(--r-2xl); overflow: hidden; border: 1px solid var(--line); background: var(--grid); }
 .tl-list { flex: 1; overflow-y: auto; scrollbar-gutter: stable both-edges; overscroll-behavior: contain; position: relative; }
 .tl-inner { position: relative; max-width: 760px; margin: 0 auto; }
 .tl-item { position: absolute; left: 0; right: 0; padding: 0 var(--sp-8); }
-.tl-day { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--sp-4); height: 40px; padding-bottom: var(--sp-3); font-size: var(--fs-xs); color: var(--muted); }
-.tl-day b { font-size: var(--fs-sm); color: var(--fg); font-weight: 600; }
-.tl-trip { display: flex; align-items: center; gap: var(--sp-6); height: 64px; width: 100%; border: 0; border-bottom: 1px solid var(--grid); background: none; text-align: left; cursor: pointer; padding: 0 var(--sp-2); border-radius: 0; }
-.tl-trip:hover { background: var(--grid); }
-.tl-trip[aria-pressed="true"] { background: var(--chip-on-bg); }
+/* A day: a printed card with crop marks round it (shared with the Insights cards, v2.0 rules below);
+   its date printed as a title, its trips under it with their icons joined by a line of ink. */
+.tl-card { position: relative; background: var(--panel); border-radius: 2px; padding: 6px 0 8px; }
+.tl-day { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); height: 52px; padding: 0 var(--sp-6); box-sizing: border-box; font-size: var(--fs-xs); color: var(--muted); }
+.tl-day h2 { margin: 0; font-size: var(--fs-xl); color: var(--fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.tl-day span { flex: none; font-variant-numeric: tabular-nums; }
+/* Phones: the totals go under the date, so the whole date fits */
+@media (max-width: 599px) { .tl-day { flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; } .tl-day h2 { max-width: 100%; } }
+.tl-rows { position: relative; padding: 0 var(--sp-3); }
+.tl-rows::before { content: ""; position: absolute; z-index: 1; left: calc(var(--sp-3) + var(--sp-3) + 19px); top: var(--lt, 32px); bottom: var(--lb, 32px); width: 2px; background: var(--edge); pointer-events: none; }
+.tl-trip { position: relative; display: flex; align-items: center; gap: var(--sp-6); height: 64px; width: 100%; border: 0; background: none; text-align: left; cursor: pointer; padding: 0 var(--sp-3); border-radius: 3px; color: var(--fg); }
+.tl-trip .mode-badge { z-index: 2; }
+/* A stay: a shorter row, the place's smaller icon centred on the line */
+.tl-stay { height: 56px; }
+.tl-stay:disabled { cursor: default; opacity: 1; }
+.tl-slot { width: 40px; flex: none; display: flex; justify-content: center; }
+.tl-stay .t b { font-weight: 600; }
+.tl-stay .r { font-family: var(--font-body); color: var(--muted); font-size: var(--fs-xs); }
+.tl-trip:not(:last-child)::after { content: ""; position: absolute; left: calc(var(--sp-3) + 40px + var(--sp-6)); right: var(--sp-3); bottom: 0; border-bottom: 1px dotted var(--line); pointer-events: none; }
+.tl-trip[aria-pressed="true"] { background: var(--chip-on-bg); color: var(--chip-on-fg); }
+.tl-trip[aria-pressed="true"] small { color: inherit; }
 .tl-trip .t { flex: 1; min-width: 0; }
 .tl-trip .t b { display: block; font-weight: 500; font-size: var(--fs-md); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tl-trip .t small { display: block; color: var(--muted); font-size: var(--fs-xs); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -893,7 +910,7 @@ svg text { font-family: var(--font-body); font-size: var(--fs-2xs); fill: var(--
   background-blend-mode: normal, luminosity;
 }
 #insightsPage .pnav + .cards { margin-top: clamp(110px, 22vh, 240px); }
-#timelinePage .tl-inner { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-3xl); margin: 8px max(8px, calc((100% - 760px) / 2)) calc(var(--dock-h) + var(--dock-gap) + 32px + var(--safe-b)); box-sizing: content-box; }
+#timelinePage .tl-inner { margin: 8px max(8px, calc((100% - 760px) / 2)) calc(var(--dock-h) + var(--dock-gap) + 32px + var(--safe-b)); box-sizing: content-box; }
 
 /* ---------- wider screens ---------- */
 @media (min-width: 720px) {
@@ -1564,7 +1581,7 @@ details.when-more > .sec:last-child { border-bottom: 0; }
    under the first card of each section ---------- */
 #insightsPage .cards { gap: 26px; }
 #insightsPage .card { position: relative; border: 0; border-radius: 2px; }
-#insightsPage .card::before { content: ""; position: absolute; inset: -10px; pointer-events: none; --cm: var(--fg);
+#insightsPage .card::before, .tl-card::before { content: ""; position: absolute; inset: -10px; pointer-events: none; --cm: var(--fg);
   background: linear-gradient(var(--cm), var(--cm)) left 0 top 10px / 6px 1px no-repeat, linear-gradient(var(--cm), var(--cm)) left 10px top 0 / 1px 6px no-repeat,
     linear-gradient(var(--cm), var(--cm)) right 0 top 10px / 6px 1px no-repeat, linear-gradient(var(--cm), var(--cm)) right 10px top 0 / 1px 6px no-repeat,
     linear-gradient(var(--cm), var(--cm)) left 0 bottom 10px / 6px 1px no-repeat, linear-gradient(var(--cm), var(--cm)) left 10px bottom 0 / 1px 6px no-repeat,
@@ -1717,7 +1734,7 @@ body:has(#playBar:not([hidden])) #mapPage .fab { bottom: calc(var(--dock-gap) + 
 /* Titles of panels, cards and dialogs: printed. Wide and heavy, each a little different (width, weight
    and a slight tilt, seeded by its own words in inkTitles() in core.js), the ink a little uneven (the
    #riso grain) with a faint second impression of the same ink just off it. No pink copy. */
-.sheet-head h2, .card-head h2, .card-title h2, .about-head h2, .mr-dlg h2, .mr-rad-head h2 {
+.sheet-head h2, .card-head h2, .card-title h2, .about-head h2, .mr-dlg h2, .mr-rad-head h2, .tl-day h2 {
   font-family: var(--font-display); font-weight: var(--tg, 860); font-stretch: var(--tw, 118%); letter-spacing: -.01em; line-height: 1.05;
   transform: rotate(var(--tr, 0deg)); transform-origin: left center; filter: url(#riso);
   text-shadow: .55px .45px 0 color-mix(in srgb, currentColor 38%, transparent); }
@@ -1771,7 +1788,6 @@ select { appearance: none; -webkit-appearance: none; padding-right: 34px; backgr
 select:focus, select:focus-visible { background: var(--chev) no-repeat right 12px center / 14px 14px, var(--grain), var(--tint-hi); }
 :root { --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath fill='%231E3A9E' d='M216.49,104.49l-80,80a12,12,0,0,1-17,0l-80-80a12,12,0,0,1,17-17L128,159l71.51-71.52a12,12,0,0,1,17,17Z'/%3E%3C/svg%3E"); }
 :root[data-theme="dark"] { --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath fill='%23F2E8D9' d='M216.49,104.49l-80,80a12,12,0,0,1-17,0l-80-80a12,12,0,0,1,17-17L128,159l71.51-71.52a12,12,0,0,1,17,17Z'/%3E%3C/svg%3E"); }
-.tl-search input[type="search"] { background: var(--grain), var(--tint), var(--glass); }
 
 /* Hover: everything you can tap gets the same pale, grainy print of the ink under it. On tabs and
    segmented controls it sits where the yellow stamp would go, askew like it. */
@@ -6391,7 +6407,7 @@ function paperCheck(el) {
 // Printed titles: each panel, card and dialog title gets its own width, weight and slight tilt from a
 // hash of its words, so a title always lands the same way and no two land alike (the type rules in
 // app.css). The head's dotted rule gets the same treatment.
-var TITLE_SEL = '.sheet-head h2, .card-head h2, .card-title h2, .about-head h2, .mr-dlg h2, .mr-rad-head h2';
+var TITLE_SEL = '.sheet-head h2, .card-head h2, .card-title h2, .about-head h2, .mr-dlg h2, .mr-rad-head h2, .tl-day h2';
 function wordHash(t, k) { var h = 2166136261; t = t + '|' + k; for (var i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967295; }
 var INK_PURPLE = /(over time|^Weekly rhythm|^Records|^Heart rate|^Your gear|^CO₂ from travel)$/i;
 function inkTitle(el) {
@@ -12664,11 +12680,16 @@ $('tripBody').addEventListener('click', function (ev) {
 });
 
 // ---------- timeline ----------
-// A list of every trip in the selection, newest first, grouped by day. Only the rows near
+// A list of every trip in the selection, newest first, one printed card per day. Only the days near
 // the visible part are in the page, so years of trips scroll smoothly. The search box above
 // it narrows the list to trips whose title, places or type hold every word typed.
-var TL = { type: [], ref: [], tops: [], total: 0, sel: null, r0: -1, r1: -1, map: null, layer: null, q: '', words: [], hay: null, n: 0 };
-var TL_H = [40, 64, 120];   // day header, trip, end of list
+var TL = { days: [], tops: [], total: 0, sel: null, r0: -1, r1: -1, map: null, layer: null, q: '', words: [], hay: null, n: 0 };
+// Each day is a printed card (crop marks round it, like the Insights cards): its date and totals on
+// top, then its trips, their icons joined by a line. Heights in px: the space above the first card,
+// a card's head, a trip, a card's top and bottom padding, the gap between cards, the end of the list.
+var TL_H = { first: 14, head: 52, row: 64, stay: 56, padT: 6, padB: 8, gap: 30, end: 120 };
+// Stays of at least this long are listed between the trips (the whole stay counts, not one day's part).
+var TL_STAY_MIN = 15 * 60000;
 // Lower case without accents, so "cafe" finds "Café" and "zurich" finds "Zürich".
 function tlNorm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
 // What a trip can be found by: its title (Strava, activity file or Trip info), where it
@@ -12681,27 +12702,76 @@ function tlHay(i) {
   }
   return h[i];
 }
-function tlMatch(i) {
+// A stay is found by its place's name.
+function tlStayHay(v) {
+  var h = TL.vhay || (TL.vhay = {});
+  if (h[v] === undefined) h[v] = tlNorm(tlStayName(v));
+  return h[v];
+}
+function tlMatch(i, stay) {
   if (!TL.words.length) return true;
-  var h = tlHay(i);
+  var h = stay ? tlStayHay(i) : tlHay(i);
   for (var w = 0; w < TL.words.length; w++) if (h.indexOf(TL.words[w]) < 0) return false;
   return true;
 }
-// keepHay: only the search changed, so the trips' names are still good.
-function buildTimeline(keepHay) {
-  if (keepHay !== true) TL.hay = null;
-  var type = [], ref = [], tops = [], y = 0, last = null, perDay = {}, n = 0, selIn = false;
-  for (var j = sel.length - 1; j >= 0; j--) {
-    var i = sel[j];
-    if (!tlMatch(i)) continue;
-    var d = D.day[i], pd = perDay[d] || (perDay[d] = { n: 0, km: 0 });
-    pd.n++; pd.km += D.km[i]; n++;
-    if (i === TL.sel) selIn = true;
-    if (d !== last) { type.push(0); ref.push(d); tops.push(y); y += TL_H[0]; last = d; }
-    type.push(1); ref.push(i); tops.push(y); y += TL_H[1];
+// The place a stay was at: its spot (name, icon and page), worked out once per build for all stays.
+function tlSpot(v) {
+  if (!TL.spots) {
+    needPlaces(); findHome();
+    var all = [];
+    for (var k = 0; k < D.vs.length; k++) if (D.pv[k] >= 0) all.push(k);
+    TL.spots = {};
+    spotsOf(all).forEach(function (sp) { TL.spots[sp.key] = sp; });
   }
-  type.push(2); ref.push(0); tops.push(y); y += TL_H[2];
-  TL.type = type; TL.ref = ref; TL.tops = tops; TL.total = y; TL.perDay = perDay; TL.n = n; TL.r0 = TL.r1 = -1;
+  return D.pv[v] >= 0 ? TL.spots[spotKey(v)] : null;
+}
+function tlStayName(v) {
+  var sp = tlSpot(v);
+  if (!sp) return D.vname && D.vname[v] || 'A place';
+  return sp._tlName || (sp._tlName = spotName(sp));
+}
+// The local day a moment falls on, in the stay's own time zone.
+function tlDayAt(ms, off) { return Math.floor((ms + (off === NO_OFF || off == null ? -new Date(ms).getTimezoneOffset() : off) * 60000) / 864e5); }
+function tlDayStart(d, off) { return d * 864e5 - (off === NO_OFF || off == null ? -new Date(d * 864e5).getTimezoneOffset() : off) * 60000; }
+// keepHay: only the search changed, so the trips' and places' names are still good.
+// Each day holds its entries newest first: trips (an index) and parts of stays ({ v, t, part }, where
+// part is 'all' for a stay on one day, 'from' on its first day, 'until' on its last and 'day' between).
+function buildTimeline(keepHay) {
+  if (keepHay !== true) { TL.hay = TL.vhay = null; TL.spots = null; }
+  var by = {}, n = 0, selIn = false, j, i, d;
+  function dayOf(d) { return by[d] || (by[d] = { d: d, items: [], km: 0, trips: 0 }); }
+  for (j = 0; j < sel.length; j++) {
+    i = sel[j];
+    if (!tlMatch(i)) continue;
+    var dy = dayOf(D.day[i]);
+    dy.items.push({ i: i, t: D.start[i] }); dy.km += D.km[i]; dy.trips++; n++;
+    if (i === TL.sel) selIn = true;
+  }
+  // Stays, unless the filters pick trips by type or gear (then only those trips are asked for).
+  if (!tripsOnly()) for (j = 0; j < selV.length; j++) {
+    var v = selV[j];
+    if (D.ve[v] - D.vs[v] < TL_STAY_MIN || !tlMatch(v, true)) continue;
+    var off = D.voff[v], d0 = D.vday[v], d1 = Math.max(d0, tlDayAt(D.ve[v] - 1, off));
+    // A stay of many weeks (a home with no trips recorded) is shown on its first and last day only.
+    var long = d1 - d0 > 31;
+    for (d = d0; d <= d1; d++) {
+      if (long && d > d0 && d < d1) { d = d1 - 1; continue; }
+      if (d > d0 && !dayOk(d)) continue;
+      dayOf(d).items.push({ v: v, t: d === d0 ? D.vs[v] : tlDayStart(d, off), part: d0 === d1 ? 'all' : d === d0 ? 'from' : d === d1 ? 'until' : 'day' });
+    }
+  }
+  var days = Object.keys(by).map(Number).sort(function (a, b) { return b - a; }).map(function (d) {
+    var dy = by[d]; dy.items.sort(function (a, b) { return b.t - a.t; }); return dy;
+  });
+  var tops = [], y = TL_H.first;
+  for (var k = 0; k < days.length; k++) {
+    tops.push(y);
+    var h = 0;
+    days[k].items.forEach(function (e) { h += e.v != null ? TL_H.stay : TL_H.row; });
+    y += TL_H.padT + TL_H.head + h + TL_H.padB + TL_H.gap;
+  }
+  tops.push(y); y += TL_H.end;
+  TL.days = days; TL.tops = tops; TL.total = y; TL.n = n; TL.r0 = TL.r1 = -1;
   $('tlInner').style.height = y + 'px';
   if (TL.sel != null && !selIn) tlClose();
   $('tlList').scrollTop = 0;
@@ -12711,11 +12781,27 @@ function tlLayout() {
   if (TL.map && $('tripMap')) TL.map.invalidateSize();
   tlRender(true);
 }
-// Index of the item at height y.
+// Index of the card (or the end of the list, the last index) at height y.
 function tlAt(y) {
   var lo = 0, hi = TL.tops.length - 1;
   while (lo < hi) { var mid = (lo + hi + 1) >> 1; if (TL.tops[mid] <= y) lo = mid; else hi = mid - 1; }
   return lo;
+}
+function tlTrip(i) {
+  var m = modeOf(i), ms = D.end[i] - D.start[i];
+  return '<button type="button" class="tl-trip" data-i="' + i + '" aria-pressed="' + (i === TL.sel) + '">' + badge(m, false, D.est[i] & 16 ? actApp(i) || true : 0, tripIcon(i)) +
+    '<span class="t"><b>' + esc(tripName(i) || tripRoute(i)) + '</b><small>' + tripLabel(i) + simTag(i) + ' · ' + clock(D.start[i], D.off[i]) + (ms > 0 ? '–' + clock(D.end[i], D.off[i]) : '') + (D.est[i] & 16 ? ' · ' + esc(actApp(i) || 'Activity') : D.est[i] & 4 ? ' · type guessed' : '') + '</small></span>' +
+    '<span class="r">' + dist(D.km[i]) + '<small>' + (ms > 0 ? duration(ms) : '') + '</small></span></button>';
+}
+// A stay: the place's own icon (smaller, on the same line as the trips), its name, and when.
+function tlStay(e) {
+  var v = e.v, off = D.voff[v], sp = tlSpot(v), ms = D.ve[v] - D.vs[v];
+  var when = e.part === 'all' ? clock(D.vs[v], off) + '–' + clock(D.ve[v], off) :
+    e.part === 'from' ? 'From ' + clock(D.vs[v], off) :
+    e.part === 'until' ? 'Until ' + clock(D.ve[v], off) : 'All day';
+  return '<button type="button" class="tl-trip tl-stay"' + (sp ? ' data-spot="' + esc(sp.key) + '"' : ' disabled') + '><span class="tl-slot">' + (sp ? lookBadge(spotLook(sp), true) : badgeHtml('var(--rule)', 'pin', true)) + '</span>' +
+    '<span class="t"><b>' + esc(tlStayName(v)) + '</b><small>Stay · ' + when + '</small></span>' +
+    '<span class="r">' + duration(ms) + '</span></button>';
 }
 function tlRender(force) {
   var list = $('tlList'), st = list.scrollTop, h = list.clientHeight || innerHeight;
@@ -12725,14 +12811,11 @@ function tlRender(force) {
   var out = '';
   for (var k = a; k <= b; k++) {
     var top = 'style="top:' + TL.tops[k] + 'px"';
-    if (TL.type[k] === 0) {
-      var d = TL.ref[k], pd = TL.perDay[d];
-      out += '<div class="tl-item tl-day" ' + top + '><b>' + longDate(d) + '</b><span>' + tripsText(pd.n) + ' · ' + dist(pd.km) + '</span></div>';
-    } else if (TL.type[k] === 1) {
-      var i = TL.ref[k], m = modeOf(i), ms = D.end[i] - D.start[i];
-      out += '<div class="tl-item" ' + top + '><button type="button" class="tl-trip" data-i="' + i + '" aria-pressed="' + (i === TL.sel) + '">' + badge(m, false, D.est[i] & 16 ? actApp(i) || true : 0, tripIcon(i)) +
-        '<span class="t"><b>' + esc(tripName(i) || tripRoute(i)) + '</b><small>' + tripLabel(i) + simTag(i) + ' · ' + clock(D.start[i], D.off[i]) + (ms > 0 ? '–' + clock(D.end[i], D.off[i]) : '') + (D.est[i] & 16 ? ' · ' + esc(actApp(i) || 'Activity') : D.est[i] & 4 ? ' · type guessed' : '') + '</small></span>' +
-        '<span class="r">' + dist(D.km[i]) + '<small>' + (ms > 0 ? duration(ms) : '') + '</small></span></button></div>';
+    if (k < TL.days.length) {
+      var dy = TL.days[k], rows = '';
+      for (var t = 0; t < dy.items.length; t++) { var e = dy.items[t]; rows += e.v != null ? tlStay(e) : tlTrip(e.i); }
+      out += '<section class="tl-item" ' + top + '><div class="tl-card"><div class="tl-day"><h2>' + longDate(dy.d) + '</h2><span>' + (dy.trips ? tripsText(dy.trips) + ' · ' + dist(dy.km) : 'No trips') + '</span></div>' +
+        '<div class="tl-rows" style="--lt:' + (dy.items[0].v != null ? TL_H.stay : TL_H.row) / 2 + 'px;--lb:' + (dy.items[dy.items.length - 1].v != null ? TL_H.stay : TL_H.row) / 2 + 'px">' + rows + '</div></div></section>';
     } else {
       var q = '<mark>\u201c' + esc(TL.q) + '\u201d</mark>';
       out += '<div class="tl-item tl-end" ' + top + '>' + (!sel.length ? 'No trips match your filters.' :
@@ -12746,6 +12829,8 @@ function tlRender(force) {
 var tlRaf = 0;
 $('tlList').addEventListener('scroll', function () { if (!tlRaf) tlRaf = requestAnimationFrame(function () { tlRaf = 0; tlRender(); }); }, { passive: true });
 $('tlInner').addEventListener('click', function (ev) {
+  var st = ev.target.closest('.tl-stay[data-spot]');
+  if (st) { openSpot(st.dataset.spot); return; }
   var b = ev.target.closest('.tl-trip[data-i]');
   if (!b) return;
   // One tap opens the trip, with its map at the top of the sheet (tlSheetMap).
@@ -12760,11 +12845,17 @@ function tlSelect(i, scroll) {
   // A trip opened from the map or Insights that the search hides: clear the search to show it.
   if (TL.words.length && !tlMatch(i)) tlSetSearch('');
   TL.sel = i;
-  var k = -1;
-  for (var q = 0; q < TL.ref.length; q++) if (TL.type[q] === 1 && TL.ref[q] === i) { k = q; break; }
-  if (scroll && k >= 0) {
-    // Leave room for the day header above the trip.
-    requestAnimationFrame(function () { $('tlList').scrollTop = Math.max(0, TL.tops[k] - TL_H[0]); tlRender(true); });
+  var y = -1;
+  for (var k = 0; k < TL.days.length && y < 0; k++) {
+    var it = TL.days[k].items, off = TL_H.padT + TL_H.head, prev = 0;
+    for (var p = 0; p < it.length; p++) {
+      if (it[p].i === i) { y = TL.tops[k] + (p ? off - prev : 0); break; }
+      prev = it[p].v != null ? TL_H.stay : TL_H.row; off += prev;
+    }
+  }
+  if (scroll && y >= 0) {
+    // The day's card from its top, or with the trip before it still in view.
+    requestAnimationFrame(function () { $('tlList').scrollTop = Math.max(0, y - TL_H.first); tlRender(true); });
   } else tlRender(true);
 }
 // The trip's own map at the top of its sheet, when it is opened from Timeline (the main map isn't

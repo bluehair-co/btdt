@@ -654,26 +654,43 @@ svg text { font-family: var(--font-body); font-size: var(--fs-2xs); fill: var(--
 #timelinePage { display: flex; flex-direction: column; }
 .tl-head { padding: calc(var(--sp-6) + var(--safe-t)) var(--sp-6) var(--sp-5); }
 .tl-search { position: relative; width: min(560px, 100%); margin: var(--sp-4) auto 0; }
-.tl-search input[type="search"] { height: 44px; padding: 0 44px 0 42px; font-size: var(--fs-xl); border-radius: var(--r-xl); background: var(--glass); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: var(--shadow); -webkit-appearance: none; appearance: none; }
+.tl-search input[type="search"] { height: 44px; padding: 0 44px 0 42px; font-size: var(--fs-lg); -webkit-appearance: none; appearance: none; }
+/* It sits on the picture: the field's print goes on paper, so the picture doesn't show through. */
+.tl-search input[type="search"] { background: var(--grain), linear-gradient(var(--tint), var(--tint)), var(--panel); }
+.tl-search input[type="search"]:focus { background: var(--grain), linear-gradient(var(--tint-hi), var(--tint-hi)), var(--panel); }
 .tl-search input[type="search"]::placeholder { color: var(--muted); opacity: 1; }
 .tl-search input[type="search"]::-webkit-search-cancel-button { display: none; }
-.tl-search input[type="search"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; }
-.tl-search-icon { position: absolute; z-index: 1; left: 13px; top: 50%; transform: translateY(-50%); display: flex; color: var(--muted); pointer-events: none; }
+.tl-search-icon { position: absolute; z-index: 1; left: 13px; top: 50%; transform: translateY(-50%); display: flex; color: var(--fg); pointer-events: none; }
 .tl-search-icon svg { width: 20px; height: 20px; }
-.tl-search-clear { position: absolute; z-index: 1; right: 4px; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; border: 0; border-radius: 50%; background: none; color: var(--muted); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.tl-search-clear { position: absolute; z-index: 1; right: 4px; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; border: 0; border-radius: 3px; background: none; color: var(--fg); display: flex; align-items: center; justify-content: center; cursor: pointer; }
 .tl-search-clear[hidden] { display: none; }
-.tl-search-clear:hover { background: var(--grid); color: var(--fg); }
 .tl-search-clear svg { width: 18px; height: 18px; }
 .tl-end mark { background: none; color: var(--fg); font-weight: 600; }
 .trip-map { height: 190px; margin: -4px 0 var(--sp-7); border-radius: var(--r-2xl); overflow: hidden; border: 1px solid var(--line); background: var(--grid); }
 .tl-list { flex: 1; overflow-y: auto; scrollbar-gutter: stable both-edges; overscroll-behavior: contain; position: relative; }
 .tl-inner { position: relative; max-width: 760px; margin: 0 auto; }
 .tl-item { position: absolute; left: 0; right: 0; padding: 0 var(--sp-8); }
-.tl-day { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--sp-4); height: 40px; padding-bottom: var(--sp-3); font-size: var(--fs-xs); color: var(--muted); }
-.tl-day b { font-size: var(--fs-sm); color: var(--fg); font-weight: 600; }
-.tl-trip { display: flex; align-items: center; gap: var(--sp-6); height: 64px; width: 100%; border: 0; border-bottom: 1px solid var(--grid); background: none; text-align: left; cursor: pointer; padding: 0 var(--sp-2); border-radius: 0; }
-.tl-trip:hover { background: var(--grid); }
-.tl-trip[aria-pressed="true"] { background: var(--chip-on-bg); }
+/* A day: a printed card with crop marks round it (shared with the Insights cards, v2.0 rules below);
+   its date printed as a title, its trips under it with their icons joined by a line of ink. */
+.tl-card { position: relative; background: var(--panel); border-radius: 2px; padding: 6px 0 8px; }
+.tl-day { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); height: 52px; padding: 0 var(--sp-6); box-sizing: border-box; font-size: var(--fs-xs); color: var(--muted); }
+.tl-day h2 { margin: 0; font-size: var(--fs-xl); color: var(--fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.tl-day span { flex: none; font-variant-numeric: tabular-nums; }
+/* Phones: the totals go under the date, so the whole date fits */
+@media (max-width: 599px) { .tl-day { flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; } .tl-day h2 { max-width: 100%; } }
+.tl-rows { position: relative; padding: 0 var(--sp-3); }
+.tl-rows::before { content: ""; position: absolute; z-index: 1; left: calc(var(--sp-3) + var(--sp-3) + 19px); top: var(--lt, 32px); bottom: var(--lb, 32px); width: 2px; background: var(--edge); pointer-events: none; }
+.tl-trip { position: relative; display: flex; align-items: center; gap: var(--sp-6); height: 64px; width: 100%; border: 0; background: none; text-align: left; cursor: pointer; padding: 0 var(--sp-3); border-radius: 3px; color: var(--fg); }
+.tl-trip .mode-badge { z-index: 2; }
+/* A stay: a shorter row, the place's smaller icon centred on the line */
+.tl-stay { height: 56px; }
+.tl-stay:disabled { cursor: default; opacity: 1; }
+.tl-slot { width: 40px; flex: none; display: flex; justify-content: center; }
+.tl-stay .t b { font-weight: 600; }
+.tl-stay .r { font-family: var(--font-body); color: var(--muted); font-size: var(--fs-xs); }
+.tl-trip:not(:last-child)::after { content: ""; position: absolute; left: calc(var(--sp-3) + 40px + var(--sp-6)); right: var(--sp-3); bottom: 0; border-bottom: 1px dotted var(--line); pointer-events: none; }
+.tl-trip[aria-pressed="true"] { background: var(--chip-on-bg); color: var(--chip-on-fg); }
+.tl-trip[aria-pressed="true"] small { color: inherit; }
 .tl-trip .t { flex: 1; min-width: 0; }
 .tl-trip .t b { display: block; font-weight: 500; font-size: var(--fs-md); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tl-trip .t small { display: block; color: var(--muted); font-size: var(--fs-xs); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -845,7 +862,7 @@ svg text { font-family: var(--font-body); font-size: var(--fs-2xs); fill: var(--
   background-blend-mode: normal, luminosity;
 }
 #insightsPage .pnav + .cards { margin-top: clamp(110px, 22vh, 240px); }
-#timelinePage .tl-inner { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-3xl); margin: 8px max(8px, calc((100% - 760px) / 2)) calc(var(--dock-h) + var(--dock-gap) + 32px + var(--safe-b)); box-sizing: content-box; }
+#timelinePage .tl-inner { margin: 8px max(8px, calc((100% - 760px) / 2)) calc(var(--dock-h) + var(--dock-gap) + 32px + var(--safe-b)); box-sizing: content-box; }
 
 /* ---------- wider screens ---------- */
 @media (min-width: 720px) {
@@ -1516,7 +1533,7 @@ details.when-more > .sec:last-child { border-bottom: 0; }
    under the first card of each section ---------- */
 #insightsPage .cards { gap: 26px; }
 #insightsPage .card { position: relative; border: 0; border-radius: 2px; }
-#insightsPage .card::before { content: ""; position: absolute; inset: -10px; pointer-events: none; --cm: var(--fg);
+#insightsPage .card::before, .tl-card::before { content: ""; position: absolute; inset: -10px; pointer-events: none; --cm: var(--fg);
   background: linear-gradient(var(--cm), var(--cm)) left 0 top 10px / 6px 1px no-repeat, linear-gradient(var(--cm), var(--cm)) left 10px top 0 / 1px 6px no-repeat,
     linear-gradient(var(--cm), var(--cm)) right 0 top 10px / 6px 1px no-repeat, linear-gradient(var(--cm), var(--cm)) right 10px top 0 / 1px 6px no-repeat,
     linear-gradient(var(--cm), var(--cm)) left 0 bottom 10px / 6px 1px no-repeat, linear-gradient(var(--cm), var(--cm)) left 10px bottom 0 / 1px 6px no-repeat,
@@ -1669,7 +1686,7 @@ body:has(#playBar:not([hidden])) #mapPage .fab { bottom: calc(var(--dock-gap) + 
 /* Titles of panels, cards and dialogs: printed. Wide and heavy, each a little different (width, weight
    and a slight tilt, seeded by its own words in inkTitles() in core.js), the ink a little uneven (the
    #riso grain) with a faint second impression of the same ink just off it. No pink copy. */
-.sheet-head h2, .card-head h2, .card-title h2, .about-head h2, .mr-dlg h2, .mr-rad-head h2 {
+.sheet-head h2, .card-head h2, .card-title h2, .about-head h2, .mr-dlg h2, .mr-rad-head h2, .tl-day h2 {
   font-family: var(--font-display); font-weight: var(--tg, 860); font-stretch: var(--tw, 118%); letter-spacing: -.01em; line-height: 1.05;
   transform: rotate(var(--tr, 0deg)); transform-origin: left center; filter: url(#riso);
   text-shadow: .55px .45px 0 color-mix(in srgb, currentColor 38%, transparent); }
@@ -1723,7 +1740,6 @@ select { appearance: none; -webkit-appearance: none; padding-right: 34px; backgr
 select:focus, select:focus-visible { background: var(--chev) no-repeat right 12px center / 14px 14px, var(--grain), var(--tint-hi); }
 :root { --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath fill='%231E3A9E' d='M216.49,104.49l-80,80a12,12,0,0,1-17,0l-80-80a12,12,0,0,1,17-17L128,159l71.51-71.52a12,12,0,0,1,17,17Z'/%3E%3C/svg%3E"); }
 :root[data-theme="dark"] { --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath fill='%23F2E8D9' d='M216.49,104.49l-80,80a12,12,0,0,1-17,0l-80-80a12,12,0,0,1,17-17L128,159l71.51-71.52a12,12,0,0,1,17,17Z'/%3E%3C/svg%3E"); }
-.tl-search input[type="search"] { background: var(--grain), var(--tint), var(--glass); }
 
 /* Hover: everything you can tap gets the same pale, grainy print of the ink under it. On tabs and
    segmented controls it sits where the yellow stamp would go, askew like it. */
