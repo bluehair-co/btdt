@@ -682,13 +682,15 @@ svg text { font-family: var(--font-body); font-size: var(--fs-2xs); fill: var(--
 .tl-rows::before { content: ""; position: absolute; z-index: 1; left: calc(var(--sp-3) + var(--sp-3) + 19px); top: var(--lt, 32px); bottom: var(--lb, 32px); width: 2px; background: var(--edge); pointer-events: none; }
 .tl-trip { position: relative; display: flex; align-items: center; gap: var(--sp-6); height: 64px; width: 100%; border: 0; background: none; text-align: left; cursor: pointer; padding: 0 var(--sp-3); border-radius: 3px; color: var(--fg); }
 .tl-trip .mode-badge { z-index: 2; }
+/* Arrowheads on the line: the way the day went, up the card */
+.tl-arrow { position: absolute; z-index: 1; left: calc(var(--sp-3) + var(--sp-3) + 15px); width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-bottom: 8px solid var(--edge); margin-left: -1px; pointer-events: none; }
 /* A stay: a shorter row, the place's smaller icon centred on the line */
 .tl-stay { height: 56px; }
 .tl-stay:disabled { cursor: default; opacity: 1; }
 .tl-slot { width: 40px; flex: none; display: flex; justify-content: center; }
 .tl-stay .t b { font-weight: 600; }
 .tl-stay .r { font-family: var(--font-body); color: var(--muted); font-size: var(--fs-xs); }
-.tl-trip:not(:last-child)::after { content: ""; position: absolute; left: calc(var(--sp-3) + 40px + var(--sp-6)); right: var(--sp-3); bottom: 0; border-bottom: 1px dotted var(--line); pointer-events: none; }
+.tl-trip:not(:last-of-type)::after { content: ""; position: absolute; left: calc(var(--sp-3) + 40px + var(--sp-6)); right: var(--sp-3); bottom: 0; border-bottom: 1px dotted var(--line); pointer-events: none; }
 .tl-trip[aria-pressed="true"] { background: var(--chip-on-bg); color: var(--chip-on-fg); }
 .tl-trip[aria-pressed="true"] small { color: inherit; }
 .tl-trip .t { flex: 1; min-width: 0; }
