@@ -1835,3 +1835,8 @@ body.play-mode .playbar { transition: bottom .6s var(--ease-bounce), left 0s lin
   background-image: radial-gradient(circle at center, var(--dot) 1.05px, transparent 1.5px), radial-gradient(circle at center, var(--dot) 1.05px, transparent 1.5px);
   background-size: 4.2px 4.2px, 4.2px 4.2px; background-position: 0 0, 2.1px 2.1px;
   -webkit-background-clip: text; background-clip: text; mix-blend-mode: var(--blend); }
+
+/* Notes on stays: the note under a visit on a place page, with its Add note / Edit note link. */
+.visit-note { display: block; margin-top: var(--sp-1); color: var(--fg); white-space: pre-wrap; overflow-wrap: anywhere; }
+.hit-row .visit-edit { flex: none; margin-left: var(--sp-4); font-size: var(--fs-sm); }
+.field textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: var(--fs-lg); padding: var(--sp-4) var(--sp-5); resize: vertical; min-height: 5em; }

@@ -611,6 +611,7 @@ var rsT = 0;
 window.addEventListener('resize', function () { clearTimeout(rsT); rsT = setTimeout(function () { if (tab === 'insights') { drawTime(); if (hrData && !$('hrCard').hidden) drawHrFit(); } }, 120); });
 
 // ---------- routes, places, records, countries ----------
+var ROUTE_TOP = [];
 function renderRoutes() {
   var by = {}, list = [];
   for (var j = 0; j < sel.length; j++) {
@@ -622,17 +623,18 @@ function renderRoutes() {
     // Places with the same name (several spots in one town) count as one.
     if (la > lb) { var t = a; a = b; b = t; }
     var key = la < lb ? la + '|' + lb : lb + '|' + la, r = by[key];
-    if (!r) { r = by[key] = { a: a, b: b, n: 0, km: 0, modes: {}, last: i }; list.push(r); }
+    if (!r) { r = by[key] = { a: a, b: b, n: 0, km: 0, modes: {}, last: i, trips: [] }; list.push(r); }
     var m = modeOf(i);
     r.n++; r.km += D.km[i]; r.modes[m] = (r.modes[m] || 0) + 1;
-    r.last = i;
+    r.last = i; r.trips.push(i);
   }
   list.sort(function (x, y) { return y.n - x.n || y.km - x.km; });
   if (!list.length) { $('topRoutes').innerHTML = '<p class="empty">No trips between two different places.</p>'; return; }
-  $('topRoutes').innerHTML = list.slice(0, 8).map(function (r) {
+  ROUTE_TOP = list.slice(0, 8);
+  $('topRoutes').innerHTML = ROUTE_TOP.map(function (r, k) {
     var ms = Object.keys(r.modes).sort(function (x, y) { return r.modes[y] - r.modes[x]; });
     // v2.0: each route is also drawn as a line on a transit map, as long as its share of trips
-    return '<button type="button" class="hit-row" data-i="' + r.last + '" style="--c:' + modeColor(ms[0]) + ';--w:' + Math.max(12, r.n / list[0].n * 100).toFixed(1) + '%">' + badge(ms[0], true) +
+    return '<button type="button" class="hit-row" data-route="' + k + '" aria-label="Show these ' + fmt(r.n) + ' trips on the map" style="--c:' + modeColor(ms[0]) + ';--w:' + Math.max(12, r.n / list[0].n * 100).toFixed(1) + '%">' + badge(ms[0], true) +
       '<span class="t"><b>' + esc(placeLabel(r.a)) + ' ↔ ' + esc(placeLabel(r.b)) + '</b><small>' + ms.slice(0, 3).map(function (m) { return LABEL[m] || m; }).join(', ') + ' · ' + dist(r.km / r.n) + ' each way</small></span>' +
       '<span class="r num">' + fmt(r.n) + '<small>trips</small></span></button>';
   }).join('');
@@ -1356,8 +1358,9 @@ function renderCo2() {
     }).join('') : '<p class="empty">No emissions from these trips.</p>') + '</div>';
 }
 document.querySelector('#insightsPage .cards').addEventListener('click', function (ev) {
-  var b = ev.target.closest('[data-i],[data-day],[data-place],[data-gear],[data-spot]');
+  var b = ev.target.closest('[data-i],[data-day],[data-place],[data-gear],[data-spot],[data-route]');
   if (!b) return;
+  if (b.dataset.route) { var rt = ROUTE_TOP[+b.dataset.route]; if (rt) selStart(rt.trips); return; }
   if (b.dataset.spot) { openSpot(b.dataset.spot); return; }
   if (b.dataset.gear) {
     // Only this gear's trips: the types it was used for on (with their sports), every other type and gear off.
@@ -1654,7 +1657,9 @@ function presenceGrid(c) {
     rhythmScale('Less', 'More time there');
 }
 function visitRow(v) {
-  return '<div class="hit-row"><span class="t"><b>' + longDate(D.vday[v]) + '</b><small>' + clock(D.vs[v], D.voff[v]) + '–' + clock(D.ve[v], D.voff[v]) + '</small></span><span class="r num">' + duration(D.ve[v] - D.vs[v]) + '</span></div>';
+  var n = stayNote(v);
+  return '<div class="hit-row"><span class="t"><b>' + longDate(D.vday[v]) + '</b><small>' + clock(D.vs[v], D.voff[v]) + '–' + clock(D.ve[v], D.voff[v]) + '</small>' + (n ? '<small class="visit-note">' + esc(n.note) + '</small>' : '') + '</span><span class="r num">' + duration(D.ve[v] - D.vs[v]) + '</span>' +
+    '<button type="button" class="link-btn visit-edit" data-vnote="' + v + '" aria-label="' + (n ? 'Edit the note on this stay' : 'Add a note to this stay') + '">' + (n ? 'Edit note' : 'Add note') + '</button></div>';
 }
 var placeVisits = [];
 // One page for a town (every spot with that name, listed) or a single spot.
@@ -1793,8 +1798,9 @@ function showPlaceOnMap(lat, lng) {
   if (map) map.setView([lat, lng], 16);
 }
 $('tripBody').addEventListener('click', function (ev) {
-  var b = ev.target.closest('[data-pmap],[data-spot],[data-ptown],[data-pall],[data-pscope],[data-pmerge],[data-punmerge]');
+  var b = ev.target.closest('[data-pmap],[data-spot],[data-ptown],[data-pall],[data-pscope],[data-pmerge],[data-punmerge],[data-vnote]');
   if (!b) return;
+  if (b.dataset.vnote) { var sv = +b.dataset.vnote; mrStayNoteDialog(stayKey(sv), sv, stayNote(sv)); return; }
   if (b.dataset.pmerge) { mergeSpot(b.dataset.pmerge, b.dataset.pinto); return; }
   if (b.dataset.punmerge) { unmergeSpot(b.dataset.punmerge); return; }
   if (b.dataset.pscope) { PREFS.placeScope = b.dataset.pscope; savePrefs(); placePage(placeLast, true); return; }

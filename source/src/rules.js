@@ -9,7 +9,7 @@
 // IndexedDB next to the trips, never uploaded. changes lists what was changed in the app since the
 // file was last loaded or exported, so nothing is lost by removing it from the device.
 var MR = null, MR_LOADED = false;  // MR_LOADED: the saved rules are read (nothing may write them before)
-var MR_SECTIONS = ['places', 'moves', 'gear', 'routines', 'snaps', 'corrections', 'gps_spots', 'splits', 'place_merges'];
+var MR_SECTIONS = ['places', 'moves', 'gear', 'routines', 'snaps', 'corrections', 'gps_spots', 'splits', 'place_merges', 'stay_notes'];
 var MR_DOW = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 var MR_KINDS = { bike: 'Bike', strida: 'Strida', halfbike: 'Halfbike', cargo: 'Cargo bike', ebike: 'E-bike', shoe: 'Shoes',
   car: 'Car', petrol: 'Petrol car', diesel: 'Diesel car', hybrid: 'Hybrid car', ev: 'Electric car', motorbike: 'Motorbike', scooter: 'Scooter', boat: 'Boat', sailboat: 'Sailing boat', kayak: 'Kayak or canoe', sup: 'Paddleboard',
@@ -1268,7 +1268,7 @@ $('mrDlg').addEventListener('close', function () {
   this.classList.remove('mr-side');
   MR_SIDE = false;
   mrGhostClear(true);
-  if (SN && SN.phase === 'edit') snapEnd();
+  if (STN && STN.phase === 'edit') snapEnd();
 });
 // A panel isn't modal, so Escape is ours to handle.
 $('mrDlg').addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && MR_SIDE && !ev.defaultPrevented) { ev.preventDefault(); ev.stopPropagation(); this.close(); } });
@@ -1394,7 +1394,8 @@ function mrRenderRules() {
     var ic = r.kind === 'strida' ? 'strida' : r.kind === 'halfbike' ? 'halfbike' : r.kind === 'cargo' ? 'cargobike' : r.kind === 'ebike' ? 'ebike' : r.mode;
     return mrRuleRow('gear', r, r.name || r.id, bits.map(function (b) { return b; }).join(' · '), ic, modeColor(r.mode || 'CYCLING'), !MR.on ? null : r.assign === false ? mrGearUses(r) : MR_COUNT[r.id] || 0);
   }).join('') + '</div>';
-  if (places.length || moves.length || merges.length) h += '<div class="sec" data-mr-tab="places"><h3>Places</h3>' + places.map(function (r) {
+  var snotes = mrList('stay_notes');
+  if (places.length || moves.length || merges.length || snotes.length) h += '<div class="sec" data-mr-tab="places"><h3>Places</h3>' + places.map(function (r) {
     if (!mrNames(r)) return mrRuleRow('places', r, r.name || r.id, driftRowText(r), 'WALKING', 'var(--m-foot)', null);
     var sub = [r.role ? (MR_LIFE[r.role] ? (mrIsPast(r) ? 'Past ' + r.role : 'Current ' + r.role) : mrKindName(r.role)) : '', r.when ? mrWhenText(r.when) : '', r.hide ? 'Hidden from pins, heatmap and places' : '', (MR_COUNT[r.id] || 0) + ' stays', driftRowText(r)].filter(Boolean).join(' · ');
     return mrRuleRow('places', r, r.name || mrKindName(r.role) || r.id, sub, mrLook(r).ic, r.hide ? 'var(--map-grey)' : mrLook(r).bg, null);
@@ -1403,6 +1404,9 @@ function mrRenderRules() {
     return mrRuleRow('moves', r, r.name || r.id, sub, 'pin', r.keep ? 'var(--map-grey)' : 'var(--rule)', null);
   }).join('') : '') + (merges.length ? '<h4 class="place-h mr-grp">Places merged</h4>' + merges.map(function (r) {
     return mrRuleRow('place_merges', r, spotPidName(r.from) + ' → ' + spotPidName(r.into), 'Counted as one place, the second', 'pin', 'var(--map-grey)', null);
+  }).join('') : '') + (snotes.length ? '<h4 class="place-h mr-grp">Notes on stays</h4>' + snotes.map(function (r) {
+    var t = String(r.note || ''), v = r.stay && stayFind(r.stay.start), pl = v >= 0 ? spotName(spotsOf([v])[0]) : '';
+    return mrRuleRow('stay_notes', r, t.length > 40 ? t.slice(0, 40) + '…' : t, [mrRefWhen(r.stay && r.stay.start), pl].filter(Boolean).join(' · '), 'edit', 'var(--map-grey)', null);
   }).join('') : '') + '</div>';
   // Corrections by date (newest first) or by type (then newest first), with a heading per type.
   var csort = PREFS.corSort === 'type' ? 'type' : 'date', cgrp = null;
@@ -2130,6 +2134,7 @@ function mrEditRule(ref) {
   if (sec === 'gear') { if (r.default && r.mode === 'CAR') mrDefaultCarDialog(); else mrGearRuleDialog(r); return; }
   if (sec === 'routines') { mrRoutineDialog(r); return; }
   if (sec === 'gps_spots') { mrSpotDialog(r); return; }
+  if (sec === 'stay_notes') { mrStayNoteDialog(r.stay.start, stayFind(r.stay.start), r); return; }
   if (sec === 'splits' || sec === 'place_merges') { mrUndoRuleDialog(sec, r); return; }
   if (sec === 'snaps') { closeSheets(true); snapStart(r); return; }
   if (!D) { toast('Load your Timeline file to edit this'); return; }
@@ -3198,6 +3203,45 @@ function mrGearPeriodDialog(i) {
 }
 
 // A split trip or a place merge: Undo, which brings the trip (or the two places) back as loaded.
+// ---------- notes on stays ----------
+// A note on one stay (My Edits stay_notes: { id, stay: { start, at }, note }). The stay is named by its
+// start, local time to the minute with the UTC offset, as trips are; they show on a place page's visits.
+var STN = { a: null, n: -1, m: {} };
+function stayKey(v) { return mrIsoAt(D.vs[v], D.voff[v]); }
+function stayNote(v) {
+  var L = mrActive('stay_notes');
+  if (STN.a !== L || STN.n !== L.length) { STN = { a: L, n: L.length, m: {} }; L.forEach(function (r) { if (r.stay && r.stay.start) STN.m[r.stay.start] = r; }); }
+  return STN.m[stayKey(v)] || null;
+}
+function stayFind(key) {
+  if (!D) return -1;
+  for (var v = 0; v < D.vs.length; v++) if (stayKey(v) === key) return v;
+  return -1;
+}
+function mrStayNoteDialog(key, v, r) {
+  var when = mrRefWhen(key);
+  mrAsk({
+    title: r ? 'Note on a stay' : 'Add a note',
+    text: 'The stay that started ' + esc(when) + '.',
+    extra: '<label class="field"><span>Note</span><textarea id="mrSnText" rows="4" maxlength="1000">' + esc(r ? r.note : '') + '</textarea></label>',
+    buttons: [['Save', 'primary', function () {
+      var t = $('mrSnText').value.trim();
+      if (!t) { if (r) { MR.doc.stay_notes = mrList('stay_notes').filter(function (x) { return x !== r; }); mrNote('Note on a stay deleted'); } stayNoteDone(); return; }
+      mrEnsure();
+      if (r) r.note = t;
+      else {
+        var at = v >= 0 ? [D.vll[2 * v], D.vll[2 * v + 1]] : null, n = { id: mrNewId('stay-note-' + key.slice(0, 10)), stay: { start: key }, note: t };
+        if (at && isFinite(at[0])) n.stay.at = at;
+        (MR.doc.stay_notes || (MR.doc.stay_notes = [])).push(n);
+      }
+      mrNote('Note on a stay saved'); stayNoteDone();
+    }]].concat(r ? [['Delete', 'danger', function () {
+      MR.doc.stay_notes = mrList('stay_notes').filter(function (x) { return x !== r; });
+      mrNote('Note on a stay deleted'); stayNoteDone();
+    }]] : []).concat([['Cancel', 'quiet', null]])
+  });
+}
+function stayNoteDone() { STN.a = null; renderMyRules(); if (typeof placeLast !== 'undefined' && placeLast != null && $('placeVisits')) placePage(placeLast, true); }
 function mrUndoRuleDialog(sec, r) {
   var split = sec === 'splits';
   mrAsk({
