@@ -1055,7 +1055,7 @@ function paperCheck(el) {
 // Printed titles: each panel, card and dialog title gets its own width, weight and slight tilt from a
 // hash of its words, so a title always lands the same way and no two land alike (the type rules in
 // app.css). The head's dotted rule gets the same treatment.
-var TITLE_SEL = '.sheet-head h2, .card-head h2, .card-title h2, .about-head h2, .mr-dlg h2, .mr-rad-head h2';
+var TITLE_SEL = '.sheet-head h2, .card-head h2, .card-title h2, .about-head h2, .mr-dlg h2, .mr-rad-head h2, .tl-day h2';
 function wordHash(t, k) { var h = 2166136261; t = t + '|' + k; for (var i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967295; }
 var INK_PURPLE = /(over time|^Weekly rhythm|^Records|^Heart rate|^Your gear|^CO₂ from travel)$/i;
 function inkTitle(el) {
