@@ -879,12 +879,12 @@ $('hrSportSeg').addEventListener('click', function (ev) {
   setPressed('#hrSportSeg button', function (x) { return x.dataset.k === PREFS.hrSport; });
   drawHrFit();
 });
-// Long-distance trips that carry on after a short stop count as one journey in the records: a train or
-// a bus, each leg at least JOIN_MIN_KM, the next one leaving within 2 hours of the last one's end and from
+// Long-distance trips that carry on after a short stop count as one journey in the records: a train,
+// a bus or a car, each leg at least JOIN_MIN_KM, the next one leaving within 2 hours of the last one's end and from
 // within 1 km of where it ended (a train from Amsterdam to London with a stop in Brussels is one trip).
 // Each journey: its legs (trip numbers).
 var JOIN_KM = 1, JOIN_MIN_KM = 15, JOIN_MS = 2 * 36e5;
-function joinable(i) { var m = modeOf(i); return (m === 'TRAIN' || m === 'BUS') && D.km[i] >= JOIN_MIN_KM; }
+function joinable(i) { var m = modeOf(i); return (m === 'TRAIN' || m === 'BUS' || m === 'CAR') && D.km[i] >= JOIN_MIN_KM; }
 function journeys(list) {
   var order = list.slice().sort(function (a, b) { return D.start[a] - D.start[b]; }), out = [], cur = null;
   order.forEach(function (i) {
