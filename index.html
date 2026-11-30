@@ -11710,16 +11710,17 @@ $('hrSportSeg').addEventListener('click', function (ev) {
   setPressed('#hrSportSeg button', function (x) { return x.dataset.k === PREFS.hrSport; });
   drawHrFit();
 });
-// Trips that carry on after a short stop count as one journey in the records: the same transport, the
-// next one leaving soon after the last one's end and from within JOIN_KM of where it ended (a train
-// from Amsterdam to London with a stop in Brussels is one trip). How long a stop may be depends on the
-// transport: a few hours for flights and public transport, an hour by car, half an hour on foot or bike. Each journey: its legs (trip numbers).
-var JOIN_KM = 1.5, JOIN_H = { air: 3, transit: 3, road: 1, foot: .5, bike: .5 };   // hours of stop, by kind of transport
+// Long-distance trips that carry on after a short stop count as one journey in the records: a train or
+// a bus, each leg at least JOIN_MIN_KM, the next one leaving within 2 hours of the last one's end and from
+// within 1 km of where it ended (a train from Amsterdam to London with a stop in Brussels is one trip).
+// Each journey: its legs (trip numbers).
+var JOIN_KM = 1, JOIN_MIN_KM = 15, JOIN_MS = 2 * 36e5;
+function joinable(i) { var m = modeOf(i); return (m === 'TRAIN' || m === 'BUS') && D.km[i] >= JOIN_MIN_KM; }
 function journeys(list) {
   var order = list.slice().sort(function (a, b) { return D.start[a] - D.start[b]; }), out = [], cur = null;
   order.forEach(function (i) {
     var p = cur && cur[cur.length - 1];
-    if (p != null && D.mode[p] === D.mode[i] && D.start[i] - D.end[p] >= 0 && D.start[i] - D.end[p] <= (JOIN_H[groupOf(modeOf(i)).key] || 1) * 36e5 &&
+    if (p != null && joinable(p) && joinable(i) && D.mode[p] === D.mode[i] && D.start[i] - D.end[p] >= 0 && D.start[i] - D.end[p] <= JOIN_MS &&
         haversine([D.to[2 * p], D.to[2 * p + 1]], [D.from[2 * i], D.from[2 * i + 1]]) <= JOIN_KM) cur.push(i);
     else out.push(cur = [i]);
   });
