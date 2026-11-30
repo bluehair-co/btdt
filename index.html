@@ -11710,20 +11710,40 @@ $('hrSportSeg').addEventListener('click', function (ev) {
   setPressed('#hrSportSeg button', function (x) { return x.dataset.k === PREFS.hrSport; });
   drawHrFit();
 });
+// Trips that carry on after a short stop count as one journey in the records: the same transport, the
+// next one leaving soon after the last one's end and from within JOIN_KM of where it ended (a train
+// from Amsterdam to London with a stop in Brussels is one trip). How long a stop may be depends on the
+// transport: a few hours for flights and public transport, an hour by car, half an hour on foot or bike. Each journey: its legs (trip numbers).
+var JOIN_KM = 1.5, JOIN_H = { air: 3, transit: 3, road: 1, foot: .5, bike: .5 };   // hours of stop, by kind of transport
+function journeys(list) {
+  var order = list.slice().sort(function (a, b) { return D.start[a] - D.start[b]; }), out = [], cur = null;
+  order.forEach(function (i) {
+    var p = cur && cur[cur.length - 1];
+    if (p != null && D.mode[p] === D.mode[i] && D.start[i] - D.end[p] >= 0 && D.start[i] - D.end[p] <= (JOIN_H[groupOf(modeOf(i)).key] || 1) * 36e5 &&
+        haversine([D.to[2 * p], D.to[2 * p + 1]], [D.from[2 * i], D.from[2 * i + 1]]) <= JOIN_KM) cur.push(i);
+    else out.push(cur = [i]);
+  });
+  return out;
+}
 function renderRecords() {
   var best = {}, j, i, byDay = {};
-  function rec(key, i_, v) { if (v > 0 && (!best[key] || v > best[key].v)) best[key] = { i: i_, v: v }; }
+  function rec(key, i_, v, l) { if (v > 0 && (!best[key] || v > best[key].v)) best[key] = { i: i_, v: v, last: l == null ? i_ : l, legs: 1 }; }
+  journeys(sel).forEach(function (legs) {
+    var f = legs[0], l = legs[legs.length - 1], km = 0, h = 0;
+    legs.forEach(function (x) { km += D.km[x]; h += hours(x); });
+    var m = modeOf(f), g = groupOf(m).key;
+    rec('far', f, km, l); rec('long', f, h, l);
+    if (g === 'air') rec('air', f, km, l);
+    if (g === 'road') rec('road', f, km, l);
+    if (g === 'transit') rec('transit', f, km, l);
+    if (g === 'foot') rec('foot', f, km, l);
+    if (g === 'bike') rec('bike', f, km, l);
+    [['far', km], ['long', h], [g, km]].forEach(function (k) { if (best[k[0]] && best[k[0]].i === f && best[k[0]].v === k[1]) best[k[0]].legs = legs.length; });
+  });
   for (j = 0; j < sel.length; j++) {
     i = sel[j];
-    var m = modeOf(i), g = groupOf(m).key, h = hours(i);
-    rec('far', i, D.km[i]);
-    rec('long', i, h);
-    if (g === 'air') rec('air', i, D.km[i]);
-    if (g === 'road') rec('road', i, D.km[i]);
-    if (g === 'transit') rec('transit', i, D.km[i]);
-    if (g === 'foot') rec('foot', i, D.km[i]);
-    if (g === 'bike') rec('bike', i, D.km[i]);
-    if (g !== 'air' && h >= 1 / 12) rec('fast', i, D.km[i] / h);
+    var h1 = hours(i);
+    if (groupOf(modeOf(i)).key !== 'air' && h1 >= 1 / 12) rec('fast', i, D.km[i] / h1);
     var dd = byDay[D.day[i]] || (byDay[D.day[i]] = { km: 0, n: 0 });
     dd.km += D.km[i]; dd.n++;
   }
@@ -11745,7 +11765,7 @@ function renderRecords() {
   var h = items.filter(function (x) { return best[x[0]]; }).map(function (x) {
     var r = best[x[0]];
     var m = modeOf(r.i), mc = modeColor(m);
-    return '<button type="button" class="record" data-i="' + r.i + '"><span class="stub" style="background:' + mc + '"' + (/m-bike|^#fedf02$/i.test(mc) ? ' data-bike' : '') + '>' + icon(m) + '</span><span class="k">' + x[2] + '</span><span class="v">' + x[3](r) + '</span><span class="s">' + esc(tripRoute(r.i)) + ' · ' + niceDate(D.day[r.i]) + '</span></button>';
+    return '<button type="button" class="record" data-i="' + r.i + '"><span class="stub" style="background:' + mc + '"' + (/m-bike|^#fedf02$/i.test(mc) ? ' data-bike' : '') + '>' + icon(m) + '</span><span class="k">' + x[2] + '</span><span class="v">' + x[3](r) + '</span><span class="s">' + esc(r.legs > 1 ? placeLabel(D.pa[r.i]) + ' → ' + placeLabel(D.pb[r.last]) : tripRoute(r.i)) + ' · ' + niceDate(D.day[r.i]) + (r.legs > 1 ? ' · ' + r.legs + ' legs' : '') + '</span></button>';
   }).join('');
   if (bd) h += '<button type="button" class="record" data-day="' + bd + '"><span class="stub day">' + icon('calendar') + '</span><span class="k">Furthest in a day</span><span class="v">' + dist(byDay[bd].km) + '</span><span class="s">' + longDate(+bd) + '</span></button>';
   if (bn) h += '<button type="button" class="record" data-day="' + bn + '"><span class="stub day">' + icon('calendar') + '</span><span class="k">Most trips in a day</span><span class="v">' + fmt(byDay[bn].n) + '</span><span class="s">' + longDate(+bn) + '</span></button>';
