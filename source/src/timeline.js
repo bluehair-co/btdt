@@ -106,10 +106,13 @@ function tlAt(y) {
   while (lo < hi) { var mid = (lo + hi + 1) >> 1; if (TL.tops[mid] <= y) lo = mid; else hi = mid - 1; }
   return lo;
 }
+// A trip: its type (or its own name, from Trip info or its file, with the type under it), when and
+// how far. Where it went from and to needn't be said: the stays above and below it say so.
 function tlTrip(i) {
-  var m = modeOf(i), ms = D.end[i] - D.start[i];
+  var m = modeOf(i), ms = D.end[i] - D.start[i], name = tripName(i);
+  var when = clock(D.start[i], D.off[i]) + (ms > 0 ? '–' + clock(D.end[i], D.off[i]) : '') + (D.est[i] & 16 ? ' · ' + esc(actApp(i) || 'Activity') : D.est[i] & 4 ? ' · type guessed' : '');
   return '<button type="button" class="tl-trip" data-i="' + i + '" aria-pressed="' + (i === TL.sel) + '">' + badge(m, false, D.est[i] & 16 ? actApp(i) || true : 0, tripIcon(i)) +
-    '<span class="t"><b>' + esc(tripName(i) || tripRoute(i)) + '</b><small>' + tripLabel(i) + simTag(i) + ' · ' + clock(D.start[i], D.off[i]) + (ms > 0 ? '–' + clock(D.end[i], D.off[i]) : '') + (D.est[i] & 16 ? ' · ' + esc(actApp(i) || 'Activity') : D.est[i] & 4 ? ' · type guessed' : '') + '</small></span>' +
+    '<span class="t"><b>' + (name ? esc(name) : tripLabel(i) + simTag(i)) + '</b><small>' + (name ? tripLabel(i) + simTag(i) + ' · ' : '') + when + '</small></span>' +
     '<span class="r">' + dist(D.km[i]) + '<small>' + (ms > 0 ? duration(ms) : '') + '</small></span></button>';
 }
 // A stay: the place's own icon (smaller, on the same line as the trips), its name, and when.
@@ -119,7 +122,7 @@ function tlStay(e) {
     e.part === 'from' ? 'From ' + clock(D.vs[v], off) :
     e.part === 'until' ? 'Until ' + clock(D.ve[v], off) : 'All day';
   return '<button type="button" class="tl-trip tl-stay"' + (sp ? ' data-spot="' + esc(sp.key) + '"' : ' disabled') + '><span class="tl-slot">' + (sp ? lookBadge(spotLook(sp), true) : badgeHtml('var(--rule)', 'pin', true)) + '</span>' +
-    '<span class="t"><b>' + esc(tlStayName(v)) + '</b><small>Stay · ' + when + '</small></span>' +
+    '<span class="t"><b>' + esc(tlStayName(v)) + '</b><small>' + when + '</small></span>' +
     '<span class="r">' + duration(ms) + '</span></button>';
 }
 function tlRender(force) {
@@ -133,8 +136,12 @@ function tlRender(force) {
     if (k < TL.days.length) {
       var dy = TL.days[k], rows = '';
       for (var t = 0; t < dy.items.length; t++) { var e = dy.items[t]; rows += e.v != null ? tlStay(e) : tlTrip(e.i); }
-      out += '<section class="tl-item" ' + top + '><div class="tl-card"><div class="tl-day"><h2>' + longDate(dy.d) + '</h2><span>' + (dy.trips ? tripsText(dy.trips) + ' · ' + dist(dy.km) : 'No trips') + '</span></div>' +
-        '<div class="tl-rows" style="--lt:' + (dy.items[0].v != null ? TL_H.stay : TL_H.row) / 2 + 'px;--lb:' + (dy.items[dy.items.length - 1].v != null ? TL_H.stay : TL_H.row) / 2 + 'px">' + rows + '</div></div></section>';
+      // The line runs from the first icon to the last; an arrowhead just under the top one and one just
+      // over the bottom one point up it, the way the day went (newest at the top).
+      var e0 = dy.items[0], e1 = dy.items[dy.items.length - 1], h0 = e0.v != null ? TL_H.stay : TL_H.row, h1 = e1.v != null ? TL_H.stay : TL_H.row;
+      var arrows = dy.items.length > 1 ? '<i class="tl-arrow" style="top:' + (h0 / 2 + (e0.v != null ? 17 : 20) + 4) + 'px"></i><i class="tl-arrow" style="bottom:' + (h1 / 2 + (e1.v != null ? 17 : 20) + 4) + 'px"></i>' : '';
+      out += '<section class="tl-item" ' + top + '><div class="tl-card"><div class="tl-day"><h2>' + longDate(dy.d) + '</h2></div>' +
+        '<div class="tl-rows" style="--lt:' + h0 / 2 + 'px;--lb:' + h1 / 2 + 'px">' + rows + arrows + '</div></div></section>';
     } else {
       var q = '<mark>\u201c' + esc(TL.q) + '\u201d</mark>';
       out += '<div class="tl-item tl-end" ' + top + '>' + (!sel.length ? 'No trips match your filters.' :
