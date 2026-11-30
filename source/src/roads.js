@@ -296,8 +296,9 @@ function roadReapply(text) {
   roadPill(null, null, text);
   setTimeout(function () { try { mrReapply(); } finally { if (!ROAD_RUN) roadPill(); } }, 60);
 }
-// The label of a road pack in lists: its name, with the country for a state or province.
-function roadLabel(key) { var c = key.split('-')[0]; return roadName(key) + (key.indexOf('-') > 0 ? ', ' + (country(c) || c) : ''); }
+// The label of a road pack in lists: its name, with the country first for a state or province
+// ("Canada, Ontario"), so a country's packs sort together.
+function roadLabel(key) { var c = key.split('-')[0]; return (key.indexOf('-') > 0 ? (country(c) || c) + ', ' : '') + roadName(key); }
 function roadFlag(key) { return flag(key.split('-')[0]); }
 // Downloads the road packs in keys one after the other. note(text, frac): progress over all of
 // them, by their sizes in index.json, as for station packs. Then the trips are worked out again.

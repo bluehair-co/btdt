@@ -73,7 +73,7 @@ function renderImports() {
     list.appendChild(li);
   });
   fillIcons(list);
-  $('filesHead').textContent = files.length ? 'Files (' + files.length + ')' : 'Files';
+  $('filesHead').textContent = files.length ? 'Loaded files (' + files.length + ')' : 'Loaded files';
   $('fileList').closest('.sec').hidden = !files.length;
   renderMyRules();
   if (!D) { $('dataSummary').textContent = 'No data loaded yet.'; $('forgetBtn').hidden = true; $('menuSub-importsSheet').textContent = 'No data loaded'; return; }
