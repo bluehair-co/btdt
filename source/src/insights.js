@@ -996,8 +996,11 @@ function countryVisits() {
     x.short = k > 0 && k < out.length - 1 && x.ms < STOP_MS;
     // How you got there and left: the first and last trips in the visit. A stay can end at the
     // same second the next flight starts, so the last event isn't always the departure.
-    var trips = x.ev.filter(function (e) { return e.trip; }), tIn = trips[0], tOut = trips[trips.length - 1];
-    x.layover = x.short && trips.length > 1 && !!tIn.arr && !!tOut.dep;
+    // Anything in between (a walk through the terminal, a stay logged at the airport) doesn't
+    // matter: it's a layover when a flight landed here and a later one took off from here.
+    var tIn = null, tOut = null;
+    x.ev.forEach(function (e) { if (e.arr && !tIn) tIn = e; if (e.dep && tIn) tOut = e; });
+    x.layover = x.short && !!tIn && !!tOut;
     if (x.layover) {
       var a = tIn.ll, b = tOut.ll;
       x.away = x.ev.reduce(function (m, e) {
@@ -1200,7 +1203,6 @@ function cctlDraw() {
   var CCTL_ROOM = 44;   // px a pin needs either side to show its flag
   order.forEach(function (k) {
     var x = CT.stops[k], px = ((x.p0 + x.p1) / 2 - CT.lo) * ppd, must = x.layover || CT.byCc[x.cc].kind, lane = airside(x) ? placedLow : placed;
-    if (airside(x) && ppd < CCTL_MONTHS) return;   // true layovers only once months show
     if (lane.some(function (q) { return Math.abs(q.x - px) < 20 && (!must || q.cc === x.cc); })) return;
     // Pins that must show but would sit on top of each other step aside, so none hides another.
     var at = px;

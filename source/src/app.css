@@ -464,7 +464,9 @@ details.help b { color: var(--fg); font-weight: 500; }
 .mr-changes { margin: var(--sp-3) 0 0; padding-left: var(--sp-9); max-height: 180px; overflow-y: auto; font-size: var(--fs-sm); }
 .mr-form { display: flex; flex-direction: column; gap: var(--sp-5); }
 #mrGDefMore:not([hidden]) { display: flex; flex-direction: column; gap: var(--sp-5); }
-.mr-form select, .mr-form input[type=text], .mr-form input[type=date], .mr-form input[type=number] { font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: var(--r-sm); padding: var(--sp-3) var(--sp-4); }
+.mr-form select, .mr-form input[type=text], .mr-form input[type=date], .mr-form input[type=number] { font: inherit; color: inherit; padding: var(--sp-3) var(--sp-4); }
+.mr-form input[type=text], .mr-form input[type=date], .mr-form input[type=number] { background: var(--bg); border: 1px solid var(--line); border-radius: var(--r-sm); }
+.mr-form select { padding-right: 34px; }
 .mr-form .field span { font-size: var(--fs-xs); color: var(--muted); }
 .mr-opt { display: flex; gap: var(--sp-5); align-items: flex-start; border: 1px solid var(--line); border-radius: var(--r-lg); padding: var(--sp-5); cursor: pointer; }
 .mr-opt:has(input:checked) { border-color: var(--accent); }
