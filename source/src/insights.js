@@ -13,7 +13,7 @@ function renderInsights() {
     return;
   }
   needPlaces(); findHome();
-  renderSummary(); renderFar(); renderSplit(); renderRhythm(); renderTime(); renderRoutes(); renderPlaces(); renderKinds(); renderSquares(); renderGear(); renderHeart(); renderRecords(); renderCountries(); renderCo2();
+  renderSummary(); renderFar(); renderSplit(); renderRhythm(); renderTime(); renderRoutes(); renderPlaces(); renderKinds(); renderSquares(); renderGear(); renderWorkouts(); renderHeart(); renderRecords(); renderCountries(); renderCo2();
   insGroups();
 }
 // Sections: the cards in groups (Scores first, then Overview, Places, Countries, Fitness, CO₂), each
@@ -780,6 +780,58 @@ function renderGear() {
       '<span class="t"><b>' + esc(G.name) + '</b><small>' + gearKind(x.g) + ' · ' + fmt(x.n) + (BIKE_KIND[G.kind] || G.kind === 'shoe' ? ' activit' + (x.n === 1 ? 'y' : 'ies') : ' trip' + (x.n === 1 ? '' : 's')) + (x.guess ? ' (' + fmt(x.guess) + ' guessed)' : '') + ' · ' + (x.d0 === x.d1 ? niceDate(x.d0) : niceDate(x.d0) + ' – ' + niceDate(x.d1)) + '</small>' +
       '<i class="gear-bar"><i style="width:' + (x.km / max * 100).toFixed(1) + '%;background:' + modeColor(G.mode) + '"></i></i></span>' +
       '<span class="r num">' + d.v + '<small>' + d.u + '</small></span></button>';
+  }).join('');
+}
+// ---------- workouts (Strava activities with no GPS) ----------
+// A swim in a pool, basketball, weights: Strava has no track for them, so each is placed on the stay
+// you were at while it lasted (the one overlapping it most), else the closest stay within 2 hours.
+var WK = { raw: null, d: null, list: [], byV: {} };
+var WK_GAP = 2 * 36e5;
+function placeWorkouts() {
+  var raw = RAW && RAW.workouts;
+  if (!raw || !raw.length || !D) return [];
+  if (WK.raw === raw && WK.d === D) return WK.list;
+  var ord = D.vorder, nv = ord ? ord.length : 0, here = -new Date().getTimezoneOffset(), out = [], byV = {};
+  raw.forEach(function (w) {
+    var t0 = w.t, t1 = w.t + w.dur * 1000, lo = 0, hi = nv, k, v, best = -1, bo = 0, bg = Infinity;
+    while (lo < hi) { var mid = (lo + hi) >> 1; if (D.vs[ord[mid]] <= t1 + WK_GAP) lo = mid + 1; else hi = mid; }
+    for (k = lo - 1; k >= 0 && k > lo - 12; k--) {
+      v = ord[k];
+      if (D.ve[v] < t0 - WK_GAP) break;
+      var o = Math.min(D.ve[v], t1) - Math.max(D.vs[v], t0);
+      if (o > 0) { if (o > bo) { bo = o; best = v; } }
+      else if (!bo) { var g = Math.max(D.vs[v] - t1, t0 - D.ve[v]); if (g < bg) { bg = g; best = v; } }
+    }
+    var off = best >= 0 ? D.voff[best] : here, day = Math.floor((t0 + off * 60000) / 864e5), st = stravaSport(w.type), x = dayToDate(day);
+    var e = { w: w, v: best, day: day, off: off, label: st.sport ? SPORTS[st.sport][1] : w.type, year: x.getUTCFullYear(), month: x.getUTCMonth(), dow: x.getUTCDay() };
+    out.push(e);
+    if (best >= 0) (byV[best] || (byV[best] = [])).push(e);
+  });
+  WK = { raw: raw, d: D, list: out, byV: byV };
+  return out;
+}
+// The workouts that pass the filters (years, months, days, date range, countries of their stay).
+function workoutsSel() {
+  if (F.src === 'timeline' || tripsOnly()) return [];
+  var allCC = F.countries.size === M.countries.length;
+  return placeWorkouts().filter(function (e) {
+    return F.years.has(e.year) && F.months.has(e.month) && F.dows.has(e.dow) && dayOk(e.day) && (allCC || e.v >= 0 && F.countries.has(D.vcc[e.v]));
+  });
+}
+function renderWorkouts() {
+  var list = workoutsSel(), by = {}, order = [];
+  $('wkCard').hidden = !list.length;
+  if (!list.length) return;
+  list.forEach(function (e) {
+    var x = by[e.label] || (by[e.label] = { label: e.label, n: 0, s: 0, at: {}, none: 0 });
+    x.n++; x.s += e.w.dur;
+    if (e.v >= 0) { var k = spotKey(e.v), a = x.at[k] || (x.at[k] = { n: 0, v: e.v }); a.n++; } else x.none++;
+  });
+  order = Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return b.n - a.n; });
+  $('wkList').innerHTML = order.map(function (x) {
+    var top = Object.keys(x.at).map(function (k) { return x.at[k]; }).sort(function (a, b) { return b.n - a.n; })[0];
+    var where = top ? 'most at ' + esc(spotName(spotsOf([top.v])[0])) + (top.n < x.n ? ' (' + fmt(top.n) + ')' : '') : 'no stay to place ' + (x.n === 1 ? 'it' : 'them') + ' on';
+    return '<div class="hit-row"><span class="t"><b>' + esc(x.label) + '</b><small>' + hoursLabel(x.s / 3600) + ' · ' + where + '</small></span><span class="r num">' + fmt(x.n) + '<small>×</small></span></div>';
   }).join('');
 }
 // ---------- heart rate ----------
@@ -1701,8 +1753,8 @@ function presenceGrid(c) {
     rhythmScale('Less', 'More time there');
 }
 function visitRow(v) {
-  var n = stayNote(v);
-  return '<div class="hit-row"><span class="t"><b>' + longDate(D.vday[v]) + '</b><small>' + clock(D.vs[v], D.voff[v]) + '–' + clock(D.ve[v], D.voff[v]) + '</small>' + (n ? '<small class="visit-note">' + esc(n.note) + '</small>' : '') + '</span><span class="r num">' + duration(D.ve[v] - D.vs[v]) + '</span>' +
+  var n = stayNote(v), wk = placeWorkouts() && WK.byV[v];
+  return '<div class="hit-row"><span class="t"><b>' + longDate(D.vday[v]) + '</b><small>' + clock(D.vs[v], D.voff[v]) + '–' + clock(D.ve[v], D.voff[v]) + '</small>' + (wk ? wk.map(function (e) { return '<small class="visit-wk">' + esc(e.label) + ' · ' + hoursLabel(e.w.dur / 3600) + '</small>'; }).join('') : '') + (n ? '<small class="visit-note">' + esc(n.note) + '</small>' : '') + '</span><span class="r num">' + duration(D.ve[v] - D.vs[v]) + '</span>' +
     '<button type="button" class="link-btn visit-edit" data-vnote="' + v + '" aria-label="' + (n ? 'Edit the note on this stay' : 'Add a note to this stay') + '">' + (n ? 'Edit note' : 'Add note') + '</button></div>';
 }
 var placeVisits = [];
