@@ -1880,3 +1880,9 @@ body.play-mode .playbar { transition: bottom .6s var(--ease-bounce), left 0s lin
     --ppr: 0deg !important; --ppx: 0px !important; --ppy: 0px !important; --por: 0deg !important; --pox: 0px !important; --psx: 0px; --psy: -4px; }
   .about-panel::after { border-bottom: 0; }
 }
+
+/* Top routes: each end opens its place; an unnamed one says where in its town it is */
+.route-end[data-spot] { text-decoration: underline dotted; text-underline-offset: 3px; cursor: pointer; }
+.route-end[data-spot]:hover { text-decoration-style: solid; }
+.route-hint { display: inline !important; font-weight: 400; color: var(--muted); font-size: var(--fs-xs); }
+#topRoutes .t b { white-space: normal; overflow: visible; text-overflow: clip; }

@@ -611,18 +611,41 @@ var rsT = 0;
 window.addEventListener('resize', function () { clearTimeout(rsT); rsT = setTimeout(function () { if (tab === 'insights') { drawTime(); if (hrData && !$('hrCard').hidden) drawHrFit(); } }, 120); });
 
 // ---------- routes, places, records, countries ----------
+// Top routes: trips between the same two places, either way. A place is where a trip starts or
+// ends (the 300 m spots of tagPlaces). A place with a name of its own (home, a My Edits place, one
+// Google named, an airport) counts as one place however many spots it covers; an unnamed one is
+// itself, so "Home ↔ Amsterdam" is never every trip from home into town. Unnamed ends are told apart
+// as in Top places (spotHint), and each end opens its place page.
 var ROUTE_TOP = [];
+function routeNamed(p) { var q = D.places[p]; return !!(p === D.home || q.ap || q.name || mrPlaceName(q)); }
+function routeKeyOf(p) { return routeNamed(p) ? 'n:' + placeLabel(p) : 'p:' + p; }
+function routeEnd(p) {
+  var q = D.places[p], lbl = placeLabel(p), hint = routeNamed(p) ? '' : spotHint(q);
+  if (/^Near /.test(hint)) hint = '';
+  var v = routeStay(p), label = esc(lbl) + (hint ? ' <small class="route-hint">· ' + esc(hint) + '</small>' : '');
+  return v >= 0 ? '<span class="route-end" data-spot="' + esc(spotKey(v)) + '" title="Open this place">' + label + '</span>' : '<span class="route-end">' + label + '</span>';
+}
+// A stay at place p, to open its page from (the first found), or -1.
+function routeStay(p) {
+  if (!D.routeStay || D.routeStay.n !== D.vs.length) {
+    var m = {};
+    for (var v = 0; v < D.vs.length; v++) if (D.pv[v] >= 0 && m[D.pv[v]] == null) m[D.pv[v]] = v;
+    D.routeStay = { n: D.vs.length, m: m };
+  }
+  var x = D.routeStay.m[p];
+  return x == null ? -1 : x;
+}
 function renderRoutes() {
   var by = {}, list = [];
+  needPlaces(); findHome();
   for (var j = 0; j < sel.length; j++) {
     var i = sel[j], a = D.pa[i], b = D.pb[i];
     if (a < 0 || b < 0 || a === b) continue;
+    var ka = routeKeyOf(a), kb = routeKeyOf(b);
+    if (ka === kb) continue;
     // Either direction counts as the same route.
-    var la = placeLabel(a), lb = placeLabel(b);
-    if (la === lb) continue;
-    // Places with the same name (several spots in one town) count as one.
-    if (la > lb) { var t = a; a = b; b = t; }
-    var key = la < lb ? la + '|' + lb : lb + '|' + la, r = by[key];
+    if (ka > kb) { var t = a; a = b; b = t; t = ka; ka = kb; kb = t; }
+    var key = ka + '|' + kb, r = by[key];
     if (!r) { r = by[key] = { a: a, b: b, n: 0, km: 0, modes: {}, last: i, trips: [] }; list.push(r); }
     var m = modeOf(i);
     r.n++; r.km += D.km[i]; r.modes[m] = (r.modes[m] || 0) + 1;
@@ -635,7 +658,7 @@ function renderRoutes() {
     var ms = Object.keys(r.modes).sort(function (x, y) { return r.modes[y] - r.modes[x]; });
     // v2.0: each route is also drawn as a line on a transit map, as long as its share of trips
     return '<button type="button" class="hit-row" data-route="' + k + '" aria-label="Show these ' + fmt(r.n) + ' trips on the map" style="--c:' + modeColor(ms[0]) + ';--w:' + Math.max(12, r.n / list[0].n * 100).toFixed(1) + '%">' + badge(ms[0], true) +
-      '<span class="t"><b>' + esc(placeLabel(r.a)) + ' ↔ ' + esc(placeLabel(r.b)) + '</b><small>' + ms.slice(0, 3).map(function (m) { return LABEL[m] || m; }).join(', ') + ' · ' + dist(r.km / r.n) + ' each way</small></span>' +
+      '<span class="t"><b>' + routeEnd(r.a) + ' ↔ ' + routeEnd(r.b) + '</b><small>' + ms.slice(0, 3).map(function (m) { return LABEL[m] || m; }).join(', ') + ' · ' + dist(r.km / r.n) + ' each way</small></span>' +
       '<span class="r num">' + fmt(r.n) + '<small>trips</small></span></button>';
   }).join('');
 }
