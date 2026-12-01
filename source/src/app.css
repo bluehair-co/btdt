@@ -709,7 +709,7 @@ svg text { font-family: var(--font-body); font-size: var(--fs-2xs); fill: var(--
    keeps the hiker about 30% across, the back one keeps the sun about 75% across, so both stay
    in view on a phone. The back layer never moves right of the front one (bx >= fx). */
 .welcome { position: fixed; inset: 0; z-index: 5; overflow-y: auto; display: flex; align-items: flex-end; justify-content: flex-end; padding: calc(24px + var(--safe-t)) clamp(20px, 5vw, 72px) calc(clamp(20px, 6vh, 64px) + var(--safe-b)); background: var(--landing-bg); color: var(--on-color); color-scheme: dark; }
-.welcome-art {
+.welcome-art, .about-art {
   position: fixed; inset: 0; overflow: hidden; container-type: size; pointer-events: none;
 }
 .welcome-art > * {
@@ -1495,16 +1495,16 @@ details.when-more > .sec:last-child { border-bottom: 0; }
    own small tilt and offsets every time it is drawn (paperize() in core.js sets --pp*, --po*, --ps*).
    Corners are 4px. Round buttons are round paper; the map legend is a tilted slip with no print on it. */
 :root { --paper-r: 4px; }
-.dock, .fab, .proj-zoom, .bar, .cal-pop, .playbar, .sel-bar, .tools-menu, .more-menu, .prompt, .split-menu, #map .leaflet-control-zoom, .sheet, .map-legend, .about, .welcome-panel, .spin-pill, .paper {
+.dock, .fab, .proj-zoom, .bar, .cal-pop, .playbar, .sel-bar, .tools-menu, .more-menu, .prompt, .split-menu, #map .leaflet-control-zoom, .sheet, .map-legend, .about, .welcome-panel, .spin-pill, .paper, .about-panel {
   --paper: var(--panel); background: transparent; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; isolation: isolate; border-radius: var(--paper-r); }
 .bar { position: relative; }
 .fab { border-radius: 50%; }
 .proj-zoom, .sheet, .about { overflow: visible; }
 .welcome-panel { position: relative; }
-:where(.dock, .fab, .proj-zoom, .bar, .cal-pop, .playbar, .sel-bar, .tools-menu, .more-menu, .prompt, .split-menu, .leaflet-control-zoom, .sheet, .map-legend, .about, .welcome-panel, .spin-pill, .paper)::before {
+:where(.dock, .fab, .proj-zoom, .bar, .cal-pop, .playbar, .sel-bar, .tools-menu, .more-menu, .prompt, .split-menu, .leaflet-control-zoom, .sheet, .map-legend, .about, .welcome-panel, .spin-pill, .paper, .about-panel)::before {
   content: ""; position: absolute; inset: calc(-1 * var(--bleed, 2px)); z-index: -1; border-radius: inherit; pointer-events: none; background: var(--paper);
   box-shadow: var(--psx, 4px) var(--psy, 4px) 0 var(--offset); transform: translate(var(--ppx, 0px), var(--ppy, 0px)) rotate(var(--ppr, 0deg)); }
-:where(.dock, .fab, .proj-zoom, .bar, .cal-pop, .playbar, .sel-bar, .tools-menu, .more-menu, .prompt, .split-menu, .leaflet-control-zoom, .sheet, .about, .welcome-panel, .spin-pill, .paper)::after {
+:where(.dock, .fab, .proj-zoom, .bar, .cal-pop, .playbar, .sel-bar, .tools-menu, .more-menu, .prompt, .split-menu, .leaflet-control-zoom, .sheet, .about, .welcome-panel, .spin-pill, .paper, .about-panel)::after {
   content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; border: 1.5px solid var(--edge);
   transform: translate(var(--pox, 0px), var(--poy, 0px)) rotate(var(--por, 0deg)); }
 /* Pressed round buttons are printed on yellow paper */
@@ -1858,3 +1858,25 @@ body.play-mode .playbar { transition: bottom .6s var(--ease-bounce), left 0s lin
 .visit-note { display: block; margin-top: var(--sp-1); color: var(--fg); white-space: pre-wrap; overflow-wrap: anywhere; }
 .hit-row .visit-edit { flex: none; margin-left: var(--sp-4); font-size: var(--fs-sm); }
 .field textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: var(--fs-lg); padding: var(--sp-4) var(--sp-5); resize: vertical; min-height: 5em; }
+
+/* ---------- About as a page of its own (#about.about-page) ----------
+   Like the landing: the picture over the whole screen (a copy of the landing's, .about-art, put in
+   when it first opens), the name stamped top left, and About on a sheet of paper down the right.
+   Phones: the picture and stamp on top, About as a sheet from the bottom that scrolls. The same in
+   light and dark, as the landing is. A tap on the picture or the cross closes it. */
+#about.about-page { --panel: #FBF6EC; --fg: #1E3A9E; --muted: #5A6496; --line: #D9CDBB; --grid: #EADFCB; --accent: #1E3A9E; --accent-fg: #FBF6EC;
+  --edge: #1E3A9E; --offset: #FC8EB4; --chip-on-bg: #FFE66D; color-scheme: light; color: var(--fg); }
+#about.about-page[open] { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; border-radius: 0;
+  display: block; overflow: hidden; background: #F2E8D9; box-shadow: none; filter: none; }
+#about.about-page::before, #about.about-page::after { display: none !important; }
+#about.about-page::backdrop { background: #F2E8D9; }
+.about-page .welcome-stamp { right: auto; left: clamp(16px, 6vw, 120px); }
+.about-panel { position: relative; display: flex; flex-direction: column; width: min(520px, calc(100% - 40px)); height: calc(100dvh - 48px - var(--safe-t));
+  margin: calc(24px + var(--safe-t)) clamp(20px, 5vw, 72px) 24px auto; border-radius: var(--paper-r); }
+.about-panel .about-body { flex: 1; min-height: 0; }
+@media (max-width: 600px) {
+  .about-page .welcome-stamp { left: 50%; }
+  .about-panel { width: 100%; height: 66dvh; margin: 34dvh 0 0; border-radius: 14px 14px 0 0; padding-bottom: var(--safe-b);
+    --ppr: 0deg !important; --ppx: 0px !important; --ppy: 0px !important; --por: 0deg !important; --pox: 0px !important; --psx: 0px; --psy: -4px; }
+  .about-panel::after { border-bottom: 0; }
+}
