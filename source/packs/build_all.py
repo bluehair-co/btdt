@@ -58,6 +58,26 @@ def main():
             if os.path.exists(os.path.join(out, cc + '.json.gz')):
                 os.remove(os.path.join(out, cc + '.json.gz'))
     failed = []
+    # A push to main only builds what is missing (a new country, new road packs); the quarterly run and a run
+    # started by hand with no countries rebuild everything. ONLY_MISSING=1 asks for the first.
+    only_missing = bool(os.environ.get('ONLY_MISSING')) and not want
+
+    def have(c):
+        if c['cc'] not in index['packs']:
+            return False
+        got = index.get('roads', {})
+        if c.get('roads') is True:
+            return c['cc'] in got
+        if c.get('roads') == 'parts':
+            return all(p['code'] in got for p in c.get('parts', []))
+        return True
+
+    def save():
+        # Written after every country, so a run that is stopped part way still publishes what it built.
+        index['updated'] = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+        index['attribution'] = '© OpenStreetMap contributors, ODbL 1.0'
+        with open(idx_path, 'w', encoding='utf-8') as f:
+            json.dump(index, f, ensure_ascii=False, indent=1, sort_keys=True)
 
     def roads(src, code, name, country=None):
         """The main roads of an extract (filtered from src) as roads/<code>.json.gz."""
@@ -82,6 +102,8 @@ def main():
         cc = c['cc']
         parts = c.get('parts')
         if want and cc not in want and not any(p['code'] in want for p in parts or []):
+            continue
+        if only_missing and have(c):
             continue
         rail, tmp = '/tmp/%s-rail.osm.pbf' % cc, []
         try:
@@ -118,10 +140,8 @@ def main():
         for p in tmp + [rail]:
             if os.path.exists(p):
                 os.remove(p)
-    index['updated'] = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
-    index['attribution'] = '© OpenStreetMap contributors, ODbL 1.0'
-    with open(idx_path, 'w', encoding='utf-8') as f:
-        json.dump(index, f, ensure_ascii=False, indent=1, sort_keys=True)
+        save()
+    save()
     if failed:
         print('Failed:', ' '.join(failed))
         if len([f for f in failed if ' ' not in f]) == len([c for c in countries if not want or c['cc'] in want]):

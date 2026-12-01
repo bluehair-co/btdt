@@ -46,10 +46,15 @@ jobs:
             mkdir out
           fi
       - name: Build
+        # Stopped before the job's limit, so what was built is still published (the next run carries on).
+        timeout-minutes: 300
         env:
           COUNTRIES: ${{ github.event.inputs.countries }}
+          # A push only builds what is missing; the quarterly run and a manual run rebuild everything.
+          ONLY_MISSING: ${{ github.event_name == 'push' && '1' || '' }}
         run: cd source/packs && python3 build_all.py ../../out
       - name: Publish on the packs branch
+        if: ${{ !cancelled() }}
         run: |
           cd out
           cat > README.md <<'MD'
