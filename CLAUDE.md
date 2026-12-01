@@ -57,7 +57,7 @@ Everything is plain ES5-style JavaScript with globals, concatenated by `build.py
 | `timeline.js` | The virtualised trip list: one printed card per day, trips and stays of 15 min or more (a stay past midnight shows on each day it touches), their icons joined by a line; and its search (`tlMatch`). |
 | `rules.js` | **My Edits**: loading/saving the rules document (`MR`), applying gear periods, places, routines (type, gear, line snapping, both-ways, radius per end), corrections (type, title, gear, hide, Unclassified, ignored GPS points, bulk edits), `unless` exceptions, the rules sheet with tabs, *Group with similar trips*, *Clean up rules*. |
 | `moved.js` | Places Google moved: MyRules `moves`, *This place moved…*, *Use Google's location*. |
-| `packs.js` | Station packs: download, IndexedDB `btdt-packs`, station lookup, routing network across installed packs, *Snap train trips to the tracks*. |
+| `packs.js` | Station packs: download, IndexedDB `btdt-packs`, station lookup, routing network across installed packs, *Snap train trips to the tracks*; saved routes (`routesLoad`/`routesSave`: train and car lines kept between visits, by pack and `tripSig`). |
 | `snaps.js` | Map snaps (two stations, one line, saved in MyRules `snaps`). |
 | `roads.js` | Road packs and *Snap car trips to roads* (IndexedDB `btdt-roads`). |
 | `split.js` | Trips Timeline merged: automatic/suggested splits, *Keep as one trip*, *Split trip* by hand. |

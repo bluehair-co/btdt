@@ -594,7 +594,7 @@ function* mrLearnSteps() {
   // Kept on D, so mrReapplyTrip can change one trip's vote and decide its like trips again.
   var idx = D.tidx = new TripIndex(D, mrLearnWeight);
   for (i = 0; i < n; i++) {
-    if (!(i & 127)) yield;
+    if (!(i & 127)) { if (!(i & 2047)) loadStep('Checking trip types', i / n); yield; }
     mrLearnOne(idx, i);
   }
 }

@@ -150,6 +150,7 @@ function setDataSoon(R) {
   return runSoon(setDataSteps(R)).then(function () { return more(false); }).catch(function (e) { done(); throw e; });
 }
 function* setDataSteps(R) {
+  loadStep('Reading your trips');
   RAW = upgrade(R);
   rematchSports(RAW.strava);
   D = withStrava(RAW);
@@ -175,7 +176,9 @@ function* setDataSteps(R) {
     yc[D.year[i]] = 1;
   }
   yield;
+  loadStep(MR && MR.on ? 'Applying your ' + mrCount(MR.doc) : 'Cleaning up GPS points');
   yield* mrCorrectSteps();
+  loadStep('Working out places and countries');
   var ms = modeStats();
   D.vyear = new Int16Array(nv); D.vmonth = new Int8Array(nv); D.vdow = new Int8Array(nv);
   for (i = 0; i < nv; i++) {
@@ -210,6 +213,7 @@ function* setDataSteps(R) {
   };
   F = defaultFilters();
   buildFilterUI();
+  loadStep('Drawing your map');
   yield;
   mapReset();
   apply();
@@ -1275,7 +1279,7 @@ function importLocationFiles(list) {
   busy('Reading…');
   runParser(files).then(function (r) {
     if (!r.results.length) { busy(''); setStatus(r.errors.length ? r.errors.join(' · ') : NOT_TIMELINE, true); return; }
-    busy('Preparing your map…');
+    busy('Reading your trips…');
     setTimeout(function () {
       // Your own files replace the demo rather than joining it.
       if (DEMO) { RAW = null; leaveDemo(); }
