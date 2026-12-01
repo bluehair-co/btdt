@@ -2006,10 +2006,13 @@ function stravaRows(txt) {
 // Activities with no GPS track (a swim in a pool, basketball, weights, yoga): no activity file, or a file
 // with no positions. They are kept as workouts, placed on your stays later (see placeWorkouts). Virtual
 // activities and ones under 5 minutes are left out.
+// Strava has no basketball type, so an activity named for it (Basket, Basketball, Basketbal, Pickup basket…)
+// is a Basketball workout whatever type it was saved as.
+function workoutType(w) { return /basket/i.test(w.name) ? 'Basketball' : w.type; }
 function stravaWorkouts(rows, haveTrack) {
   return rows.filter(function (w) {
     return w.dur >= 300 && w.type && !(w.file && haveTrack[w.file]) && stravaSport(w.type).mode !== null;
-  }).map(function (w) { return { t: w.t, dur: w.dur, type: w.type, name: w.name }; });
+  }).map(function (w) { return { t: w.t, dur: w.dur, type: workoutType(w), name: w.name }; });
 }
 // activities.csv sometimes gives a broader type than the activity file (Water Sport where the
 // file, like the Strava app, says Kayaking). Its type wins only when it is a known sport, or a

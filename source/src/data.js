@@ -1049,7 +1049,7 @@ function merge(base, parts) {
   // Strava activities with no GPS (workouts): the same one loaded twice is kept once.
   var wk = [], seen = {};
   (base && base.workouts ? [base.workouts] : []).concat(sv.map(function (p) { return p.workouts || []; })).forEach(function (L) {
-    L.forEach(function (w) { var k = w.t + '|' + w.type; if (!seen[k]) { seen[k] = 1; wk.push(w); } });
+    L.forEach(function (w) { var k = w.t + '|' + w.dur; if (seen[k] === undefined) { seen[k] = wk.length; wk.push(w); } else wk[seen[k]] = w; });   // the newer file's copy wins
   });
   if (wk.length) R.workouts = wk.sort(function (a, b) { return a.t - b.t; });
   return R;
