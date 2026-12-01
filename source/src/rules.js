@@ -1268,7 +1268,7 @@ $('mrDlg').addEventListener('close', function () {
   this.classList.remove('mr-side');
   MR_SIDE = false;
   mrGhostClear(true);
-  if (STN && STN.phase === 'edit') snapEnd();
+  if (SN && SN.phase === 'edit') snapEnd();
 });
 // A panel isn't modal, so Escape is ours to handle.
 $('mrDlg').addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && MR_SIDE && !ev.defaultPrevented) { ev.preventDefault(); ev.stopPropagation(); this.close(); } });
