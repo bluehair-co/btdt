@@ -300,8 +300,11 @@ $('snapNewBtn').addEventListener('click', function () { snapStart(); });
 // of packLines' ways its GPS points follow best. A train's ends and points are often off by some way
 // (a late fix after a tunnel, a station a few hundred metres from where the phone woke), so its
 // points count as on a way within TRACK_KM, and it takes the way when TRACK_MIN % of them are.
-// The ways between two stations are worked out once (PK.tw), and which one each trip follows (PK.th). Applied after My Edits, also with no
-// rules file loaded; it changes the line and the distance, never the type.
+// The ways between two stations are worked out once (PK.tw). Each trip's result is kept in TRACK_CACHE
+// by tripSig, and saved between visits (routesSave, packs.js). Opening the app takes the trips already
+// worked out at once; the others are worked out after the map shows, a slice at a time with a pill
+// (trackRun), and the rules applied again with them. Applied after My Edits, also with no rules file
+// loaded; it changes the line and the distance, never the type.
 var TRACK_END_KM = 3, TRACK_KM = 0.6, TRACK_MIN = 70;
 function trackOn() { return !!PREFS.trackSnap && packCodes().length > 0; }
 function trackScore(i, L) {
@@ -319,36 +322,69 @@ function* mrTrackSteps() {
   if (trackOn()) yield* mrTrackTrips();
   trackSettings();
 }
+var TRACK_CACHE = new Map(), TRACK_RUN = null, TRACK_SEEN = null;
+function trackCache() { var s = railSig(); if (TRACK_CACHE.sig !== s) { TRACK_CACHE = new Map(); TRACK_CACHE.sig = s; } return TRACK_CACHE; }
 function* mrTrackTrips() {
+  var C = trackCache(), todo = [];
+  TRACK_SEEN = new Set();
   for (var i = 0, n = D.day.length; i < n; i++) {
+    if (!(i & 2047)) yield;
     if (!trackCan(i)) continue;
-    // A train trip can take a while (the ways between two new stations), so the loader gets a turn.
-    yield;
-    mrTrackOne(i);
+    var k = tripSig(i), c = C.get(k);
+    TRACK_SEEN.add(k);
+    if (c === undefined) todo.push(i); else trackPut(i, c);
   }
+  if (todo.length && !TRACK_RUN) trackRun(todo);
+}
+function trackPut(i, c) {
+  if (!c) return;
+  D.snap[i] = c.sn; D.km[i] = c.sn.km; D.mrTrack[i] = c.info;
+}
+// The train trips in todo, TRACK_SLICE ms at a time with the pill, then the rules applied again.
+var TRACK_SLICE = 30;
+function trackRun(todo) {
+  var d0 = D, k = 0, C = trackCache();
+  TRACK_RUN = { n: todo.length };
+  function slice() {
+    if (D !== d0 || !trackOn()) { TRACK_RUN = null; trackPill(); if (D && trackOn()) mrReapply(); return; }
+    var s0 = performance.now();
+    while (k < todo.length && performance.now() - s0 < TRACK_SLICE) {
+      var i = todo[k++], key = tripSig(i);
+      if (!C.has(key)) C.set(key, trackWork(i));
+    }
+    if (k < todo.length) { trackPill(k, todo.length); setTimeout(slice, 0); return; }
+    TRACK_RUN = null;
+    trackPill(null, null, 'Drawing train trips along the railway…');
+    setTimeout(function () { try { mrReapply(); } finally { trackPill(); routesSave(); } }, 30);
+  }
+  afterBuild(function () { trackPill(0, todo.length); slice(); });
+}
+// The pill for it, as roadPill: in the Country packs dialog while it's open for stations.
+function trackPill(done, all, text) {
+  var t = text || (done != null ? 'Snapping train trips to the tracks… ' + fmt(done) + ' of ' + fmt(all) : null);
+  if (CP.kind === 'rail' && $('cpDlg').open) { if (t) cpStatus(t, done == null ? null : done / Math.max(1, all), done == null); spinPill('trackPill', null); return; }
+  spinPill('trackPill', t, done == null ? null : done / Math.max(1, all));
 }
 function trackCan(i) { return D.mode[i] === MODE_IDX.TRAIN && !D.snap[i] && !isDup(i) && !(D.mrHide && D.mrHide[i]) && D.pathOff[i + 1] - D.pathOff[i] >= 3; }
-// One train trip along the tracks, when its ends are near stations and its GPS points follow a railway.
-function mrTrackOne(i) {
+// One train trip along the tracks, now (a trip changed on its own: mrReapplyTrip).
+function mrTrackOne(i) { var c = trackWork(i); trackCache().set(tripSig(i), c); trackPut(i, c); }
+// Works out a train trip: { sn: its line, info } when its ends are near stations and its GPS points
+// follow a railway, else null.
+function trackWork(i) {
   var a = [D.from[2 * i], D.from[2 * i + 1]], z = [D.to[2 * i], D.to[2 * i + 1]];
-  if (!isFinite(a[0]) || !isFinite(z[0]) || km(a, z) < 2) return;
+  if (!isFinite(a[0]) || !isFinite(z[0]) || km(a, z) < 2) return null;
   var sa = packStation(a[0], a[1], TRACK_END_KM, 1 | 8), sb = sa && packStation(z[0], z[1], TRACK_END_KM, 1 | 8);
-  if (!sb || km([sa.lat, sa.lng], [sb.lat, sb.lng]) < 1) return;
-  var ways = trackWays(sa, sb), best = null, bsc = -1, hk = D.start[i] + ',' + D.end[i] + ',' + sa.name + ',' + sb.name, P = packIndex(), th = P.th || (P.th = new Map()), hit = th.get(hk);
-  if (hit) { best = ways[hit[0]]; bsc = hit[1]; }
-  else {
-    for (var k = 0; k < ways.length; k++) {
-      var sc = trackScore(i, ways[k].pts);
-      if (sc > bsc || sc === bsc && ways[k].km < best.km) { bsc = sc; best = ways[k]; }
-    }
-    th.set(hk, [ways.indexOf(best), bsc]);
+  if (!sb || km([sa.lat, sa.lng], [sb.lat, sb.lng]) < 1) return null;
+  var ways = trackWays(sa, sb), best = null, bsc = -1;
+  for (var k = 0; k < ways.length; k++) {
+    var sc = trackScore(i, ways[k].pts);
+    if (sc > bsc || sc === bsc && ways[k].km < best.km) { bsc = sc; best = ways[k]; }
   }
-  if (!best || bsc < TRACK_MIN) return;
+  if (!best || bsc < TRACK_MIN) return null;
   var sn = mrSnapTrip(i, best.pts, TRACK_END_KM);
-  if (!sn) return;
+  if (!sn) return null;
   sn.track = true; sn.score = bsc;
-  D.snap[i] = sn; D.km[i] = sn.km;
-  D.mrTrack[i] = { name: best.name.replace(/ \([^)]*station packs?\)$/, ''), from: sa.name, to: sb.name, score: bsc, packs: best.packs };
+  return { sn: sn, info: { name: best.name.replace(/ \([^)]*station packs?\)$/, ''), from: sa.name, to: sb.name, score: bsc, packs: best.packs } };
 }
 function trackSettings() {
   var el = $('trackSnap');
@@ -356,8 +392,8 @@ function trackSettings() {
   el.checked = !!PREFS.trackSnap;
   var n = 0;
   if (D && D.mrTrack) D.mrTrack.forEach(function (x) { if (x) n++; });
-  $('trackNote').textContent = PREFS.trackSnap && packCodes().length && D ? tripsText(n) + ' drawn along the railway.' : '';
-  cpDone('rail', $('trackNote').textContent);
+  $('trackNote').textContent = PREFS.trackSnap && packCodes().length && D ? (TRACK_RUN ? 'Snapping train trips to the tracks…' : tripsText(n) + ' drawn along the railway.') : '';
+  if (!TRACK_RUN) cpDone('rail', $('trackNote').textContent);
 }
 $('trackSnap').addEventListener('change', function () {
   var on = this.checked;

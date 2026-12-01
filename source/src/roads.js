@@ -209,7 +209,9 @@ function roadTrip(G, i) {
   }
   return { pts: pts, ts: ts, km: len, road: true, cov: Math.round(100 * along / len) };
 }
-function roadKey(i) { return D.start[i] + ',' + D.end[i]; }
+// A trip's key in ROAD_CACHE (saved between visits, routesSave): its times, ends and GPS points.
+function roadKey(i) { return tripSig(i); }
+var ROAD_SEEN = null;
 function roadCan(i) {
   var m = MODES[D.mode[i]], km = (D.base || D).km[i];
   return !!ROAD_MODES[m] && !D.snap[i] && !isDup(i) && !(D.mrHide && D.mrHide[i]) && D.pathOff[i + 1] - D.pathOff[i] >= 2 && km >= (m === 'BUS' ? ROAD_BUS_KM : 0.5);
@@ -222,14 +224,16 @@ function mrApplyRoads() {
   if (!roadOn()) { roadSettings(); return; }
   if (!RG) { if (!ROAD_WAIT) roadLoadApply(); roadSettings(); return; }
   var todo = [];
+  ROAD_SEEN = new Set();
   for (var i = 0, n = D.day.length; i < n; i++) {
     if (!roadCan(i)) continue;
     var k = roadKey(i), sn = ROAD_CACHE.get(k);
+    ROAD_SEEN.add(k);
     if (sn === undefined) { todo.push(i); continue; }
     if (!sn || MODES[D.mode[i]] === 'BUS' && sn.cov < ROAD_BUS_MIN) continue;
     D.snap[i] = sn; D.km[i] = sn.km; D.mrRoad[i] = sn;
   }
-  if (todo.length && !ROAD_RUN) roadRun(todo);
+  if (todo.length && !ROAD_RUN && !TRACK_RUN) roadRun(todo);
   roadSettings();
 }
 // Works out the trips in todo, ROAD_SLICE ms at a time, with the pill showing how far it is.
@@ -237,7 +241,6 @@ var ROAD_SLICE = 30;
 function roadRun(todo) {
   var G = RG, d0 = D, k = 0, t0 = performance.now(), busy = 0, got = 0;
   ROAD_RUN = { n: todo.length };
-  roadPill(0, todo.length);
   function slice() {
     if (D !== d0 || G !== RG || !roadOn()) { ROAD_RUN = null; roadPill(); if (D && roadOn() && RG) mrReapply(); return; }
     var s0 = performance.now();
@@ -251,9 +254,9 @@ function roadRun(todo) {
     ROAD_RUN = null;
     // Applying the rules again with them takes a moment too: the pill stays, spinning, meanwhile.
     roadPill(null, null, 'Drawing car trips along the roads…');
-    setTimeout(function () { try { mrReapply(); } finally { roadPill(); } }, 30);
+    setTimeout(function () { try { mrReapply(); } finally { roadPill(); routesSave(); } }, 30);
   }
-  setTimeout(slice, 0);
+  afterBuild(function () { roadPill(0, todo.length); slice(); });
 }
 // The spin pill in the middle of the screen: how far the snapping is (done of all), or a text alone;
 // nothing hides it.

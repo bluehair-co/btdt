@@ -597,6 +597,9 @@ function toast(text) {
 // runSoon does it SLICE_MS at a time, letting the page paint in between, so the loader's icons keep
 // changing while the trips are worked out (in a hidden tab, where nothing paints, it goes straight on).
 function runAll(g) { while (!g.next().done); }
+// Work that goes on in the background with a pill (snapping trips): only once the trips are set up and
+// the loader gone, so the map shows first and the rules applied again afterwards don't hold it up.
+function afterBuild(fn) { if (BUILDING || !$('busy').hidden) setTimeout(function () { afterBuild(fn); }, 120); else fn(); }
 var SLICE_MS = 40;
 function runSoon(g) {
   return new Promise(function (resolve, reject) {
@@ -760,6 +763,13 @@ function stampRound() {
   }).join('');
   var first = box.firstElementChild;
   if (first) first.addEventListener('animationiteration', function () { if (!$('busy').hidden) stampRound(); }, { once: true });
+}
+// A step of opening or importing, on the loader while it shows (never brings it up): what's being
+// done, and how far as a share (0–1) when known.
+function loadStep(text, frac) {
+  var el = $('busy');
+  if (!el || el.hidden) return;
+  busy(text + (frac != null ? ' · ' + Math.min(99, Math.round(100 * frac)) + '%' : '…'));
 }
 function busy(text) {
   var el = $('busy');

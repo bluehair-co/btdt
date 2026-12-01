@@ -214,7 +214,7 @@ stampDate();
 busy('Opening your saved trips…');
 // The road packs' graph is made first (when snapping to roads is on), so the trips are drawn along
 // the roads in one go. setDataSoon works through the trips in slices, so the loader keeps moving.
-mrLoad().then(packsLoad).then(function () { return roadOn() && !RG ? roadsLoad() : null; }).then(loadSaved).then(function (R) {
+mrLoad().then(packsLoad).then(function () { return roadOn() && !RG ? roadsLoad() : null; }).then(routesLoad).then(loadSaved).then(function (R) {
   if (!R || D) return;
   return setDataSoon(R).then(function () { toast('Showing the trips saved on this device.'); });
 }).catch(function () { /* opens without them */ }).then(function () { busy(''); driveStart(); });

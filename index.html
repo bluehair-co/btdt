@@ -5948,6 +5948,9 @@ function toast(text) {
 // runSoon does it SLICE_MS at a time, letting the page paint in between, so the loader's icons keep
 // changing while the trips are worked out (in a hidden tab, where nothing paints, it goes straight on).
 function runAll(g) { while (!g.next().done); }
+// Work that goes on in the background with a pill (snapping trips): only once the trips are set up and
+// the loader gone, so the map shows first and the rules applied again afterwards don't hold it up.
+function afterBuild(fn) { if (BUILDING || !$('busy').hidden) setTimeout(function () { afterBuild(fn); }, 120); else fn(); }
 var SLICE_MS = 40;
 function runSoon(g) {
   return new Promise(function (resolve, reject) {
@@ -6111,6 +6114,13 @@ function stampRound() {
   }).join('');
   var first = box.firstElementChild;
   if (first) first.addEventListener('animationiteration', function () { if (!$('busy').hidden) stampRound(); }, { once: true });
+}
+// A step of opening or importing, on the loader while it shows (never brings it up): what's being
+// done, and how far as a share (0–1) when known.
+function loadStep(text, frac) {
+  var el = $('busy');
+  if (!el || el.hidden) return;
+  busy(text + (frac != null ? ' · ' + Math.min(99, Math.round(100 * frac)) + '%' : '…'));
 }
 function busy(text) {
   var el = $('busy');
@@ -6596,6 +6606,7 @@ function setDataSoon(R) {
   return runSoon(setDataSteps(R)).then(function () { return more(false); }).catch(function (e) { done(); throw e; });
 }
 function* setDataSteps(R) {
+  loadStep('Reading your trips');
   RAW = upgrade(R);
   rematchSports(RAW.strava);
   D = withStrava(RAW);
@@ -6621,7 +6632,9 @@ function* setDataSteps(R) {
     yc[D.year[i]] = 1;
   }
   yield;
+  loadStep(MR && MR.on ? 'Applying your ' + mrCount(MR.doc) : 'Cleaning up GPS points');
   yield* mrCorrectSteps();
+  loadStep('Working out places and countries');
   var ms = modeStats();
   D.vyear = new Int16Array(nv); D.vmonth = new Int8Array(nv); D.vdow = new Int8Array(nv);
   for (i = 0; i < nv; i++) {
@@ -6656,6 +6669,7 @@ function* setDataSteps(R) {
   };
   F = defaultFilters();
   buildFilterUI();
+  loadStep('Drawing your map');
   yield;
   mapReset();
   apply();
@@ -7721,7 +7735,7 @@ function importLocationFiles(list) {
   busy('Reading…');
   runParser(files).then(function (r) {
     if (!r.results.length) { busy(''); setStatus(r.errors.length ? r.errors.join(' · ') : NOT_TIMELINE, true); return; }
-    busy('Preparing your map…');
+    busy('Reading your trips…');
     setTimeout(function () {
       // Your own files replace the demo rather than joining it.
       if (DEMO) { RAW = null; leaveDemo(); }
@@ -13517,7 +13531,7 @@ function* mrLearnSteps() {
   // Kept on D, so mrReapplyTrip can change one trip's vote and decide its like trips again.
   var idx = D.tidx = new TripIndex(D, mrLearnWeight);
   for (i = 0; i < n; i++) {
-    if (!(i & 127)) yield;
+    if (!(i & 127)) { if (!(i & 2047)) loadStep('Checking trip types', i / n); yield; }
     mrLearnOne(idx, i);
   }
 }
@@ -17089,6 +17103,48 @@ function stopSpots() {
   return n;
 }
 
+// ---------- saved routes ----------
+// The lines trips were drawn along (train trips on the tracks, car trips on the roads) are kept on
+// this device between visits (IndexedDB 'btdt', key 'routes'), so opening the app needn't work them
+// out again: only new trips, or trips you changed, are. Each set is kept with the packs it came from
+// (railSig, roadSig): with another pack, or one updated, they are worked out afresh. A trip is found
+// by tripSig: its start, end, ends and GPS points, so any change to the trip (Ignore GPS points, a
+// place that moved, a split) works it out again too. Only the lines are kept, never your trips.
+var ROUTES_V = 1, ROUTES_T = 0, ROUTES_KEPT = null;
+function railSig() { return ROUTES_V + '|' + packCodes().map(function (cc) { var p = PACKS[cc]; return cc + ':' + (p.built || '') + ':' + (p.bytes || ''); }).join(','); }
+function roadSig() { return ROUTES_V + '|' + Object.keys(ROADS).sort().map(function (cc) { var p = ROADS[cc]; return cc + ':' + (p.built || '') + ':' + (p.bytes || ''); }).join(','); }
+function tripSig(i) {
+  var a = D.pathOff[i], b = D.pathOff[i + 1], P = D.pathPts, h = 0;
+  for (var q = 2 * a; q < 2 * b; q++) h = (Math.imul(h, 31) + Math.round(P[q] * 1e5)) | 0;
+  var r = function (x) { return Math.round(x * 1e4); };
+  return D.start[i] + ',' + D.end[i] + ',' + (b - a) + ',' + h + ',' + r(D.from[2 * i]) + ',' + r(D.from[2 * i + 1]) + ',' + r(D.to[2 * i]) + ',' + r(D.to[2 * i + 1]);
+}
+// After the packs are read: the routes saved for them.
+function routesLoad() {
+  return withStore('btdt', 'readonly', function (s) { return s.get('routes'); }).then(function (x) {
+    if (!x || x.v !== ROUTES_V) return;
+    ROUTES_KEPT = x;
+    if (x.rail && x.rail.m && x.rail.sig === railSig()) { TRACK_CACHE = x.rail.m; TRACK_CACHE.sig = x.rail.sig; }
+    if (x.road && x.road.m && x.road.sig === roadSig() && !ROAD_CACHE.size) ROAD_CACHE = x.road.m;
+  }).catch(function () { /* worked out again */ });
+}
+// After a run of working routes out: saved a moment later, with only the trips still drawn
+// (TRACK_SEEN, ROAD_SEEN: the last time the rules were applied). A set that's switched off keeps
+// what was saved for it.
+function routesSave() {
+  clearTimeout(ROUTES_T);
+  ROUTES_T = setTimeout(function () {
+    if (DEMO) return;
+    function keep(m, seen) { if (!seen) return m; var o = new Map(); m.forEach(function (v, k) { if (seen.has(k)) o.set(k, v); }); return o; }
+    var old = ROUTES_KEPT || {};
+    var x = { v: ROUTES_V,
+      rail: trackOn() ? { sig: railSig(), m: keep(TRACK_CACHE, TRACK_SEEN) } : old.rail || null,
+      road: roadOn() && RG ? { sig: roadSig(), m: keep(ROAD_CACHE, ROAD_SEEN) } : old.road || null };
+    ROUTES_KEPT = x;
+    withStore('btdt', 'readwrite', function (s) { return s.put(x, 'routes'); }).catch(function () { /* kept for this visit */ });
+  }, 1500);
+}
+
 // ---------- map snaps ----------
 // A map snap draws your trips between two stations along one line of a station pack, to clean up
 // how their paths look. You tap the two stations on the map, pick the type (train, tram or metro,
@@ -17391,8 +17447,11 @@ $('snapNewBtn').addEventListener('click', function () { snapStart(); });
 // of packLines' ways its GPS points follow best. A train's ends and points are often off by some way
 // (a late fix after a tunnel, a station a few hundred metres from where the phone woke), so its
 // points count as on a way within TRACK_KM, and it takes the way when TRACK_MIN % of them are.
-// The ways between two stations are worked out once (PK.tw), and which one each trip follows (PK.th). Applied after My Edits, also with no
-// rules file loaded; it changes the line and the distance, never the type.
+// The ways between two stations are worked out once (PK.tw). Each trip's result is kept in TRACK_CACHE
+// by tripSig, and saved between visits (routesSave, packs.js). Opening the app takes the trips already
+// worked out at once; the others are worked out after the map shows, a slice at a time with a pill
+// (trackRun), and the rules applied again with them. Applied after My Edits, also with no rules file
+// loaded; it changes the line and the distance, never the type.
 var TRACK_END_KM = 3, TRACK_KM = 0.6, TRACK_MIN = 70;
 function trackOn() { return !!PREFS.trackSnap && packCodes().length > 0; }
 function trackScore(i, L) {
@@ -17410,36 +17469,69 @@ function* mrTrackSteps() {
   if (trackOn()) yield* mrTrackTrips();
   trackSettings();
 }
+var TRACK_CACHE = new Map(), TRACK_RUN = null, TRACK_SEEN = null;
+function trackCache() { var s = railSig(); if (TRACK_CACHE.sig !== s) { TRACK_CACHE = new Map(); TRACK_CACHE.sig = s; } return TRACK_CACHE; }
 function* mrTrackTrips() {
+  var C = trackCache(), todo = [];
+  TRACK_SEEN = new Set();
   for (var i = 0, n = D.day.length; i < n; i++) {
+    if (!(i & 2047)) yield;
     if (!trackCan(i)) continue;
-    // A train trip can take a while (the ways between two new stations), so the loader gets a turn.
-    yield;
-    mrTrackOne(i);
+    var k = tripSig(i), c = C.get(k);
+    TRACK_SEEN.add(k);
+    if (c === undefined) todo.push(i); else trackPut(i, c);
   }
+  if (todo.length && !TRACK_RUN) trackRun(todo);
+}
+function trackPut(i, c) {
+  if (!c) return;
+  D.snap[i] = c.sn; D.km[i] = c.sn.km; D.mrTrack[i] = c.info;
+}
+// The train trips in todo, TRACK_SLICE ms at a time with the pill, then the rules applied again.
+var TRACK_SLICE = 30;
+function trackRun(todo) {
+  var d0 = D, k = 0, C = trackCache();
+  TRACK_RUN = { n: todo.length };
+  function slice() {
+    if (D !== d0 || !trackOn()) { TRACK_RUN = null; trackPill(); if (D && trackOn()) mrReapply(); return; }
+    var s0 = performance.now();
+    while (k < todo.length && performance.now() - s0 < TRACK_SLICE) {
+      var i = todo[k++], key = tripSig(i);
+      if (!C.has(key)) C.set(key, trackWork(i));
+    }
+    if (k < todo.length) { trackPill(k, todo.length); setTimeout(slice, 0); return; }
+    TRACK_RUN = null;
+    trackPill(null, null, 'Drawing train trips along the railway…');
+    setTimeout(function () { try { mrReapply(); } finally { trackPill(); routesSave(); } }, 30);
+  }
+  afterBuild(function () { trackPill(0, todo.length); slice(); });
+}
+// The pill for it, as roadPill: in the Country packs dialog while it's open for stations.
+function trackPill(done, all, text) {
+  var t = text || (done != null ? 'Snapping train trips to the tracks… ' + fmt(done) + ' of ' + fmt(all) : null);
+  if (CP.kind === 'rail' && $('cpDlg').open) { if (t) cpStatus(t, done == null ? null : done / Math.max(1, all), done == null); spinPill('trackPill', null); return; }
+  spinPill('trackPill', t, done == null ? null : done / Math.max(1, all));
 }
 function trackCan(i) { return D.mode[i] === MODE_IDX.TRAIN && !D.snap[i] && !isDup(i) && !(D.mrHide && D.mrHide[i]) && D.pathOff[i + 1] - D.pathOff[i] >= 3; }
-// One train trip along the tracks, when its ends are near stations and its GPS points follow a railway.
-function mrTrackOne(i) {
+// One train trip along the tracks, now (a trip changed on its own: mrReapplyTrip).
+function mrTrackOne(i) { var c = trackWork(i); trackCache().set(tripSig(i), c); trackPut(i, c); }
+// Works out a train trip: { sn: its line, info } when its ends are near stations and its GPS points
+// follow a railway, else null.
+function trackWork(i) {
   var a = [D.from[2 * i], D.from[2 * i + 1]], z = [D.to[2 * i], D.to[2 * i + 1]];
-  if (!isFinite(a[0]) || !isFinite(z[0]) || km(a, z) < 2) return;
+  if (!isFinite(a[0]) || !isFinite(z[0]) || km(a, z) < 2) return null;
   var sa = packStation(a[0], a[1], TRACK_END_KM, 1 | 8), sb = sa && packStation(z[0], z[1], TRACK_END_KM, 1 | 8);
-  if (!sb || km([sa.lat, sa.lng], [sb.lat, sb.lng]) < 1) return;
-  var ways = trackWays(sa, sb), best = null, bsc = -1, hk = D.start[i] + ',' + D.end[i] + ',' + sa.name + ',' + sb.name, P = packIndex(), th = P.th || (P.th = new Map()), hit = th.get(hk);
-  if (hit) { best = ways[hit[0]]; bsc = hit[1]; }
-  else {
-    for (var k = 0; k < ways.length; k++) {
-      var sc = trackScore(i, ways[k].pts);
-      if (sc > bsc || sc === bsc && ways[k].km < best.km) { bsc = sc; best = ways[k]; }
-    }
-    th.set(hk, [ways.indexOf(best), bsc]);
+  if (!sb || km([sa.lat, sa.lng], [sb.lat, sb.lng]) < 1) return null;
+  var ways = trackWays(sa, sb), best = null, bsc = -1;
+  for (var k = 0; k < ways.length; k++) {
+    var sc = trackScore(i, ways[k].pts);
+    if (sc > bsc || sc === bsc && ways[k].km < best.km) { bsc = sc; best = ways[k]; }
   }
-  if (!best || bsc < TRACK_MIN) return;
+  if (!best || bsc < TRACK_MIN) return null;
   var sn = mrSnapTrip(i, best.pts, TRACK_END_KM);
-  if (!sn) return;
+  if (!sn) return null;
   sn.track = true; sn.score = bsc;
-  D.snap[i] = sn; D.km[i] = sn.km;
-  D.mrTrack[i] = { name: best.name.replace(/ \([^)]*station packs?\)$/, ''), from: sa.name, to: sb.name, score: bsc, packs: best.packs };
+  return { sn: sn, info: { name: best.name.replace(/ \([^)]*station packs?\)$/, ''), from: sa.name, to: sb.name, score: bsc, packs: best.packs } };
 }
 function trackSettings() {
   var el = $('trackSnap');
@@ -17447,8 +17539,8 @@ function trackSettings() {
   el.checked = !!PREFS.trackSnap;
   var n = 0;
   if (D && D.mrTrack) D.mrTrack.forEach(function (x) { if (x) n++; });
-  $('trackNote').textContent = PREFS.trackSnap && packCodes().length && D ? tripsText(n) + ' drawn along the railway.' : '';
-  cpDone('rail', $('trackNote').textContent);
+  $('trackNote').textContent = PREFS.trackSnap && packCodes().length && D ? (TRACK_RUN ? 'Snapping train trips to the tracks…' : tripsText(n) + ' drawn along the railway.') : '';
+  if (!TRACK_RUN) cpDone('rail', $('trackNote').textContent);
 }
 $('trackSnap').addEventListener('change', function () {
   var on = this.checked;
@@ -17673,7 +17765,9 @@ function roadTrip(G, i) {
   }
   return { pts: pts, ts: ts, km: len, road: true, cov: Math.round(100 * along / len) };
 }
-function roadKey(i) { return D.start[i] + ',' + D.end[i]; }
+// A trip's key in ROAD_CACHE (saved between visits, routesSave): its times, ends and GPS points.
+function roadKey(i) { return tripSig(i); }
+var ROAD_SEEN = null;
 function roadCan(i) {
   var m = MODES[D.mode[i]], km = (D.base || D).km[i];
   return !!ROAD_MODES[m] && !D.snap[i] && !isDup(i) && !(D.mrHide && D.mrHide[i]) && D.pathOff[i + 1] - D.pathOff[i] >= 2 && km >= (m === 'BUS' ? ROAD_BUS_KM : 0.5);
@@ -17686,14 +17780,16 @@ function mrApplyRoads() {
   if (!roadOn()) { roadSettings(); return; }
   if (!RG) { if (!ROAD_WAIT) roadLoadApply(); roadSettings(); return; }
   var todo = [];
+  ROAD_SEEN = new Set();
   for (var i = 0, n = D.day.length; i < n; i++) {
     if (!roadCan(i)) continue;
     var k = roadKey(i), sn = ROAD_CACHE.get(k);
+    ROAD_SEEN.add(k);
     if (sn === undefined) { todo.push(i); continue; }
     if (!sn || MODES[D.mode[i]] === 'BUS' && sn.cov < ROAD_BUS_MIN) continue;
     D.snap[i] = sn; D.km[i] = sn.km; D.mrRoad[i] = sn;
   }
-  if (todo.length && !ROAD_RUN) roadRun(todo);
+  if (todo.length && !ROAD_RUN && !TRACK_RUN) roadRun(todo);
   roadSettings();
 }
 // Works out the trips in todo, ROAD_SLICE ms at a time, with the pill showing how far it is.
@@ -17701,7 +17797,6 @@ var ROAD_SLICE = 30;
 function roadRun(todo) {
   var G = RG, d0 = D, k = 0, t0 = performance.now(), busy = 0, got = 0;
   ROAD_RUN = { n: todo.length };
-  roadPill(0, todo.length);
   function slice() {
     if (D !== d0 || G !== RG || !roadOn()) { ROAD_RUN = null; roadPill(); if (D && roadOn() && RG) mrReapply(); return; }
     var s0 = performance.now();
@@ -17715,9 +17810,9 @@ function roadRun(todo) {
     ROAD_RUN = null;
     // Applying the rules again with them takes a moment too: the pill stays, spinning, meanwhile.
     roadPill(null, null, 'Drawing car trips along the roads…');
-    setTimeout(function () { try { mrReapply(); } finally { roadPill(); } }, 30);
+    setTimeout(function () { try { mrReapply(); } finally { roadPill(); routesSave(); } }, 30);
   }
-  setTimeout(slice, 0);
+  afterBuild(function () { roadPill(0, todo.length); slice(); });
 }
 // The spin pill in the middle of the screen: how far the snapping is (done of all), or a text alone;
 // nothing hides it.
@@ -20155,7 +20250,7 @@ stampDate();
 busy('Opening your saved trips…');
 // The road packs' graph is made first (when snapping to roads is on), so the trips are drawn along
 // the roads in one go. setDataSoon works through the trips in slices, so the loader keeps moving.
-mrLoad().then(packsLoad).then(function () { return roadOn() && !RG ? roadsLoad() : null; }).then(loadSaved).then(function (R) {
+mrLoad().then(packsLoad).then(function () { return roadOn() && !RG ? roadsLoad() : null; }).then(routesLoad).then(loadSaved).then(function (R) {
   if (!R || D) return;
   return setDataSoon(R).then(function () { toast('Showing the trips saved on this device.'); });
 }).catch(function () { /* opens without them */ }).then(function () { busy(''); driveStart(); });

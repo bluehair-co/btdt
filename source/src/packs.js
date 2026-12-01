@@ -620,3 +620,45 @@ function stopSpots() {
   for (var k in D.stopBy) if (spotStopKey(k)) n++;
   return n;
 }
+
+// ---------- saved routes ----------
+// The lines trips were drawn along (train trips on the tracks, car trips on the roads) are kept on
+// this device between visits (IndexedDB 'btdt', key 'routes'), so opening the app needn't work them
+// out again: only new trips, or trips you changed, are. Each set is kept with the packs it came from
+// (railSig, roadSig): with another pack, or one updated, they are worked out afresh. A trip is found
+// by tripSig: its start, end, ends and GPS points, so any change to the trip (Ignore GPS points, a
+// place that moved, a split) works it out again too. Only the lines are kept, never your trips.
+var ROUTES_V = 1, ROUTES_T = 0, ROUTES_KEPT = null;
+function railSig() { return ROUTES_V + '|' + packCodes().map(function (cc) { var p = PACKS[cc]; return cc + ':' + (p.built || '') + ':' + (p.bytes || ''); }).join(','); }
+function roadSig() { return ROUTES_V + '|' + Object.keys(ROADS).sort().map(function (cc) { var p = ROADS[cc]; return cc + ':' + (p.built || '') + ':' + (p.bytes || ''); }).join(','); }
+function tripSig(i) {
+  var a = D.pathOff[i], b = D.pathOff[i + 1], P = D.pathPts, h = 0;
+  for (var q = 2 * a; q < 2 * b; q++) h = (Math.imul(h, 31) + Math.round(P[q] * 1e5)) | 0;
+  var r = function (x) { return Math.round(x * 1e4); };
+  return D.start[i] + ',' + D.end[i] + ',' + (b - a) + ',' + h + ',' + r(D.from[2 * i]) + ',' + r(D.from[2 * i + 1]) + ',' + r(D.to[2 * i]) + ',' + r(D.to[2 * i + 1]);
+}
+// After the packs are read: the routes saved for them.
+function routesLoad() {
+  return withStore('btdt', 'readonly', function (s) { return s.get('routes'); }).then(function (x) {
+    if (!x || x.v !== ROUTES_V) return;
+    ROUTES_KEPT = x;
+    if (x.rail && x.rail.m && x.rail.sig === railSig()) { TRACK_CACHE = x.rail.m; TRACK_CACHE.sig = x.rail.sig; }
+    if (x.road && x.road.m && x.road.sig === roadSig() && !ROAD_CACHE.size) ROAD_CACHE = x.road.m;
+  }).catch(function () { /* worked out again */ });
+}
+// After a run of working routes out: saved a moment later, with only the trips still drawn
+// (TRACK_SEEN, ROAD_SEEN: the last time the rules were applied). A set that's switched off keeps
+// what was saved for it.
+function routesSave() {
+  clearTimeout(ROUTES_T);
+  ROUTES_T = setTimeout(function () {
+    if (DEMO) return;
+    function keep(m, seen) { if (!seen) return m; var o = new Map(); m.forEach(function (v, k) { if (seen.has(k)) o.set(k, v); }); return o; }
+    var old = ROUTES_KEPT || {};
+    var x = { v: ROUTES_V,
+      rail: trackOn() ? { sig: railSig(), m: keep(TRACK_CACHE, TRACK_SEEN) } : old.rail || null,
+      road: roadOn() && RG ? { sig: roadSig(), m: keep(ROAD_CACHE, ROAD_SEEN) } : old.road || null };
+    ROUTES_KEPT = x;
+    withStore('btdt', 'readwrite', function (s) { return s.put(x, 'routes'); }).catch(function () { /* kept for this visit */ });
+  }, 1500);
+}
