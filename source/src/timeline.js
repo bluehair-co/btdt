@@ -1,7 +1,8 @@
 // ---------- timeline ----------
 // A list of every trip in the selection, newest first, one printed card per day. Only the days near
 // the visible part are in the page, so years of trips scroll smoothly. The search box above
-// it narrows the list to trips whose title, places or type hold every word typed.
+// it is the same filter as the one in Filters (F.q): trips whose title, places or type hold every
+// word typed, everywhere in the app.
 var TL = { days: [], tops: [], total: 0, sel: null, r0: -1, r1: -1, map: null, layer: null, q: '', words: [], hay: null, n: 0 };
 // Each day is a printed card (crop marks round it, like the Insights cards): its date and totals on
 // top, then its trips, their icons joined by a line. Heights in px: the space above the first card,
@@ -61,7 +62,6 @@ function buildTimeline(keepHay) {
   function dayOf(d) { return by[d] || (by[d] = { d: d, items: [], km: 0, trips: 0 }); }
   for (j = 0; j < sel.length; j++) {
     i = sel[j];
-    if (!tlMatch(i)) continue;
     var dy = dayOf(D.day[i]);
     dy.items.push({ i: i, t: D.start[i] }); dy.km += D.km[i]; dy.trips++; n++;
     if (i === TL.sel) selIn = true;
@@ -69,7 +69,7 @@ function buildTimeline(keepHay) {
   // Stays, unless the filters pick trips by type or gear (then only those trips are asked for).
   if (!tripsOnly()) for (j = 0; j < selV.length; j++) {
     var v = selV[j];
-    if (D.ve[v] - D.vs[v] < TL_STAY_MIN || !tlMatch(v, true)) continue;
+    if (D.ve[v] - D.vs[v] < TL_STAY_MIN) continue;
     var off = D.voff[v], d0 = D.vday[v], d1 = Math.max(d0, tlDayAt(D.ve[v] - 1, off));
     // A stay of many weeks (a home with no trips recorded) is shown on its first and last day only.
     var long = d1 - d0 > 31;
@@ -144,10 +144,9 @@ function tlRender(force) {
         '<div class="tl-rows" style="--lt:' + h0 / 2 + 'px;--lb:' + h1 / 2 + 'px">' + rows + arrows + '</div></div></section>';
     } else {
       var q = '<mark>\u201c' + esc(TL.q) + '\u201d</mark>';
-      out += '<div class="tl-item tl-end" ' + top + '>' + (!sel.length ? 'No trips match your filters.' :
-        !TL.words.length ? 'That\'s all ' + tripsText(sel.length) + ' for ' + esc(filterText()) + '.' :
-        TL.n ? tripsText(TL.n) + ' of ' + fmt(sel.length) + (TL.n === 1 ? ' matches ' : ' match ') + q + ' in ' + esc(filterText()) + '.' :
-        'None of the ' + tripsText(sel.length) + ' in ' + esc(filterText()) + ' match ' + q + '.') + '</div>';
+      out += '<div class="tl-item tl-end" ' + top + '>' + (!TL.words.length ? (!sel.length ? 'No trips match your filters.' : 'That\'s all ' + tripsText(sel.length) + ' for ' + esc(filterText()) + '.') :
+        !sel.length ? 'No trips match ' + q + ' in ' + esc(filterText(true)) + '.' :
+        tripsText(sel.length) + (sel.length === 1 ? ' matches ' : ' match ') + q + ' in ' + esc(filterText(true)) + '.') + '</div>';
     }
   }
   $('tlInner').innerHTML = out;
@@ -217,26 +216,39 @@ function tlClose() {
   tlRender(true);
 }
 
-// The search box.
-var tlQT = 0;
+// The search boxes: one in Filters and one above the Timeline, both the search filter (F.q).
+var tlQT = 0, tlTyping = false;
 function tlSetSearch(v) {
-  var box = $('tlSearch');
-  if (box.value !== v) box.value = v;
-  $('tlSearchClear').hidden = !v;
-  var q = v.trim();
-  if (q === TL.q) return;
-  TL.q = q;
-  TL.words = tlNorm(q).split(/\s+/).filter(Boolean);
-  if (dirty.timeline) { dirty.timeline = false; buildTimeline(); } else buildTimeline(true);
-}
-$('tlSearch').addEventListener('input', function () {
-  var v = this.value;
-  $('tlSearchClear').hidden = !v;
   clearTimeout(tlQT);
-  tlQT = setTimeout(function () { tlSetSearch(v); }, 120);
+  var q = String(v).trim();
+  tlTyping = true;
+  if (!F || q === F.q) syncSearch();
+  else { F.q = q; syncFilterUI(); changed(); }
+  tlTyping = false;
+}
+// Both boxes show the search in use. While typing, the box being typed in keeps what was typed (its
+// spaces too); anything else that changes the search (Reset, the chip's cross) shows in both at once.
+function syncSearch() {
+  if (!tlTyping) clearTimeout(tlQT);
+  ['tlSearch', 'fSearch'].forEach(function (id) {
+    var box = $(id);
+    if (!(tlTyping && document.activeElement === box) && box.value.trim() !== (F ? F.q : '')) box.value = F ? F.q : '';
+    $(id + 'Clear').hidden = !box.value;
+  });
+}
+['tlSearch', 'fSearch'].forEach(function (id) {
+  var box = $(id);
+  box.addEventListener('input', function () {
+    var v = box.value;
+    $(id + 'Clear').hidden = !v;
+    clearTimeout(tlQT);
+    tlQT = setTimeout(function () { tlSetSearch(v); }, 250);
+  });
+  box.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape' && box.value) { ev.stopPropagation(); box.value = ''; tlSetSearch(''); }
+    else if (ev.key === 'Enter') { tlSetSearch(box.value); box.blur(); }
+  });
+  // Leaving the box applies what was typed, even within the short wait after a key.
+  box.addEventListener('blur', function () { tlSetSearch(box.value); });
+  $(id + 'Clear').addEventListener('click', function () { box.value = ''; tlSetSearch(''); box.focus(); });
 });
-$('tlSearch').addEventListener('keydown', function (ev) {
-  if (ev.key === 'Escape' && this.value) { ev.stopPropagation(); clearTimeout(tlQT); tlSetSearch(''); }
-  else if (ev.key === 'Enter') { clearTimeout(tlQT); tlSetSearch(this.value); this.blur(); }
-});
-$('tlSearchClear').addEventListener('click', function () { clearTimeout(tlQT); tlSetSearch(''); $('tlSearch').focus(); });

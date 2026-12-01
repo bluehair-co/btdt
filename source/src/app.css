@@ -664,6 +664,8 @@ svg text { font-family: var(--font-body); font-size: var(--fs-2xs); fill: var(--
 .tl-search-icon svg { width: 20px; height: 20px; }
 .tl-search-clear { position: absolute; z-index: 1; right: 4px; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; border: 0; border-radius: 3px; background: none; color: var(--fg); display: flex; align-items: center; justify-content: center; cursor: pointer; }
 .tl-search-clear[hidden] { display: none; }
+/* The same search in Filters: it fills the sheet's width. */
+.f-search { width: 100%; margin: 0 0 var(--sp-6); }
 .tl-search-clear svg { width: 18px; height: 18px; }
 .tl-end mark { background: none; color: var(--fg); font-weight: 600; }
 .trip-map { height: 190px; margin: -4px 0 var(--sp-7); border-radius: var(--r-2xl); overflow: hidden; border: 1px solid var(--line); background: var(--grid); }

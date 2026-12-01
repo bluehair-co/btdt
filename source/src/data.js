@@ -379,7 +379,7 @@ function defaultFilters() {
     dm: 'one', one: navHome(), unit: 'week', from: wk[0], to: wk[1],
     years: new Set(M.years), months: new Set([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]), dows: new Set([0, 1, 2, 3, 4, 5, 6]),
     h0: 0, h1: 24, modes: new Set(M.modes), sports: new Set(M.sports), countries: new Set(M.countries), guess: 'all', src: 'all',
-    gear: new Set(gearIds())
+    gear: new Set(gearIds()), q: ''
   };
 }
 function activeFilters() {
@@ -393,6 +393,7 @@ function activeFilters() {
   if (F.countries.size !== M.countries.length) k++;
   if (F.guess !== 'all') k++;
   if (F.src !== 'all') k++;
+  if (F.q) k++;
   return k;
 }
 // Years and months only apply to All, and days of the week to All and Date range: a date
@@ -421,6 +422,12 @@ function apply() {
   var ord = D.order, out = [], nav = {}, k, i;
   var modeOk = MODES.map(function (m) { return F.modes.has(m); });
   var allCC = F.countries.size === M.countries.length, anyHour = F.h0 === 0 && F.h1 === 24, allGear = F.gear.size === gearIds().length;
+  // The search (in Filters and above the Timeline): trips whose title, places or type hold every word,
+  // and stays at a place whose name does (tlMatch). Names are worked out again, as rules may have changed them.
+  TL.q = F.q; TL.words = tlNorm(F.q).split(/\s+/).filter(Boolean);
+  var search = TL.words.length > 0;
+  // Place names (and Home) first, as the Timeline has them, so the same words always find the same trips.
+  if (search) { needPlaces(); findHome(); TL.hay = TL.vhay = null; TL.spots = null; }
   for (k = 0; k < ord.length; k++) {
     i = ord[k];
     if (!(D.sport[i] ? F.sports.has(D.sport[i]) : modeOk[D.mode[i]]) || !F.years.has(D.year[i]) || !F.months.has(D.month[i]) || !F.dows.has(D.dow[i])) continue;
@@ -429,6 +436,7 @@ function apply() {
     else if (F.guess !== 'all' && (F.guess === 'no') === !!(D.est[i] & 4 || mrInferred(i))) continue;
     // Trips a My Edits correction hides, and walks that became part of a stay (GPS drifts here, drift.js).
     if (D.mrHide[i] || D.drift && D.drift[i] === 1) continue;
+    if (search && !tlMatch(i)) continue;
     if (F.src !== 'all' && !(D.est[i] & STRAVA) === (F.src === 'strava')) continue;
     // A Timeline trip a Strava activity replaced shows only when Timeline is the only source.
     if (F.src !== 'timeline' && isDup(i)) continue;
@@ -451,6 +459,7 @@ function apply() {
     if (!allCC && !F.countries.has(D.vcc[i])) continue;
     // Stays at a place My Edits hides.
     if (D.vhide && D.vhide[i]) continue;
+    if (search && !tlMatch(i, true)) continue;
     outV.push(i);
   }
   selV = Int32Array.from(outV);
@@ -464,9 +473,10 @@ function apply() {
 var applyTimer = 0;
 function changed() { clearTimeout(applyTimer); applyTimer = setTimeout(apply, 30); }
 
-function filterText() {
+// noSearch: the search is named on its own (the Timeline's end line), so it isn't counted as one of the filters.
+function filterText(noSearch) {
   var t = F.dm === 'one' ? periodLabel(F.one, F.unit) : F.dm !== 'all' ? (F.from === F.to ? niceDate(F.from) : niceDate(F.from) + ' – ' + niceDate(F.to)) : 'All time';
-  var k = activeFilters() - (F.dm !== 'all' ? 1 : 0);
+  var k = activeFilters() - (F.dm !== 'all' ? 1 : 0) - (noSearch && F.q ? 1 : 0);
   return t + (k ? ' · ' + k + ' filter' + (k > 1 ? 's' : '') : '');
 }
 function tripsText(n) { return fmt(n) + ' trip' + (n === 1 ? '' : 's'); }
@@ -582,6 +592,7 @@ function syncFilterUI() {
   var k = activeFilters();
   $('filterBadge').hidden = !k; $('filterBadge').textContent = k;
   renderActiveChips();
+  syncSearch();
   syncExport();
 }
 
@@ -590,6 +601,7 @@ function syncFilterUI() {
 function listText(xs, max, many) { return xs.length <= max ? xs.join(', ') : many(xs.length); }
 function activeChips() {
   var out = [], i;
+  if (F.q) out.push(['q', '“' + F.q + '”']);
   if (ymFilters() && F.years.size !== M.years.length) out.push(['years', F.years.size ? listText(M.years.filter(function (y) { return F.years.has(y); }), 3, function (n) { return n + ' years'; }) : 'No years']);
   if (ymFilters() && F.months.size !== 12) out.push(['months', F.months.size ? listText(MONTHS.filter(function (m, k) { return F.months.has(k); }), 3, function (n) { return n + ' months'; }) : 'No months']);
   if (calFilters() && F.dows.size !== 7) {
@@ -625,6 +637,7 @@ function clearFilter(k) {
   else if (k === 'countries') F.countries = new Set(M.countries);
   else if (k === 'guess') F.guess = 'all';
   else if (k === 'src') F.src = 'all';
+  else if (k === 'q') F.q = '';
   syncFilterUI();
   changed();
 }

@@ -712,6 +712,8 @@ svg text { font-family: var(--font-body); font-size: var(--fs-2xs); fill: var(--
 .tl-search-icon svg { width: 20px; height: 20px; }
 .tl-search-clear { position: absolute; z-index: 1; right: 4px; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; border: 0; border-radius: 3px; background: none; color: var(--fg); display: flex; align-items: center; justify-content: center; cursor: pointer; }
 .tl-search-clear[hidden] { display: none; }
+/* The same search in Filters: it fills the sheet's width. */
+.f-search { width: 100%; margin: 0 0 var(--sp-6); }
 .tl-search-clear svg { width: 18px; height: 18px; }
 .tl-end mark { background: none; color: var(--fg); font-weight: 600; }
 .trip-map { height: 190px; margin: -4px 0 var(--sp-7); border-radius: var(--r-2xl); overflow: hidden; border: 1px solid var(--line); background: var(--grid); }
@@ -2342,7 +2344,7 @@ body.play-mode .playbar { transition: bottom .6s var(--ease-bounce), left 0s lin
         </div>
         <div class="tl-search" role="search">
           <span class="tl-search-icon" aria-hidden="true"><span data-icon="search"></span></span>
-          <input type="search" id="tlSearch" placeholder="Search trips by name or place" aria-label="Search the trips in these filters by name or place" autocomplete="off" spellcheck="false" enterkeyhint="search">
+          <input type="search" id="tlSearch" placeholder="Search trips by name or place" aria-label="Search trips by name or place" autocomplete="off" spellcheck="false" enterkeyhint="search">
           <button type="button" class="tl-search-clear" id="tlSearchClear" aria-label="Clear search" hidden><span data-icon="close"></span></button>
         </div>
     </div>
@@ -2373,6 +2375,11 @@ body.play-mode .playbar { transition: bottom .6s var(--ease-bounce), left 0s lin
   </div>
   <div class="sheet-body">
     <div class="active-chips" id="activeChips" hidden aria-label="Filters in use"></div>
+    <div class="tl-search f-search" role="search">
+      <span class="tl-search-icon" aria-hidden="true"><span data-icon="search"></span></span>
+      <input type="search" id="fSearch" placeholder="Search trips by name or place" aria-label="Search trips by name or place" autocomplete="off" spellcheck="false" enterkeyhint="search">
+      <button type="button" class="tl-search-clear" id="fSearchClear" aria-label="Clear search" hidden><span data-icon="close"></span></button>
+    </div>
     <div class="sec">
       <h3>When</h3>
       <div class="seg full" role="group" aria-label="Which days" id="dayMode">
@@ -6910,7 +6917,7 @@ function defaultFilters() {
     dm: 'one', one: navHome(), unit: 'week', from: wk[0], to: wk[1],
     years: new Set(M.years), months: new Set([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]), dows: new Set([0, 1, 2, 3, 4, 5, 6]),
     h0: 0, h1: 24, modes: new Set(M.modes), sports: new Set(M.sports), countries: new Set(M.countries), guess: 'all', src: 'all',
-    gear: new Set(gearIds())
+    gear: new Set(gearIds()), q: ''
   };
 }
 function activeFilters() {
@@ -6924,6 +6931,7 @@ function activeFilters() {
   if (F.countries.size !== M.countries.length) k++;
   if (F.guess !== 'all') k++;
   if (F.src !== 'all') k++;
+  if (F.q) k++;
   return k;
 }
 // Years and months only apply to All, and days of the week to All and Date range: a date
@@ -6952,6 +6960,12 @@ function apply() {
   var ord = D.order, out = [], nav = {}, k, i;
   var modeOk = MODES.map(function (m) { return F.modes.has(m); });
   var allCC = F.countries.size === M.countries.length, anyHour = F.h0 === 0 && F.h1 === 24, allGear = F.gear.size === gearIds().length;
+  // The search (in Filters and above the Timeline): trips whose title, places or type hold every word,
+  // and stays at a place whose name does (tlMatch). Names are worked out again, as rules may have changed them.
+  TL.q = F.q; TL.words = tlNorm(F.q).split(/\s+/).filter(Boolean);
+  var search = TL.words.length > 0;
+  // Place names (and Home) first, as the Timeline has them, so the same words always find the same trips.
+  if (search) { needPlaces(); findHome(); TL.hay = TL.vhay = null; TL.spots = null; }
   for (k = 0; k < ord.length; k++) {
     i = ord[k];
     if (!(D.sport[i] ? F.sports.has(D.sport[i]) : modeOk[D.mode[i]]) || !F.years.has(D.year[i]) || !F.months.has(D.month[i]) || !F.dows.has(D.dow[i])) continue;
@@ -6960,6 +6974,7 @@ function apply() {
     else if (F.guess !== 'all' && (F.guess === 'no') === !!(D.est[i] & 4 || mrInferred(i))) continue;
     // Trips a My Edits correction hides, and walks that became part of a stay (GPS drifts here, drift.js).
     if (D.mrHide[i] || D.drift && D.drift[i] === 1) continue;
+    if (search && !tlMatch(i)) continue;
     if (F.src !== 'all' && !(D.est[i] & STRAVA) === (F.src === 'strava')) continue;
     // A Timeline trip a Strava activity replaced shows only when Timeline is the only source.
     if (F.src !== 'timeline' && isDup(i)) continue;
@@ -6982,6 +6997,7 @@ function apply() {
     if (!allCC && !F.countries.has(D.vcc[i])) continue;
     // Stays at a place My Edits hides.
     if (D.vhide && D.vhide[i]) continue;
+    if (search && !tlMatch(i, true)) continue;
     outV.push(i);
   }
   selV = Int32Array.from(outV);
@@ -6995,9 +7011,10 @@ function apply() {
 var applyTimer = 0;
 function changed() { clearTimeout(applyTimer); applyTimer = setTimeout(apply, 30); }
 
-function filterText() {
+// noSearch: the search is named on its own (the Timeline's end line), so it isn't counted as one of the filters.
+function filterText(noSearch) {
   var t = F.dm === 'one' ? periodLabel(F.one, F.unit) : F.dm !== 'all' ? (F.from === F.to ? niceDate(F.from) : niceDate(F.from) + ' – ' + niceDate(F.to)) : 'All time';
-  var k = activeFilters() - (F.dm !== 'all' ? 1 : 0);
+  var k = activeFilters() - (F.dm !== 'all' ? 1 : 0) - (noSearch && F.q ? 1 : 0);
   return t + (k ? ' · ' + k + ' filter' + (k > 1 ? 's' : '') : '');
 }
 function tripsText(n) { return fmt(n) + ' trip' + (n === 1 ? '' : 's'); }
@@ -7113,6 +7130,7 @@ function syncFilterUI() {
   var k = activeFilters();
   $('filterBadge').hidden = !k; $('filterBadge').textContent = k;
   renderActiveChips();
+  syncSearch();
   syncExport();
 }
 
@@ -7121,6 +7139,7 @@ function syncFilterUI() {
 function listText(xs, max, many) { return xs.length <= max ? xs.join(', ') : many(xs.length); }
 function activeChips() {
   var out = [], i;
+  if (F.q) out.push(['q', '“' + F.q + '”']);
   if (ymFilters() && F.years.size !== M.years.length) out.push(['years', F.years.size ? listText(M.years.filter(function (y) { return F.years.has(y); }), 3, function (n) { return n + ' years'; }) : 'No years']);
   if (ymFilters() && F.months.size !== 12) out.push(['months', F.months.size ? listText(MONTHS.filter(function (m, k) { return F.months.has(k); }), 3, function (n) { return n + ' months'; }) : 'No months']);
   if (calFilters() && F.dows.size !== 7) {
@@ -7156,6 +7175,7 @@ function clearFilter(k) {
   else if (k === 'countries') F.countries = new Set(M.countries);
   else if (k === 'guess') F.guess = 'all';
   else if (k === 'src') F.src = 'all';
+  else if (k === 'q') F.q = '';
   syncFilterUI();
   changed();
 }
@@ -12861,7 +12881,8 @@ $('tripBody').addEventListener('click', function (ev) {
 // ---------- timeline ----------
 // A list of every trip in the selection, newest first, one printed card per day. Only the days near
 // the visible part are in the page, so years of trips scroll smoothly. The search box above
-// it narrows the list to trips whose title, places or type hold every word typed.
+// it is the same filter as the one in Filters (F.q): trips whose title, places or type hold every
+// word typed, everywhere in the app.
 var TL = { days: [], tops: [], total: 0, sel: null, r0: -1, r1: -1, map: null, layer: null, q: '', words: [], hay: null, n: 0 };
 // Each day is a printed card (crop marks round it, like the Insights cards): its date and totals on
 // top, then its trips, their icons joined by a line. Heights in px: the space above the first card,
@@ -12921,7 +12942,6 @@ function buildTimeline(keepHay) {
   function dayOf(d) { return by[d] || (by[d] = { d: d, items: [], km: 0, trips: 0 }); }
   for (j = 0; j < sel.length; j++) {
     i = sel[j];
-    if (!tlMatch(i)) continue;
     var dy = dayOf(D.day[i]);
     dy.items.push({ i: i, t: D.start[i] }); dy.km += D.km[i]; dy.trips++; n++;
     if (i === TL.sel) selIn = true;
@@ -12929,7 +12949,7 @@ function buildTimeline(keepHay) {
   // Stays, unless the filters pick trips by type or gear (then only those trips are asked for).
   if (!tripsOnly()) for (j = 0; j < selV.length; j++) {
     var v = selV[j];
-    if (D.ve[v] - D.vs[v] < TL_STAY_MIN || !tlMatch(v, true)) continue;
+    if (D.ve[v] - D.vs[v] < TL_STAY_MIN) continue;
     var off = D.voff[v], d0 = D.vday[v], d1 = Math.max(d0, tlDayAt(D.ve[v] - 1, off));
     // A stay of many weeks (a home with no trips recorded) is shown on its first and last day only.
     var long = d1 - d0 > 31;
@@ -13004,10 +13024,9 @@ function tlRender(force) {
         '<div class="tl-rows" style="--lt:' + h0 / 2 + 'px;--lb:' + h1 / 2 + 'px">' + rows + arrows + '</div></div></section>';
     } else {
       var q = '<mark>\u201c' + esc(TL.q) + '\u201d</mark>';
-      out += '<div class="tl-item tl-end" ' + top + '>' + (!sel.length ? 'No trips match your filters.' :
-        !TL.words.length ? 'That\'s all ' + tripsText(sel.length) + ' for ' + esc(filterText()) + '.' :
-        TL.n ? tripsText(TL.n) + ' of ' + fmt(sel.length) + (TL.n === 1 ? ' matches ' : ' match ') + q + ' in ' + esc(filterText()) + '.' :
-        'None of the ' + tripsText(sel.length) + ' in ' + esc(filterText()) + ' match ' + q + '.') + '</div>';
+      out += '<div class="tl-item tl-end" ' + top + '>' + (!TL.words.length ? (!sel.length ? 'No trips match your filters.' : 'That\'s all ' + tripsText(sel.length) + ' for ' + esc(filterText()) + '.') :
+        !sel.length ? 'No trips match ' + q + ' in ' + esc(filterText(true)) + '.' :
+        tripsText(sel.length) + (sel.length === 1 ? ' matches ' : ' match ') + q + ' in ' + esc(filterText(true)) + '.') + '</div>';
     }
   }
   $('tlInner').innerHTML = out;
@@ -13077,29 +13096,42 @@ function tlClose() {
   tlRender(true);
 }
 
-// The search box.
-var tlQT = 0;
+// The search boxes: one in Filters and one above the Timeline, both the search filter (F.q).
+var tlQT = 0, tlTyping = false;
 function tlSetSearch(v) {
-  var box = $('tlSearch');
-  if (box.value !== v) box.value = v;
-  $('tlSearchClear').hidden = !v;
-  var q = v.trim();
-  if (q === TL.q) return;
-  TL.q = q;
-  TL.words = tlNorm(q).split(/\s+/).filter(Boolean);
-  if (dirty.timeline) { dirty.timeline = false; buildTimeline(); } else buildTimeline(true);
-}
-$('tlSearch').addEventListener('input', function () {
-  var v = this.value;
-  $('tlSearchClear').hidden = !v;
   clearTimeout(tlQT);
-  tlQT = setTimeout(function () { tlSetSearch(v); }, 120);
+  var q = String(v).trim();
+  tlTyping = true;
+  if (!F || q === F.q) syncSearch();
+  else { F.q = q; syncFilterUI(); changed(); }
+  tlTyping = false;
+}
+// Both boxes show the search in use. While typing, the box being typed in keeps what was typed (its
+// spaces too); anything else that changes the search (Reset, the chip's cross) shows in both at once.
+function syncSearch() {
+  if (!tlTyping) clearTimeout(tlQT);
+  ['tlSearch', 'fSearch'].forEach(function (id) {
+    var box = $(id);
+    if (!(tlTyping && document.activeElement === box) && box.value.trim() !== (F ? F.q : '')) box.value = F ? F.q : '';
+    $(id + 'Clear').hidden = !box.value;
+  });
+}
+['tlSearch', 'fSearch'].forEach(function (id) {
+  var box = $(id);
+  box.addEventListener('input', function () {
+    var v = box.value;
+    $(id + 'Clear').hidden = !v;
+    clearTimeout(tlQT);
+    tlQT = setTimeout(function () { tlSetSearch(v); }, 250);
+  });
+  box.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape' && box.value) { ev.stopPropagation(); box.value = ''; tlSetSearch(''); }
+    else if (ev.key === 'Enter') { tlSetSearch(box.value); box.blur(); }
+  });
+  // Leaving the box applies what was typed, even within the short wait after a key.
+  box.addEventListener('blur', function () { tlSetSearch(box.value); });
+  $(id + 'Clear').addEventListener('click', function () { box.value = ''; tlSetSearch(''); box.focus(); });
 });
-$('tlSearch').addEventListener('keydown', function (ev) {
-  if (ev.key === 'Escape' && this.value) { ev.stopPropagation(); clearTimeout(tlQT); tlSetSearch(''); }
-  else if (ev.key === 'Enter') { clearTimeout(tlQT); tlSetSearch(this.value); this.blur(); }
-});
-$('tlSearchClear').addEventListener('click', function () { clearTimeout(tlQT); tlSetSearch(''); $('tlSearch').focus(); });
 
 // ---------- My Edits ----------
 // A My Edits file (*.myrules.json) holds what only you know: which bike you rode when, where home was.
