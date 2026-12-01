@@ -745,7 +745,12 @@ function buildPins() {
       title: spotName(s) + ' · ' + fmt(n) + ' visits', riseOnHover: true
     });
     m._key = s.key;
-    m.on('click', function (e) { if (e.originalEvent) L.DomEvent.stop(e.originalEvent); openSpot(s.key); });
+    m.on('click', function (e) {
+      if (e.originalEvent) L.DomEvent.stop(e.originalEvent);
+      // Making a map snap: a pin of a regular place is just a spot on the map, so the tap picks the end there.
+      if (SN && SN.phase === 'pick') { snapTap(e.latlng || m.getLatLng()); return; }
+      openSpot(s.key);
+    });
     m.on('add', function () { var el = m.getElement(); if (el && el.firstChild) el.firstChild.classList.toggle('on', !!pinOn[s.key]); });
     return { s: s, m: m, ll: L.latLng(s.lat, s.lng), named: !!named, cur: cur };
   });

@@ -275,6 +275,7 @@ function snapSave() {
   var list = MR.doc.snaps || (MR.doc.snaps = []), k = SN.r ? list.indexOf(SN.r) : -1;
   if (k >= 0) list[k] = s; else list.push(s);
   if (MR.doc.myrules < MR_VER) { MR.doc.myrules = MR_VER; MR.doc.$schema = MR_SCHEMA; }
+  snapEnd();   // back to the normal map: the bar and panel go, the top bar and tabs return
   mrChange((k >= 0 ? 'Map snap changed: ' : 'Map snap added: ') + s.name);
   toast(s.name + ': ' + tripsText(MR_COUNT[s.id] || 0) + ' snapped.');
 }
