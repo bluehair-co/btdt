@@ -799,7 +799,7 @@ function hideTip() { tipEl.hidden = true; }
 // the first place seen within 300 m, so GPS jitter around home or work doesn't split it.
 function tagPlaces() {
   var n = D.day.length, nv = D.vs.length, grid = {}, byAp = {};
-  D.places = []; D.pa = new Int32Array(n); D.pb = new Int32Array(n); D.pv = new Int32Array(nv);
+  D.places = []; D.routeStay = null; D.pa = new Int32Array(n); D.pb = new Int32Array(n); D.pv = new Int32Array(nv);
   // A place you named in My Edits is a place of its own, made of exactly what is within its radius:
   // it takes nothing from the 300 m grouping around it, and gives nothing to it.
   var byRule = {}, pf = mrPlaceFinder(), rules = pf.n > 0;
