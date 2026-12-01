@@ -1323,7 +1323,17 @@ $('dirIn').addEventListener('change', function () { importFiles(this.files); thi
 // About and How to get your files: dialogs over the welcome picture, closed until asked for.
 // The close button or a click on the backdrop closes them.
 (function () {
-  function open(dlg) { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); }
+  function open(dlg) {
+    // About is a page over the landing's picture: a copy of it (and its stamp) goes in the first time.
+    var art = dlg.querySelector('.about-art');
+    if (art && !art.childElementCount) {
+      // Its own names for the stamp's parts, so it never leans on the landing (hidden once trips are loaded).
+      art.innerHTML = document.querySelector('#welcome .welcome-art').innerHTML
+        .replace(/\bid="([^"]+)"/g, 'id="$1-ab"').replace(/url\(#([^)]+)\)/g, 'url(#$1-ab)').replace(/href="#([^"]+)"/g, 'href="#$1-ab"');
+      art.querySelectorAll('[id="welcomeTitle-ab"], [id="stampDate-ab"]').forEach(function (el) { el.removeAttribute('id'); });
+    }
+    if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+  }
   [$('about'), $('getFiles')].forEach(function (dlg) {
     dlg.querySelector('.about-close').addEventListener('click', function () { dlg.close ? dlg.close() : dlg.removeAttribute('open'); });
     dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });

@@ -757,7 +757,7 @@ svg text { font-family: var(--font-body); font-size: var(--fs-2xs); fill: var(--
    keeps the hiker about 30% across, the back one keeps the sun about 75% across, so both stay
    in view on a phone. The back layer never moves right of the front one (bx >= fx). */
 .welcome { position: fixed; inset: 0; z-index: 5; overflow-y: auto; display: flex; align-items: flex-end; justify-content: flex-end; padding: calc(24px + var(--safe-t)) clamp(20px, 5vw, 72px) calc(clamp(20px, 6vh, 64px) + var(--safe-b)); background: var(--landing-bg); color: var(--on-color); color-scheme: dark; }
-.welcome-art {
+.welcome-art, .about-art {
   position: fixed; inset: 0; overflow: hidden; container-type: size; pointer-events: none;
 }
 .welcome-art > * {
@@ -1543,16 +1543,16 @@ details.when-more > .sec:last-child { border-bottom: 0; }
    own small tilt and offsets every time it is drawn (paperize() in core.js sets --pp*, --po*, --ps*).
    Corners are 4px. Round buttons are round paper; the map legend is a tilted slip with no print on it. */
 :root { --paper-r: 4px; }
-.dock, .fab, .proj-zoom, .bar, .cal-pop, .playbar, .sel-bar, .tools-menu, .more-menu, .prompt, .split-menu, #map .leaflet-control-zoom, .sheet, .map-legend, .about, .welcome-panel, .spin-pill, .paper {
+.dock, .fab, .proj-zoom, .bar, .cal-pop, .playbar, .sel-bar, .tools-menu, .more-menu, .prompt, .split-menu, #map .leaflet-control-zoom, .sheet, .map-legend, .about, .welcome-panel, .spin-pill, .paper, .about-panel {
   --paper: var(--panel); background: transparent; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; isolation: isolate; border-radius: var(--paper-r); }
 .bar { position: relative; }
 .fab { border-radius: 50%; }
 .proj-zoom, .sheet, .about { overflow: visible; }
 .welcome-panel { position: relative; }
-:where(.dock, .fab, .proj-zoom, .bar, .cal-pop, .playbar, .sel-bar, .tools-menu, .more-menu, .prompt, .split-menu, .leaflet-control-zoom, .sheet, .map-legend, .about, .welcome-panel, .spin-pill, .paper)::before {
+:where(.dock, .fab, .proj-zoom, .bar, .cal-pop, .playbar, .sel-bar, .tools-menu, .more-menu, .prompt, .split-menu, .leaflet-control-zoom, .sheet, .map-legend, .about, .welcome-panel, .spin-pill, .paper, .about-panel)::before {
   content: ""; position: absolute; inset: calc(-1 * var(--bleed, 2px)); z-index: -1; border-radius: inherit; pointer-events: none; background: var(--paper);
   box-shadow: var(--psx, 4px) var(--psy, 4px) 0 var(--offset); transform: translate(var(--ppx, 0px), var(--ppy, 0px)) rotate(var(--ppr, 0deg)); }
-:where(.dock, .fab, .proj-zoom, .bar, .cal-pop, .playbar, .sel-bar, .tools-menu, .more-menu, .prompt, .split-menu, .leaflet-control-zoom, .sheet, .about, .welcome-panel, .spin-pill, .paper)::after {
+:where(.dock, .fab, .proj-zoom, .bar, .cal-pop, .playbar, .sel-bar, .tools-menu, .more-menu, .prompt, .split-menu, .leaflet-control-zoom, .sheet, .about, .welcome-panel, .spin-pill, .paper, .about-panel)::after {
   content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; border: 1.5px solid var(--edge);
   transform: translate(var(--pox, 0px), var(--poy, 0px)) rotate(var(--por, 0deg)); }
 /* Pressed round buttons are printed on yellow paper */
@@ -1906,6 +1906,28 @@ body.play-mode .playbar { transition: bottom .6s var(--ease-bounce), left 0s lin
 .visit-note { display: block; margin-top: var(--sp-1); color: var(--fg); white-space: pre-wrap; overflow-wrap: anywhere; }
 .hit-row .visit-edit { flex: none; margin-left: var(--sp-4); font-size: var(--fs-sm); }
 .field textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: var(--fs-lg); padding: var(--sp-4) var(--sp-5); resize: vertical; min-height: 5em; }
+
+/* ---------- About as a page of its own (#about.about-page) ----------
+   Like the landing: the picture over the whole screen (a copy of the landing's, .about-art, put in
+   when it first opens), the name stamped top left, and About on a sheet of paper down the right.
+   Phones: the picture and stamp on top, About as a sheet from the bottom that scrolls. The same in
+   light and dark, as the landing is. A tap on the picture or the cross closes it. */
+#about.about-page { --panel: #FBF6EC; --fg: #1E3A9E; --muted: #5A6496; --line: #D9CDBB; --grid: #EADFCB; --accent: #1E3A9E; --accent-fg: #FBF6EC;
+  --edge: #1E3A9E; --offset: #FC8EB4; --chip-on-bg: #FFE66D; color-scheme: light; color: var(--fg); }
+#about.about-page[open] { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; border-radius: 0;
+  display: block; overflow: hidden; background: #F2E8D9; box-shadow: none; filter: none; }
+#about.about-page::before, #about.about-page::after { display: none !important; }
+#about.about-page::backdrop { background: #F2E8D9; }
+.about-page .welcome-stamp { right: auto; left: clamp(16px, 6vw, 120px); }
+.about-panel { position: relative; display: flex; flex-direction: column; width: min(520px, calc(100% - 40px)); height: calc(100dvh - 48px - var(--safe-t));
+  margin: calc(24px + var(--safe-t)) clamp(20px, 5vw, 72px) 24px auto; border-radius: var(--paper-r); }
+.about-panel .about-body { flex: 1; min-height: 0; }
+@media (max-width: 600px) {
+  .about-page .welcome-stamp { left: 50%; }
+  .about-panel { width: 100%; height: 66dvh; margin: 34dvh 0 0; border-radius: 14px 14px 0 0; padding-bottom: var(--safe-b);
+    --ppr: 0deg !important; --ppx: 0px !important; --ppy: 0px !important; --por: 0deg !important; --pox: 0px !important; --psx: 0px; --psy: -4px; }
+  .about-panel::after { border-bottom: 0; }
+}
 </style>
 </head>
 <body>
@@ -1956,77 +1978,80 @@ body.play-mode .playbar { transition: bottom .6s var(--ease-bounce), left 0s lin
   </section>
 
   <!-- About and How to get your files: closed until the links under the Load button open them -->
-  <dialog class="about" id="about" aria-labelledby="aboutTitle">
-    <div class="about-head">
-      <h2 id="aboutTitle">About BT•DT</h2>
-      <button type="button" class="about-close" aria-label="Close"><span data-icon="close"></span></button>
-    </div>
-    <div class="about-body">
-      <p class="about-lead">BT•DT (been there, done that) turns your location history into a map of everywhere you've been, a timeline of every trip, and insights into how you get around and the CO₂ it costs. Start with your Google Timeline, add the activities from your watch or bike computer, or load any GPS track.</p>
-
-      <div class="about-privacy" role="note" aria-labelledby="privacyTitle">
-        <span data-icon="shield"></span>
-        <div>
-          <h3 id="privacyTitle">Your data never leaves your device</h3>
-          <p>Your files are read in this browser and kept only here. There is no server, no account and no tracking, so nobody, me included, ever sees your files. Clearing the app's data in your browser removes it completely.</p>
-        </div>
+  <dialog class="about about-page" id="about" aria-labelledby="aboutTitle">
+    <div class="about-art welcome-art" aria-hidden="true"></div>
+    <div class="about-panel">
+      <div class="about-head">
+        <h2 id="aboutTitle">About BT•DT</h2>
+        <button type="button" class="about-close" aria-label="Close"><span data-icon="close"></span></button>
       </div>
+      <div class="about-body">
+        <p class="about-lead">BT•DT (been there, done that) turns your location history into a map of everywhere you've been, a timeline of every trip, and insights into how you get around and the CO₂ it costs. Start with your Google Timeline, add the activities from your watch or bike computer, or load any GPS track.</p>
 
-      <details>
-        <summary>How it works</summary>
-        <ul>
-          <li><b>Saved in your browser.</b> Your last import is kept in this browser's storage, so the app opens with it next time.</li>
-          <li><b>Trips are cleaned up.</b> Bad GPS jumps, stale start and end points, time parked counted as driving and places Google moved are fixed, and loose GPS points become trips. Fixed trips are flagged in their details.</li>
-          <li><b>Local times and countries</b> come from time zone data and country borders built into the app, so they work offline.</li>
-          <li><b>CO₂</b> is estimated per trip from its distance and transport, with the UK government's 2025 averages.</li>
-          <li>The only things fetched from the internet are the map tiles (Esri), the map and globe libraries, the fonts, the station and road packs you choose, and, only when you turn it on, Google sign-in and your My Edits file in Google Drive. Add the app to your home screen and it opens offline.</li>
-          <li><b>My Edits in Google Drive</b> only when you choose <i>Keep your edits › In Google Drive</i> in My Edits: BT•DT signs in with Google and keeps your My Edits file, nothing else, in your own Google Drive. It asks only for the files it makes itself, so it can't see the rest of your Drive. Your location history never goes there.</li>
-          <li><b>Place names</b> are only looked up when you press <i>Get the name from OpenStreetMap</i> while naming a place: that place's location goes to OpenStreetMap (Nominatim and Overpass), nothing else.</li>
-          <li><b>Public transport lines</b> for a routine come only from your station packs when you have one for that country (never online there). Elsewhere, and for buses and ferries, they are only looked up when you press <i>Use the line from OpenStreetMap</i> while editing it: the routine's two ends go to OpenStreetMap (Overpass), nothing else.</li>
-          <li><b>Station packs</b> (railway stations, tram and metro stops and lines, per country) and <b>road packs</b> (motorways and main roads, per country, or per state or province in the United States and Canada) are downloaded from GitHub only when you choose one, after an import or in Menu › Trip cleanup. Only the country you chose goes to GitHub; the pack stays on your device and works offline.</li>
-          <li><b>Trips Timeline merged</b>, such as a train ride and the tram after it kept as one trip, are split into their legs where the GPS points show a stop or a change of speed. Each leg shows the trip it came from, and <i>Keep as one trip</i> undoes it.</li>
-        </ul>
-      </details>
+        <div class="about-privacy" role="note" aria-labelledby="privacyTitle">
+          <span data-icon="shield"></span>
+          <div>
+            <h3 id="privacyTitle">Your data never leaves your device</h3>
+            <p>Your files are read in this browser and kept only here. There is no server, no account and no tracking, so nobody, me included, ever sees your files. Clearing the app's data in your browser removes it completely.</p>
+          </div>
+        </div>
 
-      <details>
-        <summary>Credits &amp; license</summary>
-        <h3>This project</h3>
-        <p>BT•DT is free to use, copy and change for <b>non-commercial</b> purposes, as long as you credit the original: “Based on BT•DT by BlueHair (www.bluehair.co)”. It is licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a>; the code is on <a href="https://github.com/bluehair-co/btdt" target="_blank" rel="noopener">GitHub</a>. The BlueHair name and logo are not part of the license.</p>
-        <h3>Built with</h3>
-        <ul class="about-credits">
-          <li><a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>, the map library <small>BSD 2-Clause</small></li>
-          <li><a href="https://d3js.org" target="_blank" rel="noopener">D3</a>, for the globe view <small>ISC License</small></li>
-          <li>Map tiles from <a href="https://www.esri.com" target="_blank" rel="noopener">Esri</a> and its data providers <small>Esri terms of use</small></li>
-          <li><a href="https://developers.google.com/identity/gsi/web" target="_blank" rel="noopener">Google Identity Services</a> and the <a href="https://developers.google.com/drive" target="_blank" rel="noopener">Google Drive API</a>, for keeping your edits in Google Drive (only when you choose it) <small>Google APIs Terms of Service</small></li>
-          <li>Demo Halfbike routes from <a href="https://brouter.de" target="_blank" rel="noopener">BRouter</a> on <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> data <small>© OpenStreetMap contributors, ODbL</small></li>
-          <li>Place names and the public transport lines of routines, on request, from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> via <a href="https://nominatim.org" target="_blank" rel="noopener">Nominatim</a> and the <a href="https://overpass-api.de" target="_blank" rel="noopener">Overpass API</a> <small>© OpenStreetMap contributors, ODbL</small></li>
-          <li>Road packs: motorways, trunk and main roads from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, via <a href="https://download.geofabrik.de" target="_blank" rel="noopener">Geofabrik</a> extracts, read with <a href="https://osmcode.org" target="_blank" rel="noopener">Osmium</a> <small>© OpenStreetMap contributors, ODbL</small></li>
-          <li>Station packs: railway stations, tram and metro stops and lines from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, via <a href="https://download.geofabrik.de" target="_blank" rel="noopener">Geofabrik</a> extracts, read with <a href="https://osmcode.org" target="_blank" rel="noopener">Osmium</a> <small>© OpenStreetMap contributors, ODbL</small></li>
-          <li>Country borders from <a href="https://www.naturalearthdata.com" target="_blank" rel="noopener">Natural Earth</a> <small>Public domain</small></li>
-          <li>Towns and cities from <a href="https://www.geonames.org" target="_blank" rel="noopener">GeoNames</a> <small>CC BY 4.0</small></li>
-          <li>Airports from <a href="https://ourairports.com" target="_blank" rel="noopener">OurAirports</a> <small>Public domain</small></li>
-          <li>Plus codes read with the <a href="https://github.com/google/open-location-code" target="_blank" rel="noopener">Open Location Code</a> algorithm <small>Apache License 2.0</small></li>
-          <li>Sunrise and sunset worked out with the formulas of <a href="https://github.com/mourner/suncalc" target="_blank" rel="noopener">SunCalc</a> <small>BSD 2-Clause</small></li>
-          <li>Time zone names from the <a href="https://www.iana.org/time-zones" target="_blank" rel="noopener">IANA tz database</a> <small>Public domain</small></li>
-          <li>CO₂ factors from the <a href="https://www.gov.uk/government/collections/government-conversion-factors-for-company-reporting" target="_blank" rel="noopener">UK government's conversion factors</a> <small>Open Government Licence v3.0</small></li>
-          <li>Icons from <a href="https://phosphoricons.com" target="_blank" rel="noopener">Phosphor Icons</a> <small>MIT License</small></li>
-          <li>More icons from Google's <a href="https://fonts.google.com/icons" target="_blank" rel="noopener">Material Icons</a> <small>Apache License 2.0</small></li>
-          <li>Country flags from <a href="https://github.com/lipis/flag-icons" target="_blank" rel="noopener">flag-icons</a>, printed in BT•DT's inks <small>MIT License</small></li>
-          <li>Landing picture made with <a href="https://gemini.google.com" target="_blank" rel="noopener">Google Gemini</a> <small>AI-generated</small></li>
-          <li>Font: Archivo by Omnibus-Type, via Google Fonts <small>SIL Open Font License</small></li>
-        </ul>
-      </details>
+        <details>
+          <summary>How it works</summary>
+          <ul>
+            <li><b>Saved in your browser.</b> Your last import is kept in this browser's storage, so the app opens with it next time.</li>
+            <li><b>Trips are cleaned up.</b> Bad GPS jumps, stale start and end points, time parked counted as driving and places Google moved are fixed, and loose GPS points become trips. Fixed trips are flagged in their details.</li>
+            <li><b>Local times and countries</b> come from time zone data and country borders built into the app, so they work offline.</li>
+            <li><b>CO₂</b> is estimated per trip from its distance and transport, with the UK government's 2025 averages.</li>
+            <li>The only things fetched from the internet are the map tiles (Esri), the map and globe libraries, the fonts, the station and road packs you choose, and, only when you turn it on, Google sign-in and your My Edits file in Google Drive. Add the app to your home screen and it opens offline.</li>
+            <li><b>My Edits in Google Drive</b> only when you choose <i>Keep your edits › In Google Drive</i> in My Edits: BT•DT signs in with Google and keeps your My Edits file, nothing else, in your own Google Drive. It asks only for the files it makes itself, so it can't see the rest of your Drive. Your location history never goes there.</li>
+            <li><b>Place names</b> are only looked up when you press <i>Get the name from OpenStreetMap</i> while naming a place: that place's location goes to OpenStreetMap (Nominatim and Overpass), nothing else.</li>
+            <li><b>Public transport lines</b> for a routine come only from your station packs when you have one for that country (never online there). Elsewhere, and for buses and ferries, they are only looked up when you press <i>Use the line from OpenStreetMap</i> while editing it: the routine's two ends go to OpenStreetMap (Overpass), nothing else.</li>
+            <li><b>Station packs</b> (railway stations, tram and metro stops and lines, per country) and <b>road packs</b> (motorways and main roads, per country, or per state or province in the United States and Canada) are downloaded from GitHub only when you choose one, after an import or in Menu › Trip cleanup. Only the country you chose goes to GitHub; the pack stays on your device and works offline.</li>
+            <li><b>Trips Timeline merged</b>, such as a train ride and the tram after it kept as one trip, are split into their legs where the GPS points show a stop or a change of speed. Each leg shows the trip it came from, and <i>Keep as one trip</i> undoes it.</li>
+          </ul>
+        </details>
 
-      <details>
-        <summary>Who made this</summary>
-        <p>BT•DT is a hobby project, made for fun and for my own travels. It is vibe coded: built by describing what I wanted to an AI (Claude) rather than writing the code by hand. Expect rough edges, and check anything important against your own records.</p>
-      </details>
-    </div>
-    <div class="about-foot">
-      <a class="about-maker" href="https://www.bluehair.co" target="_blank" rel="noopener">
-        <span class="about-stamp" aria-hidden="true"></span>
-        <span><b>Made by BlueHair</b><small>www.bluehair.co ↗</small></span>
-      </a>
+        <details>
+          <summary>Credits &amp; license</summary>
+          <h3>This project</h3>
+          <p>BT•DT is free to use, copy and change for <b>non-commercial</b> purposes, as long as you credit the original: “Based on BT•DT by BlueHair (www.bluehair.co)”. It is licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a>; the code is on <a href="https://github.com/bluehair-co/btdt" target="_blank" rel="noopener">GitHub</a>. The BlueHair name and logo are not part of the license.</p>
+          <h3>Built with</h3>
+          <ul class="about-credits">
+            <li><a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>, the map library <small>BSD 2-Clause</small></li>
+            <li><a href="https://d3js.org" target="_blank" rel="noopener">D3</a>, for the globe view <small>ISC License</small></li>
+            <li>Map tiles from <a href="https://www.esri.com" target="_blank" rel="noopener">Esri</a> and its data providers <small>Esri terms of use</small></li>
+            <li><a href="https://developers.google.com/identity/gsi/web" target="_blank" rel="noopener">Google Identity Services</a> and the <a href="https://developers.google.com/drive" target="_blank" rel="noopener">Google Drive API</a>, for keeping your edits in Google Drive (only when you choose it) <small>Google APIs Terms of Service</small></li>
+            <li>Demo Halfbike routes from <a href="https://brouter.de" target="_blank" rel="noopener">BRouter</a> on <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> data <small>© OpenStreetMap contributors, ODbL</small></li>
+            <li>Place names and the public transport lines of routines, on request, from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> via <a href="https://nominatim.org" target="_blank" rel="noopener">Nominatim</a> and the <a href="https://overpass-api.de" target="_blank" rel="noopener">Overpass API</a> <small>© OpenStreetMap contributors, ODbL</small></li>
+            <li>Road packs: motorways, trunk and main roads from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, via <a href="https://download.geofabrik.de" target="_blank" rel="noopener">Geofabrik</a> extracts, read with <a href="https://osmcode.org" target="_blank" rel="noopener">Osmium</a> <small>© OpenStreetMap contributors, ODbL</small></li>
+            <li>Station packs: railway stations, tram and metro stops and lines from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, via <a href="https://download.geofabrik.de" target="_blank" rel="noopener">Geofabrik</a> extracts, read with <a href="https://osmcode.org" target="_blank" rel="noopener">Osmium</a> <small>© OpenStreetMap contributors, ODbL</small></li>
+            <li>Country borders from <a href="https://www.naturalearthdata.com" target="_blank" rel="noopener">Natural Earth</a> <small>Public domain</small></li>
+            <li>Towns and cities from <a href="https://www.geonames.org" target="_blank" rel="noopener">GeoNames</a> <small>CC BY 4.0</small></li>
+            <li>Airports from <a href="https://ourairports.com" target="_blank" rel="noopener">OurAirports</a> <small>Public domain</small></li>
+            <li>Plus codes read with the <a href="https://github.com/google/open-location-code" target="_blank" rel="noopener">Open Location Code</a> algorithm <small>Apache License 2.0</small></li>
+            <li>Sunrise and sunset worked out with the formulas of <a href="https://github.com/mourner/suncalc" target="_blank" rel="noopener">SunCalc</a> <small>BSD 2-Clause</small></li>
+            <li>Time zone names from the <a href="https://www.iana.org/time-zones" target="_blank" rel="noopener">IANA tz database</a> <small>Public domain</small></li>
+            <li>CO₂ factors from the <a href="https://www.gov.uk/government/collections/government-conversion-factors-for-company-reporting" target="_blank" rel="noopener">UK government's conversion factors</a> <small>Open Government Licence v3.0</small></li>
+            <li>Icons from <a href="https://phosphoricons.com" target="_blank" rel="noopener">Phosphor Icons</a> <small>MIT License</small></li>
+            <li>More icons from Google's <a href="https://fonts.google.com/icons" target="_blank" rel="noopener">Material Icons</a> <small>Apache License 2.0</small></li>
+            <li>Country flags from <a href="https://github.com/lipis/flag-icons" target="_blank" rel="noopener">flag-icons</a>, printed in BT•DT's inks <small>MIT License</small></li>
+            <li>Landing picture made with <a href="https://gemini.google.com" target="_blank" rel="noopener">Google Gemini</a> <small>AI-generated</small></li>
+            <li>Font: Archivo by Omnibus-Type, via Google Fonts <small>SIL Open Font License</small></li>
+          </ul>
+        </details>
+
+        <details>
+          <summary>Who made this</summary>
+          <p>BT•DT is a hobby project, made for fun and for my own travels. It is vibe coded: built by describing what I wanted to an AI (Claude) rather than writing the code by hand. Expect rough edges, and check anything important against your own records.</p>
+        </details>
+      </div>
+      <div class="about-foot">
+        <a class="about-maker" href="https://www.bluehair.co" target="_blank" rel="noopener">
+          <span class="about-stamp" aria-hidden="true"></span>
+          <span><b>Made by BlueHair</b><small>www.bluehair.co ↗</small></span>
+        </a>
+      </div>
     </div>
   </dialog>
   <dialog class="about pack-dlg" id="packDlg" aria-labelledby="packDlgTitle">
@@ -6398,7 +6423,7 @@ function localTime(ms, zone, off) {
 // and pink block printed a little off it (the paper rules in app.css). Each sheet gets its own small
 // random tilt and offsets every time it appears. The tilt is kept small for big panels, so their far
 // edges move no more than about 3px.
-var PAPER_SEL = '.dock, .fab, .proj-zoom, .bar, .cal-pop, .playbar, .sel-bar, .tools-menu, .more-menu, .prompt, .split-menu, .leaflet-control-zoom, .sheet, .map-legend, .about, .welcome-panel, .play-date, .play-close, .spin-pill, .paper';
+var PAPER_SEL = '.dock, .fab, .proj-zoom, .bar, .cal-pop, .playbar, .sel-bar, .tools-menu, .more-menu, .prompt, .split-menu, .leaflet-control-zoom, .sheet, .map-legend, .about, .welcome-panel, .play-date, .play-close, .spin-pill, .paper, .about-panel';
 function paperize(el) {
   function rnd(a) { return ((Math.random() * 2 - 1) * a).toFixed(2); }
   var r = el.getBoundingClientRect(), half = Math.max(r.width, r.height) / 2 || 200;
@@ -7779,7 +7804,17 @@ $('dirIn').addEventListener('change', function () { importFiles(this.files); thi
 // About and How to get your files: dialogs over the welcome picture, closed until asked for.
 // The close button or a click on the backdrop closes them.
 (function () {
-  function open(dlg) { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); }
+  function open(dlg) {
+    // About is a page over the landing's picture: a copy of it (and its stamp) goes in the first time.
+    var art = dlg.querySelector('.about-art');
+    if (art && !art.childElementCount) {
+      // Its own names for the stamp's parts, so it never leans on the landing (hidden once trips are loaded).
+      art.innerHTML = document.querySelector('#welcome .welcome-art').innerHTML
+        .replace(/\bid="([^"]+)"/g, 'id="$1-ab"').replace(/url\(#([^)]+)\)/g, 'url(#$1-ab)').replace(/href="#([^"]+)"/g, 'href="#$1-ab"');
+      art.querySelectorAll('[id="welcomeTitle-ab"], [id="stampDate-ab"]').forEach(function (el) { el.removeAttribute('id'); });
+    }
+    if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+  }
   [$('about'), $('getFiles')].forEach(function (dlg) {
     dlg.querySelector('.about-close').addEventListener('click', function () { dlg.close ? dlg.close() : dlg.removeAttribute('open'); });
     dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
