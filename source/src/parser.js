@@ -1980,6 +1980,37 @@ function stravaTypes(txt) {
   }
   return out;
 }
+// Every activity in activities.csv with its start (the export writes it in UTC, as "Jan 5, 2024, 6:30:00 PM"),
+// elapsed seconds, type, name and its file, for the ones with no GPS (see stravaWorkouts).
+function stravaRows(txt) {
+  var rows = csvRows(txt.replace(/^\uFEFF/, '')), head = rows[0] || [], di = -1, ei = -1, ti = -1, ni = -1, fi = -1, out = [], i;
+  for (i = 0; i < head.length; i++) {
+    if (di < 0 && /activity date/i.test(head[i])) di = i;
+    if (ei < 0 && /^elapsed time/i.test(head[i])) ei = i;
+    if (ti < 0 && /activity type/i.test(head[i])) ti = i;
+    if (ni < 0 && /activity name/i.test(head[i])) ni = i;
+    if (fi < 0 && /filename/i.test(head[i])) fi = i;
+  }
+  if (di < 0) di = 1;
+  if (ni < 0) ni = 2;
+  if (ti < 0) ti = 3;
+  if (ei < 0) ei = 5;
+  if (fi < 0 && rows[1]) for (i = 0; i < rows[1].length; i++) if (/^activities\//.test(rows[1][i])) fi = i;
+  for (i = 1; i < rows.length; i++) {
+    var r = rows[i], t = Date.parse(String(r[di] || '').trim() + ' UTC'), dur = parseFloat(r[ei]);
+    if (!(t > 0) || !(dur > 0)) continue;
+    out.push({ t: t, dur: Math.round(dur), type: (r[ti] || '').trim(), name: (r[ni] || '').trim(), file: fi >= 0 ? (r[fi] || '').trim() : '' });
+  }
+  return out;
+}
+// Activities with no GPS track (a swim in a pool, basketball, weights, yoga): no activity file, or a file
+// with no positions. They are kept as workouts, placed on your stays later (see placeWorkouts). Virtual
+// activities and ones under 5 minutes are left out.
+function stravaWorkouts(rows, haveTrack) {
+  return rows.filter(function (w) {
+    return w.dur >= 300 && w.type && !(w.file && haveTrack[w.file]) && stravaSport(w.type).mode !== null;
+  }).map(function (w) { return { t: w.t, dur: w.dur, type: w.type, name: w.name }; });
+}
 // activities.csv sometimes gives a broader type than the activity file (Water Sport where the
 // file, like the Strava app, says Kayaking). Its type wins only when it is a known sport, or a
 // virtual activity to skip; otherwise the file's type is used when that one is known.
@@ -2003,14 +2034,19 @@ function parseStravaZip(file, all, onProgress) {
     var acts = all.filter(function (e) { return /(^|\/)activities\/[^/]+\.(gpx|tcx|fit)(\.gz)?$/i.test(e.name); });
     if (!acts.length) throw new Error(NO_STRAVA);
     var csv = all.filter(function (e) { return /(^|\/)activities\.csv$/i.test(e.name); })[0];
-    var c = new Collector(), types = {}, skipped = 0, gear = {};
+    var c = new Collector(), types = {}, skipped = 0, gear = {}, rows = [];
     var gearFiles = all.filter(function (e) { return /(^|\/)(bikes|shoes)\.csv$/i.test(e.name); });
     var ready = Promise.all(gearFiles.map(function (e) {
       return zipRead(file, e).then(function (b) { stravaGear(new TextDecoder().decode(b), /bikes/i.test(e.name) ? 'bike' : 'shoe', gear); }).catch(function () {});
     }));
-    return ready.then(function () { return csv ? zipRead(file, csv).then(function (b) { types = stravaTypes(new TextDecoder().decode(b)); }) : null; }).then(function step(_, i) {
+    return ready.then(function () { return csv ? zipRead(file, csv).then(function (b) { var txt = new TextDecoder().decode(b); types = stravaTypes(txt); rows = stravaRows(txt); }) : null; }).then(function step(_, i) {
       i = i || 0;
-      if (i >= acts.length) { var r = finishStrava(c); r.skippedActs = skipped; return r; }
+      if (i >= acts.length) {
+        var r = finishStrava(c), have = {};
+        (c.smeta || []).forEach(function (m) { if (m && m.file) have[m.file] = 1; });
+        r.skippedActs = skipped; r.workouts = stravaWorkouts(rows, have);
+        return r;
+      }
       var en = acts[i], key = en.name.replace(/^.*?(activities\/)/, '$1');
       return zipRead(file, en).then(function (b) { return maybeGunzip(en.name, b); }).then(function (b) {
         var a = readActivity(en.name, b), row = types[key], t = row && row.type;

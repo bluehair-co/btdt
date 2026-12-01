@@ -1886,3 +1886,4 @@ body.play-mode .playbar { transition: bottom .6s var(--ease-bounce), left 0s lin
 .route-end[data-spot]:hover { text-decoration-style: solid; }
 .route-hint { display: inline !important; font-weight: 400; color: var(--muted); font-size: var(--fs-xs); }
 #topRoutes .t b { white-space: normal; overflow: visible; text-overflow: clip; }
+.visit-wk { display: block; margin-top: var(--sp-1); color: var(--fg); }

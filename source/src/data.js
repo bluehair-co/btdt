@@ -1046,6 +1046,12 @@ function merge(base, parts) {
   });
   sidx = skeep;
   if (sidx.length) R.strava = gather(sall, sidx, function () { return SRC.strava; });
+  // Strava activities with no GPS (workouts): the same one loaded twice is kept once.
+  var wk = [], seen = {};
+  (base && base.workouts ? [base.workouts] : []).concat(sv.map(function (p) { return p.workouts || []; })).forEach(function (L) {
+    L.forEach(function (w) { var k = w.t + '|' + w.type; if (!seen[k]) { seen[k] = 1; wk.push(w); } });
+  });
+  if (wk.length) R.workouts = wk.sort(function (a, b) { return a.t - b.t; });
   return R;
 }
 // The trips at [[part, index], …] as one set of arrays.
@@ -1215,7 +1221,7 @@ function withStrava(R) {
     O.est[j] |= STRAVA;
     if (off[k_] !== NO_OFF) { O.off[j] = off[k_]; O.day[j] = Math.floor((S.start[k_] + off[k_] * 60000) / 864e5); }
   });
-  ['vs', 've', 'vday', 'voff', 'vll', 'vtype', 'vname', 'vpid', 'vgoog', 'vsrcs', 'files', 'strava', 'track'].forEach(function (key) { O[key] = R[key]; });
+  ['vs', 've', 'vday', 'voff', 'vll', 'vtype', 'vname', 'vpid', 'vgoog', 'vsrcs', 'files', 'strava', 'track', 'workouts'].forEach(function (key) { O[key] = R[key]; });
   var apps = {};
   for (k = 0; k < m; k++) { var sm = S.smeta && S.smeta[k], a = sm && sm.app != null ? sm.app : 'Strava'; apps[a] = (apps[a] || 0) + 1; }
   O.stravaStats = { acts: m, matched: matched, replaced: replaced, added: m - matched, apps: apps };
@@ -1419,7 +1425,7 @@ function saveData(R) {
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* ignore */ }
   var keep = {};
   ['start', 'end', 'day', 'mode', 'km', 'est', 'off', 'orig', 'from', 'to', 'srcs', 'pathPts', 'pathT', 'pathOff',
-    'vs', 've', 'vday', 'voff', 'vll', 'vtype', 'vname', 'vpid', 'vgoog', 'vsrcs', 'files', 'strava', 'track'].forEach(function (k) { keep[k] = R[k]; });
+    'vs', 've', 'vday', 'voff', 'vll', 'vtype', 'vname', 'vpid', 'vgoog', 'vsrcs', 'files', 'strava', 'track', 'workouts'].forEach(function (k) { keep[k] = R[k]; });
   return withStore('btdt', 'readwrite', function (s) { return s.put(keep, 'trips'); }).catch(function () { /* this visit still works */ });
 }
 function loadSaved() {
