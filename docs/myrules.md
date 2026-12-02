@@ -246,7 +246,7 @@ A routine matches trips that start within 500 m of `from` and end within 500 m o
 | `snap` | Redraw the trip along a known line instead of its GPS points (below). |
 | `match` | With `snap`: how closely a trip has to follow the line to be one of the routine's trips, as the share of its GPS points within 500 m of it (percent, default 67). |
 
-`include` (next to `except`) lists trips you added by hand (*Add to routine*): they take the routine's line whatever their match, as long as their ends are within 1 km of it.
+`include` (next to `except`) lists trips you added by hand (*Add to routine*): they take the routine's line whatever their match, as long as their ends are close enough to it (see below).
 
 **Where the line for `snap` comes from.** The app runs offline with no routing server, so it can't look up train tracks the way the simulated-trips generator does with BRouter. The line comes from one of these:
 
@@ -256,7 +256,7 @@ A routine matches trips that start within 500 m of `from` and end within 500 m o
 
 - A GeoJSON file loaded at the same time: `"snap": { "geojson": "utrecht-line.geojson" }`.
 
-**What snapping does.** It cuts the line between the points nearest the trip's start and end, and puts the trip's own timing on it: each of its GPS points within 500 m of the line is placed at how far along the line it is, and the time between them is spread by distance, so the speed graph and the heatmap's time weighting still show where it stopped or went slowly. A trip with no GPS points near the line gets an even speed from its start to its end time. The distance becomes the line's length. The original GPS points are kept and drawn dashed in the trip details, and **Raw data** still shows them. A trip that follows the line less closely than the routine's `match` (share of its GPS points within 500 m of the line, 67% by default), or whose start or end is over 1 km from it, is not snapped, because it was probably a different route that day (a diversion, a bus replacement). It stays out of the routine (so it keeps its own type too); its details say how closely it followed the line and offer *Add to routine*, and the rules sheet counts these trips.
+**What snapping does.** It cuts the line between the points nearest the trip's start and end, and puts the trip's own timing on it: each of its GPS points within 500 m of the line is placed at how far along the line it is, and the time between them is spread by distance, so the speed graph and the heatmap's time weighting still show where it stopped or went slowly. A trip with no GPS points near the line gets an even speed from its start to its end time. The distance becomes the line's length. The original GPS points are kept and drawn dashed in the trip details, and **Raw data** still shows them. A trip that follows the line less closely than the routine's `match` (share of its GPS points within 500 m of the line, 67% by default), or whose start or end is further from it than the routine reaches for its trips (its `radius_m` at either end or a place's radius, and at least 1 km), is not snapped, because it was probably a different route that day (a diversion, a bus replacement). It stays out of the routine (so it keeps its own type too); its details say how closely it followed the line and offer *Add to routine*, and the rules sheet counts these trips.
 
 **In BT•DT.**
 
