@@ -105,6 +105,24 @@
         }
       }
     },
+    "settings": {
+      "type": "object",
+      "description": "Settings that change how trips are worked out, so the same file gives the same trips on every device. Each is optional; one that is missing leaves the device's own setting alone.",
+      "properties": {
+        "split": { "enum": ["auto", "ask", "off"], "description": "Trips Timeline merged: split the sure ones (auto), only suggest (ask) or leave whole (off)" },
+        "net_fix": { "type": "boolean", "description": "Leave out cell-tower fixes" },
+        "max_hr": { "type": "number", "description": "Maximum heart rate in bpm (100-230); 0 uses the highest your activities reached" },
+        "co2": {
+          "type": "object",
+          "properties": {
+            "car": { "type": "string", "description": "Car type used for car trips with no car known (petrol, diesel, hybrid, ev, custom)" },
+            "occ": { "type": "number", "minimum": 1, "description": "People sharing a car" },
+            "rf": { "type": "boolean", "description": "Count the radiative-forcing uplift on flights" },
+            "g": { "type": "object", "additionalProperties": { "type": "number", "minimum": 0 }, "description": "Grams of CO2e per km by trip type" }
+          }
+        }
+      }
+    },
     "stay_notes": {
       "type": "array",
       "description": "Notes you wrote on single stays (a place page's visits). The stay is named by its start, as trips are.",

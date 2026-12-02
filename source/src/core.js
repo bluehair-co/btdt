@@ -386,7 +386,7 @@ function loadFactors() {
   } catch (e) { /* storage unavailable */ }
   return a;
 }
-function saveFactors() { try { localStorage.setItem('btdt.co2', JSON.stringify({ car: A.car, occ: A.occ, rf: A.rf, g: A.g })); } catch (e) { /* ignore */ } }
+function saveFactors(quiet) { if (!quiet && typeof mrSettingsSave === 'function') mrSettingsSave(); try { localStorage.setItem('btdt.co2', JSON.stringify({ car: A.car, occ: A.occ, rf: A.rf, g: A.g })); } catch (e) { /* ignore */ } }
 function gPerKm(m, kmv) {
   if (m === 'FLYING') { var band = kmv < 500 ? 'dom' : kmv < 3700 ? 'short' : 'long'; return A.fly[band][A.rf ? 0 : 1]; }
   if (m === 'CAR' || m === 'MOTORCYCLE') return (A.g[m] || 0) / Math.max(1, A.occ);

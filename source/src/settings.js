@@ -45,7 +45,7 @@ function netSettings() {
 $('netFix').addEventListener('change', function () {
   var on = this.checked;
   working(on ? 'Leaving out cell-tower fixes…' : 'Bringing cell-tower fixes back…', function () {
-    PREFS.netFix = on; savePrefs();
+    PREFS.netFix = on; savePrefs(); mrSettingsSave();
     mrReapply();
     netSettings();
   });
@@ -102,7 +102,7 @@ function renderHrSettings() {
 $('maxHr').addEventListener('change', function () {
   var v = Math.round(parseFloat(this.value));
   PREFS.maxHr = v >= 100 && v <= 230 ? v : 0;
-  savePrefs(); renderHrSettings();
+  savePrefs(); mrSettingsSave(); renderHrSettings();
   if (D) { dirty.map = dirty.insights = true; renderTab(); if (hlTrip != null) highlight(hlTrip); }
 });
 function describeHome(h) {

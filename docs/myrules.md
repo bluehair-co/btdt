@@ -55,7 +55,8 @@ The JSON Schema is published with the app at [`schema/myrules-0.2.json`](../sche
   "gps_spots": [ … ],
   "splits": [ … ],
   "place_merges": [ … ],
-  "stay_notes": [ … ]
+  "stay_notes": [ … ],
+  "settings": { … }
 }
 ```
 
@@ -338,6 +339,21 @@ Changes you make to how trips and places are cut up live here too, so they trave
 ```
 
 In BT•DT: a place page's *Visits* list has *Add note* on each visit (*Edit note* once it has one). The notes also list under *Places › Notes on stays* in *My Edits*.
+
+`settings` is one object, not a list: the settings that change how your trips are worked out, so the same file gives the same trips on every device. Theme, units and date format are not in it; they follow each device.
+
+```json
+"settings": { "split": "auto", "net_fix": true, "max_hr": 0, "co2": { "car": "petrol", "occ": 1, "rf": true, "g": { "CAR": 163 } } }
+```
+
+| Key | What it sets |
+|---|---|
+| `split` | *Trip cleanup › Merged trips*: `auto`, `ask` (only suggest) or `off`. |
+| `net_fix` | *Leave out cell-tower fixes*. |
+| `max_hr` | The heart-rate maximum (100–230 bpm); `0` uses the highest your activities reached. |
+| `co2` | *Preferences › CO₂ estimates*: `car`, `occ` (people per car), `rf` (flight uplift) and `g` (grams per km by type). |
+
+Every key is optional; one that is missing leaves the device's own setting alone. When a file with `settings` is loaded, or comes from Google Drive, its values replace the device's. A change made in the app is written back to the file's `settings`. Station and road packs and the switches for snapping to tracks and roads are not in the file, because the packs themselves are downloaded per device.
 
 `place_merges` holds places you merged on a place page: the stays at Google place ID `from` count as stays at `into`.
 

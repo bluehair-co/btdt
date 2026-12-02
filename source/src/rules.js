@@ -995,6 +995,8 @@ function mrPlaceName(q) {
 // Applies the rules again after a change, keeping the filters (gear chips are rebuilt, all on; types
 // and sports trips now have for the first time are turned on).
 function mrReapply() {
+  var co2 = mrSettingsApply();
+  if (co2) co2Changed();
   if (!D) { renderImports(); return; }
   // The trips are still being set up (setDataSoon): this comes once they are.
   if (BUILDING) { BUILDING.again = true; return; }
@@ -1035,6 +1037,41 @@ function mrAnyGuess() {
   return false;
 }
 
+// ---------- settings that travel with your edits ----------
+// Settings that change how your trips are worked out (how merged trips are split, cell-tower fixes,
+// the heart-rate maximum, the CO₂ factors) are kept in the rules document under `settings`, so the same
+// file gives the same trips on every device. Theme, units and date format stay with the device.
+function mrSettingsNow() {
+  return { split: splitSetting(), net_fix: netFixOn(), max_hr: PREFS.maxHr >= 100 ? PREFS.maxHr : 0,
+    co2: { car: A.car, occ: A.occ, rf: A.rf, g: JSON.parse(JSON.stringify(A.g)) } };
+}
+// A setting changed in the app: written to the rules, saved and synced (not counted as an edit).
+function mrSettingsSave() {
+  if (!MR || DEMO) return;
+  MR.doc.settings = mrSettingsNow();
+  MR.doc.about = Object.assign({}, MR.doc.about, { updated: new Date().toISOString(), generator: 'BT•DT' });
+  mrSave();
+}
+// The rules' settings win over this device's. True when the CO₂ factors changed.
+function mrSettingsApply() {
+  var s = MR && MR.doc && MR.doc.settings, co2 = false, p = false;
+  if (!s || typeof s !== 'object' || DEMO) return false;
+  if ((s.split === 'auto' || s.split === 'ask' || s.split === 'off') && s.split !== splitSetting()) { PREFS.split = s.split; p = true; }
+  if (typeof s.net_fix === 'boolean' && s.net_fix !== netFixOn()) { PREFS.netFix = s.net_fix; p = true; }
+  if (isFinite(s.max_hr)) { var h = s.max_hr >= 100 && s.max_hr <= 230 ? Math.round(s.max_hr) : 0; if (h !== (PREFS.maxHr >= 100 ? PREFS.maxHr : 0)) { PREFS.maxHr = h; p = true; } }
+  var c = s.co2;
+  if (c && typeof c === 'object' && c.g && typeof c.g === 'object') {
+    var now = JSON.stringify([A.car, A.occ, A.rf, A.g]);
+    if (typeof c.car === 'string') A.car = c.car;
+    if (isFinite(c.occ) && c.occ >= 1) A.occ = +c.occ;
+    if (typeof c.rf === 'boolean') A.rf = c.rf;
+    Object.keys(c.g).forEach(function (k) { if (isFinite(c.g[k]) && c.g[k] >= 0) A.g[k] = +c.g[k]; });
+    if (now !== JSON.stringify([A.car, A.occ, A.rf, A.g])) { co2 = true; saveFactors(true); }
+  }
+  if (p) savePrefs();
+  return co2;
+}
+
 // ---------- reading, saving and exporting ----------
 function mrSave() {
   if (DEMO) return Promise.resolve();
@@ -1045,7 +1082,7 @@ function mrSave() {
 function mrLoad() {
   return withStore('btdt', 'readonly', function (s) { return s.get('myrules'); }).then(function (x) {
     if (x && x.doc) MR = { doc: x.doc, name: x.name || 'BTDT-Edits.json', on: x.on !== false, changes: x.changes || [], exported: x.exported || 0, lines: x.lines || {} };
-  }).catch(function () {}).then(function () { MR_LOADED = true; });
+  }).catch(function () {}).then(function () { MR_LOADED = true; mrSettingsApply(); });
 }
 // Something changed in the app: kept with a short description, until the next export.
 // trip: the one trip a change is about, when it only touches that trip's own corrections (its type,
@@ -1162,11 +1199,12 @@ function mrIdxSet(idx, i, w) {
   }
 }
 function mrEnsure() {
-  if (!MR) MR = { doc: { $schema: 'https://bluehair-co.github.io/btdt/schema/myrules-0.1.json', myrules: '0.1', about: { generator: 'BT•DT' } }, name: 'BTDT-Edits.json', on: true, changes: [], exported: 0 };
+  if (!MR) MR = { doc: { $schema: 'https://bluehair-co.github.io/btdt/schema/myrules-0.1.json', myrules: '0.1', about: { generator: 'BT•DT' }, settings: mrSettingsNow() }, name: 'BTDT-Edits.json', on: true, changes: [], exported: 0 };
   return MR;
 }
 function mrExport() {
   if (!MR) return;
+  if (!DEMO) MR.doc.settings = mrSettingsNow();
   saveFile('BTDT-Edits.json', [JSON.stringify(MR.doc, null, 2) + '\n'], 'application/json');
   MR.changes = []; MR.exported = Date.now();
   mrSave(); renderImports();
@@ -1216,6 +1254,7 @@ function mrParse(text) {
   if (!doc || typeof doc !== 'object' || typeof doc.myrules !== 'string') throw new Error('this isn\'t a My Edits file');
   if (doc.myrules.split('.')[0] !== '0') throw new Error('it is My Edits version ' + doc.myrules + ', which this version of BT•DT can\'t read yet');
   MR_SECTIONS.forEach(function (s) { if (doc[s] != null && !Array.isArray(doc[s])) throw new Error('"' + s + '" should be a list'); });
+  if (doc.settings != null && (typeof doc.settings !== 'object' || Array.isArray(doc.settings))) throw new Error('"settings" should be an object');
   return doc;
 }
 // Loads My Edits files picked with the location files. With rules already here, asks whether to
@@ -1253,6 +1292,7 @@ function mrMergeDocs(a, b) {
       if (k >= 0) L[k] = r; else L.push(r);
     });
   });
+  if (b.settings && typeof b.settings === 'object') out.settings = JSON.parse(JSON.stringify(b.settings));
   return out;
 }
 function mrCount(doc) {
