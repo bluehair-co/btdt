@@ -13901,7 +13901,7 @@ function mrApplyRoutines() {
       if (!x.then.snap) take = true;
       else if (ok && i === line.from) { take = true; sc = 100; }
       else {
-        sc = ok ? mrLineScore(i, line.pts) : 0; sn = ok ? mrSnapTrip(i, line.pts) : null;
+        sc = ok ? mrLineScore(i, line.pts) : 0; sn = ok ? mrSnapTrip(i, line.pts, mrLineFar(x.r)) : null;
         take = !!(sn && (sc >= mrMatchMin(x.then) || x.inc[i]));
         if (!take && (!near || sc > near.score || sc === near.score && x.w.len <= near.x.w.len))
           near = { x: x, score: sc, why: !line ? 'noline' : line.missing ? 'missing' : 'fit', can: !!sn };
@@ -14000,6 +14000,12 @@ function mrToLine(p, L) {
     if (d < bd) { bd = d; bi = t < 0.5 ? k : k + 1; }
   }
   return { d: bd, k: bi };
+}
+// How far a trip's ends may be from a routine's line and still take it: as far as the routine reaches
+// for its trips (its radius at either end, or a place's own), and at least 1 km.
+function mrLineFar(r) {
+  var a = mrEnd(r.from, mrEndM(r, 'from')), b = mrEnd(r.to, mrEndM(r, 'to'));
+  return Math.max(1, a ? a.rad : 0, b ? b.rad : 0);
 }
 function mrSnapTrip(i, L, far) {
   var a = [D.from[2 * i], D.from[2 * i + 1]], b = [D.to[2 * i], D.to[2 * i + 1]];
@@ -16007,7 +16013,7 @@ function mrGhostStart(draft) {
     res.trips.forEach(function (i) {
       if (!lkey || line.from === i) { sc[i] = 100; ink++; return; }
       var v = MR_GHOST.sc[i];
-      if (v == null) v = MR_GHOST.sc[i] = mrSnapTrip(i, line.pts) ? mrLineScore(i, line.pts) : -1;
+      if (v == null) v = MR_GHOST.sc[i] = mrSnapTrip(i, line.pts, mrLineFar(r)) ? mrLineScore(i, line.pts) : -1;
       sc[i] = v;
       if (v >= min || v >= 0 && inc[i]) ink++; else outk++;
     });
