@@ -217,6 +217,8 @@ function roadCan(i) {
   return !!ROAD_MODES[m] && !D.snap[i] && !isDup(i) && !(D.mrHide && D.mrHide[i]) && D.pathOff[i + 1] - D.pathOff[i] >= 2 && km >= (m === 'BUS' ? ROAD_BUS_KM : 0.5);
 }
 
+// A trip takes its road line; its own distance is kept, should its type change (mrTypeLine).
+function roadPut(i, sn) { (D.kmPre || (D.kmPre = []))[i] = D.km[i]; D.snap[i] = sn; D.km[i] = sn.km; D.mrRoad[i] = sn; }
 // After the tracks: trips worked out already take their line; the others are worked out in the
 // background, and the rules applied again when that's done.
 function mrApplyRoads() {
@@ -231,7 +233,7 @@ function mrApplyRoads() {
     ROAD_SEEN.add(k);
     if (sn === undefined) { todo.push(i); continue; }
     if (!sn || MODES[D.mode[i]] === 'BUS' && sn.cov < ROAD_BUS_MIN) continue;
-    D.snap[i] = sn; D.km[i] = sn.km; D.mrRoad[i] = sn;
+    roadPut(i, sn);
   }
   if (todo.length && !ROAD_RUN && !TRACK_RUN) roadRun(todo);
   roadSettings();

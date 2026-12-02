@@ -339,6 +339,7 @@ function* mrTrackTrips() {
 }
 function trackPut(i, c) {
   if (!c) return;
+  (D.kmPre || (D.kmPre = []))[i] = D.km[i];
   D.snap[i] = c.sn; D.km[i] = c.sn.km; D.mrTrack[i] = c.info;
 }
 // The train trips in todo, TRACK_SLICE ms at a time with the pill, then the rules applied again.
