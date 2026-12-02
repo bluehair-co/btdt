@@ -13163,7 +13163,9 @@ var MR_COUNT = {};   // trips (gear) or stays (places) each rule changed, by id
 var MR_AMB = 0;      // trips more than one gear period fits equally well, which get none
 
 function mrList(sec) { return MR && MR.doc[sec] ? MR.doc[sec].filter(function (r) { return r && typeof r === 'object'; }) : []; }
-function mrActive(sec) { return MR && MR.on ? mrList(sec).filter(function (r) { return r.id && r.enabled !== false; }) : []; }
+// MR_ALLON: every rule counts as on, for the dry run that counts what switched-off rules would change.
+var MR_ALLON = false;
+function mrActive(sec) { return MR && MR.on ? mrList(sec).filter(function (r) { return r.id && (r.enabled !== false || MR_ALLON); }) : []; }
 function mrById(id) {
   id = String(id || '').replace(/^@/, '');
   for (var s = 0; s < MR_SECTIONS.length; s++) { var L = mrList(MR_SECTIONS[s]); for (var k = 0; k < L.length; k++) if (L[k].id === id) return L[k]; }
@@ -13417,7 +13419,7 @@ function mrApplyGear(byName, addGear) {
     var c = x.c;
     if (!c.then.gear) return;
     var ref = String(c.then.gear), r = ref.charAt(0) === '@' ? mrById(ref) : null;
-    if (ref.charAt(0) === '@' && (!r || r.enabled === false)) return;
+    if (ref.charAt(0) === '@' && (!r || r.enabled === false && !MR_ALLON)) return;
     var hit = 0;
     x.trips.forEach(function (i) {
       if (!x.one && D.gear[i] && !D.mrGear[i]) return;
@@ -13432,7 +13434,7 @@ function mrApplyGear(byName, addGear) {
     var rt = D.mrRoute[i], rr = rt && mrById(rt.rule), rg = rr && rr.then && rr.then.gear;
     if (!rg || D.gear[i]) continue;
     var gr = String(rg).charAt(0) === '@' ? mrById(rg) : null;
-    if (String(rg).charAt(0) === '@' && (!gr || gr.enabled === false)) continue;
+    if (String(rg).charAt(0) === '@' && (!gr || gr.enabled === false && !MR_ALLON)) continue;
     D.gear[i] = gr ? gearOf(gr) : addGear(String(rg), null, MODES[D.mode[i]]);
     D.mrGear[i] = { rule: rr.id, gear: D.gear[i] };
   }
@@ -13502,7 +13504,7 @@ function mrCorrections() {
 // setData before anything counts types, and again by mrReapply. Gear is set later, in mrApplyGear.
 // With My Edits switched off: what the routines and corrections would do if they were on (counts,
 // trips left out, lines), for the rules sheet. Worked out by applying them once and starting again.
-var MR_WOULD = null;
+var MR_WOULD = null, MR_OFFCOUNT = null;
 function mrApplyCorrections(dry) { runAll(mrCorrectSteps(dry)); }
 // One correction on one trip: its type, checked mark, title and hiding. True when it changed something.
 function mrCorrectOne(x, i) {
@@ -13540,6 +13542,13 @@ function* mrCorrectSteps(dry) {
   if (MR && !MR.on && !dry) {
     MR.on = true;
     try { mrApplyCorrections(true); MR_WOULD = { count: MR_COUNT, left: MR_LEFT, line: D.mrLine }; } finally { MR.on = false; }
+    reset();
+  }
+  // A rule switched off still shows how many trips it would change: a dry run with every rule on.
+  if (!dry) MR_OFFCOUNT = null;
+  if (MR && MR.on && !dry && MR_SECTIONS.some(function (sec) { return mrList(sec).some(function (r) { return r && r.enabled === false; }); })) {
+    MR_ALLON = true;
+    try { mrApplyCorrections(true); MR_OFFCOUNT = MR_COUNT; } finally { MR_ALLON = false; }
     reset();
   }
   // With My Edits off, cell-tower fixes still go (a setting of their own).
@@ -13872,7 +13881,7 @@ function mrGearName(g) {
   g = String(g);
   if (g.charAt(0) !== '@') return g;
   var r = mrById(g);
-  return r && r.enabled !== false ? r.strava_name || r.name || r.id : null;
+  return r && (r.enabled !== false || MR_ALLON) ? r.strava_name || r.name || r.id : null;
 }
 function mrRecGear(i) { var s = D.est[i] & STRAVA ? stravaInfo(i) : null; return s && s.gear || ''; }
 function mrGearFits(x, i) {
@@ -14517,6 +14526,9 @@ function mrWhenText(w) {
 }
 function mrRuleRow(sec, r, title, sub, ic, color, count) {
   var on = r.enabled !== false, ex = Array.isArray(r.except) && r.except.length, note = r.note ? esc(r.note) : '';
+  // Switched off, it shows what it would change when on (MR_OFFCOUNT), the same as with My Edits off.
+  var would = !on && count != null && MR.on && MR_OFFCOUNT;
+  if (would) count = MR_OFFCOUNT[r.id] || 0;
   // A list of facts: the first two on the row, the rest (and the note) behind its (i).
   if (Array.isArray(sub)) {
     var rest = sub.slice(2);
@@ -14526,7 +14538,7 @@ function mrRuleRow(sec, r, title, sub, ic, color, count) {
   }
   return '<div class="mr-rule' + (on ? '' : ' off') + '">' + badgeHtml(color, ic, true)+ '<span class="file-txt mr-edit" role="button" tabindex="0" data-mr-edit="' + esc(sec) + ':' + esc(r.id) + '" aria-label="Edit ' + esc(title) + '"><b>' + esc(title) + icon('right', 'mr-chev') + '</b><small>' + sub +
     (ex ? ' · ' + ex + ' exception' + (ex === 1 ? '' : 's') : '') + (note ? '<br>' + note : '') + mrUnlessTags(r) + '</small></span>' +
-    (count != null && MR.on ? '<span class="num fine">' + fmt(count) + '</span>' : count != null ? '<span class="num fine mr-would" title="Trips it would change with My Edits on">' + fmt(count) + '</span>' : '') +
+    (count != null && MR.on && !would ? '<span class="num fine">' + fmt(count) + '</span>' : count != null ? '<span class="num fine mr-would" title="' + (would ? 'Trips it would change when switched on' : 'Trips it would change with My Edits on') + '">' + fmt(count) + '</span>' : '') +
     '<input type="checkbox" class="switch" data-mr-on="' + esc(r.id) + '" aria-label="Apply ' + esc(title) + '"' + (on ? ' checked' : '') + '>' +
     '<button type="button" class="icon-btn" data-mr-del="' + esc(sec) + ':' + esc(r.id) + '" aria-label="Delete ' + esc(title) + '">' + icon('close') + '</button></div>';
 }
@@ -14685,7 +14697,7 @@ function mrRefDay(ref) {
 function mrCleanPlan() {
   var plan = { items: [], n: {} };
   if (!D || !MR || !MR.on || !D.base) return plan;
-  var b = D.base, all = mrList('corrections'), act = all.filter(function (c) { return c.id && c.enabled !== false && c.trip && typeof c.trip === 'object'; });
+  var b = D.base, all = mrList('corrections'), act = all.filter(function (c) { return c.id && (c.enabled !== false || MR_ALLON) && c.trip && typeof c.trip === 'object'; });
   var minD = M ? M.minD : -Infinity, maxD = M ? M.maxD : Infinity, cut = {};
   function inData(ref) { var d = mrRefDay(ref); return d != null && d >= minD && d <= maxD; }
   function add(kind, c, text, i, extra) { plan.items.push(Object.assign({ kind: kind, c: c, text: text, i: i }, extra || {})); plan.n[kind] = (plan.n[kind] || 0) + 1; }
