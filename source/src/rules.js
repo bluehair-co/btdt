@@ -1752,7 +1752,7 @@ function mrTripBlock(i) {
       (field ? ' · <button type="button" class="link-btn" data-mr-act="undo" data-f="' + field + '" data-r="' + esc(id) + '" data-t="' + i + '">Undo</button>' : '') + '</div>';
   }
   var ms0 = D.mrStay && D.mrStay[i];
-  if (ms0) h += '<div class="mr-chg"><b>Made a stay</b> at ' + esc(ms0.name || 'a place of yours') + ': this walk was time spent there.' + src(ms0.rule, 'stay') + '</div>';
+  if (ms0) h += '<div class="mr-chg"><b>Made a stay</b> at ' + esc(ms0.name || 'a place of yours') + ': this trip was time spent there.' + src(ms0.rule, 'stay') + '</div>';
   else if (D.mrHide && D.mrHide[i]) {
     var hc = mrCorrections().filter(function (x) { return x.c.then.hide === true && x.trips.indexOf(i) >= 0; }).pop();
     h += '<div class="mr-chg"><b>Hidden</b> from the map, lists and totals' + (hc ? src(hc.c.id, 'hide') : '') + '</div>';
@@ -1857,7 +1857,7 @@ function mrEditMenu(i) {
   if (splitHandOk(i)) it.push(moreItem('data-split-hand="' + i + '"', 'split', 'Split trip'));
   if (ignOk(i)) it.push(moreItem('data-ign="' + i + '"', 'pinOff', 'Ignore GPS points'));
   if (stayPickOk(i)) it.push(moreItem('data-stay-pick="' + i + '"', 'home', 'This was a stay…'));
-  if (D.mrStay && D.mrStay[i]) it.push(moreItem('data-mr-act="undo" data-f="stay" data-r="' + esc(D.mrStay[i].rule) + '" data-t="' + i + '"', 'undo', 'Make it a walk again'));
+  if (D.mrStay && D.mrStay[i]) it.push(moreItem('data-mr-act="undo" data-f="stay" data-r="' + esc(D.mrStay[i].rule) + '" data-t="' + i + '"', 'undo', 'Make it a trip again'));
   else it.push(D.mrHide && D.mrHide[i] ? moreItem('data-mr-act="show" data-t="' + i + '"', 'undo', 'Show this trip again') : moreItem('data-mr-act="hide" data-t="' + i + '"', 'hide', 'Hide this trip'));
   return moreMenu(it, 'Edit this trip', 'edit', 'end');
 }
