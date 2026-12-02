@@ -1763,13 +1763,35 @@ function mrTripBlock(i) {
     h += bits.map(function (t) { return '<div class="fine">' + t + '</div>'; }).join('') + '</div>';
   } else if (mr) {
     // Matched by place and time, but something the routine sets can't apply, so none of it does.
-    var mm = mr.then && mr.then.mode, why;
-    if (ms.why === 'type') why = 'Your files say ' + esc((LABEL[MODES[D.base.mode[i]]] || MODES[D.base.mode[i]]).toLowerCase()) + ', and the routine only sets ' + esc((LABEL[mm] || mm).toLowerCase()) + ' where the type is missing, generic or guessed. Turn on Always in the routine to take trips like this one.';
-    else if (ms.why === 'gear') why = 'It was recorded with ' + esc(mrRecGear(i)) + ', and the routine sets ' + esc(mrGearName(mr.then.gear)) + '. Recorded gear is never replaced by a routine.';
-    else if (ms.why === 'missing') why = 'Its line, ' + esc(mln && mln.missing || 'a GeoJSON file') + ', isn\'t loaded: load it with your location files.';
-    else if (ms.why === 'noline') why = 'It draws its trips along one line, and none of its trips has a GPS trail of 5 or more points to take it from. Turn off Draw them along one line in the routine, or give it a line in your edits file.';
-    else why = 'It follows the routine\'s line for ' + (ms.score || 0) + '% of its GPS points, and the routine takes trips from ' + ms.min + '%.' + (ms.can ? '' : ' Its start or end is over ' + dist(1) + ' from the line, so it can\'t be drawn along it.');
-    h += '<div class="mr-chg"><b>Not in routine:</b> ' + esc(mr.name || mr.id) + way(ms.dir) + '<div class="fine">' + infoMore('It matches by place and time, but not everything the routine sets fits.', 'Everything a routine sets (type, gear, line) applies together or not at all. ' + why, 'Why it is not in the routine') + '</div></div>';
+    // The line in view says what, for this trip; the (i) says why and what to do about it.
+    var mm = mr.then && mr.then.mode, short, why, lbl = function (m) { return esc((LABEL[m] || m || '').toLowerCase()); };
+    if (ms.why === 'type') {
+      short = 'Its type, ' + lbl(MODES[D.base.mode[i]]) + ', is one the routine leaves as it is.';
+      why = 'The routine sets ' + lbl(mm) + ' only where your files have no type, a generic one (In vehicle) or a guess. Your files say ' + lbl(MODES[D.base.mode[i]]) + ' for this trip. Turn on Always in the routine to take trips like this one, or fix this trip\'s type in Trip info.';
+    } else if (ms.why === 'gear') {
+      short = 'It was recorded with ' + esc(mrRecGear(i)) + ', and the routine sets ' + esc(mrGearName(mr.then.gear)) + '.';
+      why = 'A routine never replaces gear that was recorded with the activity, so it can\'t set its gear on this trip, and the rest of the routine goes with it.';
+    } else if (ms.why === 'missing') {
+      short = 'The routine\'s line, ' + esc(mln && mln.missing || 'a GeoJSON file') + ', isn\'t loaded.';
+      why = 'The routine draws its trips along the line in that file. Load it with your location files.';
+    } else if (ms.why === 'noline') {
+      short = 'The routine has no line to draw its trips along yet.';
+      why = 'It is set to draw its trips along one line, and none of its trips has a GPS trail of 5 or more points to take it from. Turn off Draw them along one line in the routine, give it a line in your edits file, or use this trip\'s line if it has one.';
+    } else {
+      var far = mrLineFar(mr), pts = mln && mln.pts, ea = pts ? mrToLine([D.from[2 * i], D.from[2 * i + 1]], pts) : null, eb = pts ? mrToLine([D.to[2 * i], D.to[2 * i + 1]], pts) : null;
+      if (!ms.can && ea && eb && (ea.d > far || eb.d > far)) {
+        var both = ea.d > far && eb.d > far, e = ea.d > far ? ea : eb;
+        short = both ? 'Its start and end are ' + dist(ea.d) + ' and ' + dist(eb.d) + ' from the routine\'s line.' : 'Its ' + (ea.d > far ? 'start' : 'end') + ' is ' + dist(e.d) + ' from the routine\'s line.';
+        why = 'A trip is drawn along the routine\'s line only when both its ends are within ' + dist(far) + ' of it (as far as the routine reaches for its trips). Make the routine reach further at that end, or give it a line that goes there.';
+      } else if (!ms.can) {
+        short = 'Its start and end meet the routine\'s line at the same point.';
+        why = 'There is no stretch of the line between them to draw this trip along, so it may be going another way than the line.';
+      } else {
+        short = 'It follows the routine\'s line for ' + (ms.score || 0) + '% of its GPS points; the routine takes trips from ' + ms.min + '%.';
+        why = 'A trip counts as following the line when enough of its GPS points are within ' + dist(MR_MATCH_KM) + ' of it. This one probably went another way that day. Lower the match in the routine, or use Add to routine to take just this trip.';
+      }
+    }
+    h += '<div class="mr-chg"><b>Not in routine:</b> ' + esc(mr.name || mr.id) + way(ms.dir) + '<div class="fine">' + infoMore(short, why + ' Everything a routine sets (type, gear, line) applies together or not at all.', 'Why it is not in the routine') + '</div></div>';
   }
   var msn = !rr && D.mrSnap && D.mrSnap[i], msr = msn && mrById(msn.rule);
   if (msr && sn) h += '<div class="mr-chg"><b>Map snap:</b> ' + esc(msr.name || msr.id) + way(msn.dir) + '<div class="fine">Drawn ' + esc(msr.line && msr.line.name ? msr.line.name.charAt(0).toLowerCase() + msr.line.name.slice(1) : 'along its line') + ': ' + infoMore(dist(sn.km) + '.', 'Its own GPS points, dashed on the map, come to ' + dist(D.base.km[i]) + '. It follows the line for ' + sn.score + '% of its GPS points.') + '</div></div>';
