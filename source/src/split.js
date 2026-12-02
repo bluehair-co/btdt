@@ -359,7 +359,7 @@ function renderSplitSettings() {
 $('tripSplitSeg').addEventListener('click', function (ev) {
   var b = ev.target.closest('button[data-s]');
   if (!b || b.dataset.s === splitSetting()) return;
-  PREFS.split = b.dataset.s; savePrefs();
+  PREFS.split = b.dataset.s; savePrefs(); mrSettingsSave();
   setPressed('#tripSplitSeg button', function (x) { return x === b; });
   working(b.dataset.s === 'off' ? 'Showing trips as Timeline recorded them…' : 'Splitting trips again…', function () {
     refreshData();
