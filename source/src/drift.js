@@ -619,7 +619,7 @@ function mrStayInject(R) {
 // The picker: the walk on the map and your places around it, one to tap.
 var STP = null, STAY_NEAR_KM = 3, STAY_MAX = 20, STAY_SUGGEST_KM = 0.4;
 function stayPickOk(i) {
-  return !!D && !isDup(i) && !(D.mrStay && D.mrStay[i]) && !(D.mrHide && D.mrHide[i]) && MODES[D.mode[i]] === 'WALKING' && !(D.est[i] & STRAVA);
+  return !!D && !isDup(i) && !(D.mrStay && D.mrStay[i]) && !(D.mrHide && D.mrHide[i]) && !(D.est[i] & STRAVA);
 }
 function stayPickStart(i) {
   if (!stayPickOk(i)) return;
@@ -659,7 +659,7 @@ function stayPickStart(i) {
   STP = { i: i, cands: cands, spot: mid, sug: best ? best.k : null, sel: best ? best.k : 'spot' };
   STP.r = L.canvas({ pane: 'mrg', padding: 0.5 });
   STP.dim = L.rectangle([[-89, -720], [89, 720]], { pane: 'mrg', renderer: STP.r, stroke: false, fillColor: cssVar('--bg'), fillOpacity: .5, interactive: false }).addTo(map);
-  STP.line = L.polyline(pts, { pane: 'mrg', renderer: STP.r, color: cssVar('--m-foot'), weight: 4, opacity: .8, interactive: false }).addTo(map);
+  STP.line = L.polyline(pts, { pane: 'mrg', renderer: STP.r, color: cssVar(groupOf(MODES[D.mode[i]]).v), weight: 4, opacity: .8, interactive: false }).addTo(map);
   STP.layer = L.layerGroup().addTo(map);
   map.getContainer().classList.add('sel-on');
   document.body.classList.add('sel-mode');
@@ -686,7 +686,7 @@ function stayPickRender() {
   });
   // The new place: shown while it's picked, or when none of yours is close to the walk.
   if (STP.sel === 'spot' || STP.sug == null) {
-    var on = STP.sel === 'spot', lab = 'A new place' + (on ? ' here' : ', where the walk lingered');
+    var on = STP.sel === 'spot', lab = 'A new place' + (on ? ' here' : ', where the trip lingered');
     var sm = L.marker([STP.spot.lat, STP.spot.lng], { pane: 'mrg', keyboard: true, title: lab, alt: lab, zIndexOffset: on ? 1000 : 0,
       icon: L.divIcon({ className: 'stay-pin new' + (on ? ' on' : ''), html: '<span data-stay-k="spot"></span>', iconSize: on ? [30, 30] : [22, 22] }) })
       .bindTooltip(esc(lab), { direction: 'top', offset: [0, on ? -14 : -10], permanent: on })
@@ -697,8 +697,8 @@ function stayPickRender() {
   var i = STP.i, s = STP.sel;
   var when = clock(D.start[i], D.off[i]) + '–' + clock(D.end[i], D.off[i]);
   $('stpSum').innerHTML = s == null ? '<b>Tap the place where you were</b><small>' + when + '</small>'
-    : s === 'spot' ? '<b>A stay at a new place' + (stayNewName() ? ' in ' + esc(stayNewName()) : '') + '</b><small>' + when + ', instead of this walk. Tap the map to move it.</small>'
-    : '<b>A stay at ' + esc(placeLabel(s)) + '</b><small>' + when + ', instead of this walk' + (s === STP.sug ? ' (suggested: the place nearest to where it lingered)' : '') + '</small>';
+    : s === 'spot' ? '<b>A stay at a new place' + (stayNewName() ? ' in ' + esc(stayNewName()) : '') + '</b><small>' + when + ', instead of this trip. Tap the map to move it.</small>'
+    : '<b>A stay at ' + esc(placeLabel(s)) + '</b><small>' + when + ', instead of this trip' + (s === STP.sug ? ' (suggested: the place nearest to where it lingered)' : '') + '</small>';
   $('stpBot').querySelector('[data-a="save"]').disabled = s == null;
 }
 function stayPickBars() {
@@ -737,7 +737,7 @@ function stayPickSave() {
   if (!c.then.stay.name) delete c.then.stay.name;
   if (p.mr) c.then.stay.place = p.mr;
   stayPickEnd();
-  working('Making it a stay…', function () { mrChange('Walk on ' + mrWhere(i) + ' made a stay at ' + name); });
+  working('Making it a stay…', function () { mrChange('Trip on ' + mrWhere(i) + ' made a stay at ' + name); });
   toast('Made a stay at ' + name + '. Undo it in My Edits › Corrections.');
 }
 function stayPickEnd() {
