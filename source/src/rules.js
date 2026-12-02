@@ -605,6 +605,24 @@ function mrLearnWeight(j) {
   if (mrLearnFixed(j)) return VOTE_FIX;
   return D.est[j] & STRAVA || D.mrMode[j] ? 2 : 1;
 }
+// The tracks and roads are drawn before your like trips vote on a guessed type, so a trip whose
+// type they change may carry a line for the type it had (a guessed car, voted a train, on the roads).
+// That line goes, and the trip takes the line of its type now (tracks, roads) when that's on.
+function mrTypeLine(i) {
+  var m = MODES[D.mode[i]], pre = D.kmPre && D.kmPre[i];
+  if (D.mrRoad && D.mrRoad[i] && !ROAD_MODES[m] || D.mrTrack && D.mrTrack[i] && m !== 'TRAIN') {
+    D.snap[i] = null; if (pre != null) D.km[i] = pre;
+    if (D.mrRoad) delete D.mrRoad[i];
+    if (D.mrTrack) delete D.mrTrack[i];
+  }
+  if (D.snap[i]) return;
+  if (D.mrTrack && trackOn() && trackCan(i)) mrTrackOne(i);
+  if (!D.snap[i] && D.mrRoad && roadOn() && RG && roadCan(i)) {
+    var rk = roadKey(i), sn = ROAD_CACHE.get(rk);
+    if (sn === undefined) { sn = roadTrip(RG, i); ROAD_CACHE.set(rk, sn); }
+    if (sn && !(m === 'BUS' && sn.cov < ROAD_BUS_MIN)) roadPut(i, sn);
+  }
+}
 // One trip's guess and check, from the votes of its like trips.
 function mrLearnOne(idx, i) {
   var fly = MODE_IDX.FLYING;
@@ -614,7 +632,7 @@ function mrLearnOne(idx, i) {
     if (D.est[i] & STRAVA) return;
     var conf = D.gconf ? D.gconf[i] : 0;
     v = idx.decide(i, avg);
-    if (v && VOTE_GROUP[v.mode] !== VOTE_GROUP[m]) { D.learn[i] = { was: m, n: v.trips }; D.mode[i] = MODE_IDX[v.mode]; m = v.mode; conf = v.conf; }
+    if (v && VOTE_GROUP[v.mode] !== VOTE_GROUP[m]) { D.learn[i] = { was: m, n: v.trips }; D.mode[i] = MODE_IDX[v.mode]; m = v.mode; conf = v.conf; mrTypeLine(i); }
     else if (v) conf = Math.max(conf, v.conf);
     D.conf[i] = conf;
     if (conf && conf < CHECK_CONF) { D.chk[i] = MODE_IDX[mrAltMode(i, m, avg, v || idx.votes(i, avg))]; D.chkWhy[i] = { kind: 'guess' }; }
@@ -1080,7 +1098,7 @@ function mrReapplyTrip(i) {
   if (D.mrRoad && roadOn() && RG && roadCan(i)) {
     var rk = roadKey(i), sn = ROAD_CACHE.get(rk);
     if (sn === undefined) { sn = roadTrip(RG, i); ROAD_CACHE.set(rk, sn); }
-    if (sn) { D.snap[i] = sn; D.km[i] = sn.km; D.mrRoad[i] = sn; }
+    if (sn) roadPut(i, sn);
   }
   // 4.
   idx.avg[i] = tripAvg(D, i);
@@ -1099,6 +1117,8 @@ function mrReapplyTrip(i) {
     if (j !== i && D.learn[j]) D.mode[j] = MODE_IDX[D.learn[j].was];
     delete D.learn[j]; D.chk[j] = -1; delete D.chkWhy[j]; D.conf[j] = 0;
     mrLearnOne(idx, j);
+    // Back to the type it had, its line comes back too (and goes when it is voted again).
+    if (j !== i) mrTypeLine(j);
   });
   trackSettings(); roadSettings();
   MR_FAST.n++; MR_FAST.ms = Math.round(performance.now() - t0); MR_FAST.like = like.length;
