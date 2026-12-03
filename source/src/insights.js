@@ -1400,11 +1400,11 @@ function cctlSay(r, p) {
   if (!cctlHl(cc, true)) { $('cctlInfo').textContent = ''; return; }
   if (run.guess) {
     var g = run.guess;
-    $('cctlInfo').innerHTML = '<b>' + flag(cc) + ' ' + esc(ccName(cc)) + '</b>, probably · ' + cctlRange(run.d0, run.d1) +
+    $('cctlInfo').innerHTML = 'Probably there · ' + cctlRange(run.d0, run.d1) +
       ' · no records between ' + niceDate(g.from) + ' in ' + flag(g.a) + ' ' + esc(ccName(g.a)) + ' and ' + niceDate(g.to) + ' in ' + flag(g.b) + ' ' + esc(ccName(g.b)) + ' <span class="fine" style="display:inline">(not in the day counts)</span>';
     return;
   }
-  $('cctlInfo').innerHTML = '<b>' + flag(cc) + ' ' + esc(ccName(cc)) + '</b> · ' + cctlRange(run.d0, run.d1) +
+  $('cctlInfo').innerHTML = cctlRange(run.d0, run.d1) +
     (others.length ? ' · also ' + others.map(function (x) { return flag(x) + ' ' + esc(ccName(x)); }).join(', ') + ' that day' : ' · ' + fmt(n) + ' day' + (n > 1 ? 's' : '')) +
     ' <span class="fine" style="display:inline">(' + fmt(c.n) + ' in total)</span>';
 }
@@ -1414,7 +1414,7 @@ function cctlPinClick(ev) {
   var k = +b.dataset.s, x = CT.stops[k], c = CT.byCc[x.cc];
   CT.on = { cc: x.cc, r: null, s: k };
   if (!cctlHl(x.cc, true)) { $('cctlInfo').textContent = ''; return; }
-  $('cctlInfo').innerHTML = '<b>' + flag(x.cc) + ' ' + esc(ccName(x.cc)) + '</b> · ' + stopKind(x) + ' of ' + duration(x.ms) + (x.layover ? (x.visit ? ', up to ' + dist(x.away) + ' from the airport' : ', at the airport') : '') + ' · ' + clock(x.t0, x.off, true) + ' – ' + clock(x.t1, x.off, Math.floor(x.p1) !== Math.floor(x.p0));
+  $('cctlInfo').innerHTML = stopKind(x).charAt(0).toUpperCase() + stopKind(x).slice(1) + ' of ' + duration(x.ms) + (x.layover ? (x.visit ? ', up to ' + dist(x.away) + ' from the airport' : ', at the airport') : '') + ' · ' + clock(x.t0, x.off, true) + ' – ' + clock(x.t1, x.off, Math.floor(x.p1) !== Math.floor(x.p0));
 }
 $('cctlPins').addEventListener('click', cctlPinClick);
 $('cctlPinsLow').addEventListener('click', cctlPinClick);
@@ -1443,7 +1443,7 @@ $('cctlBars').addEventListener('click', function (ev) { var b = ev.target.closes
     var cc = b.dataset.cc, c = CT.byCc[cc], sc = $('cctlScroll');
     CT.on = { cc: cc, r: null };
     cctlHl(cc, false);
-    $('cctlInfo').innerHTML = '<b>' + flag(cc) + ' ' + esc(ccName(cc)) + '</b> · ' + fmt(c.n) + ' day' + (c.n > 1 ? 's' : '') + (c.first === c.last ? ' · ' + niceDate(c.first) : ' · first ' + niceDate(c.first) + ', last ' + niceDate(c.last));
+    $('cctlInfo').innerHTML = fmt(c.n) + ' day' + (c.n > 1 ? 's' : '') + (c.first === c.last ? ' · ' + niceDate(c.first) : ' · first visit ' + niceDate(c.first) + ' · last visit ' + niceDate(c.last));
     var x = (c.first - CT.lo) * CT.ppd;
     if (x < sc.scrollLeft || x > sc.scrollLeft + sc.clientWidth - 20) sc.scrollLeft = x - 20;
   });

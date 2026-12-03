@@ -1024,7 +1024,7 @@ svg text { font-family: var(--font-body); font-size: var(--fs-2xs); fill: var(--
 .pnav-filters .badge { position: absolute; top: 0; right: 0; min-width: 18px; height: 18px; padding: 0 var(--sp-2); border-radius: 9px; background: var(--accent); color: var(--accent-fg); font-size: var(--fs-2xs); font-weight: 600; display: flex; align-items: center; justify-content: center; }
 
 /* countries over time */
-.cctl-scroll { overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; touch-action: pan-x; border-radius: var(--r-sm); background: var(--grid); scrollbar-width: thin; }
+.cctl-scroll { height: 142px; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; touch-action: pan-x; border-radius: var(--r-sm); background: var(--grid); scrollbar-width: thin; }
 .cctl-track { position: relative; height: 126px; min-width: 100%; }
 .cctl-bars { position: absolute; left: 0; right: 0; top: 26px; height: 44px; }
 .cctl-bars b { position: absolute; top: 0; bottom: 0; display: flex; align-items: center; justify-content: center; gap: 3px; overflow: hidden; font-weight: 600; font-size: var(--fs-xs); color: var(--on-color); text-shadow: 0 1px 2px rgba(0, 0, 0, .55); cursor: pointer; white-space: nowrap; }
@@ -1065,7 +1065,7 @@ svg text { font-family: var(--font-body); font-size: var(--fs-2xs); fill: var(--
 .cc-stop svg.ic { width: 12px; height: 12px; fill: currentColor; }
 .cctl-bars b.q { opacity: .45; }
 .cctl-bars b.q.on { opacity: .7; }
-#cctlCard.off .card-head .seg, #cctlCard.off .card-head .fine, #cctlCard.off .card-head .info-btn, #cctlCard.off .cctl-scroll, #cctlCard.off .cctl-info, #cctlCard.off .cc-pick { display: none; }
+#cctlCard.off .card-head .seg, #cctlCard.off .card-head .fine, #cctlCard.off .card-head .info-btn, #cctlCard.off .cctl-scroll, #cctlCard.off .cc-row, #cctlCard.off .cc-pick { display: none; }
 .cctl-off { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-5); padding: var(--sp-9) var(--sp-8); border-radius: var(--r-sm); background: var(--grid); }
 .cctl-off p { margin: 0; font-size: var(--fs-sm); color: var(--muted); }
 
@@ -1529,13 +1529,17 @@ details.when-more > .sec:last-child { border-bottom: 0; }
 .cctl-pins button { --c: var(--fg); }
 .cctl-pins button.hl, .cctl-pins button.peek { --c: #E8C400; }
 /* A country picked or pointed at: the whole strip in light blue, only that country in yellow, nothing else on it */
-:root { --cctl-dim: #4E66C9; }
+:root { --cctl-dim: #1F3490; }
+:root[data-theme="dark"] { --cctl-dim: #3A4DB0; }
 #cctlCard.focus .cctl-bars b:not(.hl):not(.peek) { background: var(--cctl-dim); color: transparent; text-shadow: none; }
 #cctlCard.focus .cctl-bars b.q:not(.hl):not(.peek) { background: radial-gradient(circle, var(--cctl-dim) 1.3px, transparent 1.7px) 0 0 / 4px 4px; }
 #cctlCard.focus .cctl-bars b:not(.hl):not(.peek) .f { visibility: hidden; }
 #cctlCard.focus .cctl-pins button:not(.hl):not(.peek) { display: none; }
 /* The country picker */
-.cc-pick { position: relative; margin-top: var(--sp-5); }
+.cc-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3) var(--sp-6); margin-top: var(--sp-5); min-height: 3.6em; }
+.cc-row .cctl-info { margin: 0; flex: 1 1 14em; min-height: 0; }
+@media (max-width: 600px) { .cc-row { min-height: 7.4em; align-content: flex-start; } }
+.cc-pick { position: relative; }
 .cc-pick .btn { gap: var(--sp-4); }
 .cc-pick .btn .f { font-size: var(--fs-lg); }
 .cc-pick .btn .ic { width: 18px; height: 18px; fill: currentColor; }
@@ -2332,11 +2336,13 @@ body.play-mode .playbar { transition: bottom .6s var(--ease-bounce), left 0s lin
           <div class="card-head"><div class="card-title"><h2>Countries over time</h2><button type="button" class="icon-btn info-btn" aria-expanded="false" aria-label="About this card" title="About this card"><span data-icon="info"></span></button></div><div class="seg" role="group" aria-label="Zoom"><button type="button" id="cctlOut" aria-label="Zoom out">−</button><button type="button" id="cctlFit">Fit</button><button type="button" id="cctlIn" aria-label="Zoom in">+</button></div><span class="fine info-text">Which country you were in each day. Scroll sideways; pinch, Ctrl+scroll or the buttons zoom; tap anything for details. Stops of under a day are marked: a circle below the strip for a layover where you stayed at the airport, a pentagon above it where you got out. Faded stretches have no records and are guessed from before and after.</span></div>
           <div class="cctl-off" id="cctlOff" hidden><p>The country timeline needs every kind of transport, since leaving some trips out would leave holes in where you were.</p><button type="button" class="btn" id="cctlAllModes">Show all transport</button></div>
           <div class="cctl-scroll" id="cctlScroll"><div class="cctl-track" id="cctlTrack"><div class="cctl-pins" id="cctlPins"></div><div class="cctl-bars" id="cctlBars"></div><div class="cctl-pins low" id="cctlPinsLow"></div><div class="cctl-axis" id="cctlAxis"></div></div></div>
-          <div class="cc-pick" id="ccPick">
-            <button type="button" class="btn" id="ccPickBtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="ccPickMenu"><span id="ccPickLbl">All countries</span><span data-icon="down"></span></button>
-            <div class="cc-menu" id="ccPickMenu" role="listbox" aria-label="Country" hidden></div>
+          <div class="cc-row">
+            <div class="cc-pick" id="ccPick">
+              <button type="button" class="btn" id="ccPickBtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="ccPickMenu"><span id="ccPickLbl">All countries</span><span data-icon="down"></span></button>
+              <div class="cc-menu" id="ccPickMenu" role="listbox" aria-label="Country" hidden></div>
+            </div>
+            <p class="cctl-info" id="cctlInfo" aria-live="polite"></p>
           </div>
-          <p class="cctl-info" id="cctlInfo" aria-live="polite"></p>
         </section>
         <section class="card">
           <div class="card-head"><div class="card-title"><h2>Countries</h2><button type="button" class="icon-btn info-btn" aria-expanded="false" aria-label="About this card" title="About this card"><span data-icon="info"></span></button></div><span class="fine info-text" id="ccNote"></span></div>
@@ -12496,11 +12502,11 @@ function cctlSay(r, p) {
   if (!cctlHl(cc, true)) { $('cctlInfo').textContent = ''; return; }
   if (run.guess) {
     var g = run.guess;
-    $('cctlInfo').innerHTML = '<b>' + flag(cc) + ' ' + esc(ccName(cc)) + '</b>, probably · ' + cctlRange(run.d0, run.d1) +
+    $('cctlInfo').innerHTML = 'Probably there · ' + cctlRange(run.d0, run.d1) +
       ' · no records between ' + niceDate(g.from) + ' in ' + flag(g.a) + ' ' + esc(ccName(g.a)) + ' and ' + niceDate(g.to) + ' in ' + flag(g.b) + ' ' + esc(ccName(g.b)) + ' <span class="fine" style="display:inline">(not in the day counts)</span>';
     return;
   }
-  $('cctlInfo').innerHTML = '<b>' + flag(cc) + ' ' + esc(ccName(cc)) + '</b> · ' + cctlRange(run.d0, run.d1) +
+  $('cctlInfo').innerHTML = cctlRange(run.d0, run.d1) +
     (others.length ? ' · also ' + others.map(function (x) { return flag(x) + ' ' + esc(ccName(x)); }).join(', ') + ' that day' : ' · ' + fmt(n) + ' day' + (n > 1 ? 's' : '')) +
     ' <span class="fine" style="display:inline">(' + fmt(c.n) + ' in total)</span>';
 }
@@ -12510,7 +12516,7 @@ function cctlPinClick(ev) {
   var k = +b.dataset.s, x = CT.stops[k], c = CT.byCc[x.cc];
   CT.on = { cc: x.cc, r: null, s: k };
   if (!cctlHl(x.cc, true)) { $('cctlInfo').textContent = ''; return; }
-  $('cctlInfo').innerHTML = '<b>' + flag(x.cc) + ' ' + esc(ccName(x.cc)) + '</b> · ' + stopKind(x) + ' of ' + duration(x.ms) + (x.layover ? (x.visit ? ', up to ' + dist(x.away) + ' from the airport' : ', at the airport') : '') + ' · ' + clock(x.t0, x.off, true) + ' – ' + clock(x.t1, x.off, Math.floor(x.p1) !== Math.floor(x.p0));
+  $('cctlInfo').innerHTML = stopKind(x).charAt(0).toUpperCase() + stopKind(x).slice(1) + ' of ' + duration(x.ms) + (x.layover ? (x.visit ? ', up to ' + dist(x.away) + ' from the airport' : ', at the airport') : '') + ' · ' + clock(x.t0, x.off, true) + ' – ' + clock(x.t1, x.off, Math.floor(x.p1) !== Math.floor(x.p0));
 }
 $('cctlPins').addEventListener('click', cctlPinClick);
 $('cctlPinsLow').addEventListener('click', cctlPinClick);
@@ -12539,7 +12545,7 @@ $('cctlBars').addEventListener('click', function (ev) { var b = ev.target.closes
     var cc = b.dataset.cc, c = CT.byCc[cc], sc = $('cctlScroll');
     CT.on = { cc: cc, r: null };
     cctlHl(cc, false);
-    $('cctlInfo').innerHTML = '<b>' + flag(cc) + ' ' + esc(ccName(cc)) + '</b> · ' + fmt(c.n) + ' day' + (c.n > 1 ? 's' : '') + (c.first === c.last ? ' · ' + niceDate(c.first) : ' · first ' + niceDate(c.first) + ', last ' + niceDate(c.last));
+    $('cctlInfo').innerHTML = fmt(c.n) + ' day' + (c.n > 1 ? 's' : '') + (c.first === c.last ? ' · ' + niceDate(c.first) : ' · first visit ' + niceDate(c.first) + ' · last visit ' + niceDate(c.last));
     var x = (c.first - CT.lo) * CT.ppd;
     if (x < sc.scrollLeft || x > sc.scrollLeft + sc.clientWidth - 20) sc.scrollLeft = x - 20;
   });
