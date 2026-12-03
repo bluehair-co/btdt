@@ -74,6 +74,27 @@ function packGet(cc, onBytes) {
 function packRemove(cc) {
   return packStore('readwrite', function (s) { return s.delete(cc); }).then(function () { delete PACKS[cc]; PK = null; });
 }
+// Remove all downloaded packs: station and road packs, and the train and car lines kept from them. The
+// snapping switches go off (there is nothing to snap to); trips, My Edits and the other settings stay.
+function packsClearShow() {
+  var b = $('packsClear');
+  if (b) b.hidden = !packCodes().length && !(typeof roadCodes === 'function' && roadCodes().length) && !Object.keys(typeof ROAD_KEPT !== 'undefined' ? ROAD_KEPT : {}).length;
+}
+function packsRemoveAll() {
+  var no = function () {};
+  var done = [packStore('readwrite', function (s) { return s.clear(); }).catch(no), roadStore('readwrite', function (s) { return s.clear(); }).catch(no),
+    withStore('btdt', 'readwrite', function (s) { return s.delete('routes'); }).catch(no)];
+  PACKS = {}; PK = null; ROADS = {}; ROAD_KEPT = {}; RG = null; ROAD_CACHE = new Map(); TRACK_CACHE = new Map(); ROUTES_KEPT = null;
+  PREFS.trackSnap = false; PREFS.roadSnap = false; savePrefs();
+  return Promise.all(done).then(function () { packsChanged(); roadSettings(); });
+}
+$('packsClear').addEventListener('click', function () {
+  mrAsk({
+    title: 'Remove all downloaded packs?',
+    text: 'The station and road packs and the train and car lines kept from them are deleted from this device. Trips snapped to tracks and roads go back to their own paths. Your trips and My Edits are not affected.',
+    buttons: [['Remove packs', 'danger', function () { return packsRemoveAll(); }], ['Cancel', 'quiet', null]]
+  });
+});
 // Downloads the packs in ccs one after the other, then splits the trips again with them.
 // note(text, frac): progress over all of them, by their sizes in index.json.
 function packDownload(ccs, note) {
@@ -467,6 +488,7 @@ function renderPacks() {
   }).join('');
   box.hidden = !ccs.length;
   $('packOn').hidden = !PREFS.trackSnap;
+  packsClearShow();
   trackSettings();
 }
 function packOptions(sel, have) {

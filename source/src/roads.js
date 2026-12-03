@@ -362,6 +362,7 @@ function roadSettings() {
       '<span class="pack-acts">' + (newer ? '<button type="button" class="link-btn" data-road-act="update" data-key="' + key + '">Update</button>' : '') + '<button type="button" class="link-btn" data-road-act="remove" data-key="' + key + '">Remove</button></span></li>';
   }).join('');
   box.hidden = !keys.length;
+  if (typeof packsClearShow === 'function') packsClearShow();
   // The switch at the top: the packs and Add a country show only while it's on.
   var el = $('roadSnap'), n = 0, on = (roadOn() && keys.length > 0) || CP.kind === 'road';
   el.checked = on;
