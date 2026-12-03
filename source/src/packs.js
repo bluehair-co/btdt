@@ -85,7 +85,7 @@ function packsRemoveAll() {
   var done = [packStore('readwrite', function (s) { return s.clear(); }).catch(no), roadStore('readwrite', function (s) { return s.clear(); }).catch(no),
     withStore('btdt', 'readwrite', function (s) { return s.delete('routes'); }).catch(no)];
   PACKS = {}; PK = null; ROADS = {}; ROAD_KEPT = {}; RG = null; ROAD_CACHE = new Map(); TRACK_CACHE = new Map(); ROUTES_KEPT = null;
-  PREFS.trackSnap = false; PREFS.roadSnap = false; savePrefs();
+  PREFS.trackSnap = false; PREFS.roadSnap = false; PREFS.packAsked = []; PREFS.roadAsked = []; savePrefs();
   return Promise.all(done).then(function () { packsChanged(); roadSettings(); });
 }
 $('packsClear').addEventListener('click', function () {

@@ -1498,6 +1498,8 @@ $('forgetBtn').addEventListener('click', function () {
   else mrConfirm('Remove', 0, forgetAll);
 });
 function forgetAll() {
+  // A clean sheet: the packs are offered again for the new trips (installed ones are not).
+  PREFS.packAsked = []; PREFS.roadAsked = []; savePrefs();
   var del = function (s) { s.delete('myrules'); return s.delete('trips'); };
   Promise.all([withStore('btdt', 'readwrite', del).catch(function () {}), withStore('timeliner', 'readwrite', del).catch(function () {}), withStore('footprint', 'readwrite', del).catch(function () {})])
     .then(function () { location.reload(); });
