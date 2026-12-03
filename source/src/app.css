@@ -1491,6 +1491,9 @@ details.when-more > .sec:last-child { border-bottom: 0; }
 /* Pointed at or picked: only that country's pins stay, plain yellow with no flag */
 #cctlCard.focus .cctl-pins button:not(.hl):not(.peek) { display: none; }
 #cctlCard.focus .cctl-pins button.hl > span, #cctlCard.focus .cctl-pins button.peek > span { display: none; }
+/* Pins keep their small size while a country is highlighted: nothing moves under the pointer, so nothing can flicker */
+#cctlCard.focus .cctl-pins button.pent.mini { width: 12px; height: 13px; margin-left: -6px; top: 12px; }
+#cctlCard.focus .cctl-pins.low button.dot.mini { top: 8px; width: 12px; height: 12px; margin-left: -6px; }
 #cctlCard.focus .cctl-pins.low button.dot.hl, #cctlCard.focus .cctl-pins.low button.dot.peek { background: var(--c); }
 /* The flag that follows the pointer over a country's stays */
 .cctl-tip { position: fixed; z-index: 60; pointer-events: none; transform: translate(-50%, -100%); padding: 3px; border-radius: 6px; background: var(--panel); border: 2px solid var(--edge); font-size: var(--fs-xl, 1.4rem); line-height: 0; }
