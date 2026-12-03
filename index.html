@@ -1539,6 +1539,9 @@ details.when-more > .sec:last-child { border-bottom: 0; }
 /* Pointed at or picked: only that country's pins stay, plain yellow with no flag */
 #cctlCard.focus .cctl-pins button:not(.hl):not(.peek) { display: none; }
 #cctlCard.focus .cctl-pins button.hl > span, #cctlCard.focus .cctl-pins button.peek > span { display: none; }
+/* Pins keep their small size while a country is highlighted: nothing moves under the pointer, so nothing can flicker */
+#cctlCard.focus .cctl-pins button.pent.mini { width: 12px; height: 13px; margin-left: -6px; top: 12px; }
+#cctlCard.focus .cctl-pins.low button.dot.mini { top: 8px; width: 12px; height: 12px; margin-left: -6px; }
 #cctlCard.focus .cctl-pins.low button.dot.hl, #cctlCard.focus .cctl-pins.low button.dot.peek { background: var(--c); }
 /* The flag that follows the pointer over a country's stays */
 .cctl-tip { position: fixed; z-index: 60; pointer-events: none; transform: translate(-50%, -100%); padding: 3px; border-radius: 6px; background: var(--panel); border: 2px solid var(--edge); font-size: var(--fs-xl, 1.4rem); line-height: 0; }
@@ -12495,12 +12498,17 @@ function ccPickSync() {
 (function () {
   var card = $('cctlCard'), fine = window.matchMedia && matchMedia('(hover: hover)').matches, last = null;
   if (!fine) return;
+  var gone = 0;
   function clear() { card.querySelectorAll('.peek').forEach(function (x) { x.classList.remove('peek'); }); cctlFocus(); }
+  // Leaving a country's stays clears the highlight a moment later, so a pointer crossing a hairline gap does not make it flicker.
+  function clearSoon() { if (!gone) gone = setTimeout(function () { gone = 0; clear(); }, 90); }
+  function keep() { if (gone) { clearTimeout(gone); gone = 0; } }
   // The pointer decides: whatever is under it now (never what it was over before), so nothing is left stuck when
   // pins disappear, the strip scrolls or is redrawn under a pointer that does not move.
   function point(target, x, y) {
     var e = CT && target && target.closest ? target.closest('[data-cc]') : null;
-    if (!e || !card.contains(e)) { clear(); return; }
+    if (!e || !card.contains(e)) { clearSoon(); return; }
+    keep();
     var cc = e.dataset.cc;
     if (!card.querySelector('.peek') || !e.classList.contains('peek')) card.querySelectorAll('[data-cc]').forEach(function (m) { m.classList.toggle('peek', m.dataset.cc === cc); });
     cctlFocus();
@@ -12510,7 +12518,7 @@ function ccPickSync() {
     if (on) { if (tip.dataset.cc !== cc) { tip.innerHTML = flag(cc); tip.dataset.cc = cc; } tip.style.left = x + 'px'; tip.style.top = (y - 14) + 'px'; }
   }
   card.addEventListener('mousemove', function (ev) { last = [ev.clientX, ev.clientY]; point(ev.target, ev.clientX, ev.clientY); });
-  card.addEventListener('mouseleave', function () { last = null; clear(); });
+  card.addEventListener('mouseleave', function () { last = null; keep(); clear(); });
   $('cctlScroll').addEventListener('scroll', function () { if (last) point(document.elementFromPoint(last[0], last[1]), last[0], last[1]); });
 })();
 function cctlRange(a, b) { return a === b ? niceDate(a) : niceDate(a) + ' – ' + niceDate(b); }

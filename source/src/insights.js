@@ -1384,12 +1384,17 @@ function ccPickSync() {
 (function () {
   var card = $('cctlCard'), fine = window.matchMedia && matchMedia('(hover: hover)').matches, last = null;
   if (!fine) return;
+  var gone = 0;
   function clear() { card.querySelectorAll('.peek').forEach(function (x) { x.classList.remove('peek'); }); cctlFocus(); }
+  // Leaving a country's stays clears the highlight a moment later, so a pointer crossing a hairline gap does not make it flicker.
+  function clearSoon() { if (!gone) gone = setTimeout(function () { gone = 0; clear(); }, 90); }
+  function keep() { if (gone) { clearTimeout(gone); gone = 0; } }
   // The pointer decides: whatever is under it now (never what it was over before), so nothing is left stuck when
   // pins disappear, the strip scrolls or is redrawn under a pointer that does not move.
   function point(target, x, y) {
     var e = CT && target && target.closest ? target.closest('[data-cc]') : null;
-    if (!e || !card.contains(e)) { clear(); return; }
+    if (!e || !card.contains(e)) { clearSoon(); return; }
+    keep();
     var cc = e.dataset.cc;
     if (!card.querySelector('.peek') || !e.classList.contains('peek')) card.querySelectorAll('[data-cc]').forEach(function (m) { m.classList.toggle('peek', m.dataset.cc === cc); });
     cctlFocus();
@@ -1399,7 +1404,7 @@ function ccPickSync() {
     if (on) { if (tip.dataset.cc !== cc) { tip.innerHTML = flag(cc); tip.dataset.cc = cc; } tip.style.left = x + 'px'; tip.style.top = (y - 14) + 'px'; }
   }
   card.addEventListener('mousemove', function (ev) { last = [ev.clientX, ev.clientY]; point(ev.target, ev.clientX, ev.clientY); });
-  card.addEventListener('mouseleave', function () { last = null; clear(); });
+  card.addEventListener('mouseleave', function () { last = null; keep(); clear(); });
   $('cctlScroll').addEventListener('scroll', function () { if (last) point(document.elementFromPoint(last[0], last[1]), last[0], last[1]); });
 })();
 function cctlRange(a, b) { return a === b ? niceDate(a) : niceDate(a) + ' – ' + niceDate(b); }
