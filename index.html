@@ -1036,10 +1036,7 @@ svg text { font-family: var(--font-body); font-size: var(--fs-2xs); fill: var(--
 .cctl-axis i.major { height: 12px; border-left-color: var(--fg); }
 .cctl-axis span { position: absolute; top: 12px; font-size: var(--fs-2xs); color: var(--muted); white-space: nowrap; padding-left: 3px; font-variant-numeric: tabular-nums; }
 .cctl-axis span.major { color: var(--fg); font-weight: 600; }
-.cctl-info { min-height: 20px; margin: var(--sp-4) 0 var(--sp-5); font-size: var(--fs-sm); }
-.cctl-legend { display: flex; flex-wrap: wrap; gap: var(--sp-3) var(--sp-7); }
-.cctl-legend button { display: inline-flex; align-items: center; gap: var(--sp-3); border: 0; background: none; padding: var(--sp-1) 0; color: var(--fg); font: inherit; font-size: var(--fs-sm); cursor: pointer; }
-.cctl-legend button small { color: var(--muted); font-variant-numeric: tabular-nums; }
+.cctl-info { min-height: 20px; margin: var(--sp-5) 0 0; font-size: var(--fs-sm); }
 .cctl-sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; flex: none; }
 #cctlCard .card-head .seg button { padding: 5px var(--sp-6); font-size: var(--fs-md); }
 .cctl-pins { position: absolute; left: 0; right: 0; top: 0; height: 26px; z-index: 2; }
@@ -1068,7 +1065,7 @@ svg text { font-family: var(--font-body); font-size: var(--fs-2xs); fill: var(--
 .cc-stop svg.ic { width: 12px; height: 12px; fill: currentColor; }
 .cctl-bars b.q { opacity: .45; }
 .cctl-bars b.q.on { opacity: .7; }
-#cctlCard.off .card-head .seg, #cctlCard.off .card-head .fine, #cctlCard.off .card-head .info-btn, #cctlCard.off .cctl-scroll, #cctlCard.off .cctl-info, #cctlCard.off .cctl-legend { display: none; }
+#cctlCard.off .card-head .seg, #cctlCard.off .card-head .fine, #cctlCard.off .card-head .info-btn, #cctlCard.off .cctl-scroll, #cctlCard.off .cctl-info, #cctlCard.off .cc-pick { display: none; }
 .cctl-off { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-5); padding: var(--sp-9) var(--sp-8); border-radius: var(--r-sm); background: var(--grid); }
 .cctl-off p { margin: 0; font-size: var(--fs-sm); color: var(--muted); }
 
@@ -1531,10 +1528,26 @@ details.when-more > .sec:last-child { border-bottom: 0; }
 .cctl-bars b.q.hl, .cctl-bars b.q.peek { background: radial-gradient(circle, var(--chip-on-bg) 1.6px, transparent 2px) 0 0 / 4px 4px; }
 .cctl-pins button { --c: var(--fg); }
 .cctl-pins button.hl, .cctl-pins button.peek { --c: #E8C400; }
-.cctl-legend button { padding: var(--sp-1) var(--sp-4); border-radius: var(--r-pill); }
-.cctl-legend button.hl { background: var(--chip-on-bg); color: var(--chip-on-fg); }
-.cctl-legend button.hl small { color: var(--chip-on-fg); }
-.cctl-legend button.peek { background: var(--grid); }
+/* A country picked or pointed at: the whole strip in light blue, only that country in yellow, nothing else on it */
+:root { --cctl-dim: #4E66C9; }
+#cctlCard.focus .cctl-bars b:not(.hl):not(.peek) { background: var(--cctl-dim); color: transparent; text-shadow: none; }
+#cctlCard.focus .cctl-bars b.q:not(.hl):not(.peek) { background: radial-gradient(circle, var(--cctl-dim) 1.3px, transparent 1.7px) 0 0 / 4px 4px; }
+#cctlCard.focus .cctl-bars b:not(.hl):not(.peek) .f { visibility: hidden; }
+#cctlCard.focus .cctl-pins button:not(.hl):not(.peek) { display: none; }
+/* The country picker */
+.cc-pick { position: relative; margin-top: var(--sp-5); }
+.cc-pick .btn { gap: var(--sp-4); }
+.cc-pick .btn .f { font-size: var(--fs-lg); }
+.cc-pick .btn .ic { width: 18px; height: 18px; fill: currentColor; }
+.cc-menu { position: absolute; left: 0; top: calc(100% + 6px); z-index: 5; width: min(360px, 100%); max-height: min(340px, 55vh); overflow-y: auto; padding: var(--sp-3); border: 2px solid var(--edge); border-radius: var(--r-xl); background: var(--panel); box-shadow: 0 10px 30px rgba(10, 8, 30, .25); }
+.cc-menu[hidden] { display: none; }
+.cc-menu button { display: flex; align-items: center; gap: var(--sp-4); width: 100%; padding: var(--sp-4) var(--sp-5); border: 0; border-radius: 9px; background: transparent; color: var(--fg); font: inherit; font-size: var(--fs-md); text-align: left; cursor: pointer; }
+.cc-menu button:hover, .cc-menu button:focus-visible, .cc-menu button.peek { background: var(--grid); outline: none; }
+.cc-menu button[aria-selected="true"] { font-weight: 700; }
+.cc-menu .f { width: 26px; text-align: center; font-size: var(--fs-lg); flex: none; }
+.cc-menu .f .ic { width: 18px; height: 18px; fill: currentColor; vertical-align: middle; }
+.cc-menu .t { flex: 1; min-width: 0; }
+.cc-menu small { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 /* Weekly rhythm as a dot screen (rhythmDot in insights.js) */
 .rhythm .c { position: relative; border-radius: 0; background: none; }
 .rhythm .c i, .rhythm-scale .rd i { position: absolute; left: 50%; top: 50%; width: calc(var(--s) * 100%); aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%); background: var(--fg); pointer-events: none; }
@@ -2319,8 +2332,11 @@ body.play-mode .playbar { transition: bottom .6s var(--ease-bounce), left 0s lin
           <div class="card-head"><div class="card-title"><h2>Countries over time</h2><button type="button" class="icon-btn info-btn" aria-expanded="false" aria-label="About this card" title="About this card"><span data-icon="info"></span></button></div><div class="seg" role="group" aria-label="Zoom"><button type="button" id="cctlOut" aria-label="Zoom out">−</button><button type="button" id="cctlFit">Fit</button><button type="button" id="cctlIn" aria-label="Zoom in">+</button></div><span class="fine info-text">Which country you were in each day. Scroll sideways; pinch, Ctrl+scroll or the buttons zoom; tap anything for details. Stops of under a day are marked: a circle below the strip for a layover where you stayed at the airport, a pentagon above it where you got out. Faded stretches have no records and are guessed from before and after.</span></div>
           <div class="cctl-off" id="cctlOff" hidden><p>The country timeline needs every kind of transport, since leaving some trips out would leave holes in where you were.</p><button type="button" class="btn" id="cctlAllModes">Show all transport</button></div>
           <div class="cctl-scroll" id="cctlScroll"><div class="cctl-track" id="cctlTrack"><div class="cctl-pins" id="cctlPins"></div><div class="cctl-bars" id="cctlBars"></div><div class="cctl-pins low" id="cctlPinsLow"></div><div class="cctl-axis" id="cctlAxis"></div></div></div>
+          <div class="cc-pick" id="ccPick">
+            <button type="button" class="btn" id="ccPickBtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="ccPickMenu"><span id="ccPickLbl">All countries</span><span data-icon="down"></span></button>
+            <div class="cc-menu" id="ccPickMenu" role="listbox" aria-label="Country" hidden></div>
+          </div>
           <p class="cctl-info" id="cctlInfo" aria-live="polite"></p>
-          <div class="cctl-legend" id="cctlLegend"></div>
         </section>
         <section class="card">
           <div class="card-head"><div class="card-title"><h2>Countries</h2><button type="button" class="icon-btn info-btn" aria-expanded="false" aria-label="About this card" title="About this card"><span data-icon="info"></span></button></div><span class="fine info-text" id="ccNote"></span></div>
@@ -12325,9 +12341,12 @@ function renderCcTimeline(list, perDay, visits) {
   function withGuess(runs) { return runs.concat(guess).sort(function (a, b) { return a.d0 - b.d0; }); }
   CT = { lo: lo, hi: hi, span: hi - lo + 1, runsS: withGuess(runsS), runsM: withGuess(runsM), runs: null, split: null, stops: stops, list: list, byCc: byCc, fit: true, ppd: 1, on: null, hl: CT && CT.hl && byCc[CT.hl] ? CT.hl : null };
   $('cctlInfo').textContent = '';
-  $('cctlLegend').innerHTML = list.map(function (c) {
-    return '<button type="button" data-cc="' + c.cc + '" class="' + (CT.hl === c.cc ? 'hl' : '') + '">' + (flag(c.cc) ? flag(c.cc) + ' ' : '') + esc(ccName(c.cc)) + ' <small>' + (c.guessOnly ? 'guessed only' : fmt(c.n) + ' day' + (c.n > 1 ? 's' : '')) + (c.kind ? ' · ' + stopText(c).toLowerCase() : '') + '</small></button>';
-  }).join('');
+  // The country picker: All countries, then every country visited in this selection, with its flag.
+  $('ccPickMenu').innerHTML = '<button type="button" role="option" data-all="1"><span class="f">' + icon('globe') + '</span><span class="t">All countries</span></button>' +
+    list.filter(function (c) { return !c.guessOnly; }).map(function (c) {
+      return '<button type="button" role="option" data-cc="' + c.cc + '"><span class="f">' + (flag(c.cc) || '·') + '</span><span class="t">' + esc(ccName(c.cc)) + '</span><small>' + fmt(c.n) + ' day' + (c.n > 1 ? 's' : '') + (c.kind ? ' · ' + stopText(c).toLowerCase() : '') + '</small></button>';
+    }).join('');
+  ccPickSync();
   cctlFit();
 }
 function cctlFitPpd() { return Math.max(1e-3, $('cctlScroll').clientWidth / CT.span); }
@@ -12403,6 +12422,7 @@ function cctlDraw() {
   $('cctlPins').innerHTML = CT.stops.map(function (x, k) { return (k in keep) && !airside(x) ? pin(x, k) : ''; }).join('');
   $('cctlPinsLow').innerHTML = CT.stops.map(function (x, k) { return (k in keep) && airside(x) ? pin(x, k) : ''; }).join('');
   setPressed('#cctlCard .card-head .seg button', function (b) { return b.id === 'cctlFit' && CT.fit; });
+  cctlFocus();
   $('cctlOut').disabled = CT.fit; $('cctlIn').disabled = ppd >= Math.max(CCTL_MAX, cctlFitPpd()) * 0.999;
   cctlAxis();
 }
@@ -12444,7 +12464,16 @@ function cctlHl(cc, toggle) {
   if (toggle && CT.hl === cc) cc = null;
   CT.hl = cc;
   $('cctlCard').querySelectorAll('[data-cc]').forEach(function (e) { e.classList.toggle('hl', !!cc && e.dataset.cc === cc); });
+  ccPickSync(); cctlFocus();
   return !!cc;
+}
+// With a country picked (or pointed at) the strip is plain light blue with only that country in yellow.
+function cctlFocus() { var card = $('cctlCard'); card.classList.toggle('focus', !!card.querySelector('.hl, .peek')); }
+// The picker button says which country is picked, and the list marks it.
+function ccPickSync() {
+  var cc = CT && CT.hl;
+  $('ccPickLbl').innerHTML = cc ? (flag(cc) ? '<span class="f">' + flag(cc) + '</span> ' : '') + esc(ccName(cc)) : 'All countries';
+  $('ccPickMenu').querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-selected', cc ? (b.dataset.cc === cc ? 'true' : 'false') : (b.dataset.all ? 'true' : 'false')); });
 }
 // Desktop: pointing at a stretch, a pin or a country in the list shows where that country is,
 // until the pointer leaves; a click keeps it.
@@ -12455,9 +12484,10 @@ function cctlHl(cc, toggle) {
     var e = ev.target.closest('[data-cc]');
     if (!CT || !e || !card.contains(e)) return;
     card.querySelectorAll('[data-cc]').forEach(function (x) { x.classList.toggle('peek', x.dataset.cc === e.dataset.cc); });
+    cctlFocus();
   });
-  card.addEventListener('mouseleave', function () { card.querySelectorAll('.peek').forEach(function (x) { x.classList.remove('peek'); }); });
-  card.addEventListener('mouseout', function (ev) { if (!ev.relatedTarget || !ev.relatedTarget.closest || !ev.relatedTarget.closest('[data-cc]')) card.querySelectorAll('.peek').forEach(function (x) { x.classList.remove('peek'); }); });
+  card.addEventListener('mouseleave', function () { card.querySelectorAll('.peek').forEach(function (x) { x.classList.remove('peek'); }); cctlFocus(); });
+  card.addEventListener('mouseout', function (ev) { if (!ev.relatedTarget || !ev.relatedTarget.closest || !ev.relatedTarget.closest('[data-cc]')) card.querySelectorAll('.peek').forEach(function (x) { x.classList.remove('peek'); }); cctlFocus(); });
 })();
 function cctlRange(a, b) { return a === b ? niceDate(a) : niceDate(a) + ' – ' + niceDate(b); }
 function cctlSay(r, p) {
@@ -12485,16 +12515,35 @@ function cctlPinClick(ev) {
 $('cctlPins').addEventListener('click', cctlPinClick);
 $('cctlPinsLow').addEventListener('click', cctlPinClick);
 $('cctlBars').addEventListener('click', function (ev) { var b = ev.target.closest('b[data-r]'); if (b && CT) cctlSay(+b.dataset.r, +b.dataset.p); });
-$('cctlLegend').addEventListener('click', function (ev) {
-  var b = ev.target.closest('button[data-cc]');
-  if (!b || !CT) return;
-  var cc = b.dataset.cc, c = CT.byCc[cc], sc = $('cctlScroll');
-  CT.on = { cc: cc, r: null };
-  if (!cctlHl(cc, true)) { $('cctlInfo').textContent = ''; return; }
-  $('cctlInfo').innerHTML = '<b>' + flag(cc) + ' ' + esc(ccName(cc)) + '</b> · ' + fmt(c.n) + ' day' + (c.n > 1 ? 's' : '') + (c.first === c.last ? ' · ' + niceDate(c.first) : ' · first ' + niceDate(c.first) + ', last ' + niceDate(c.last));
-  var x = (c.first - CT.lo) * CT.ppd;
-  if (x < sc.scrollLeft || x > sc.scrollLeft + sc.clientWidth - 20) sc.scrollLeft = x - 20;
-});
+(function () {
+  var btn = $('ccPickBtn'), menu = $('ccPickMenu');
+  function show(open) {
+    menu.hidden = !open; btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) { var s = menu.querySelector('[aria-selected="true"]') || menu.firstElementChild; if (s) { s.scrollIntoView({ block: 'nearest' }); s.focus(); } }
+  }
+  btn.addEventListener('click', function (e) { e.stopPropagation(); if (CT) show(menu.hidden); });
+  document.addEventListener('click', function (e) { if (!menu.hidden && !$('ccPick').contains(e.target)) show(false); });
+  $('ccPick').addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !menu.hidden) { show(false); btn.focus(); }
+    if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !menu.hidden) {
+      var items = [].slice.call(menu.querySelectorAll('button')), n = items.indexOf(document.activeElement) + (e.key === 'ArrowDown' ? 1 : -1);
+      if (items[n]) items[n].focus(); e.preventDefault();
+    }
+  });
+  menu.addEventListener('click', function (ev) {
+    var b = ev.target.closest('button');
+    if (!b || !CT) return;
+    show(false); btn.focus();
+    menu.querySelectorAll('.peek').forEach(function (x) { x.classList.remove('peek'); });
+    if (b.dataset.all) { CT.on = null; cctlHl(null); $('cctlInfo').textContent = ''; return; }
+    var cc = b.dataset.cc, c = CT.byCc[cc], sc = $('cctlScroll');
+    CT.on = { cc: cc, r: null };
+    cctlHl(cc, false);
+    $('cctlInfo').innerHTML = '<b>' + flag(cc) + ' ' + esc(ccName(cc)) + '</b> · ' + fmt(c.n) + ' day' + (c.n > 1 ? 's' : '') + (c.first === c.last ? ' · ' + niceDate(c.first) : ' · first ' + niceDate(c.first) + ', last ' + niceDate(c.last));
+    var x = (c.first - CT.lo) * CT.ppd;
+    if (x < sc.scrollLeft || x > sc.scrollLeft + sc.clientWidth - 20) sc.scrollLeft = x - 20;
+  });
+})();
 $('cctlIn').addEventListener('click', function () { if (CT) cctlZoom(CT.ppd * 2); });
 $('cctlOut').addEventListener('click', function () { if (CT) cctlZoom(CT.ppd / 2); });
 $('cctlFit').addEventListener('click', cctlFit);
