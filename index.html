@@ -1186,6 +1186,12 @@ div.hit-row:hover { background: none; }
 #packPart::before, #roadSec::before { content: ""; position: absolute; left: 10px; top: 30px; bottom: -14px; width: 2px; background: var(--fg); }
 #roadSec::before { bottom: 0; }
 #roadSec { margin-top: var(--sp-6); }
+/* The first-time download dialog: the same two-part timeline */
+#pwDlg .cp-part { margin-top: var(--sp-5); }
+#pwDlg .cp-part::before { content: ""; position: absolute; left: 10px; top: 30px; bottom: 0; width: 2px; background: var(--fg); }
+#pwDlg.both #pwRail::before { bottom: -14px; }
+#pwDlg .cp-part[hidden] { display: none; }
+#pwDlg .pack-head h3 { margin: 0; }
 .cp-on[hidden] { display: none; }
 .cp-status { display: flex; align-items: center; gap: var(--sp-5); margin: var(--sp-5) 0 var(--sp-3); }
 .cp-status[hidden] { display: none; }
@@ -2578,6 +2584,14 @@ body.play-mode .playbar { transition: bottom .6s var(--ease-bounce), left 0s lin
   <div class="cp-status" id="cpStatus" aria-live="polite" hidden><span class="spin" aria-hidden="true"><i></i><i></i></span><span id="cpMsg"></span></div>
   <div class="dl-bar" id="cpBar" hidden><i></i></div>
   <div class="mr-dlg-btns"><button type="button" class="btn" id="cpClose">Close</button></div>
+</div></dialog>
+<dialog class="mr-dlg paper pw-dlg" id="pwDlg" aria-labelledby="pwTitle"><div class="mr-dlg-body">
+  <h2 id="pwTitle">Getting your packs</h2>
+  <div class="cp-part" id="pwRail"><div class="info-head pack-head"><span data-icon="TRAIN"></span><h3>Station packs</h3></div>
+    <div class="cp-status" aria-live="polite"><span class="spin" aria-hidden="true"><i></i><i></i></span><span class="pw-msg"></span></div><div class="dl-bar" hidden><i></i></div></div>
+  <div class="cp-part" id="pwRoad"><div class="info-head pack-head"><span data-icon="CAR"></span><h3>Road packs</h3></div>
+    <div class="cp-status" aria-live="polite"><span class="spin" aria-hidden="true"><i></i><i></i></span><span class="pw-msg"></span></div><div class="dl-bar" hidden><i></i></div></div>
+  <div class="mr-dlg-btns"><button type="button" class="btn primary" id="pwClose" hidden>Close</button></div>
 </div></dialog>
 <dialog class="mr-dlg paper" id="mrDlg" aria-labelledby="mrDlgTitle"><div class="mr-dlg-body">
   <div class="info-head"><h2 id="mrDlgTitle"></h2><button type="button" id="mrDlgInfoBtn" class="icon-btn info-btn" aria-expanded="false" aria-controls="mrDlgInfo" aria-label="More about this" title="More about this"><span data-icon="info"></span></button></div>
@@ -6150,7 +6164,7 @@ function working(text, fn) {
   $('workingBar').hidden = true;
   // The Country packs dialog shows its own work (the snapping after a download) instead of the pill.
   var cp = $('cpDlg');
-  if (cp && cp.open && typeof cpStatus === 'function') cpStatus(text || 'Working on it…', null, true); else workingShow(true);
+  if ($('pwDlg').open) pwNote(text || 'Working on it…'); else if (cp && cp.open && typeof cpStatus === 'function') cpStatus(text || 'Working on it…', null, true); else workingShow(true);
   var done = false;
   function go() {
     if (done) return;
@@ -16972,7 +16986,7 @@ $('packsClear').addEventListener('click', function () {
 });
 // Downloads the packs in ccs one after the other, then splits the trips again with them.
 // note(text, frac): progress over all of them, by their sizes in index.json.
-function packDownload(ccs, note) {
+function packDownload(ccs, note, quiet) {
   var got = [], failed = [], sizes = ccs.map(function (cc) { var x = PACK_LIST && PACK_LIST.packs[cc]; return x && x.bytes || 0; });
   var all = sizes.reduce(function (a, b) { return a + b; }, 0), before = 0;
   return ccs.reduce(function (p, cc, k) {
@@ -16985,7 +16999,7 @@ function packDownload(ccs, note) {
     });
   }, Promise.resolve()).then(function () {
     if (note) note('', null);
-    if (got.length) packsChanged();
+    if (got.length && !quiet) packsChanged();
     return { got: got, failed: failed };
   });
 }
@@ -17441,18 +17455,48 @@ $('packOfferYes').addEventListener('click', function () {
   var on = Array.prototype.map.call($('packOfferList').querySelectorAll('input:checked'), function (x) { return x.value; });
   var ccs = on.filter(function (v) { return v[0] === 's'; }).map(function (v) { return v.slice(2); }), rks = on.filter(function (v) { return v[0] === 'r'; }).map(function (v) { return v.slice(2); });
   if (!on.length) { packOfferClose(); return; }
-  var btn = this, note = function (t, f) { dlShow($('packOfferBar'), $('packOfferMsg'), t, f); }, failed = 0;
-  btn.disabled = true;
-  (ccs.length ? packDownload(ccs, note) : Promise.resolve({ failed: [] })).then(function (r) {
-    failed += r.failed.length;
-    return rks.length ? roadDownload(rks, note).then(function (q) { failed += q.failed.length; }) : null;
-  }).then(function () {
-    btn.disabled = false;
-    packOfferClose();
-    var n = on.length;
-    toast(failed ? 'Downloaded ' + (n - failed) + ' of ' + n + ' packs. Try the others from Menu › Trip cleanup.' : n === 1 ? (ccs.length ? 'Station pack ready' : 'Road pack ready') : n + ' packs ready');
-  });
+  packOfferClose();
+  pwRun(ccs, rks);
 });
+// The first-time download: its own dialog with Stations and Roads, each showing its download and then its snapping.
+function pwPart(kind) { return $(kind === 'rail' ? 'pwRail' : 'pwRoad'); }
+function pwStatus(kind, text, frac, spin) {
+  var el = pwPart(kind);
+  el.querySelector('.cp-status').hidden = !text;
+  el.querySelector('.pw-msg').textContent = text || '';
+  el.querySelector('.spin').hidden = !spin;
+  dlShow(el.querySelector('.dl-bar'), null, '', frac == null ? null : frac);
+}
+function pwNote(text) { pwStatus(pwPart('rail').hidden ? 'road' : 'rail', text, null, true); }
+function pwRun(ccs, rks) {
+  var dlg = $('pwDlg'), failed = 0, got = { rail: 0, road: 0 };
+  $('pwRail').hidden = !ccs.length; $('pwRoad').hidden = !rks.length;
+  dlg.classList.toggle('both', !!(ccs.length && rks.length));
+  $('pwClose').hidden = true; $('pwTitle').textContent = 'Getting your packs';
+  pwStatus('rail', ccs.length ? 'Waiting to download…' : '', null, true); pwStatus('road', rks.length ? 'Waiting to download…' : '', null, true);
+  dlg.showModal();
+  var nr = function (t, f) { if (t) pwStatus('rail', t, f, f == null); }, nd = function (t, f) { if (t) pwStatus('road', t, f, f == null); };
+  Promise.all([
+    ccs.length ? packDownload(ccs, nr, true).then(function (r) { failed += r.failed.length; got.rail = r.got.length; if (!r.got.length) pwStatus('rail', 'The station packs couldn\'t be downloaded. Check your connection and try again from Menu › Trip cleanup.'); }) : null,
+    rks.length ? roadDownload(rks, nd, true).then(function (r) { failed += r.failed.length; got.road = r.got.length; if (!r.got.length) pwStatus('road', 'The road packs couldn\'t be downloaded. Check your connection and try again from Menu › Trip cleanup.'); }) : null
+  ]).then(function () {
+    // Both downloaded: now the snapping, the stations first, then the roads.
+    if (got.rail) { if (!PREFS.trackSnap) { PREFS.trackSnap = true; savePrefs(); } pwStatus('rail', 'Snapping train trips to the tracks…', null, true); packsChanged(); }
+    if (got.road) { pwStatus('road', 'Snapping car trips to roads…', null, true); roadPacksChanged(); }
+    var t0 = Date.now();
+    (function wait() {
+      if ((WORKING.n || TRACK_RUN || ROAD_RUN || ROAD_WAIT) && Date.now() - t0 < 6e5) { setTimeout(wait, 400); return; }
+      trackSettings(); roadSettings();
+      if (got.rail) pwStatus('rail', $('trackNote').textContent || 'Ready.');
+      if (got.road) pwStatus('road', $('roadNote').textContent || 'Ready.');
+      $('pwTitle').textContent = failed ? 'Some packs weren\'t downloaded' : 'Your packs are ready';
+      $('pwClose').hidden = false;
+      if (got.rail || got.road) { renderPacks(); roadSettings(); }
+    })();
+  });
+}
+$('pwClose').addEventListener('click', function () { $('pwDlg').close(); });
+$('pwDlg').addEventListener('cancel', function (e) { if ($('pwClose').hidden) e.preventDefault(); });
 
 // ---------- naming the stops and airports in Regular places ----------
 // A spot you pass through can be named from what is there, as if you had given it a name and kind:
@@ -17928,6 +17972,7 @@ function trackRun(todo) {
 // The pill for it, as roadPill: in the Country packs dialog while it's open for stations.
 function trackPill(done, all, text) {
   var t = text || (done != null ? 'Snapping train trips to the tracks… ' + fmt(done) + ' of ' + fmt(all) : null);
+  if ($('pwDlg').open) { if (t) pwStatus('rail', t, done == null ? null : done / Math.max(1, all), done == null); spinPill('trackPill', null); return; }
   if (CP.kind === 'rail' && $('cpDlg').open) { if (t) cpStatus(t, done == null ? null : done / Math.max(1, all), done == null); spinPill('trackPill', null); return; }
   spinPill('trackPill', t, done == null ? null : done / Math.max(1, all));
 }
@@ -18238,6 +18283,8 @@ function roadRun(todo) {
 // The spin pill in the middle of the screen: how far the snapping is (done of all), or a text alone;
 // nothing hides it.
 function roadPill(done, all, text) {
+  // While the first-time download dialog is open, its progress shows there.
+  if ($('pwDlg').open) { if (done != null || text) pwStatus('road', text || 'Snapping car trips to roads… ' + fmt(done) + ' of ' + fmt(all), done == null ? null : done / Math.max(1, all), done == null); spinPill('roadPill', null); return; }
   // While the Country packs dialog is open for roads, its progress shows there instead.
   if (CP.kind === 'road' && $('cpDlg').open) { if (done != null || text) cpStatus(text || 'Snapping car trips to roads… ' + fmt(done) + ' of ' + fmt(all), done == null ? null : done / Math.max(1, all), done == null); spinPill('roadPill', null); return; }
   if (done == null && !text) { spinPill('roadPill', null); return; }
@@ -18282,7 +18329,7 @@ function roadLabel(key) { var c = key.split('-')[0]; return (key.indexOf('-') > 
 function roadFlag(key) { return flag(key.split('-')[0]); }
 // Downloads the road packs in keys one after the other. note(text, frac): progress over all of
 // them, by their sizes in index.json, as for station packs. Then the trips are worked out again.
-function roadDownload(keys, note) {
+function roadDownload(keys, note, quiet) {
   var av = roadAvail(), got = [], failed = [], sizes = keys.map(function (k) { return av[k] && av[k].bytes || 0; });
   var all = sizes.reduce(function (a, b) { return a + b; }, 0), before = 0, first = !Object.keys(ROAD_KEPT).length;
   return keys.reduce(function (p, key, k) {
@@ -18297,7 +18344,7 @@ function roadDownload(keys, note) {
     if (note) note('', null);
     // The first road pack turns snapping on: that's all a road pack is for. After that, the switch is yours.
     if (got.length && first) { PREFS.roadSnap = true; savePrefs(); }
-    if (got.length) roadPacksChanged();
+    if (got.length && !quiet) roadPacksChanged();
     return { got: got, failed: failed };
   });
 }

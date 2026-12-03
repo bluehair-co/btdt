@@ -364,6 +364,7 @@ function trackRun(todo) {
 // The pill for it, as roadPill: in the Country packs dialog while it's open for stations.
 function trackPill(done, all, text) {
   var t = text || (done != null ? 'Snapping train trips to the tracks… ' + fmt(done) + ' of ' + fmt(all) : null);
+  if ($('pwDlg').open) { if (t) pwStatus('rail', t, done == null ? null : done / Math.max(1, all), done == null); spinPill('trackPill', null); return; }
   if (CP.kind === 'rail' && $('cpDlg').open) { if (t) cpStatus(t, done == null ? null : done / Math.max(1, all), done == null); spinPill('trackPill', null); return; }
   spinPill('trackPill', t, done == null ? null : done / Math.max(1, all));
 }

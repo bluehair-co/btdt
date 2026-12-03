@@ -97,7 +97,7 @@ $('packsClear').addEventListener('click', function () {
 });
 // Downloads the packs in ccs one after the other, then splits the trips again with them.
 // note(text, frac): progress over all of them, by their sizes in index.json.
-function packDownload(ccs, note) {
+function packDownload(ccs, note, quiet) {
   var got = [], failed = [], sizes = ccs.map(function (cc) { var x = PACK_LIST && PACK_LIST.packs[cc]; return x && x.bytes || 0; });
   var all = sizes.reduce(function (a, b) { return a + b; }, 0), before = 0;
   return ccs.reduce(function (p, cc, k) {
@@ -110,7 +110,7 @@ function packDownload(ccs, note) {
     });
   }, Promise.resolve()).then(function () {
     if (note) note('', null);
-    if (got.length) packsChanged();
+    if (got.length && !quiet) packsChanged();
     return { got: got, failed: failed };
   });
 }
@@ -566,18 +566,48 @@ $('packOfferYes').addEventListener('click', function () {
   var on = Array.prototype.map.call($('packOfferList').querySelectorAll('input:checked'), function (x) { return x.value; });
   var ccs = on.filter(function (v) { return v[0] === 's'; }).map(function (v) { return v.slice(2); }), rks = on.filter(function (v) { return v[0] === 'r'; }).map(function (v) { return v.slice(2); });
   if (!on.length) { packOfferClose(); return; }
-  var btn = this, note = function (t, f) { dlShow($('packOfferBar'), $('packOfferMsg'), t, f); }, failed = 0;
-  btn.disabled = true;
-  (ccs.length ? packDownload(ccs, note) : Promise.resolve({ failed: [] })).then(function (r) {
-    failed += r.failed.length;
-    return rks.length ? roadDownload(rks, note).then(function (q) { failed += q.failed.length; }) : null;
-  }).then(function () {
-    btn.disabled = false;
-    packOfferClose();
-    var n = on.length;
-    toast(failed ? 'Downloaded ' + (n - failed) + ' of ' + n + ' packs. Try the others from Menu › Trip cleanup.' : n === 1 ? (ccs.length ? 'Station pack ready' : 'Road pack ready') : n + ' packs ready');
-  });
+  packOfferClose();
+  pwRun(ccs, rks);
 });
+// The first-time download: its own dialog with Stations and Roads, each showing its download and then its snapping.
+function pwPart(kind) { return $(kind === 'rail' ? 'pwRail' : 'pwRoad'); }
+function pwStatus(kind, text, frac, spin) {
+  var el = pwPart(kind);
+  el.querySelector('.cp-status').hidden = !text;
+  el.querySelector('.pw-msg').textContent = text || '';
+  el.querySelector('.spin').hidden = !spin;
+  dlShow(el.querySelector('.dl-bar'), null, '', frac == null ? null : frac);
+}
+function pwNote(text) { pwStatus(pwPart('rail').hidden ? 'road' : 'rail', text, null, true); }
+function pwRun(ccs, rks) {
+  var dlg = $('pwDlg'), failed = 0, got = { rail: 0, road: 0 };
+  $('pwRail').hidden = !ccs.length; $('pwRoad').hidden = !rks.length;
+  dlg.classList.toggle('both', !!(ccs.length && rks.length));
+  $('pwClose').hidden = true; $('pwTitle').textContent = 'Getting your packs';
+  pwStatus('rail', ccs.length ? 'Waiting to download…' : '', null, true); pwStatus('road', rks.length ? 'Waiting to download…' : '', null, true);
+  dlg.showModal();
+  var nr = function (t, f) { if (t) pwStatus('rail', t, f, f == null); }, nd = function (t, f) { if (t) pwStatus('road', t, f, f == null); };
+  Promise.all([
+    ccs.length ? packDownload(ccs, nr, true).then(function (r) { failed += r.failed.length; got.rail = r.got.length; if (!r.got.length) pwStatus('rail', 'The station packs couldn\'t be downloaded. Check your connection and try again from Menu › Trip cleanup.'); }) : null,
+    rks.length ? roadDownload(rks, nd, true).then(function (r) { failed += r.failed.length; got.road = r.got.length; if (!r.got.length) pwStatus('road', 'The road packs couldn\'t be downloaded. Check your connection and try again from Menu › Trip cleanup.'); }) : null
+  ]).then(function () {
+    // Both downloaded: now the snapping, the stations first, then the roads.
+    if (got.rail) { if (!PREFS.trackSnap) { PREFS.trackSnap = true; savePrefs(); } pwStatus('rail', 'Snapping train trips to the tracks…', null, true); packsChanged(); }
+    if (got.road) { pwStatus('road', 'Snapping car trips to roads…', null, true); roadPacksChanged(); }
+    var t0 = Date.now();
+    (function wait() {
+      if ((WORKING.n || TRACK_RUN || ROAD_RUN || ROAD_WAIT) && Date.now() - t0 < 6e5) { setTimeout(wait, 400); return; }
+      trackSettings(); roadSettings();
+      if (got.rail) pwStatus('rail', $('trackNote').textContent || 'Ready.');
+      if (got.road) pwStatus('road', $('roadNote').textContent || 'Ready.');
+      $('pwTitle').textContent = failed ? 'Some packs weren\'t downloaded' : 'Your packs are ready';
+      $('pwClose').hidden = false;
+      if (got.rail || got.road) { renderPacks(); roadSettings(); }
+    })();
+  });
+}
+$('pwClose').addEventListener('click', function () { $('pwDlg').close(); });
+$('pwDlg').addEventListener('cancel', function (e) { if ($('pwClose').hidden) e.preventDefault(); });
 
 // ---------- naming the stops and airports in Regular places ----------
 // A spot you pass through can be named from what is there, as if you had given it a name and kind:

@@ -666,7 +666,7 @@ function working(text, fn) {
   $('workingBar').hidden = true;
   // The Country packs dialog shows its own work (the snapping after a download) instead of the pill.
   var cp = $('cpDlg');
-  if (cp && cp.open && typeof cpStatus === 'function') cpStatus(text || 'Working on it…', null, true); else workingShow(true);
+  if ($('pwDlg').open) pwNote(text || 'Working on it…'); else if (cp && cp.open && typeof cpStatus === 'function') cpStatus(text || 'Working on it…', null, true); else workingShow(true);
   var done = false;
   function go() {
     if (done) return;

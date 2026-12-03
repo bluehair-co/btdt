@@ -1138,6 +1138,12 @@ div.hit-row:hover { background: none; }
 #packPart::before, #roadSec::before { content: ""; position: absolute; left: 10px; top: 30px; bottom: -14px; width: 2px; background: var(--fg); }
 #roadSec::before { bottom: 0; }
 #roadSec { margin-top: var(--sp-6); }
+/* The first-time download dialog: the same two-part timeline */
+#pwDlg .cp-part { margin-top: var(--sp-5); }
+#pwDlg .cp-part::before { content: ""; position: absolute; left: 10px; top: 30px; bottom: 0; width: 2px; background: var(--fg); }
+#pwDlg.both #pwRail::before { bottom: -14px; }
+#pwDlg .cp-part[hidden] { display: none; }
+#pwDlg .pack-head h3 { margin: 0; }
 .cp-on[hidden] { display: none; }
 .cp-status { display: flex; align-items: center; gap: var(--sp-5); margin: var(--sp-5) 0 var(--sp-3); }
 .cp-status[hidden] { display: none; }

@@ -263,6 +263,8 @@ function roadRun(todo) {
 // The spin pill in the middle of the screen: how far the snapping is (done of all), or a text alone;
 // nothing hides it.
 function roadPill(done, all, text) {
+  // While the first-time download dialog is open, its progress shows there.
+  if ($('pwDlg').open) { if (done != null || text) pwStatus('road', text || 'Snapping car trips to roads… ' + fmt(done) + ' of ' + fmt(all), done == null ? null : done / Math.max(1, all), done == null); spinPill('roadPill', null); return; }
   // While the Country packs dialog is open for roads, its progress shows there instead.
   if (CP.kind === 'road' && $('cpDlg').open) { if (done != null || text) cpStatus(text || 'Snapping car trips to roads… ' + fmt(done) + ' of ' + fmt(all), done == null ? null : done / Math.max(1, all), done == null); spinPill('roadPill', null); return; }
   if (done == null && !text) { spinPill('roadPill', null); return; }
@@ -307,7 +309,7 @@ function roadLabel(key) { var c = key.split('-')[0]; return (key.indexOf('-') > 
 function roadFlag(key) { return flag(key.split('-')[0]); }
 // Downloads the road packs in keys one after the other. note(text, frac): progress over all of
 // them, by their sizes in index.json, as for station packs. Then the trips are worked out again.
-function roadDownload(keys, note) {
+function roadDownload(keys, note, quiet) {
   var av = roadAvail(), got = [], failed = [], sizes = keys.map(function (k) { return av[k] && av[k].bytes || 0; });
   var all = sizes.reduce(function (a, b) { return a + b; }, 0), before = 0, first = !Object.keys(ROAD_KEPT).length;
   return keys.reduce(function (p, key, k) {
@@ -322,7 +324,7 @@ function roadDownload(keys, note) {
     if (note) note('', null);
     // The first road pack turns snapping on: that's all a road pack is for. After that, the switch is yours.
     if (got.length && first) { PREFS.roadSnap = true; savePrefs(); }
-    if (got.length) roadPacksChanged();
+    if (got.length && !quiet) roadPacksChanged();
     return { got: got, failed: failed };
   });
 }
