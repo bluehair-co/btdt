@@ -1372,7 +1372,7 @@ function cctlHl(cc, toggle) {
   return !!cc;
 }
 // With a country picked (or pointed at) the strip is plain light blue with only that country in yellow.
-function cctlFocus() { var card = $('cctlCard'); card.classList.toggle('focus', !!card.querySelector('.hl, .peek')); }
+function cctlFocus() { var card = $('cctlCard'); card.classList.toggle('focus', !!card.querySelector('.hl, .peek')); card.classList.toggle('pick', !!(CT && CT.hl)); }
 // The picker button says which country is picked, and the list marks it.
 function ccPickSync() {
   var cc = CT && CT.hl;
