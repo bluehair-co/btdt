@@ -1531,14 +1531,18 @@ details.when-more > .sec:last-child { border-bottom: 0; }
 /* A country picked or pointed at: the whole strip in light blue, only that country in yellow, nothing else on it */
 :root { --cctl-dim: #1F3490; }
 :root[data-theme="dark"] { --cctl-dim: #3A4DB0; }
-#cctlCard.focus .cctl-bars b:not(.hl):not(.peek) { background: var(--cctl-dim); color: transparent; text-shadow: none; }
-#cctlCard.focus .cctl-bars b.q:not(.hl):not(.peek) { background: radial-gradient(circle, var(--cctl-dim) 1.3px, transparent 1.7px) 0 0 / 4px 4px; }
-#cctlCard.focus .cctl-bars b:not(.hl):not(.peek) .f { visibility: hidden; }
-/* Picked: the other countries' pins go. Only pointed at: they fade, so nothing jumps while you move over the strip. */
-#cctlCard.focus .cctl-pins button:not(.hl):not(.peek) { opacity: .25; pointer-events: auto; }
-#cctlCard.pick .cctl-pins button:not(.hl):not(.peek) { display: none; }
+#cctlCard.focus .cctl-bars b { font-size: 0; gap: 0; text-shadow: none; box-shadow: none; }
+#cctlCard.focus .cctl-bars b .f, #cctlCard.focus .cctl-bars b > * { display: none; }
+#cctlCard.focus .cctl-bars b:not(.hl):not(.peek), #cctlCard.focus .cctl-bars b.q:not(.hl):not(.peek) { background: var(--cctl-dim); }
 /* A short stay on a long timeline is a hairline: the one pointed at is drawn at least 5px wide so it can be seen */
 .cctl-bars b.hl, .cctl-bars b.peek { min-width: 5px; }
+/* Pointed at or picked: only that country's pins stay, plain yellow with no flag */
+#cctlCard.focus .cctl-pins button:not(.hl):not(.peek) { display: none; }
+#cctlCard.focus .cctl-pins button.hl > span, #cctlCard.focus .cctl-pins button.peek > span { display: none; }
+#cctlCard.focus .cctl-pins.low button.dot.hl, #cctlCard.focus .cctl-pins.low button.dot.peek { background: var(--c); }
+/* The flag that follows the pointer over a country's stays */
+.cctl-tip { position: fixed; z-index: 60; pointer-events: none; transform: translate(-50%, -100%); padding: 3px; border-radius: 6px; background: var(--panel); border: 2px solid var(--edge); font-size: var(--fs-xl, 1.4rem); line-height: 0; }
+.cctl-tip[hidden] { display: none; }
 /* The country picker */
 .cc-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3) var(--sp-6); margin-top: var(--sp-5); min-height: 3.6em; }
 .cc-row .cctl-info { margin: 0; flex: 1 1 14em; min-height: 0; }
@@ -2340,6 +2344,7 @@ body.play-mode .playbar { transition: bottom .6s var(--ease-bounce), left 0s lin
           <div class="card-head"><div class="card-title"><h2>Countries over time</h2><button type="button" class="icon-btn info-btn" aria-expanded="false" aria-label="About this card" title="About this card"><span data-icon="info"></span></button></div><div class="seg" role="group" aria-label="Zoom"><button type="button" id="cctlOut" aria-label="Zoom out">−</button><button type="button" id="cctlFit">Fit</button><button type="button" id="cctlIn" aria-label="Zoom in">+</button></div><span class="fine info-text">Which country you were in each day. Scroll sideways; pinch, Ctrl+scroll or the buttons zoom; tap anything for details. Stops of under a day are marked: a circle below the strip for a layover where you stayed at the airport, a pentagon above it where you got out. Faded stretches have no records and are guessed from before and after.</span></div>
           <div class="cctl-off" id="cctlOff" hidden><p>The country timeline needs every kind of transport, since leaving some trips out would leave holes in where you were.</p><button type="button" class="btn" id="cctlAllModes">Show all transport</button></div>
           <div class="cctl-scroll" id="cctlScroll"><div class="cctl-track" id="cctlTrack"><div class="cctl-pins" id="cctlPins"></div><div class="cctl-bars" id="cctlBars"></div><div class="cctl-pins low" id="cctlPinsLow"></div><div class="cctl-axis" id="cctlAxis"></div></div></div>
+          <div class="cctl-tip" id="cctlTip" hidden></div>
           <div class="cc-row">
             <div class="cc-pick" id="ccPick">
               <button type="button" class="btn" id="ccPickBtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="ccPickMenu"><span id="ccPickLbl">All countries</span><span data-icon="down"></span></button>
@@ -12495,9 +12500,14 @@ function ccPickSync() {
     if (!CT || !e || !card.contains(e)) return;
     card.querySelectorAll('[data-cc]').forEach(function (x) { x.classList.toggle('peek', x.dataset.cc === e.dataset.cc); });
     cctlFocus();
+    // Pointing at a country other than the picked one: its flag follows the pointer.
+    var tip = $('cctlTip'), on = e.dataset.cc && e.dataset.cc !== CT.hl && !e.closest('.cc-pick');
+    tip.hidden = !on;
+    if (on) { tip.innerHTML = flag(e.dataset.cc); tip.style.left = ev.clientX + 'px'; tip.style.top = (ev.clientY - 14) + 'px'; }
   });
-  card.addEventListener('mouseleave', function () { card.querySelectorAll('.peek').forEach(function (x) { x.classList.remove('peek'); }); cctlFocus(); });
-  card.addEventListener('mouseout', function (ev) { if (!ev.relatedTarget || !ev.relatedTarget.closest || !ev.relatedTarget.closest('[data-cc]')) card.querySelectorAll('.peek').forEach(function (x) { x.classList.remove('peek'); }); cctlFocus(); });
+  card.addEventListener('mousemove', function (ev) { var tip = $('cctlTip'); if (!tip.hidden) { tip.style.left = ev.clientX + 'px'; tip.style.top = (ev.clientY - 14) + 'px'; } });
+  card.addEventListener('mouseleave', function () { card.querySelectorAll('.peek').forEach(function (x) { x.classList.remove('peek'); }); cctlFocus(); $('cctlTip').hidden = true; });
+  card.addEventListener('mouseout', function (ev) { if (!ev.relatedTarget || !ev.relatedTarget.closest || !ev.relatedTarget.closest('[data-cc]')) card.querySelectorAll('.peek').forEach(function (x) { x.classList.remove('peek'); }); cctlFocus(); $('cctlTip').hidden = true; });
 })();
 function cctlRange(a, b) { return a === b ? niceDate(a) : niceDate(a) + ' – ' + niceDate(b); }
 function cctlSay(r, p) {

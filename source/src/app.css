@@ -1483,14 +1483,18 @@ details.when-more > .sec:last-child { border-bottom: 0; }
 /* A country picked or pointed at: the whole strip in light blue, only that country in yellow, nothing else on it */
 :root { --cctl-dim: #1F3490; }
 :root[data-theme="dark"] { --cctl-dim: #3A4DB0; }
-#cctlCard.focus .cctl-bars b:not(.hl):not(.peek) { background: var(--cctl-dim); color: transparent; text-shadow: none; }
-#cctlCard.focus .cctl-bars b.q:not(.hl):not(.peek) { background: radial-gradient(circle, var(--cctl-dim) 1.3px, transparent 1.7px) 0 0 / 4px 4px; }
-#cctlCard.focus .cctl-bars b:not(.hl):not(.peek) .f { visibility: hidden; }
-/* Picked: the other countries' pins go. Only pointed at: they fade, so nothing jumps while you move over the strip. */
-#cctlCard.focus .cctl-pins button:not(.hl):not(.peek) { opacity: .25; pointer-events: auto; }
-#cctlCard.pick .cctl-pins button:not(.hl):not(.peek) { display: none; }
+#cctlCard.focus .cctl-bars b { font-size: 0; gap: 0; text-shadow: none; box-shadow: none; }
+#cctlCard.focus .cctl-bars b .f, #cctlCard.focus .cctl-bars b > * { display: none; }
+#cctlCard.focus .cctl-bars b:not(.hl):not(.peek), #cctlCard.focus .cctl-bars b.q:not(.hl):not(.peek) { background: var(--cctl-dim); }
 /* A short stay on a long timeline is a hairline: the one pointed at is drawn at least 5px wide so it can be seen */
 .cctl-bars b.hl, .cctl-bars b.peek { min-width: 5px; }
+/* Pointed at or picked: only that country's pins stay, plain yellow with no flag */
+#cctlCard.focus .cctl-pins button:not(.hl):not(.peek) { display: none; }
+#cctlCard.focus .cctl-pins button.hl > span, #cctlCard.focus .cctl-pins button.peek > span { display: none; }
+#cctlCard.focus .cctl-pins.low button.dot.hl, #cctlCard.focus .cctl-pins.low button.dot.peek { background: var(--c); }
+/* The flag that follows the pointer over a country's stays */
+.cctl-tip { position: fixed; z-index: 60; pointer-events: none; transform: translate(-50%, -100%); padding: 3px; border-radius: 6px; background: var(--panel); border: 2px solid var(--edge); font-size: var(--fs-xl, 1.4rem); line-height: 0; }
+.cctl-tip[hidden] { display: none; }
 /* The country picker */
 .cc-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3) var(--sp-6); margin-top: var(--sp-5); min-height: 3.6em; }
 .cc-row .cctl-info { margin: 0; flex: 1 1 14em; min-height: 0; }
