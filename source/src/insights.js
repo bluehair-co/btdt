@@ -1389,9 +1389,14 @@ function ccPickSync() {
     if (!CT || !e || !card.contains(e)) return;
     card.querySelectorAll('[data-cc]').forEach(function (x) { x.classList.toggle('peek', x.dataset.cc === e.dataset.cc); });
     cctlFocus();
+    // Pointing at a country other than the picked one: its flag follows the pointer.
+    var tip = $('cctlTip'), on = e.dataset.cc && e.dataset.cc !== CT.hl && !e.closest('.cc-pick');
+    tip.hidden = !on;
+    if (on) { tip.innerHTML = flag(e.dataset.cc); tip.style.left = ev.clientX + 'px'; tip.style.top = (ev.clientY - 14) + 'px'; }
   });
-  card.addEventListener('mouseleave', function () { card.querySelectorAll('.peek').forEach(function (x) { x.classList.remove('peek'); }); cctlFocus(); });
-  card.addEventListener('mouseout', function (ev) { if (!ev.relatedTarget || !ev.relatedTarget.closest || !ev.relatedTarget.closest('[data-cc]')) card.querySelectorAll('.peek').forEach(function (x) { x.classList.remove('peek'); }); cctlFocus(); });
+  card.addEventListener('mousemove', function (ev) { var tip = $('cctlTip'); if (!tip.hidden) { tip.style.left = ev.clientX + 'px'; tip.style.top = (ev.clientY - 14) + 'px'; } });
+  card.addEventListener('mouseleave', function () { card.querySelectorAll('.peek').forEach(function (x) { x.classList.remove('peek'); }); cctlFocus(); $('cctlTip').hidden = true; });
+  card.addEventListener('mouseout', function (ev) { if (!ev.relatedTarget || !ev.relatedTarget.closest || !ev.relatedTarget.closest('[data-cc]')) card.querySelectorAll('.peek').forEach(function (x) { x.classList.remove('peek'); }); cctlFocus(); $('cctlTip').hidden = true; });
 })();
 function cctlRange(a, b) { return a === b ? niceDate(a) : niceDate(a) + ' – ' + niceDate(b); }
 function cctlSay(r, p) {
