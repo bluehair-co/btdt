@@ -1194,12 +1194,17 @@ div.hit-row:hover { background: none; }
 .cp-status .spin[hidden] { display: none; }
 #cpDlg select { width: 100%; margin: var(--sp-3) 0; }
 #cpDlg .pack-head h2 { margin: 0; }
-.pack-offer-h { margin: var(--sp-5) 0 var(--sp-1); font: 600 var(--fs-sm) var(--font-body); color: rgba(255, 255, 255, .85); }
+/* The offer after an import: the same Stations / Roads timeline as in Trip cleanup, in the dialog's light ink */
+#packOfferList .cp-part { margin-top: var(--sp-5); }
+#packOfferList .cp-part:first-child { margin-top: var(--sp-3); }
+#packOfferList .pack-head > .ic { fill: currentColor; }
+#packOfferList .pack-head h3 { margin: 0; font-size: var(--fs-md, 1rem); }
+#packOfferList .cp-part::before { content: ""; position: absolute; left: 10px; top: 30px; bottom: 0; width: 2px; background: currentColor; opacity: .6; }
+#packOfferList .cp-part:not(:last-child)::before { bottom: calc(-1 * var(--sp-5) - 3px); }
 .pack-dlg .about-lead .info-btn { vertical-align: middle; margin-left: var(--sp-2); }
-.pack-offer .toggle-row + .toggle-row { border-top-color: rgba(255, 255, 255, .14); }
-.pack-offer .lbl { flex-wrap: wrap; gap: var(--sp-2) var(--sp-4); color: var(--on-color); }
-.pack-offer .fine { color: rgba(255, 255, 255, .7); }
-.pack-dlg #packOfferMsg { color: rgba(255, 255, 255, .8); min-height: 1em; }
+.pack-offer .lbl { flex-wrap: wrap; gap: var(--sp-2) var(--sp-4); color: var(--fg); }
+.pack-offer .fine { color: var(--muted); }
+.pack-dlg #packOfferMsg { color: var(--fg); min-height: 1em; }
 .pack-btns { display: flex; justify-content: flex-end; gap: var(--sp-4); margin-top: var(--sp-4); }
 
 /* Map snaps: the bar over the map while you tap the two stations. */
@@ -17410,10 +17415,12 @@ function packOffer() {
     var rks = Object.keys(rc).sort(function (a, b) { return rc[b] - rc[a]; }).slice(0, 12);
     if (!ccs.length && !rks.length) return;
     function row(v, label, n, bytes, on) { return '<label class="toggle-row"><span class="lbl">' + label + ' <span class="fine">' + tripsText(n) + ' · ' + packSize(bytes) + '</span></span><input type="checkbox" class="switch" value="' + v + '"' + (on ? ' checked' : '') + '></label>'; }
+    function part(icon, title, rows) { return '<div class="cp-part"><div class="info-head pack-head"><span data-icon="' + icon + '"></span><h3>' + title + '</h3></div>' + rows + '</div>'; }
     var both = ccs.length && rks.length;
     $('packOfferList').innerHTML =
-      (ccs.length ? (both ? '<h4 class="pack-offer-h">Station packs</h4>' : '') + ccs.map(function (cc) { return row('s:' + cc, flag(cc) + ' ' + esc(L.packs[cc].name), count[cc], L.packs[cc].bytes, count[cc] >= tot / 20); }).join('') : '') +
-      (rks.length ? (both ? '<h4 class="pack-offer-h">Road packs</h4>' : '') + rks.map(function (k) { return row('r:' + k, roadFlag(k) + ' ' + esc(roadLabel(k)), rc[k], av[k].bytes, rc[k] >= cars.length / 20); }).join('') : '');
+      (ccs.length ? part('TRAIN', 'Station packs', ccs.map(function (cc) { return row('s:' + cc, flag(cc) + ' ' + esc(L.packs[cc].name), count[cc], L.packs[cc].bytes, count[cc] >= tot / 20); }).join('')) : '') +
+      (rks.length ? part('CAR', 'Road packs', rks.map(function (k) { return row('r:' + k, roadFlag(k) + ' ' + esc(roadLabel(k)), rc[k], av[k].bytes, rc[k] >= cars.length / 20); }).join('')) : '');
+    fillIcons($('packOfferList'));
     $('packDlgTitle').textContent = both ? 'Download packs for your trips?' : ccs.length ? 'Download station packs?' : 'Download road packs?';
     $('packOfferMsg').textContent = '';
     var dlg = $('packDlg');
