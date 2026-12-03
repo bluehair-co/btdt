@@ -1245,9 +1245,12 @@ function renderCcTimeline(list, perDay, visits) {
   function withGuess(runs) { return runs.concat(guess).sort(function (a, b) { return a.d0 - b.d0; }); }
   CT = { lo: lo, hi: hi, span: hi - lo + 1, runsS: withGuess(runsS), runsM: withGuess(runsM), runs: null, split: null, stops: stops, list: list, byCc: byCc, fit: true, ppd: 1, on: null, hl: CT && CT.hl && byCc[CT.hl] ? CT.hl : null };
   $('cctlInfo').textContent = '';
-  $('cctlLegend').innerHTML = list.map(function (c) {
-    return '<button type="button" data-cc="' + c.cc + '" class="' + (CT.hl === c.cc ? 'hl' : '') + '">' + (flag(c.cc) ? flag(c.cc) + ' ' : '') + esc(ccName(c.cc)) + ' <small>' + (c.guessOnly ? 'guessed only' : fmt(c.n) + ' day' + (c.n > 1 ? 's' : '')) + (c.kind ? ' · ' + stopText(c).toLowerCase() : '') + '</small></button>';
-  }).join('');
+  // The country picker: All countries, then every country visited in this selection, with its flag.
+  $('ccPickMenu').innerHTML = '<button type="button" role="option" data-all="1"><span class="f">' + icon('globe') + '</span><span class="t">All countries</span></button>' +
+    list.filter(function (c) { return !c.guessOnly; }).map(function (c) {
+      return '<button type="button" role="option" data-cc="' + c.cc + '"><span class="f">' + (flag(c.cc) || '·') + '</span><span class="t">' + esc(ccName(c.cc)) + '</span><small>' + fmt(c.n) + ' day' + (c.n > 1 ? 's' : '') + (c.kind ? ' · ' + stopText(c).toLowerCase() : '') + '</small></button>';
+    }).join('');
+  ccPickSync();
   cctlFit();
 }
 function cctlFitPpd() { return Math.max(1e-3, $('cctlScroll').clientWidth / CT.span); }
@@ -1323,6 +1326,7 @@ function cctlDraw() {
   $('cctlPins').innerHTML = CT.stops.map(function (x, k) { return (k in keep) && !airside(x) ? pin(x, k) : ''; }).join('');
   $('cctlPinsLow').innerHTML = CT.stops.map(function (x, k) { return (k in keep) && airside(x) ? pin(x, k) : ''; }).join('');
   setPressed('#cctlCard .card-head .seg button', function (b) { return b.id === 'cctlFit' && CT.fit; });
+  cctlFocus();
   $('cctlOut').disabled = CT.fit; $('cctlIn').disabled = ppd >= Math.max(CCTL_MAX, cctlFitPpd()) * 0.999;
   cctlAxis();
 }
@@ -1364,7 +1368,16 @@ function cctlHl(cc, toggle) {
   if (toggle && CT.hl === cc) cc = null;
   CT.hl = cc;
   $('cctlCard').querySelectorAll('[data-cc]').forEach(function (e) { e.classList.toggle('hl', !!cc && e.dataset.cc === cc); });
+  ccPickSync(); cctlFocus();
   return !!cc;
+}
+// With a country picked (or pointed at) the strip is plain light blue with only that country in yellow.
+function cctlFocus() { var card = $('cctlCard'); card.classList.toggle('focus', !!card.querySelector('.hl, .peek')); }
+// The picker button says which country is picked, and the list marks it.
+function ccPickSync() {
+  var cc = CT && CT.hl;
+  $('ccPickLbl').innerHTML = cc ? (flag(cc) ? '<span class="f">' + flag(cc) + '</span> ' : '') + esc(ccName(cc)) : 'All countries';
+  $('ccPickMenu').querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-selected', cc ? (b.dataset.cc === cc ? 'true' : 'false') : (b.dataset.all ? 'true' : 'false')); });
 }
 // Desktop: pointing at a stretch, a pin or a country in the list shows where that country is,
 // until the pointer leaves; a click keeps it.
@@ -1375,9 +1388,10 @@ function cctlHl(cc, toggle) {
     var e = ev.target.closest('[data-cc]');
     if (!CT || !e || !card.contains(e)) return;
     card.querySelectorAll('[data-cc]').forEach(function (x) { x.classList.toggle('peek', x.dataset.cc === e.dataset.cc); });
+    cctlFocus();
   });
-  card.addEventListener('mouseleave', function () { card.querySelectorAll('.peek').forEach(function (x) { x.classList.remove('peek'); }); });
-  card.addEventListener('mouseout', function (ev) { if (!ev.relatedTarget || !ev.relatedTarget.closest || !ev.relatedTarget.closest('[data-cc]')) card.querySelectorAll('.peek').forEach(function (x) { x.classList.remove('peek'); }); });
+  card.addEventListener('mouseleave', function () { card.querySelectorAll('.peek').forEach(function (x) { x.classList.remove('peek'); }); cctlFocus(); });
+  card.addEventListener('mouseout', function (ev) { if (!ev.relatedTarget || !ev.relatedTarget.closest || !ev.relatedTarget.closest('[data-cc]')) card.querySelectorAll('.peek').forEach(function (x) { x.classList.remove('peek'); }); cctlFocus(); });
 })();
 function cctlRange(a, b) { return a === b ? niceDate(a) : niceDate(a) + ' – ' + niceDate(b); }
 function cctlSay(r, p) {
@@ -1405,16 +1419,35 @@ function cctlPinClick(ev) {
 $('cctlPins').addEventListener('click', cctlPinClick);
 $('cctlPinsLow').addEventListener('click', cctlPinClick);
 $('cctlBars').addEventListener('click', function (ev) { var b = ev.target.closest('b[data-r]'); if (b && CT) cctlSay(+b.dataset.r, +b.dataset.p); });
-$('cctlLegend').addEventListener('click', function (ev) {
-  var b = ev.target.closest('button[data-cc]');
-  if (!b || !CT) return;
-  var cc = b.dataset.cc, c = CT.byCc[cc], sc = $('cctlScroll');
-  CT.on = { cc: cc, r: null };
-  if (!cctlHl(cc, true)) { $('cctlInfo').textContent = ''; return; }
-  $('cctlInfo').innerHTML = '<b>' + flag(cc) + ' ' + esc(ccName(cc)) + '</b> · ' + fmt(c.n) + ' day' + (c.n > 1 ? 's' : '') + (c.first === c.last ? ' · ' + niceDate(c.first) : ' · first ' + niceDate(c.first) + ', last ' + niceDate(c.last));
-  var x = (c.first - CT.lo) * CT.ppd;
-  if (x < sc.scrollLeft || x > sc.scrollLeft + sc.clientWidth - 20) sc.scrollLeft = x - 20;
-});
+(function () {
+  var btn = $('ccPickBtn'), menu = $('ccPickMenu');
+  function show(open) {
+    menu.hidden = !open; btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) { var s = menu.querySelector('[aria-selected="true"]') || menu.firstElementChild; if (s) { s.scrollIntoView({ block: 'nearest' }); s.focus(); } }
+  }
+  btn.addEventListener('click', function (e) { e.stopPropagation(); if (CT) show(menu.hidden); });
+  document.addEventListener('click', function (e) { if (!menu.hidden && !$('ccPick').contains(e.target)) show(false); });
+  $('ccPick').addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !menu.hidden) { show(false); btn.focus(); }
+    if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !menu.hidden) {
+      var items = [].slice.call(menu.querySelectorAll('button')), n = items.indexOf(document.activeElement) + (e.key === 'ArrowDown' ? 1 : -1);
+      if (items[n]) items[n].focus(); e.preventDefault();
+    }
+  });
+  menu.addEventListener('click', function (ev) {
+    var b = ev.target.closest('button');
+    if (!b || !CT) return;
+    show(false); btn.focus();
+    menu.querySelectorAll('.peek').forEach(function (x) { x.classList.remove('peek'); });
+    if (b.dataset.all) { CT.on = null; cctlHl(null); $('cctlInfo').textContent = ''; return; }
+    var cc = b.dataset.cc, c = CT.byCc[cc], sc = $('cctlScroll');
+    CT.on = { cc: cc, r: null };
+    cctlHl(cc, false);
+    $('cctlInfo').innerHTML = '<b>' + flag(cc) + ' ' + esc(ccName(cc)) + '</b> · ' + fmt(c.n) + ' day' + (c.n > 1 ? 's' : '') + (c.first === c.last ? ' · ' + niceDate(c.first) : ' · first ' + niceDate(c.first) + ', last ' + niceDate(c.last));
+    var x = (c.first - CT.lo) * CT.ppd;
+    if (x < sc.scrollLeft || x > sc.scrollLeft + sc.clientWidth - 20) sc.scrollLeft = x - 20;
+  });
+})();
 $('cctlIn').addEventListener('click', function () { if (CT) cctlZoom(CT.ppd * 2); });
 $('cctlOut').addEventListener('click', function () { if (CT) cctlZoom(CT.ppd / 2); });
 $('cctlFit').addEventListener('click', cctlFit);
