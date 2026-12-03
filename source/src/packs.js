@@ -540,10 +540,12 @@ function packOffer() {
     var rks = Object.keys(rc).sort(function (a, b) { return rc[b] - rc[a]; }).slice(0, 12);
     if (!ccs.length && !rks.length) return;
     function row(v, label, n, bytes, on) { return '<label class="toggle-row"><span class="lbl">' + label + ' <span class="fine">' + tripsText(n) + ' · ' + packSize(bytes) + '</span></span><input type="checkbox" class="switch" value="' + v + '"' + (on ? ' checked' : '') + '></label>'; }
+    function part(icon, title, rows) { return '<div class="cp-part"><div class="info-head pack-head"><span data-icon="' + icon + '"></span><h3>' + title + '</h3></div>' + rows + '</div>'; }
     var both = ccs.length && rks.length;
     $('packOfferList').innerHTML =
-      (ccs.length ? (both ? '<h4 class="pack-offer-h">Station packs</h4>' : '') + ccs.map(function (cc) { return row('s:' + cc, flag(cc) + ' ' + esc(L.packs[cc].name), count[cc], L.packs[cc].bytes, count[cc] >= tot / 20); }).join('') : '') +
-      (rks.length ? (both ? '<h4 class="pack-offer-h">Road packs</h4>' : '') + rks.map(function (k) { return row('r:' + k, roadFlag(k) + ' ' + esc(roadLabel(k)), rc[k], av[k].bytes, rc[k] >= cars.length / 20); }).join('') : '');
+      (ccs.length ? part('TRAIN', 'Station packs', ccs.map(function (cc) { return row('s:' + cc, flag(cc) + ' ' + esc(L.packs[cc].name), count[cc], L.packs[cc].bytes, count[cc] >= tot / 20); }).join('')) : '') +
+      (rks.length ? part('CAR', 'Road packs', rks.map(function (k) { return row('r:' + k, roadFlag(k) + ' ' + esc(roadLabel(k)), rc[k], av[k].bytes, rc[k] >= cars.length / 20); }).join('')) : '');
+    fillIcons($('packOfferList'));
     $('packDlgTitle').textContent = both ? 'Download packs for your trips?' : ccs.length ? 'Download station packs?' : 'Download road packs?';
     $('packOfferMsg').textContent = '';
     var dlg = $('packDlg');
