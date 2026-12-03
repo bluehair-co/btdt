@@ -1372,7 +1372,7 @@ function cctlHl(cc, toggle) {
   return !!cc;
 }
 // With a country picked (or pointed at) the strip is plain light blue with only that country in yellow.
-function cctlFocus() { var card = $('cctlCard'); card.classList.toggle('focus', !!card.querySelector('.hl, .peek')); card.classList.toggle('pick', !!(CT && CT.hl)); }
+function cctlFocus() { var card = $('cctlCard'), peek = !!card.querySelector('.peek'); card.classList.toggle('focus', !!card.querySelector('.hl, .peek')); card.classList.toggle('pick', !!(CT && CT.hl)); if (!peek) $('cctlTip').hidden = true; }
 // The picker button says which country is picked, and the list marks it.
 function ccPickSync() {
   var cc = CT && CT.hl;
@@ -1382,21 +1382,25 @@ function ccPickSync() {
 // Desktop: pointing at a stretch, a pin or a country in the list shows where that country is,
 // until the pointer leaves; a click keeps it.
 (function () {
-  var card = $('cctlCard'), fine = window.matchMedia && matchMedia('(hover: hover)').matches;
+  var card = $('cctlCard'), fine = window.matchMedia && matchMedia('(hover: hover)').matches, last = null;
   if (!fine) return;
-  card.addEventListener('mouseover', function (ev) {
-    var e = ev.target.closest('[data-cc]');
-    if (!CT || !e || !card.contains(e)) return;
-    card.querySelectorAll('[data-cc]').forEach(function (x) { x.classList.toggle('peek', x.dataset.cc === e.dataset.cc); });
+  function clear() { card.querySelectorAll('.peek').forEach(function (x) { x.classList.remove('peek'); }); cctlFocus(); }
+  // The pointer decides: whatever is under it now (never what it was over before), so nothing is left stuck when
+  // pins disappear, the strip scrolls or is redrawn under a pointer that does not move.
+  function point(target, x, y) {
+    var e = CT && target && target.closest ? target.closest('[data-cc]') : null;
+    if (!e || !card.contains(e)) { clear(); return; }
+    var cc = e.dataset.cc;
+    if (!card.querySelector('.peek') || !e.classList.contains('peek')) card.querySelectorAll('[data-cc]').forEach(function (m) { m.classList.toggle('peek', m.dataset.cc === cc); });
     cctlFocus();
     // Pointing at a country other than the picked one: its flag follows the pointer.
-    var tip = $('cctlTip'), on = e.dataset.cc && e.dataset.cc !== CT.hl && !e.closest('.cc-pick');
+    var tip = $('cctlTip'), on = cc && cc !== CT.hl && !e.closest('.cc-pick');
     tip.hidden = !on;
-    if (on) { tip.innerHTML = flag(e.dataset.cc); tip.style.left = ev.clientX + 'px'; tip.style.top = (ev.clientY - 14) + 'px'; }
-  });
-  card.addEventListener('mousemove', function (ev) { var tip = $('cctlTip'); if (!tip.hidden) { tip.style.left = ev.clientX + 'px'; tip.style.top = (ev.clientY - 14) + 'px'; } });
-  card.addEventListener('mouseleave', function () { card.querySelectorAll('.peek').forEach(function (x) { x.classList.remove('peek'); }); cctlFocus(); $('cctlTip').hidden = true; });
-  card.addEventListener('mouseout', function (ev) { if (!ev.relatedTarget || !ev.relatedTarget.closest || !ev.relatedTarget.closest('[data-cc]')) card.querySelectorAll('.peek').forEach(function (x) { x.classList.remove('peek'); }); cctlFocus(); $('cctlTip').hidden = true; });
+    if (on) { if (tip.dataset.cc !== cc) { tip.innerHTML = flag(cc); tip.dataset.cc = cc; } tip.style.left = x + 'px'; tip.style.top = (y - 14) + 'px'; }
+  }
+  card.addEventListener('mousemove', function (ev) { last = [ev.clientX, ev.clientY]; point(ev.target, ev.clientX, ev.clientY); });
+  card.addEventListener('mouseleave', function () { last = null; clear(); });
+  $('cctlScroll').addEventListener('scroll', function () { if (last) point(document.elementFromPoint(last[0], last[1]), last[0], last[1]); });
 })();
 function cctlRange(a, b) { return a === b ? niceDate(a) : niceDate(a) + ' – ' + niceDate(b); }
 function cctlSay(r, p) {
