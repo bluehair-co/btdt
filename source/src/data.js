@@ -448,6 +448,7 @@ function apply() {
     if (dayOk(D.day[i])) out.push(i);
   }
   sel = Int32Array.from(out);
+  syncEmpty();
   applyCount++;
   M.navDays = Object.keys(nav).map(Number).sort(function (a, b) { return a - b; });
   // Stays follow the same filters, except transport and time of day.
@@ -480,6 +481,40 @@ function filterText(noSearch) {
   return t + (k ? ' · ' + k + ' filter' + (k > 1 ? 's' : '') : '');
 }
 function tripsText(n) { return fmt(n) + ' trip' + (n === 1 ? '' : 's'); }
+
+// ---------- the empty state: when the filters let no trip through ----------
+// One printed slip for the Map, Insights and Timeline. It says what is filtered and offers the way out:
+// Clear filters (everything but the dates), Show all history (when only the dates are narrowing) and
+// Change dates (opens Filters).
+function emptyCard() {
+  var other = activeFilters() - (F.dm !== 'all' ? 1 : 0), h, b, btns;
+  var when = F.dm === 'one' ? periodLabel(F.one, F.unit) : F.dm !== 'all' ? (F.from === F.to ? niceDate(F.from) : niceDate(F.from) + ' – ' + niceDate(F.to)) : '';
+  if (other) { h = 'Been there, done that. Just not like this.'; b = 'No trips match ' + (F.q && other === 1 ? '\u201c' + esc(F.q) + '\u201d' : 'your filters') + (when ? ' in ' + esc(when) : '') + '.'; btns = [['clear', 'Clear filters', ' primary'], ['dates', 'Change dates', '']]; }
+  else if (F.dm !== 'all') { h = 'A quiet stretch.'; b = 'No trips in ' + esc(when) + '.'; btns = [['all', 'Show all history', ' primary'], ['dates', 'Change dates', '']]; }
+  else { h = 'No trips here.'; b = 'Your files have no trips to show.'; btns = []; }
+  return '<div class="empty-card"><svg width="150" height="52" viewBox="0 0 150 52" aria-hidden="true"><path class="ec-route" d="M16 34 C 40 6, 66 50, 92 24 S 118 18, 126 22"/><circle class="ec-start" cx="16" cy="34" r="11"/><circle class="ec-dot" cx="16" cy="34" r="3.200"/><circle class="ec-end" cx="132" cy="22" r="11"/></svg>' +
+    '<h2>' + h + '</h2><p>' + b + '</p>' +
+    (btns.length ? '<div class="empty-btns">' + btns.map(function (x) { return '<button type="button" class="btn' + x[2] + '" data-empty="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' : '') + '</div>';
+}
+// The map's slip: shown over the dimmed map while no trip passes the filters.
+function syncEmpty() {
+  var m = $('mapEmpty');
+  if (!m) return;
+  var on = !!D && !sel.length;
+  m.hidden = !on;
+  m.innerHTML = on ? emptyCard() : '';
+}
+document.addEventListener('click', function (ev) {
+  var b = ev.target.closest && ev.target.closest('[data-empty]');
+  if (!b || !F) return;
+  var k = b.dataset.empty;
+  if (k === 'dates') { openSheet('filtersSheet'); return; }
+  if (k === 'all') { var a = document.querySelector('#filtersSheet [data-dm=all]'); if (a) a.click(); return; }
+  var d = F;
+  F = defaultFilters();
+  F.dm = d.dm; F.one = d.one; F.unit = d.unit; F.from = d.from; F.to = d.to;
+  syncFilterUI(); changed();
+});
 
 function chipHtml(f, v, label, n) {
   return '<button type="button" class="chip" data-f="' + f + '" data-v="' + v + '" aria-pressed="false">' + label + (n != null ? '<span class="n">' + fmt(n) + '</span>' : '') + '</button>';

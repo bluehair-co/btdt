@@ -89,7 +89,7 @@ function buildTimeline(keepHay) {
     days[k].items.forEach(function (e) { h += e.v != null ? TL_H.stay : TL_H.row; });
     y += TL_H.padT + TL_H.head + h + TL_H.padB + TL_H.gap;
   }
-  tops.push(y); y += TL_H.end;
+  tops.push(y); y += days.length ? TL_H.end : 400;
   TL.days = days; TL.tops = tops; TL.total = y; TL.n = n; TL.r0 = TL.r1 = -1;
   $('tlInner').style.height = y + 'px';
   if (TL.sel != null && !selIn) tlClose();
@@ -144,7 +144,8 @@ function tlRender(force) {
         '<div class="tl-rows" style="--lt:' + h0 / 2 + 'px;--lb:' + h1 / 2 + 'px">' + rows + arrows + '</div></div></section>';
     } else {
       var q = '<mark>\u201c' + esc(TL.q) + '\u201d</mark>';
-      out += '<div class="tl-item tl-end" ' + top + '>' + (!TL.words.length ? (!sel.length ? 'No trips match your filters.' : 'That\'s all ' + tripsText(sel.length) + ' for ' + esc(filterText()) + '.') :
+      if (!TL.days.length) out += '<div class="tl-item tl-end tl-empty" ' + top + '>' + emptyCard() + '</div>';
+      else out += '<div class="tl-item tl-end" ' + top + '>' + (!TL.words.length ? (!sel.length ? 'No trips match your filters.' : 'That\'s all ' + tripsText(sel.length) + ' for ' + esc(filterText()) + '.') :
         !sel.length ? 'No trips match ' + q + ' in ' + esc(filterText(true)) + '.' :
         tripsText(sel.length) + (sel.length === 1 ? ' matches ' : ' match ') + q + ' in ' + esc(filterText(true)) + '.') + '</div>';
     }

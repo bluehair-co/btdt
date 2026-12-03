@@ -1937,6 +1937,23 @@ body.play-mode .playbar { transition: bottom .6s var(--ease-bounce), left 0s lin
 .route-hint { display: inline !important; font-weight: 400; color: var(--muted); font-size: var(--fs-xs); }
 #topRoutes .t b { white-space: normal; overflow: visible; text-overflow: clip; }
 .visit-wk { display: block; margin-top: var(--sp-1); color: var(--fg); }
+
+/* ---------- the empty state (no trip passes the filters) ---------- */
+.empty-card { box-sizing: border-box; width: min(340px, 100%); margin: 0 auto; padding: var(--sp-11) var(--sp-10) var(--sp-10); background: var(--panel); border: 1.5px solid var(--edge); box-shadow: 6px 6px 0 var(--offset); transform: rotate(-.8deg); text-align: left; pointer-events: auto; }
+.empty-card svg { display: block; }
+.empty-card .ec-route { fill: none; stroke: var(--fg); stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: .5 7; }
+.empty-card .ec-start { fill: var(--chip-on-bg); stroke: var(--fg); stroke-width: 1.8; }
+.empty-card .ec-dot { fill: var(--fg); }
+.empty-card .ec-end { fill: none; stroke: var(--pink); stroke-width: 1.8; stroke-dasharray: 3 4; }
+.empty-card h2 { margin: var(--sp-7) 0 var(--sp-4); font-family: var(--font-display); font-size: var(--fs-3xl); line-height: 1.1; font-weight: 800; font-variation-settings: "wdth" 118; color: var(--fg); }
+.empty-card p { margin: 0 0 var(--sp-8); color: var(--muted); font-size: var(--fs-md); line-height: 1.45; }
+.empty-btns { display: flex; flex-wrap: wrap; gap: var(--sp-4); padding-top: var(--sp-8); border-top: 2px dotted var(--line); }
+.empty-btns .btn { min-height: 44px; font-weight: 600; border: 1.5px solid var(--edge); border-radius: var(--r-md); }
+.empty-btns .btn.primary { background: var(--accent); color: var(--accent-fg); }
+.empty-wrap { position: absolute; inset: 0; z-index: 3; display: flex; align-items: center; justify-content: center; padding: var(--sp-10); background: color-mix(in srgb, var(--bg) 55%, transparent); pointer-events: none; }
+.empty-wrap[hidden], .ins-empty[hidden] { display: none; }
+.ins-empty { display: flex; justify-content: center; padding: var(--sp-10) var(--sp-4) var(--sp-14); }
+.tl-empty { padding-top: var(--sp-12); }
 </style>
 </head>
 <body>
@@ -2149,6 +2166,7 @@ body.play-mode .playbar { transition: bottom .6s var(--ease-bounce), left 0s lin
   <!-- Map -->
   <section class="page" id="mapPage" aria-label="Map">
     <div id="map" aria-label="Map of your trips"></div>
+    <div class="empty-wrap" id="mapEmpty" hidden></div>
     <div id="proj" hidden aria-label="Map of your trips">
       <canvas></canvas>
       <div class="proj-zoom"><button type="button" data-z="1.6" aria-label="Zoom in">+</button><button type="button" data-z="0.625" aria-label="Zoom out">−</button></div>
@@ -2217,6 +2235,7 @@ body.play-mode .playbar { transition: bottom .6s var(--ease-bounce), left 0s lin
           <div class="seg full step-seg" role="group" aria-label="Step by" data-pn="step" hidden><button type="button" data-step="day" aria-pressed="true">Day</button><button type="button" data-step="week" aria-pressed="false">Week</button><button type="button" data-step="month" aria-pressed="false">Month</button><button type="button" data-step="year" aria-pressed="false">Year</button></div>
         </div>
       <div class="cards">
+        <div class="ins-empty" id="insEmpty" hidden></div>
         <div class="ins-group" data-ig="scores">
         <section class="card wide far-card" id="farCard" aria-roledescription="carousel" aria-label="Distance scores">
           <div class="card-head"><div class="card-title"><h2 id="farTitle" aria-live="polite">Marco Polo score</h2><button type="button" class="icon-btn info-btn" aria-expanded="false" aria-label="About this score" title="About this score"><span data-icon="info"></span></button></div>
@@ -6986,6 +7005,7 @@ function apply() {
     if (dayOk(D.day[i])) out.push(i);
   }
   sel = Int32Array.from(out);
+  syncEmpty();
   applyCount++;
   M.navDays = Object.keys(nav).map(Number).sort(function (a, b) { return a - b; });
   // Stays follow the same filters, except transport and time of day.
@@ -7018,6 +7038,40 @@ function filterText(noSearch) {
   return t + (k ? ' · ' + k + ' filter' + (k > 1 ? 's' : '') : '');
 }
 function tripsText(n) { return fmt(n) + ' trip' + (n === 1 ? '' : 's'); }
+
+// ---------- the empty state: when the filters let no trip through ----------
+// One printed slip for the Map, Insights and Timeline. It says what is filtered and offers the way out:
+// Clear filters (everything but the dates), Show all history (when only the dates are narrowing) and
+// Change dates (opens Filters).
+function emptyCard() {
+  var other = activeFilters() - (F.dm !== 'all' ? 1 : 0), h, b, btns;
+  var when = F.dm === 'one' ? periodLabel(F.one, F.unit) : F.dm !== 'all' ? (F.from === F.to ? niceDate(F.from) : niceDate(F.from) + ' – ' + niceDate(F.to)) : '';
+  if (other) { h = 'Been there, done that. Just not like this.'; b = 'No trips match ' + (F.q && other === 1 ? '\u201c' + esc(F.q) + '\u201d' : 'your filters') + (when ? ' in ' + esc(when) : '') + '.'; btns = [['clear', 'Clear filters', ' primary'], ['dates', 'Change dates', '']]; }
+  else if (F.dm !== 'all') { h = 'A quiet stretch.'; b = 'No trips in ' + esc(when) + '.'; btns = [['all', 'Show all history', ' primary'], ['dates', 'Change dates', '']]; }
+  else { h = 'No trips here.'; b = 'Your files have no trips to show.'; btns = []; }
+  return '<div class="empty-card"><svg width="150" height="52" viewBox="0 0 150 52" aria-hidden="true"><path class="ec-route" d="M16 34 C 40 6, 66 50, 92 24 S 118 18, 126 22"/><circle class="ec-start" cx="16" cy="34" r="11"/><circle class="ec-dot" cx="16" cy="34" r="3.200"/><circle class="ec-end" cx="132" cy="22" r="11"/></svg>' +
+    '<h2>' + h + '</h2><p>' + b + '</p>' +
+    (btns.length ? '<div class="empty-btns">' + btns.map(function (x) { return '<button type="button" class="btn' + x[2] + '" data-empty="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' : '') + '</div>';
+}
+// The map's slip: shown over the dimmed map while no trip passes the filters.
+function syncEmpty() {
+  var m = $('mapEmpty');
+  if (!m) return;
+  var on = !!D && !sel.length;
+  m.hidden = !on;
+  m.innerHTML = on ? emptyCard() : '';
+}
+document.addEventListener('click', function (ev) {
+  var b = ev.target.closest && ev.target.closest('[data-empty]');
+  if (!b || !F) return;
+  var k = b.dataset.empty;
+  if (k === 'dates') { openSheet('filtersSheet'); return; }
+  if (k === 'all') { var a = document.querySelector('#filtersSheet [data-dm=all]'); if (a) a.click(); return; }
+  var d = F;
+  F = defaultFilters();
+  F.dm = d.dm; F.one = d.one; F.unit = d.unit; F.from = d.from; F.to = d.to;
+  syncFilterUI(); changed();
+});
 
 function chipHtml(f, v, label, n) {
   return '<button type="button" class="chip" data-f="' + f + '" data-v="' + v + '" aria-pressed="false">' + label + (n != null ? '<span class="n">' + fmt(n) + '</span>' : '') + '</button>';
@@ -10982,9 +11036,10 @@ function hours(i) { return Math.max(0, D.end[i] - D.start[i]) / 36e5; }
 function renderInsights() {
   var n = sel.length;
   $('insightsPage').querySelectorAll('.card').forEach(function (c) { if (c.id !== 'sumCard') c.hidden = !n; });
+  $('sumCard').hidden = !n;
+  $('insEmpty').hidden = !!n;
   if (!n) {
-    $('sumStats').innerHTML = '<p class="empty" style="grid-column:1/-1">No trips match your filters.</p>';
-    $('sumNote').textContent = '';
+    $('insEmpty').innerHTML = emptyCard();
     insGroups();
     return;
   }
@@ -12974,7 +13029,7 @@ function buildTimeline(keepHay) {
     days[k].items.forEach(function (e) { h += e.v != null ? TL_H.stay : TL_H.row; });
     y += TL_H.padT + TL_H.head + h + TL_H.padB + TL_H.gap;
   }
-  tops.push(y); y += TL_H.end;
+  tops.push(y); y += days.length ? TL_H.end : 400;
   TL.days = days; TL.tops = tops; TL.total = y; TL.n = n; TL.r0 = TL.r1 = -1;
   $('tlInner').style.height = y + 'px';
   if (TL.sel != null && !selIn) tlClose();
@@ -13029,7 +13084,8 @@ function tlRender(force) {
         '<div class="tl-rows" style="--lt:' + h0 / 2 + 'px;--lb:' + h1 / 2 + 'px">' + rows + arrows + '</div></div></section>';
     } else {
       var q = '<mark>\u201c' + esc(TL.q) + '\u201d</mark>';
-      out += '<div class="tl-item tl-end" ' + top + '>' + (!TL.words.length ? (!sel.length ? 'No trips match your filters.' : 'That\'s all ' + tripsText(sel.length) + ' for ' + esc(filterText()) + '.') :
+      if (!TL.days.length) out += '<div class="tl-item tl-end tl-empty" ' + top + '>' + emptyCard() + '</div>';
+      else out += '<div class="tl-item tl-end" ' + top + '>' + (!TL.words.length ? (!sel.length ? 'No trips match your filters.' : 'That\'s all ' + tripsText(sel.length) + ' for ' + esc(filterText()) + '.') :
         !sel.length ? 'No trips match ' + q + ' in ' + esc(filterText(true)) + '.' :
         tripsText(sel.length) + (sel.length === 1 ? ' matches ' : ' match ') + q + ' in ' + esc(filterText(true)) + '.') + '</div>';
     }
