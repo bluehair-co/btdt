@@ -573,17 +573,20 @@ $('packOfferYes').addEventListener('click', function () {
 function pwPart(kind) { return $(kind === 'rail' ? 'pwRail' : 'pwRoad'); }
 function pwStatus(kind, text, frac, spin) {
   var el = pwPart(kind);
-  el.querySelector('.cp-status').hidden = !text;
+  // Hidden with visibility, not display: the dialog keeps its size while the text and bar change.
+  var bar = el.querySelector('.dl-bar');
+  el.querySelector('.cp-status').style.visibility = text ? '' : 'hidden';
   el.querySelector('.pw-msg').textContent = text || '';
   el.querySelector('.spin').hidden = !spin;
-  dlShow(el.querySelector('.dl-bar'), null, '', frac == null ? null : frac);
+  bar.style.visibility = frac == null ? 'hidden' : '';
+  if (frac != null) bar.firstElementChild.style.width = Math.round(100 * Math.max(0, Math.min(1, frac))) + '%';
 }
 function pwNote(text) { pwStatus(pwPart('rail').hidden ? 'road' : 'rail', text, null, true); }
 function pwRun(ccs, rks) {
   var dlg = $('pwDlg'), failed = 0, got = { rail: 0, road: 0 };
   $('pwRail').hidden = !ccs.length; $('pwRoad').hidden = !rks.length;
   dlg.classList.toggle('both', !!(ccs.length && rks.length));
-  $('pwClose').hidden = true; $('pwTitle').textContent = 'Getting your packs';
+  $('pwClose').style.visibility = 'hidden'; $('pwTitle').textContent = 'Getting your packs';
   pwStatus('rail', ccs.length ? 'Waiting to download…' : '', null, true); pwStatus('road', rks.length ? 'Waiting to download…' : '', null, true);
   dlg.showModal();
   var nr = function (t, f) { if (t) pwStatus('rail', t, f, f == null); }, nd = function (t, f) { if (t) pwStatus('road', t, f, f == null); };
@@ -601,13 +604,13 @@ function pwRun(ccs, rks) {
       if (got.rail) pwStatus('rail', $('trackNote').textContent || 'Ready.');
       if (got.road) pwStatus('road', $('roadNote').textContent || 'Ready.');
       $('pwTitle').textContent = failed ? 'Some packs weren\'t downloaded' : 'Your packs are ready';
-      $('pwClose').hidden = false;
+      $('pwClose').style.visibility = '';
       if (got.rail || got.road) { renderPacks(); roadSettings(); }
     })();
   });
 }
 $('pwClose').addEventListener('click', function () { $('pwDlg').close(); });
-$('pwDlg').addEventListener('cancel', function (e) { if ($('pwClose').hidden) e.preventDefault(); });
+$('pwDlg').addEventListener('cancel', function (e) { if ($('pwClose').style.visibility === 'hidden') e.preventDefault(); });
 
 // ---------- naming the stops and airports in Regular places ----------
 // A spot you pass through can be named from what is there, as if you had given it a name and kind:

@@ -1144,6 +1144,8 @@ div.hit-row:hover { background: none; }
 #pwDlg.both #pwRail::before { bottom: -14px; }
 #pwDlg .cp-part[hidden] { display: none; }
 #pwDlg .pack-head h3 { margin: 0; }
+/* Fixed size while it works: room for two lines of text, the bar and the button is always kept */
+#pwDlg .cp-status { align-items: flex-start; min-height: 3.2em; margin-bottom: 0; }
 .cp-on[hidden] { display: none; }
 .cp-status { display: flex; align-items: center; gap: var(--sp-5); margin: var(--sp-5) 0 var(--sp-3); }
 .cp-status[hidden] { display: none; }

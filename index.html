@@ -1192,6 +1192,8 @@ div.hit-row:hover { background: none; }
 #pwDlg.both #pwRail::before { bottom: -14px; }
 #pwDlg .cp-part[hidden] { display: none; }
 #pwDlg .pack-head h3 { margin: 0; }
+/* Fixed size while it works: room for two lines of text, the bar and the button is always kept */
+#pwDlg .cp-status { align-items: flex-start; min-height: 3.2em; margin-bottom: 0; }
 .cp-on[hidden] { display: none; }
 .cp-status { display: flex; align-items: center; gap: var(--sp-5); margin: var(--sp-5) 0 var(--sp-3); }
 .cp-status[hidden] { display: none; }
@@ -2588,10 +2590,10 @@ body.play-mode .playbar { transition: bottom .6s var(--ease-bounce), left 0s lin
 <dialog class="mr-dlg paper pw-dlg" id="pwDlg" aria-labelledby="pwTitle"><div class="mr-dlg-body">
   <h2 id="pwTitle">Getting your packs</h2>
   <div class="cp-part" id="pwRail"><div class="info-head pack-head"><span data-icon="TRAIN"></span><h3>Station packs</h3></div>
-    <div class="cp-status" aria-live="polite"><span class="spin" aria-hidden="true"><i></i><i></i></span><span class="pw-msg"></span></div><div class="dl-bar" hidden><i></i></div></div>
+    <div class="cp-status" aria-live="polite"><span class="spin" aria-hidden="true"><i></i><i></i></span><span class="pw-msg"></span></div><div class="dl-bar" style="visibility:hidden"><i></i></div></div>
   <div class="cp-part" id="pwRoad"><div class="info-head pack-head"><span data-icon="CAR"></span><h3>Road packs</h3></div>
-    <div class="cp-status" aria-live="polite"><span class="spin" aria-hidden="true"><i></i><i></i></span><span class="pw-msg"></span></div><div class="dl-bar" hidden><i></i></div></div>
-  <div class="mr-dlg-btns"><button type="button" class="btn primary" id="pwClose" hidden>Close</button></div>
+    <div class="cp-status" aria-live="polite"><span class="spin" aria-hidden="true"><i></i><i></i></span><span class="pw-msg"></span></div><div class="dl-bar" style="visibility:hidden"><i></i></div></div>
+  <div class="mr-dlg-btns"><button type="button" class="btn primary" id="pwClose" style="visibility:hidden">Close</button></div>
 </div></dialog>
 <dialog class="mr-dlg paper" id="mrDlg" aria-labelledby="mrDlgTitle"><div class="mr-dlg-body">
   <div class="info-head"><h2 id="mrDlgTitle"></h2><button type="button" id="mrDlgInfoBtn" class="icon-btn info-btn" aria-expanded="false" aria-controls="mrDlgInfo" aria-label="More about this" title="More about this"><span data-icon="info"></span></button></div>
@@ -17462,17 +17464,20 @@ $('packOfferYes').addEventListener('click', function () {
 function pwPart(kind) { return $(kind === 'rail' ? 'pwRail' : 'pwRoad'); }
 function pwStatus(kind, text, frac, spin) {
   var el = pwPart(kind);
-  el.querySelector('.cp-status').hidden = !text;
+  // Hidden with visibility, not display: the dialog keeps its size while the text and bar change.
+  var bar = el.querySelector('.dl-bar');
+  el.querySelector('.cp-status').style.visibility = text ? '' : 'hidden';
   el.querySelector('.pw-msg').textContent = text || '';
   el.querySelector('.spin').hidden = !spin;
-  dlShow(el.querySelector('.dl-bar'), null, '', frac == null ? null : frac);
+  bar.style.visibility = frac == null ? 'hidden' : '';
+  if (frac != null) bar.firstElementChild.style.width = Math.round(100 * Math.max(0, Math.min(1, frac))) + '%';
 }
 function pwNote(text) { pwStatus(pwPart('rail').hidden ? 'road' : 'rail', text, null, true); }
 function pwRun(ccs, rks) {
   var dlg = $('pwDlg'), failed = 0, got = { rail: 0, road: 0 };
   $('pwRail').hidden = !ccs.length; $('pwRoad').hidden = !rks.length;
   dlg.classList.toggle('both', !!(ccs.length && rks.length));
-  $('pwClose').hidden = true; $('pwTitle').textContent = 'Getting your packs';
+  $('pwClose').style.visibility = 'hidden'; $('pwTitle').textContent = 'Getting your packs';
   pwStatus('rail', ccs.length ? 'Waiting to download…' : '', null, true); pwStatus('road', rks.length ? 'Waiting to download…' : '', null, true);
   dlg.showModal();
   var nr = function (t, f) { if (t) pwStatus('rail', t, f, f == null); }, nd = function (t, f) { if (t) pwStatus('road', t, f, f == null); };
@@ -17490,13 +17495,13 @@ function pwRun(ccs, rks) {
       if (got.rail) pwStatus('rail', $('trackNote').textContent || 'Ready.');
       if (got.road) pwStatus('road', $('roadNote').textContent || 'Ready.');
       $('pwTitle').textContent = failed ? 'Some packs weren\'t downloaded' : 'Your packs are ready';
-      $('pwClose').hidden = false;
+      $('pwClose').style.visibility = '';
       if (got.rail || got.road) { renderPacks(); roadSettings(); }
     })();
   });
 }
 $('pwClose').addEventListener('click', function () { $('pwDlg').close(); });
-$('pwDlg').addEventListener('cancel', function (e) { if ($('pwClose').hidden) e.preventDefault(); });
+$('pwDlg').addEventListener('cancel', function (e) { if ($('pwClose').style.visibility === 'hidden') e.preventDefault(); });
 
 // ---------- naming the stops and airports in Regular places ----------
 // A spot you pass through can be named from what is there, as if you had given it a name and kind:
