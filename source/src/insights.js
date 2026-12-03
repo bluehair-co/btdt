@@ -10,12 +10,60 @@ function renderInsights() {
   $('insEmpty').hidden = !!n;
   if (!n) {
     $('insEmpty').innerHTML = emptyCard();
-    insGroups();
+    insGroups(); insLayout();
     return;
   }
   needPlaces(); findHome();
-  renderSummary(); renderFar(); renderSplit(); renderRhythm(); renderTime(); renderRoutes(); renderPlaces(); renderKinds(); renderSquares(); renderGear(); renderWorkouts(); renderHeart(); renderRecords(); renderCountries(); renderCo2();
-  insGroups();
+  // The columns first, so each card is drawn at its own width; then again for the heights.
+  insLayout();
+  renderSummary(); renderFar(); renderSplit(); renderRhythm(); renderTime(); renderRoutes(); renderPlaces(); renderKinds(); renderSquares(); renderGear(); renderWorkouts(); renderHeart(); renderTraining(); renderRecords(); renderCountries();
+  insGroups(); insLayout();
+}
+// ---------- the cards on a wide screen ----------
+// With 720 px or more of room (and a screen of 960 px or more) the cards are laid out as masonry: as many
+// columns as fit at INS_MIN px or more (two to six), each card 1, 2 or 3 of them wide (its data-span, or
+// "all" for the whole row), placed in INS_CARDS order in the highest free spot. A CSS grid of INS_ROW px
+// rows does it: each card spans as many rows as it is tall, with the gap below it, and dense packing
+// fills the holes. The scores are four cards side by side, all as tall as the tallest, instead of the
+// carousel, and the section headings go. With less room: one column, the sections and the carousel.
+var INS = { n: 0, raf: 0 }, INS_ROW = 4, INS_MIN = 300;
+var INS_CARDS = FAR_SOLOS_EL().concat(['cctlCard', 'sumCard', 'timeChart', 'splitBars', 'rhythm', 'records', 'placesCard', 'kindCard', 'sqCard', 'hrCard', 'gearCard', 'insEmpty'].map(function (id) { return $(id).closest('.card') || $(id); }));
+function FAR_SOLOS_EL() { return Array.prototype.slice.call(document.querySelectorAll('.far-solo')); }
+function insLayout() {
+  var page = $('insightsPage'), cards = page.querySelector('.cards');
+  if (page.hidden) return;
+  var W = cards.clientWidth, gap = parseFloat(getComputedStyle(cards).columnGap) || 28;
+  var n = innerWidth >= 960 && W >= 720 ? Math.max(2, Math.min(6, Math.floor((W + gap) / (INS_MIN + gap)))) : 1;
+  var was = INS.n;
+  INS.n = n;
+  cards.classList.toggle('masonry', n > 1);
+  if ((was > 1) !== (n > 1)) farMode(n > 1);
+  else farShow();
+  if (n === 1) {
+    INS_CARDS.forEach(function (c) { c.style.gridColumn = c.style.gridRowEnd = c.style.order = c.style.minHeight = c.style.marginBottom = ''; });
+    return;
+  }
+  cards.style.setProperty('--ins-n', n);
+  var vis = INS_CARDS.filter(function (c) { return !c.hidden; });
+  vis.forEach(function (c, k) {
+    var sp = c.dataset.span || (c.id === 'insEmpty' ? 'all' : '1');
+    c.style.gridColumn = 'span ' + (sp === 'all' ? n : Math.min(n, +sp || 1));
+    c.style.order = k; c.style.minHeight = ''; c.style.marginBottom = gap + 'px';
+  });
+  var hs = vis.map(function (c) { return c.offsetHeight; }), top = 0;
+  vis.forEach(function (c, k) { if (c.classList.contains('far-solo')) top = Math.max(top, hs[k]); });
+  vis.forEach(function (c, k) {
+    var solo = c.classList.contains('far-solo');
+    c.style.gridRowEnd = 'span ' + Math.ceil(((solo ? top : hs[k]) + gap) / INS_ROW);
+    if (solo) c.style.minHeight = top + 'px';
+  });
+}
+function insLayoutSoon() { if (!INS.raf) INS.raf = requestAnimationFrame(function () { INS.raf = 0; insLayout(); }); }
+// Again when a card's height changes (a switch, an (i), a font arriving) or the room for them does.
+if (window.ResizeObserver) {
+  var insRO = new ResizeObserver(insLayoutSoon);
+  insRO.observe(document.querySelector('#insightsPage .cards'));
+  INS_CARDS.forEach(function (c) { insRO.observe(c); });
 }
 // Sections: the cards in groups (Scores first, then Overview, Places, Countries, Fitness, CO₂), each
 // under its own heading. A group with no card showing is hidden; on a wide screen, the last card of a
@@ -30,9 +78,9 @@ function insGroups() {
   });
 }
 function renderSummary() {
-  var n = sel.length, kmT = 0, h = 0, days = {}, places = {}, cc = {}, j, i;
+  var n = sel.length, kmT = 0, h = 0, kg = 0, days = {}, places = {}, cc = {}, j, i;
   for (j = 0; j < n; j++) {
-    i = sel[j]; kmT += D.km[i]; h += hours(i); days[D.day[i]] = 1;
+    i = sel[j]; kmT += D.km[i]; h += hours(i); kg += tripKg(i); days[D.day[i]] = 1;
     if (D.pb[i] >= 0) places[D.pb[i]] = 1;
     if (D.ccList[D.cs[i]]) cc[D.ccList[D.cs[i]]] = 1;
     if (D.ccList[D.ce[i]]) cc[D.ccList[D.ce[i]]] = 1;
@@ -46,7 +94,8 @@ function renderSummary() {
     stat('Time travelling', hoursLabel(h).replace(/ min$/, '<small>min</small>').replace(/ h( |$)/, '<small>h</small>$1'), '', hoursLabel(h / nd) + ' a day you travelled') +
     stat('Days travelled', fmt(nd), '', span > 1 ? 'Out of ' + fmt(span) + ' days (' + Math.round(nd / span * 100) + '%)' : '') +
     stat('Countries', fmt(Object.keys(cc).length), '', '') +
-    stat('Places', fmt(Object.keys(places).length), '', selV.length ? fmt(selV.length) + ' stays' : 'Where trips ended');
+    stat('Places', fmt(Object.keys(places).length), '', selV.length ? fmt(selV.length) + ' stays' : 'Where trips ended') +
+    stat('CO₂', co2(kg).v, co2(kg).u, co2s(kg / nd) + ' a day you travelled');
 }
 
 // ---------- how far is that? ----------
@@ -67,7 +116,8 @@ function polyD(pts) { return pts.map(function (p, k) { return (k ? 'L' : 'M') + 
 // One of the planets drawn in Figma, centred on (x, y) and s across.
 function planet(name, x, y, s) { return '<use href="#art-' + name + '" x="' + (x - s / 2).toFixed(1) + '" y="' + (y - s / 2).toFixed(1) + '" width="' + s + '" height="' + s + '"/>'; }
 // How wide the scores' drawings are, in px, and how big the planets are at that width.
-function farWidth() { var w = $('farView').clientWidth - 32; return w > 100 ? w : 340; }
+// id: the score's own box (#polo…), in the carousel or in its card.
+function farWidth(id) { var w = $(id).clientWidth; return w > 100 ? w : 340; }
 function farScale(w) { return Math.max(.72, Math.min(1, w / 700)); }
 // Armstrong and Musk: a figure of eight W wide and 164 high, out of the left of the Earth and round the far
 // planet (r is the radius of the turn round it). It is a semicircle at each end and two crossing curves
@@ -101,8 +151,8 @@ function loopAt(f, L) {
   return { pts: L.pts.slice(0, k).concat([p]), x: p[0], y: p[1], ang: Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI };
 }
 // The eight as an SVG, drawn W px wide: the route, the part travelled (fraction f), the Earth, the far planet and the rider.
-function eightArt(f, far, farSize, r, cls, rideName, label) {
-  var w = farWidth(), k = farScale(w), L = makeEight(w / k, r), at = loopAt(f, L);
+function eightArt(id, f, far, farSize, r, cls, rideName, label) {
+  var w = farWidth(id), k = farScale(w), L = makeEight(w / k, r), at = loopAt(f, L);
   return '<svg class="far-art eight" viewBox="0 0 ' + L.W.toFixed(1) + ' 164" style="height:' + (164 * k).toFixed(1) + 'px" role="img" aria-label="' + label + '">' +
     '<path class="trk" d="' + L.d + '"/>' + planet('earth', 81, 82, 128) + planet(far, L.rx, L.cy, farSize) +
     (f > 0 ? '<path class="' + cls + '" d="' + polyD(at.pts) + '"/>' : '') +
@@ -113,7 +163,7 @@ function eightArt(f, far, farSize, r, cls, rideName, label) {
 // rocket inside the lens, and says by how much. From 20 px out the line shows as it is.
 var MUSK_ZOOMS = [2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 1e4, 2e4, 5e4, 1e5];
 function muskArt(share) {
-  var w = farWidth(), k = farScale(w), W = w / k, cy = 82, ex = 145, rx = W - 17 - 34, x1 = rx - 33.5, px = (x1 - ex) * Math.min(1, share), R = 48;
+  var w = farWidth('musk'), k = farScale(w), W = w / k, cy = 82, ex = 145, rx = W - 17 - 34, x1 = rx - 33.5, px = (x1 - ex) * Math.min(1, share), R = 48;
   var s = '<svg class="far-art eight" viewBox="0 0 ' + W.toFixed(1) + ' 164" style="height:' + (164 * k).toFixed(1) + 'px" role="img" aria-label="' + marsPct(Math.min(1, share)) + '% of the way to Mars">' +
     '<path class="trk" d="M' + ex + ',' + cy + 'H' + x1 + '"/>' + planet('mars', rx, cy, 68) + planet('earth', 81, cy, 128);
   if (px >= 20) return s + '<path class="mars" d="M' + ex + ',' + cy + 'H' + (ex + px).toFixed(1) + '"/>' + rider(ex + px, cy, 'var(--m-air)', '', 'rocket', 24, 0) + '</svg>';
@@ -153,7 +203,7 @@ function renderPolo(g) {
   // The road from the Figma drawing: Italy on the left, China on the right, and the Silk Road between, drawn
   // from Venice to Kublai Khan's court with its middle stretched or squeezed to the card's width.
   // On a narrow card the maps shrink (around Venice and the court, so the road still starts and ends there).
-  var w = farWidth(), k = farScale(w), W = Math.max(420, w / k), ms = Math.max(.7, Math.min(1, W / 760)), x0 = 87, x1 = W - 50 * ms, sx = (x1 - x0) / 910, i;
+  var w = farWidth('polo'), k = farScale(w), W = Math.max(420, w / k), ms = Math.max(.7, Math.min(1, W / 760)), x0 = 87, x1 = W - 50 * ms, sx = (x1 - x0) / 910, i;
   var pts = POLO_ROAD.map(function (p) { return [x0 + p[0] * sx, 37.5 + p[1]]; }), len = [0];
   for (i = 1; i < pts.length; i++) len.push(len[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
   var road = { pts: pts, len: len }, f = back ? 1 - part : part, at = loopAt(f, road), done = back ? [[at.x, at.y]].concat(pts.slice(at.pts.length - 1)) : at.pts;
@@ -185,7 +235,7 @@ function renderMerckx(g) {
     note = (done >= 5 ? 'As many as Merckx\'s five wins' + (done > 5 ? ', and more' : '') + '. ' : (done === 1 ? 'One Tour' : fmt(done) + ' Tours') + ' done. ') + 'On stage ' + stage + ' of the next, ' + left + ' from Paris';
   }
   var road = (function (pts) { var len = [0]; for (var k = 1; k < pts.length; k++) len.push(len[k - 1] + Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1])); return { pts: pts, len: len }; })(TOUR);
-  var at = loopAt(part, road), ks = farScale(farWidth()), dots = '', s;
+  var at = loopAt(part, road), ks = farScale(farWidth('merckx')), dots = '', s;
   // A dot where each stage ends; the ones ridden on this Tour are filled.
   for (s = 1; s < 21; s++) { var p = loopAt(s / 21, road); dots += '<circle class="stage' + (km && s / 21 <= part ? ' on' : '') + '" cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="3"/>'; }
   var paris = TOUR[TOUR.length - 1];
@@ -286,17 +336,47 @@ var FAR_WHO = [
 ];
 var FAR = { i: 0, auto: true, key: -1, timer: 0, zoom: false, notes: [], km: 0, g: 1, anim: 0 };
 var farSlides = Array.prototype.slice.call(document.querySelectorAll('#farTrack .far-slide'));
-$('farDots').innerHTML = farSlides.map(function (s, k) { return '<button type="button" data-far="' + k + '" aria-label="' + s.dataset.title + '"></button>'; }).join('');
+// The scores shown, by slide: Marco Polo, Merckx, Magellan, Armstrong. Musk (4) and Voyager (5) are kept,
+// drawn and ready, but left out; add them here to bring them back (and a card for each, data-far-solo).
+var FAR_ON = [0, 1, 2, 3];
+farSlides.forEach(function (s, k) { s.hidden = FAR_ON.indexOf(k) < 0; });
+// On a wide screen (insLayout) each score is its own card, side by side, instead of taking turns.
+var FAR_SOLOS = Array.prototype.slice.call(document.querySelectorAll('.far-solo'));
+$('farDots').innerHTML = FAR_ON.map(function (k, p) { return '<button type="button" data-far="' + p + '" aria-label="' + farSlides[k].dataset.title + '"></button>'; }).join('');
+function farPos() { return Math.max(0, FAR_ON.indexOf(FAR.i)); }
+function farWide() { return INS.n > 1; }
+// The scores' slides go into their own cards, or back into the carousel.
+function farMode(wide) {
+  FAR_ON.forEach(function (k, p) {
+    var sl = farSlides[k];
+    if (wide) { FAR_SOLOS[p].appendChild(sl); sl.inert = false; sl.removeAttribute('aria-hidden'); sl.removeAttribute('aria-roledescription'); sl.removeAttribute('aria-label'); }
+    else { $('farTrack').insertBefore(sl, farSlides[4]); sl.setAttribute('aria-roledescription', 'slide'); }
+  });
+  farShow();
+  if (!wide) farGo(farPos(), false, true);
+}
+function farShow() {
+  var has = !!(D && sel.length), wide = farWide();
+  $('farCard').hidden = !has || wide;
+  FAR_SOLOS.forEach(function (c) { c.hidden = !has || !wide; });
+}
+// Each score card's (i): who it's named after, and how it's worked out.
+function farSoloNotes() {
+  FAR_ON.forEach(function (k, p) { FAR_SOLOS[p].querySelector('.info-text').innerHTML = '<span class="far-who">' + FAR_WHO[k] + '</span>' + (FAR.notes[k] || ''); });
+}
+// k: the position among the scores shown.
 function farGo(k, user, still) {
-  var n = farSlides.length;
+  if (farWide()) { farSoloNotes(); if (!still) farPlay(); return; }
+  var n = FAR_ON.length, pos;
   if (FAR.anim && !still) { cancelAnimationFrame(FAR.anim); FAR.anim = 0; FAR_DRAW[FAR.i](1); }
-  FAR.i = ((k % n) + n) % n;
-  $('farTrack').style.transform = 'translateX(' + (-100 * FAR.i) + '%)';
+  pos = ((k % n) + n) % n;
+  FAR.i = FAR_ON[pos];
+  $('farTrack').style.transform = 'translateX(' + (-100 * pos) + '%)';
   // The card is as tall as the score showing, so a short drawing doesn't leave a gap above the next card.
   var h = farSlides[FAR.i].offsetHeight;
   if (h) $('farView').style.height = h + 'px';
-  farSlides.forEach(function (s, j) { var on = j === FAR.i; s.inert = !on; s.setAttribute('aria-hidden', on ? 'false' : 'true'); s.setAttribute('aria-label', (j + 1) + ' of ' + n); });
-  $('farDots').querySelectorAll('button').forEach(function (b, j) { b.setAttribute('aria-current', j === FAR.i ? 'true' : 'false'); });
+  farSlides.forEach(function (s, j) { var on = j === FAR.i, p = FAR_ON.indexOf(j); s.inert = !on; s.setAttribute('aria-hidden', on ? 'false' : 'true'); if (p >= 0) s.setAttribute('aria-label', (p + 1) + ' of ' + n); });
+  $('farDots').querySelectorAll('button').forEach(function (b, j) { b.setAttribute('aria-current', j === pos ? 'true' : 'false'); });
   $('farTitle').textContent = farSlides[FAR.i].dataset.title;
   $('farTitle').setAttribute('aria-live', user ? 'polite' : 'off');
   $('farNote').innerHTML = '<span class="far-who">' + FAR_WHO[FAR.i] + '</span>' + (FAR.notes[FAR.i] || '');
@@ -306,16 +386,16 @@ function farGo(k, user, still) {
 function farStop() { FAR.auto = false; clearTimeout(FAR.timer); }
 function farSchedule() {
   clearTimeout(FAR.timer);
-  if (!FAR.auto) return;
+  if (!FAR.auto || farWide()) return;
   FAR.timer = setTimeout(function () {
     var card = $('farCard'), waiting = tab !== 'insights' || document.hidden || !sel.length || card.hidden || card.matches(':hover');
-    if (waiting) farSchedule(); else farGo(FAR.i + 1);
+    if (waiting) farSchedule(); else farGo(farPos() + 1);
   }, 5000);
 }
 // New dates or filters start the turns again.
 function farRefresh() {
   if (applyCount !== FAR.key) { FAR.key = applyCount; FAR.auto = true; }
-  farGo(FAR.i);
+  farGo(farPos());
 }
 (function () {
   var card = $('farCard'), view = $('farView'), sx = null, sy = 0;
@@ -323,27 +403,31 @@ function farRefresh() {
   card.addEventListener('keydown', function (ev) {
     farStop();
     if (ev.target.closest('input, textarea')) return;
-    if (ev.key === 'ArrowRight') farGo(FAR.i + 1, true);
-    else if (ev.key === 'ArrowLeft') farGo(FAR.i - 1, true);
+    if (ev.key === 'ArrowRight') farGo(farPos() + 1, true);
+    else if (ev.key === 'ArrowLeft') farGo(farPos() - 1, true);
   });
   card.addEventListener('click', function (ev) {
     var b = ev.target.closest('[data-far]');
-    if (b) { var v = b.dataset.far; farGo(v === 'next' ? FAR.i + 1 : v === 'prev' ? FAR.i - 1 : +v, true); }
+    if (b) { var v = b.dataset.far; farGo(v === 'next' ? farPos() + 1 : v === 'prev' ? farPos() - 1 : +v, true); }
     else if (ev.target.closest('#vZoom')) voyagerZoom(!FAR.zoom);
   });
   view.addEventListener('pointerdown', function (ev) { sx = ev.clientX; sy = ev.clientY; });
   view.addEventListener('pointerup', function (ev) {
     if (sx == null) return;
     var dx = ev.clientX - sx, dy = ev.clientY - sy; sx = null;
-    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) farGo(FAR.i + (dx < 0 ? 1 : -1), true);
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) farGo(farPos() + (dx < 0 ? 1 : -1), true);
   });
   view.addEventListener('pointercancel', function () { sx = null; });
-  // The eights are drawn to the card's width, so they are drawn again when it changes.
-  var w0 = 0;
-  if (window.ResizeObserver) new ResizeObserver(function () {
-    var w = view.clientWidth;
-    if (w && Math.abs(w - w0) > 1) { w0 = w; if (sel.length) renderFar(true); }
-  }).observe(view);
+  // The drawings follow the card's width (the carousel's, or each score card's), so they are drawn again when it changes.
+  var ws = [];
+  if (window.ResizeObserver) {
+    var wro = new ResizeObserver(function (es) {
+      var ch = false;
+      es.forEach(function (e) { var k = [view].concat(FAR_SOLOS).indexOf(e.target), w = e.target.clientWidth; if (w && Math.abs(w - (ws[k] || 0)) > 1) { ws[k] = w; ch = true; } });
+      if (ch && D && sel.length) renderFar(true);
+    });
+    [view].concat(FAR_SOLOS).forEach(function (el) { wro.observe(el); });
+  }
   // The card follows the height of the score showing when that changes by itself (the font arriving, the zoom).
   if (window.ResizeObserver) {
     var ro = new ResizeObserver(function () { var h = farSlides[FAR.i].offsetHeight; if (h) view.style.height = h + 'px'; });
@@ -352,7 +436,7 @@ function farRefresh() {
 })();
 // Magellan: a ring round the Earth from the top, clockwise; the caravel is where this lap has got to.
 function renderMagellan(g) {
-  var kmT = FAR.km * g, laps = kmT / EARTH_KM, done = Math.floor(laps), lap = laps - done, r = 70.5, cx = 82, cy = 82, th = lap * 2 * Math.PI, ks = farScale(farWidth());
+  var kmT = FAR.km * g, laps = kmT / EARTH_KM, done = Math.floor(laps), lap = laps - done, r = 70.5, cx = 82, cy = 82, th = lap * 2 * Math.PI, ks = farScale(farWidth('magellan'));
   var sx = cx + r * Math.sin(th), sy = cy - r * Math.cos(th), arc = lap > .002 ? '<path class="sea" d="M' + cx + ',' + (cy - r) + ' A' + r + ',' + r + ' 0 ' + (lap > .5 ? 1 : 0) + ',1 ' + sx.toFixed(1) + ',' + sy.toFixed(1) + '"/>' : '';
   $('magellan').innerHTML = '<svg class="far-art ring" viewBox="0 0 164 164" style="width:' + (164 * ks).toFixed(1) + 'px" role="img" aria-label="' + farPct(lap) + '% of the way round on lap ' + fmt(done + 1) + '">' +
     planet('earth', cx, cy, 128) + '<circle class="trk" cx="' + cx + '" cy="' + cy + '" r="' + r + '"/>' + arc +
@@ -371,7 +455,7 @@ function renderArmstrong(g) {
     value = fmt(legs / 2, legs < 20 ? 2 : 1); sub = '× to the Moon and back';
     note = back ? (trips ? there + ', then out again and on the way home: ' : 'Made it to the Moon! On the way home, with ') + left + ' to go' : there + '. On the way out again, with ' + left + ' to the Moon';
   }
-  $('armstrong').innerHTML = eightArt(f, 'moon', 35, 32, 'space', 'capsule', back ? farPct(part) + '% of the way home from the Moon' : farPct(part) + '% of the way to the Moon') +
+  $('armstrong').innerHTML = eightArt('armstrong', f, 'moon', 35, 32, 'space', 'capsule', back ? farPct(part) + '% of the way home from the Moon' : farPct(part) + '% of the way to the Moon') +
     '<div class="far-stat">' + stat('', value, sub, note) + '</div>';
 }
 // Each score drawn with g of the distance (1 is all of it), in the carousel's order.
@@ -384,7 +468,7 @@ function renderFar(still) {
   FAR.notes[2] = 'How many times your trips here would take you around the world, ' + dist(EARTH_KM) + ' at the equator.';
   FAR.notes[3] = 'How far your trips here would take you towards the Moon, on average ' + dist(MOON_KM) + ' away, and back.';
   FAR_DRAW.forEach(function (draw) { draw(1); });
-  if (still) { if (FAR.anim) FAR_DRAW[FAR.i](FAR.g); farGo(FAR.i, false, true); }
+  if (still) { if (FAR.anim) (farWide() ? FAR_ON : [FAR.i]).forEach(function (k) { FAR_DRAW[k](FAR.g); }); farGo(farPos(), false, true); }
   else farRefresh();
 }
 // ---------- the scores playing ----------
@@ -394,25 +478,32 @@ function renderFar(still) {
 var FAR_PLAY_MS = 1600;
 // The note under the number doesn't count: it keeps its finished text, hidden so its space is there all along,
 // and fades in once the score has played.
+// On a wide screen every score card plays at once.
 function farPlay() {
   cancelAnimationFrame(FAR.anim); FAR.anim = 0;
-  var k = FAR.i, draw = FAR_DRAW[k], t0 = 0, slide = farSlides[k], notes;
+  var wide = farWide(), ks = wide ? FAR_ON.slice() : [FAR.i], t0 = 0, notes = {};
   if (!sel.length || tab !== 'insights' || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
-  draw(1);
-  notes = Array.prototype.map.call(slide.querySelectorAll('.far-stat .note'), function (n) { return n.innerHTML; });
+  ks.forEach(function (k) {
+    FAR_DRAW[k](1);
+    notes[k] = Array.prototype.map.call(farSlides[k].querySelectorAll('.far-stat .note'), function (n) { return n.innerHTML; });
+  });
   function frame(g) {
-    draw(g);
-    slide.querySelectorAll('.far-stat .note').forEach(function (n, j) { if (notes[j] != null) n.innerHTML = notes[j]; n.classList.add('hold'); });
+    ks.forEach(function (k) {
+      FAR_DRAW[k](g);
+      farSlides[k].querySelectorAll('.far-stat .note').forEach(function (n, j) { if (notes[k][j] != null) n.innerHTML = notes[k][j]; n.classList.add('hold'); });
+    });
   }
   function step(now) {
     if (!t0) t0 = now;
     var t = Math.min(1, (now - t0) / FAR_PLAY_MS);
     FAR.g = 1 - Math.pow(1 - t, 3);
-    if (FAR.i !== k) return;
+    if (wide !== farWide() || !wide && FAR.i !== ks[0]) { FAR.anim = 0; ks.forEach(function (k) { FAR_DRAW[k](1); }); return; }
     if (t < 1) { frame(FAR.g); FAR.anim = requestAnimationFrame(step); return; }
     FAR.anim = 0; frame(1);
-    void slide.offsetWidth;
-    slide.querySelectorAll('.far-stat .note.hold').forEach(function (n) { n.classList.remove('hold'); });
+    ks.forEach(function (k) {
+      void farSlides[k].offsetWidth;
+      farSlides[k].querySelectorAll('.far-stat .note.hold').forEach(function (n) { n.classList.remove('hold'); });
+    });
   }
   FAR.g = 0; frame(0);
   FAR.anim = requestAnimationFrame(step);
@@ -421,7 +512,8 @@ function farPlay() {
 var SPLIT = {
   km: { val: function (i) { return D.km[i]; }, fmt: dist },
   h: { val: hours, fmt: hoursLabel },
-  n: { val: function () { return 1; }, fmt: function (v) { return tripsText(v); } }
+  n: { val: function () { return 1; }, fmt: function (v) { return tripsText(v); } },
+  co2: { val: function (i) { return tripKg(i); }, fmt: function (v) { return co2s(v); } }
 };
 function renderSplit() {
   var M_ = SPLIT[PREFS.splitM] || SPLIT.km, by = {}, total = 0;
@@ -609,7 +701,7 @@ $('timeSeg').addEventListener('click', function (ev) { var b = ev.target.closest
 $('timeUnitSeg').addEventListener('click', function (ev) { var b = ev.target.closest('button[data-u]'); if (b) { PREFS.timeU = b.dataset.u; savePrefs(); renderTime(); } });
 $('insightsPage').addEventListener('scroll', hideTip, { passive: true });
 var rsT = 0;
-window.addEventListener('resize', function () { clearTimeout(rsT); rsT = setTimeout(function () { if (tab === 'insights') { drawTime(); if (hrData && !$('hrCard').hidden) drawHrFit(); } }, 120); });
+window.addEventListener('resize', function () { clearTimeout(rsT); rsT = setTimeout(function () { if (tab === 'insights') { drawTime(); if (hrData && !$('hrCard').hidden && !$('hrView').hidden) drawHrFit(); } }, 120); });
 
 // ---------- routes, places, records, countries ----------
 // Top routes: trips between the same two places, either way. A place is where a trip starts or
@@ -679,7 +771,16 @@ function renderPlaces() {
   var useStays = selV.length > 0, list, j, p;
   needPlaces(); findHome();
   // Time or Visits: rank the spots by total time there or by how many times you stayed.
-  var byN = PREFS.placesM === 'n';
+  var byN = PREFS.placesM === 'n', routes = PREFS.placesV === 'routes';
+  // One card for where you go: the places, or the routes between them (renderRoutes).
+  setPressed('#placesView button', function (b) { return b.dataset.v === (routes ? 'routes' : 'places'); });
+  $('topPlaces').hidden = routes; $('topRoutes').hidden = !routes;
+  if (routes) {
+    $('placesSeg').hidden = true;
+    $('placesTitle').textContent = 'Top routes';
+    $('placesNote').textContent = 'Trips between the same two places, either way. Tap one to see its trips on the map.';
+    return;
+  }
   $('placesSeg').hidden = !useStays;
   setPressed('#placesSeg button', function (b) { return b.dataset.m === (byN ? 'n' : 'h'); });
   $('placesTitle').textContent = useStays ? 'Where you spent time' : 'Where you went';
@@ -714,6 +815,7 @@ function renderPlaces() {
       '<span class="r num">' + fmt(o.n) + '<small>trips</small></span></button>';
   }).join('');
 }
+$('placesView').addEventListener('click', function (ev) { var b = ev.target.closest('button[data-v]'); if (b) { PREFS.placesV = b.dataset.v; savePrefs(); renderPlaces(); } });
 $('placesSeg').addEventListener('click', function (ev) { var b = ev.target.closest('button[data-m]'); if (b) { PREFS.placesM = b.dataset.m; savePrefs(); renderPlaces(); } });
 // Time by kind of place: the kinds you gave places in My Edits (home, work, restaurant…), by time
 // stayed in the filters. Shown once at least MIN_KINDS places have a kind.
@@ -819,9 +921,26 @@ function workoutsSel() {
     return F.years.has(e.year) && F.months.has(e.month) && F.dows.has(e.dow) && dayOk(e.day) && (allCC || e.v >= 0 && F.countries.has(D.vcc[e.v]));
   });
 }
+// Training: heart rate and workouts without GPS share a card, with a switch when there are both.
+var TR = { wk: 0 };
+function renderTraining() {
+  var hr = !!(hrData && hrData.n), wk = TR.wk > 0, card = $('hrCard');
+  card.hidden = !hr && !wk;
+  if (card.hidden) return;
+  var v = hr && wk ? (PREFS.trV === 'wk' ? 'wk' : 'hr') : hr ? 'hr' : 'wk';
+  $('trSeg').hidden = !(hr && wk);
+  setPressed('#trSeg button', function (b) { return b.dataset.v === v; });
+  $('trTitle').textContent = hr && wk ? 'Training' : hr ? 'Heart rate' : 'Workouts without GPS';
+  $('hrView').hidden = v !== 'hr'; $('wkList').hidden = v !== 'wk';
+  $('hrNote').hidden = v !== 'hr'; $('wkNote').hidden = v !== 'wk';
+  $('hrSportSeg').hidden = v !== 'hr' || hrData.groups.length < 2;
+  card.dataset.span = v === 'hr' ? '2' : '1';
+  if (v === 'hr') drawHrFit();
+}
+$('trSeg').addEventListener('click', function (ev) { var b = ev.target.closest('button[data-v]'); if (b) { PREFS.trV = b.dataset.v; savePrefs(); renderTraining(); insLayoutSoon(); } });
 function renderWorkouts() {
   var list = workoutsSel(), by = {}, order = [];
-  $('wkCard').hidden = !list.length;
+  TR.wk = list.length;
   if (!list.length) return;
   list.forEach(function (e) {
     var x = by[e.label] || (by[e.label] = { label: e.label, n: 0, s: 0, at: {}, none: 0 });
@@ -885,7 +1004,6 @@ function hrFitness() {
 }
 function renderHeart() {
   hrData = hrFitness();
-  $('hrCard').hidden = !hrData.n;
   if (!hrData.n) return;
   var G = hrData.groups;
   if (!G.some(function (g) { return g.key === PREFS.hrSport; }) && G.length) PREFS.hrSport = G[0].key;
@@ -1147,15 +1265,6 @@ function renderCountries() {
     c.stopMs = c.stops.reduce(function (a, x) { return a + x.ms; }, 0);
   });
   renderCcTimeline(list, perDay, visits);
-  var many = list.length > 1;
-  var passed = list.filter(function (c) { return c.kind; }).length;
-  $('ccNote').textContent = list.length ? fmt(list.length) + ' countr' + (list.length === 1 ? 'y' : 'ies') + (passed ? ' (' + fmt(passed) + ' only passed through)' : '') + ', by days you were there. Days between your records count too when you were in the same country before and after. Flights count only where they took off and landed. A stop of under a day between other countries is a short stop, or a layover when you flew in and out (with a visit when you went over ' + dist(5) + ' from the airport).' : '';
-  var max = list.length ? list[0].n : 1;
-  $('ccList').innerHTML = list.length ? list.map(function (c) {   // always every country, never cut short
-    return '<div class="hit-row" style="cursor:default"><span aria-hidden="true" style="font-size:18px;width:28px;text-align:center">' + (flag(c.cc) || '·') + '</span>' +
-      '<span class="t"><b>' + esc(ccName(c.cc)) + '</b>' + (c.kind ? ' <span class="cc-stop">' + (c.kind === 'layover' ? icon('FLYING') : '') + stopText(c) + ' · ' + duration(c.stopMs) + '</span>' : '') + '<small>' + (c.first === c.last ? niceDate(c.first) : niceDate(c.first) + ' – ' + niceDate(c.last)) + '</small><span class="meter" style="display:block;margin-top:6px"><i style="width:' + (c.n / max * 100).toFixed(1) + '%' + (many ? ';background:' + c.color : '') + '"></i></span></span>' +
-      '<span class="r num">' + fmt(c.n) + '<small>day' + (c.n > 1 ? 's' : '') + '</small></span></div>';
-  }).join('') : '<p class="empty">No countries in this selection.</p>';
 }
 // ---------- countries over time ----------
 // A colour per country, by days there in this selection: the eight chart hues, then the
@@ -1485,17 +1594,6 @@ $('cctlAllModes').addEventListener('click', function () {
   // The Insights tab may be drawn while hidden, so fit again once the strip has a width.
   if (window.ResizeObserver) new ResizeObserver(function () { if (!CT) return; if (CT.fit) cctlFit(); else cctlZoom(CT.ppd); cctlAxis(); }).observe(sc);
 })();
-function renderCo2() {
-  var by = {}, total = 0, days = {};
-  for (var j = 0; j < sel.length; j++) { var i = sel[j], g = groupOf(modeOf(i)), kg = tripKg(i); by[g.key] = (by[g.key] || 0) + kg; total += kg; days[D.day[i]] = 1; }
-  var G = GROUPS.filter(function (g) { return by[g.key] > 0; }), max = G.reduce(function (m, g) { return Math.max(m, by[g.key]); }, 0) || 1, c = co2(total);
-  var nd = Object.keys(days).length;
-  $('co2Card').innerHTML = '<div class="stats" style="margin-bottom:14px">' + stat('Total', c.v, c.u, '') + stat('Per day travelled', co2(total / Math.max(1, nd)).v, co2(total / Math.max(1, nd)).u, '') + '</div>' +
-    '<div class="bars">' + (G.length ? G.map(function (g) {
-      return '<div class="bar-row">' + badgeHtml(g.color, g.modes[0], true) + '<div><div class="name"><span>' + g.label + '</span><span>' + Math.round(by[g.key] / total * 100) + '%</span></div>' +
-        '<div class="track"><i style="width:' + (by[g.key] / max * 100).toFixed(1) + '%;background:' + g.color + '"></i></div></div><div class="val">' + co2s(by[g.key]) + '</div></div>';
-    }).join('') : '<p class="empty">No emissions from these trips.</p>') + '</div>';
-}
 document.querySelector('#insightsPage .cards').addEventListener('click', function (ev) {
   var b = ev.target.closest('[data-i],[data-day],[data-place],[data-gear],[data-spot],[data-route]');
   if (!b) return;

@@ -1944,3 +1944,22 @@ body.play-mode .playbar { transition: bottom .6s var(--ease-bounce), left 0s lin
 .empty-wrap[hidden], .ins-empty[hidden] { display: none; }
 .ins-empty { display: flex; justify-content: center; padding: var(--sp-10) var(--sp-4) var(--sp-14); }
 .tl-empty { padding-top: var(--sp-12); }
+
+/* ---------- Insights on a wide screen: masonry (insLayout in insights.js) ---------- */
+/* Up to 2,400 px wide; the columns, each card's width (1, 2, 3 or all of them) and its height in 4 px
+   rows are set by insLayout. Each card is its own container, so what's inside fits the card, not the screen. */
+@media (min-width: 960px) { #insightsPage .page-inner { max-width: 2400px; } }
+#insightsPage .cards.masonry { grid-template-columns: repeat(var(--ins-n, 2), minmax(0, 1fr)); grid-auto-rows: 4px; row-gap: 0; grid-auto-flow: row dense; align-items: start; }
+.cards.masonry .card, .cards.masonry .ins-empty { container-type: inline-size; }
+.cards.masonry .ins-group-h { display: none; }
+.card-head .info-text[hidden] { display: none !important; }
+/* The scores side by side: as tall as each other, the drawing and number in the middle, as wide as the card. */
+.far-solo { display: flex; flex-direction: column; }
+.far-solo .far-slide { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; padding: 0; }
+.far-solo .card-head { margin-bottom: var(--sp-3); }
+@container (max-width: 600px) {
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .records { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hr-cols { grid-template-columns: minmax(0, 1fr); }
+}
+@container (min-width: 601px) and (max-width: 860px) { .hr-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-9); } }
