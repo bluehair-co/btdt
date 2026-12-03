@@ -347,11 +347,13 @@
           <div class="card-head"><div class="card-title"><h2>Countries over time</h2><button type="button" class="icon-btn info-btn" aria-expanded="false" aria-label="About this card" title="About this card"><span data-icon="info"></span></button></div><div class="seg" role="group" aria-label="Zoom"><button type="button" id="cctlOut" aria-label="Zoom out">−</button><button type="button" id="cctlFit">Fit</button><button type="button" id="cctlIn" aria-label="Zoom in">+</button></div><span class="fine info-text">Which country you were in each day. Scroll sideways; pinch, Ctrl+scroll or the buttons zoom; tap anything for details. Stops of under a day are marked: a circle below the strip for a layover where you stayed at the airport, a pentagon above it where you got out. Faded stretches have no records and are guessed from before and after.</span></div>
           <div class="cctl-off" id="cctlOff" hidden><p>The country timeline needs every kind of transport, since leaving some trips out would leave holes in where you were.</p><button type="button" class="btn" id="cctlAllModes">Show all transport</button></div>
           <div class="cctl-scroll" id="cctlScroll"><div class="cctl-track" id="cctlTrack"><div class="cctl-pins" id="cctlPins"></div><div class="cctl-bars" id="cctlBars"></div><div class="cctl-pins low" id="cctlPinsLow"></div><div class="cctl-axis" id="cctlAxis"></div></div></div>
-          <div class="cc-pick" id="ccPick">
-            <button type="button" class="btn" id="ccPickBtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="ccPickMenu"><span id="ccPickLbl">All countries</span><span data-icon="down"></span></button>
-            <div class="cc-menu" id="ccPickMenu" role="listbox" aria-label="Country" hidden></div>
+          <div class="cc-row">
+            <div class="cc-pick" id="ccPick">
+              <button type="button" class="btn" id="ccPickBtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="ccPickMenu"><span id="ccPickLbl">All countries</span><span data-icon="down"></span></button>
+              <div class="cc-menu" id="ccPickMenu" role="listbox" aria-label="Country" hidden></div>
+            </div>
+            <p class="cctl-info" id="cctlInfo" aria-live="polite"></p>
           </div>
-          <p class="cctl-info" id="cctlInfo" aria-live="polite"></p>
         </section>
         <section class="card">
           <div class="card-head"><div class="card-title"><h2>Countries</h2><button type="button" class="icon-btn info-btn" aria-expanded="false" aria-label="About this card" title="About this card"><span data-icon="info"></span></button></div><span class="fine info-text" id="ccNote"></span></div>

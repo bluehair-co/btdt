@@ -976,7 +976,7 @@ svg text { font-family: var(--font-body); font-size: var(--fs-2xs); fill: var(--
 .pnav-filters .badge { position: absolute; top: 0; right: 0; min-width: 18px; height: 18px; padding: 0 var(--sp-2); border-radius: 9px; background: var(--accent); color: var(--accent-fg); font-size: var(--fs-2xs); font-weight: 600; display: flex; align-items: center; justify-content: center; }
 
 /* countries over time */
-.cctl-scroll { overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; touch-action: pan-x; border-radius: var(--r-sm); background: var(--grid); scrollbar-width: thin; }
+.cctl-scroll { height: 142px; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; touch-action: pan-x; border-radius: var(--r-sm); background: var(--grid); scrollbar-width: thin; }
 .cctl-track { position: relative; height: 126px; min-width: 100%; }
 .cctl-bars { position: absolute; left: 0; right: 0; top: 26px; height: 44px; }
 .cctl-bars b { position: absolute; top: 0; bottom: 0; display: flex; align-items: center; justify-content: center; gap: 3px; overflow: hidden; font-weight: 600; font-size: var(--fs-xs); color: var(--on-color); text-shadow: 0 1px 2px rgba(0, 0, 0, .55); cursor: pointer; white-space: nowrap; }
@@ -1017,7 +1017,7 @@ svg text { font-family: var(--font-body); font-size: var(--fs-2xs); fill: var(--
 .cc-stop svg.ic { width: 12px; height: 12px; fill: currentColor; }
 .cctl-bars b.q { opacity: .45; }
 .cctl-bars b.q.on { opacity: .7; }
-#cctlCard.off .card-head .seg, #cctlCard.off .card-head .fine, #cctlCard.off .card-head .info-btn, #cctlCard.off .cctl-scroll, #cctlCard.off .cctl-info, #cctlCard.off .cc-pick { display: none; }
+#cctlCard.off .card-head .seg, #cctlCard.off .card-head .fine, #cctlCard.off .card-head .info-btn, #cctlCard.off .cctl-scroll, #cctlCard.off .cc-row, #cctlCard.off .cc-pick { display: none; }
 .cctl-off { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-5); padding: var(--sp-9) var(--sp-8); border-radius: var(--r-sm); background: var(--grid); }
 .cctl-off p { margin: 0; font-size: var(--fs-sm); color: var(--muted); }
 
@@ -1481,13 +1481,17 @@ details.when-more > .sec:last-child { border-bottom: 0; }
 .cctl-pins button { --c: var(--fg); }
 .cctl-pins button.hl, .cctl-pins button.peek { --c: #E8C400; }
 /* A country picked or pointed at: the whole strip in light blue, only that country in yellow, nothing else on it */
-:root { --cctl-dim: #4E66C9; }
+:root { --cctl-dim: #1F3490; }
+:root[data-theme="dark"] { --cctl-dim: #3A4DB0; }
 #cctlCard.focus .cctl-bars b:not(.hl):not(.peek) { background: var(--cctl-dim); color: transparent; text-shadow: none; }
 #cctlCard.focus .cctl-bars b.q:not(.hl):not(.peek) { background: radial-gradient(circle, var(--cctl-dim) 1.3px, transparent 1.7px) 0 0 / 4px 4px; }
 #cctlCard.focus .cctl-bars b:not(.hl):not(.peek) .f { visibility: hidden; }
 #cctlCard.focus .cctl-pins button:not(.hl):not(.peek) { display: none; }
 /* The country picker */
-.cc-pick { position: relative; margin-top: var(--sp-5); }
+.cc-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3) var(--sp-6); margin-top: var(--sp-5); min-height: 3.6em; }
+.cc-row .cctl-info { margin: 0; flex: 1 1 14em; min-height: 0; }
+@media (max-width: 600px) { .cc-row { min-height: 7.4em; align-content: flex-start; } }
+.cc-pick { position: relative; }
 .cc-pick .btn { gap: var(--sp-4); }
 .cc-pick .btn .f { font-size: var(--fs-lg); }
 .cc-pick .btn .ic { width: 18px; height: 18px; fill: currentColor; }
