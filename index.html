@@ -3882,6 +3882,30 @@ function addMoved(c, moved, type, st, et, meters, a, b, pts, ts) {
   addActivity(c, type, st, et, meters, a, b, pts, ts);
   if ((a2 || b2) && c.start.length > n) c.est[n] |= JUMPS;
 }
+// A flight Timeline wrote with no distance and the same place at both ends (it only knows where you took off):
+// it lands at the next stay, which starts when it ends. Google then often keeps a second, typeless trip
+// between the same two places, timed after you had already landed; that one is left out.
+var FLY_TYPE = /^(FLYING|IN_PLANE|IN_AIRPLANE)$/;
+function fixedFlights(segs, V) {
+  var out = {}, vi = 0, i, s, fl = [];
+  for (i = 0; i < segs.length; i++) {
+    s = segs[i];
+    if (s.visit) { vi++; continue; }
+    if (!s.activity) continue;
+    var ac = s.activity, ty = ac.topCandidate && ac.topCandidate.type, nx = V[vi], et = parseTime(s.endTime);
+    var aLL = parseLL(ac.start), bLL = parseLL(ac.end);
+    if (!FLY_TYPE.test(ty || '') || ac.distanceMeters > 0 || !aLL || !bLL || km(aLL, bLL) > 1 || !nx || !nx.ll || !et || !(Math.abs(nx.st - et.ms) <= 72e5)) continue;
+    var to = nx.fix || nx.ll;
+    if (km(aLL, to) < 250) continue;
+    out[i] = { ll: to, meters: km(aLL, to) * 1000 };
+    fl.push({ a: aLL, b: to, t: et.ms });
+  }
+  return { at: out, dup: function (st, a, b) {
+    if (!fl.length || !st || !a || !b || km(a, b) < 250) return false;
+    for (var k = 0; k < fl.length; k++) if (st.ms >= fl[k].t - 36e5 && st.ms <= fl[k].t + 3 * 864e5 && km(a, fl[k].a) < 50 && km(b, fl[k].b) < 50) return true;
+    return false;
+  } };
+}
 function parseAndroid(o, c) {
   var segs = o.semanticSegments || [], i, s, paths = [];
   // Path points are stored in separate segments; index them by time so trips without a distance can use them.
@@ -3895,7 +3919,7 @@ function parseAndroid(o, c) {
   paths.sort(function (x, y) { return x[0] - y[0]; });
   var V = visitsOf(segs), vi = 0;
   movedPlaces(V, paths);
-  var moved = movedEnds(V);
+  var moved = movedEnds(V), ff = fixedFlights(segs, V);
   for (i = 0; i < segs.length; i++) {
     s = segs[i];
     var st = parseTime(s.startTime), et = parseTime(s.endTime);
@@ -3906,6 +3930,8 @@ function parseAndroid(o, c) {
     if (!s.activity) continue;
     var a = s.activity, p = split(st && et ? between(paths, st.ms, et.ms) : null);
     var aLL = parseLL(a.start), bLL = parseLL(a.end), meters = a.distanceMeters, bad;
+    if (ff.at[i]) { bLL = ff.at[i].ll; meters = ff.at[i].meters; }
+    else if (ff.dup(st, aLL, bLL)) continue;
     if (st && (bad = badPoint(st.ms, aLL))) { aLL = bad.fix; meters = km(aLL, bLL) * 1000; }
     if (et && (bad = badPoint(et.ms, bLL))) { bLL = bad.fix; meters = km(aLL, bLL) * 1000; }
     addMoved(c, moved, a.topCandidate && a.topCandidate.type, st, et, meters, aLL, bLL, p.pts, p.ts);
