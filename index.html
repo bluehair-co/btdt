@@ -17424,7 +17424,8 @@ function packOffer() {
         if (!x.cc) { if (D.ccList[D.cs[i]] === key || D.ccList[D.ce[i]] === key) n++; return; }
         var bb = x.bbox;
         if (!bb) return;
-        for (var e = 0; e < 2; e++) { var la = e ? D.to[2 * i] : D.from[2 * i], lo = e ? D.to[2 * i + 1] : D.from[2 * i + 1]; if (la >= bb[0] && la <= bb[2] && lo >= bb[1] && lo <= bb[3]) { n++; return; } }
+        // A state's box also covers parts of neighbouring countries (Ontario lies inside New York's): only trip ends in the state's own country count.
+        for (var e = 0; e < 2; e++) { if (D.ccList[e ? D.ce[i] : D.cs[i]] !== x.cc) continue; var la = e ? D.to[2 * i] : D.from[2 * i], lo = e ? D.to[2 * i + 1] : D.from[2 * i + 1]; if (la >= bb[0] && la <= bb[2] && lo >= bb[1] && lo <= bb[3]) { n++; return; } }
       });
       if (n >= 3) rc[key] = n;
     });
