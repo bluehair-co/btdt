@@ -6,9 +6,10 @@ function hours(i) { return Math.max(0, D.end[i] - D.start[i]) / 36e5; }
 function renderInsights() {
   var n = sel.length;
   $('insightsPage').querySelectorAll('.card').forEach(function (c) { if (c.id !== 'sumCard') c.hidden = !n; });
+  $('sumCard').hidden = !n;
+  $('insEmpty').hidden = !!n;
   if (!n) {
-    $('sumStats').innerHTML = '<p class="empty" style="grid-column:1/-1">No trips match your filters.</p>';
-    $('sumNote').textContent = '';
+    $('insEmpty').innerHTML = emptyCard();
     insGroups();
     return;
   }
