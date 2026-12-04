@@ -108,9 +108,11 @@ function glyph(name, x, y, s, color, rot) {
   return '<path d="' + ICONS[name] + '" fill="' + color + '"' + (name === 'capsule' || name === 'moon' || name === 'rocket' || name === 'mars' ? ' fill-rule="evenodd"' : '') +
     ' transform="translate(' + x.toFixed(1) + ',' + y.toFixed(1) + ')' + (rot ? ' rotate(' + rot.toFixed(1) + ')' : '') + ' scale(' + s / 24 + ') translate(-12,-12)"/>';
 }
-// A marker riding a track: a disc in the track's colour with a white icon, like the transport badges.
+// A marker riding a track: a disc in the track's colour with a paper icon, like the transport badges
+// (a dark one on the yellow cycling fill). Printed clean: the ink grain stays off it (.rider-g).
 function rider(x, y, fill, color, name, s, rot, nudge) {
-  return '<circle class="rider" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (s / 2).toFixed(1) + '" fill="' + fill + '"/>' + glyph(name, x, y + (nudge || 0) * .7, s * .66, 'var(--on-color)', rot);
+  return '<g class="rider-g"><circle class="rider" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (s / 2).toFixed(1) + '" fill="' + fill + '"/>' +
+    glyph(name, x, y + (nudge || 0) * .7, s * .66, fill === 'var(--m-bike)' ? 'var(--on-bike)' : 'var(--on-color)', rot) + '</g>';
 }
 function polyD(pts) { return pts.map(function (p, k) { return (k ? 'L' : 'M') + p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(''); }
 // One of the planets drawn in Figma, centred on (x, y) and s across.
@@ -344,6 +346,13 @@ farSlides.forEach(function (s, k) { s.hidden = FAR_ON.indexOf(k) < 0; });
 var FAR_SOLOS = Array.prototype.slice.call(document.querySelectorAll('.far-solo'));
 $('farDots').innerHTML = FAR_ON.map(function (k, p) { return '<button type="button" data-far="' + p + '" aria-label="' + farSlides[k].dataset.title + '"></button>'; }).join('');
 function farPos() { return Math.max(0, FAR_ON.indexOf(FAR.i)); }
+// The play button on a score card (or the carousel) plays its drawing again.
+document.querySelector('#insightsPage .cards').addEventListener('click', function (ev) {
+  var b = ev.target.closest('[data-far-replay]');
+  if (!b) return;
+  var solo = b.closest('.far-solo');
+  if (solo) farPlay(FAR_ON[+solo.dataset.farSolo]); else { FAR.auto = false; clearTimeout(FAR.timer); farPlay(); }
+});
 function farWide() { return INS.n > 1; }
 // The scores' slides go into their own cards, or back into the carousel.
 function farMode(wide) {
@@ -468,7 +477,7 @@ function renderFar(still) {
   FAR.notes[2] = 'How many times your trips here would take you around the world, ' + dist(EARTH_KM) + ' at the equator.';
   FAR.notes[3] = 'How far your trips here would take you towards the Moon, on average ' + dist(MOON_KM) + ' away, and back.';
   FAR_DRAW.forEach(function (draw) { draw(1); });
-  if (still) { if (FAR.anim) (farWide() ? FAR_ON : [FAR.i]).forEach(function (k) { FAR_DRAW[k](FAR.g); }); farGo(farPos(), false, true); }
+  if (still) { if (FAR.anim) (FAR.ks || [FAR.i]).forEach(function (k) { FAR_DRAW[k](FAR.g); }); farGo(farPos(), false, true); }
   else farRefresh();
 }
 // ---------- the scores playing ----------
@@ -478,10 +487,10 @@ function renderFar(still) {
 var FAR_PLAY_MS = 1600;
 // The note under the number doesn't count: it keeps its finished text, hidden so its space is there all along,
 // and fades in once the score has played.
-// On a wide screen every score card plays at once.
-function farPlay() {
+// On a wide screen every score card plays at once; only (one score, replayed with its play button).
+function farPlay(only) {
   cancelAnimationFrame(FAR.anim); FAR.anim = 0;
-  var wide = farWide(), ks = wide ? FAR_ON.slice() : [FAR.i], t0 = 0, notes = {};
+  var wide = farWide(), ks = only != null ? [only] : wide ? FAR_ON.slice() : [FAR.i], t0 = 0, notes = {};
   if (!sel.length || tab !== 'insights' || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
   ks.forEach(function (k) {
     FAR_DRAW[k](1);
@@ -498,6 +507,7 @@ function farPlay() {
     var t = Math.min(1, (now - t0) / FAR_PLAY_MS);
     FAR.g = 1 - Math.pow(1 - t, 3);
     if (wide !== farWide() || !wide && FAR.i !== ks[0]) { FAR.anim = 0; ks.forEach(function (k) { FAR_DRAW[k](1); }); return; }
+    FAR.ks = ks;
     if (t < 1) { frame(FAR.g); FAR.anim = requestAnimationFrame(step); return; }
     FAR.anim = 0; frame(1);
     ks.forEach(function (k) {
@@ -701,6 +711,18 @@ $('timeSeg').addEventListener('click', function (ev) { var b = ev.target.closest
 $('timeUnitSeg').addEventListener('click', function (ev) { var b = ev.target.closest('button[data-u]'); if (b) { PREFS.timeU = b.dataset.u; savePrefs(); renderTime(); } });
 $('insightsPage').addEventListener('scroll', hideTip, { passive: true });
 var rsT = 0;
+// Over time and the heart rate chart follow their card's width: a window resize, a panel opening, the columns changing.
+if (window.ResizeObserver) (function () {
+  var w = {}, t = 0;
+  var ro = new ResizeObserver(function (es) {
+    var ch = false;
+    es.forEach(function (e) { var id = e.target.id, x = Math.round(e.contentRect.width); if (x && x !== w[id]) { ch = ch || w[id] !== undefined; w[id] = x; } });
+    if (!ch) return;
+    clearTimeout(t);
+    t = setTimeout(function () { if (tab !== 'insights') return; if (timeData) drawTime(); if (hrData && !$('hrCard').hidden && !$('hrView').hidden) drawHrFit(); }, 60);
+  });
+  ro.observe($('timeChart')); ro.observe($('hrView'));
+})();
 window.addEventListener('resize', function () { clearTimeout(rsT); rsT = setTimeout(function () { if (tab === 'insights') { drawTime(); if (hrData && !$('hrCard').hidden && !$('hrView').hidden) drawHrFit(); } }, 120); });
 
 // ---------- routes, places, records, countries ----------

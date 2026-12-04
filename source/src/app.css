@@ -536,6 +536,10 @@ span.info-box { margin-top: var(--sp-3); }
    colour, and the transport riding its end. Magellan rings the Earth; Armstrong and Musk run a figure of eight
    out of the Earth and round the Moon or Mars, drawn to the card's width. */
 .art-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.far-replay { width: 30px; height: 30px; color: var(--muted); align-self: center; }
+.far-replay svg { width: 14px; height: 14px; }
+.far-replay:hover { color: var(--fg); }
+.card-head > .far-replay { margin-left: auto; }
 .far-art { display: block; width: 100%; max-width: 280px; height: auto; margin: 0 auto; overflow: visible; }
 .far-art.eight { max-width: none; }
 .far-art.ring { max-width: 164px; }
@@ -1431,7 +1435,9 @@ details.when-more > .sec:last-child { border-bottom: 0; }
 .bar-row .track i, .gear-bar > i, .hz-bar i { -webkit-mask: radial-gradient(circle, #000 1.6px, transparent 2.1px) 0 0 / 4.5px 4.5px; mask: radial-gradient(circle, #000 1.6px, transparent 2.1px) 0 0 / 4.5px 4.5px; }
 .bar-row .track { height: 12px; }
 .hz-bar { height: 14px; }
-#timeChart rect[fill^="var"], #cctlBars, .far-art { filter: url(#riso); }
+#timeChart rect[fill^="var"], #cctlBars { filter: url(#riso); }
+/* The score drawings get the grain, the transport marker riding them doesn't. */
+.far-art > :not(.rider-g) { filter: url(#riso); }
 /* Records: ticket stubs, with a perforated edge and the label set like a ticket */
 .record { position: relative; border: 1.5px solid var(--fg); border-radius: 10px; padding-right: 54px;
   background: radial-gradient(circle at 100% 50%, transparent 6px, var(--panel) 6.5px) right / 50% 100% no-repeat, radial-gradient(circle at 0 50%, transparent 6px, var(--panel) 6.5px) left / 50% 100% no-repeat; }
