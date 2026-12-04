@@ -1501,6 +1501,11 @@ details.when-more > .sec:last-child { border-bottom: 0; }
 #cctlCard.focus .cctl-pins button.pent.mini { width: 12px; height: 13px; margin-left: -6px; top: 12px; }
 #cctlCard.focus .cctl-pins.low button.dot.mini { top: 8px; width: 12px; height: 12px; margin-left: -6px; }
 #cctlCard.focus .cctl-pins.low button.dot.hl, #cctlCard.focus .cctl-pins.low button.dot.peek { background: var(--c); }
+/* With a country picked, pointing at another one shows it in pink, the picked one staying yellow */
+#cctlCard.pick .cctl-bars b.peek:not(.hl) { background: var(--pink); }
+#cctlCard.pick .cctl-bars b.q.peek:not(.hl) { background: radial-gradient(circle, var(--pink) 1.6px, transparent 2px) 0 0 / 4px 4px; }
+#cctlCard.pick .cctl-pins button.peek:not(.hl) { --c: var(--pink); }
+#cctlCard.pick .cctl-pins.low button.dot.peek:not(.hl) { background: var(--pink); }
 /* The flag that follows the pointer over a country's stays */
 .cctl-tip { position: fixed; z-index: 60; pointer-events: none; transform: translate(-50%, -100%); padding: 3px; border-radius: 6px; background: var(--panel); border: 2px solid var(--edge); font-size: var(--fs-xl, 1.4rem); line-height: 0; }
 .cctl-tip[hidden] { display: none; }
