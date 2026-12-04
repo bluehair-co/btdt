@@ -11230,6 +11230,10 @@ function renderSummary() {
 // The selection's distance as laps of the Earth (Magellan) and legs to the Moon and back (Armstrong).
 // Mars counts at its closest, when launches to it are timed.
 var EARTH_KM = 40075, MOON_KM = 384400, MARS_KM = 55e6;
+// A long way played out: the drawings move through FAR_ROUNDS rounds at most (a round is unit km) and end
+// where you really are, starting that many rounds short of it; the number still counts the whole way.
+var FAR_ROUNDS = 3;
+function farDrawKm(km, unit, g) { var cap = FAR_ROUNDS * unit; return km > cap ? km - cap * (1 - g) : km * g; }
 function farPct(share) { return share > 0 && share < .01 ? '<1' : String(Math.floor(share * 100)); }
 // One of the 24×24 icons, drawn at (x, y) as its centre and s wide, in an SVG.
 function glyph(name, x, y, s, color, rot) {
@@ -11321,6 +11325,7 @@ var POLO_ROAD = [[0, 0], [54.5, 34.5], [126.5, 14], [217.5, 42], [295, 0], [374.
 function renderPolo(g) {
   var km = 0, j;
   for (j = 0; j < sel.length; j++) if (LAND[groupOf(MODES[D.mode[sel[j]]]).key]) km += D.km[sel[j]];
+  var dl = farDrawKm(km, 2 * POLO_KM, g) / POLO_KM, dback = Math.floor(dl) % 2 === 1, dpart = dl - Math.floor(dl);
   km *= g;
   FAR.notes[0] = 'How far your trips over land here would take you along the Silk Road from Venice to China, about ' + dist(POLO_KM) + ', and back. Only road, public transport, walking and cycling count; flights and boats don\'t.';
   var legs = km / POLO_KM, leg = Math.floor(legs), part = legs - leg, back = leg % 2 === 1, trips = Math.floor(leg / 2), left = dist(POLO_KM - part * POLO_KM), value, sub, note;
@@ -11336,13 +11341,13 @@ function renderPolo(g) {
   var w = farWidth('polo'), k = farScale(w), W = Math.max(420, w / k), ms = Math.max(.7, Math.min(1, W / 760)), x0 = 87, x1 = W - 50 * ms, sx = (x1 - x0) / 910, i;
   var pts = POLO_ROAD.map(function (p) { return [x0 + p[0] * sx, 37.5 + p[1]]; }), len = [0];
   for (i = 1; i < pts.length; i++) len.push(len[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
-  var road = { pts: pts, len: len }, f = back ? 1 - part : part, at = loopAt(f, road), done = back ? [[at.x, at.y]].concat(pts.slice(at.pts.length - 1)) : at.pts;
+  var road = { pts: pts, len: len }, f = dback ? 1 - dpart : dpart, at = loopAt(f, road), done = dback ? [[at.x, at.y]].concat(pts.slice(at.pts.length - 1)) : at.pts;
   var ride = rider(at.x, at.y, 'var(--m-transit)', '', 'camel', 24, 0);
-  if (back) ride = '<g transform="translate(' + (2 * at.x).toFixed(1) + ',0) scale(-1,1)">' + ride + '</g>';
-  $('polo').innerHTML = '<svg class="far-art eight" viewBox="0 0 ' + W.toFixed(1) + ' 164" style="height:' + (164 * k).toFixed(1) + 'px" role="img" aria-label="' + farPct(part) + '% of the way ' + (back ? 'home to Venice' : 'to China') + '">' +
+  if (dback) ride = '<g transform="translate(' + (2 * at.x).toFixed(1) + ',0) scale(-1,1)">' + ride + '</g>';
+  $('polo').innerHTML = '<svg class="far-art eight" viewBox="0 0 ' + W.toFixed(1) + ' 164" style="height:' + (164 * k).toFixed(1) + 'px" role="img" aria-label="' + farPct(dpart) + '% of the way ' + (dback ? 'home to Venice' : 'to China') + '">' +
     '<use href="#art-italy" x="' + (x0 * (1 - ms)).toFixed(1) + '" y="' + (37.5 * (1 - ms)).toFixed(1) + '" width="' + (138 * ms).toFixed(1) + '" height="' + (164 * ms).toFixed(1) + '"/>' +
     '<use href="#art-china" x="' + (x1 - 143 * ms).toFixed(1) + '" y="' + (72 * (1 - ms)).toFixed(1) + '" width="' + (193 * ms).toFixed(1) + '" height="' + (164 * ms).toFixed(1) + '"/>' +
-    '<path class="trk" d="' + polyD(pts) + '"/>' + (part > 0 ? '<path class="polo" d="' + polyD(done) + '"/>' : '') + ride + '</svg>' +
+    '<path class="trk" d="' + polyD(pts) + '"/>' + (dpart > 0 ? '<path class="polo" d="' + polyD(done) + '"/>' : '') + ride + '</svg>' +
     '<div class="far-stat">' + stat('', value, sub, note) + '</div>';
 }
 // Merckx: the Tour de France on a little map of France, about 3,400 km in 21 stages from Brittany, through the
@@ -11355,6 +11360,7 @@ var TOUR = [[74.5, 0], [50.5, 21], [25, 27], [0, 35.5], [19.5, 50.5], [34, 72], 
 function renderMerckx(g) {
   var km = 0, j;
   for (j = 0; j < sel.length; j++) if (groupOf(MODES[D.mode[sel[j]]]).key === 'bike') km += D.km[sel[j]];
+  var dt = farDrawKm(km, TOUR_KM, g) / TOUR_KM, dpart = dt - Math.floor(dt), dstage = Math.min(21, Math.floor(dpart * 21) + 1);
   km *= g;
   FAR.notes[1] = 'How many Tours de France your bike rides here add up to, at about ' + dist(TOUR_KM) + ' in 21 stages each. Only cycling counts.';
   var tours = km / TOUR_KM, done = Math.floor(tours), part = tours - done, stage = Math.min(21, Math.floor(part * 21) + 1), left = dist(TOUR_KM - part * TOUR_KM), value, sub, note;
@@ -11365,13 +11371,13 @@ function renderMerckx(g) {
     note = (done >= 5 ? 'As many as Merckx\'s five wins' + (done > 5 ? ', and more' : '') + '. ' : (done === 1 ? 'One Tour' : fmt(done) + ' Tours') + ' done. ') + 'On stage ' + stage + ' of the next, ' + left + ' from Paris';
   }
   var road = (function (pts) { var len = [0]; for (var k = 1; k < pts.length; k++) len.push(len[k - 1] + Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1])); return { pts: pts, len: len }; })(TOUR);
-  var at = loopAt(part, road), ks = farScale(farWidth('merckx')), dots = '', s;
+  var at = loopAt(dpart, road), ks = farScale(farWidth('merckx')), dots = '', s;
   // A dot where each stage ends; the ones ridden on this Tour are filled.
-  for (s = 1; s < 21; s++) { var p = loopAt(s / 21, road); dots += '<circle class="stage' + (km && s / 21 <= part ? ' on' : '') + '" cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="3"/>'; }
+  for (s = 1; s < 21; s++) { var p = loopAt(s / 21, road); dots += '<circle class="stage' + (km && s / 21 <= dpart ? ' on' : '') + '" cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="3"/>'; }
   var paris = TOUR[TOUR.length - 1];
-  $('merckx').innerHTML = '<svg class="far-art map" viewBox="0 0 166 164" style="width:' + (166 * ks).toFixed(1) + 'px" role="img" aria-label="' + (km ? 'On stage ' + stage + ' of 21' : 'No stages ridden') + '">' +
+  $('merckx').innerHTML = '<svg class="far-art map" viewBox="0 0 166 164" style="width:' + (166 * ks).toFixed(1) + 'px" role="img" aria-label="' + (km ? 'On stage ' + dstage + ' of 21' : 'No stages ridden') + '">' +
     '<use href="#art-france" x="0" y="0" width="166" height="164"/><path class="trk" d="' + polyD(road.pts) + '"/>' +
-    (km && part > 0 ? '<path class="tour" d="' + polyD(at.pts) + '"/>' : '') + dots +
+    (km && dpart > 0 ? '<path class="tour" d="' + polyD(at.pts) + '"/>' : '') + dots +
     '<circle class="tour-end" cx="' + paris[0].toFixed(1) + '" cy="' + paris[1].toFixed(1) + '" r="6"><title>Paris</title></circle>' +
     rider(at.x, at.y, 'var(--m-bike)', '', 'CYCLING', 24, 0) + '</svg>' +
     '<div class="far-stat">' + stat('', value, sub, note) + '</div>';
@@ -11573,26 +11579,27 @@ function farRefresh() {
 })();
 // Magellan: a ring round the Earth from the top, clockwise; the caravel is where this lap has got to.
 function renderMagellan(g) {
-  var kmT = FAR.km * g, laps = kmT / EARTH_KM, done = Math.floor(laps), lap = laps - done, r = 70.5, cx = 82, cy = 82, th = lap * 2 * Math.PI, ks = farScale(farWidth('magellan'));
+  var kmT = FAR.km * g, laps = kmT / EARTH_KM, done = Math.floor(laps), dl = farDrawKm(FAR.km, EARTH_KM, g) / EARTH_KM, lap = dl - Math.floor(dl), r = 70.5, cx = 82, cy = 82, th = lap * 2 * Math.PI, ks = farScale(farWidth('magellan'));
   var sx = cx + r * Math.sin(th), sy = cy - r * Math.cos(th), arc = lap > .002 ? '<path class="sea" d="M' + cx + ',' + (cy - r) + ' A' + r + ',' + r + ' 0 ' + (lap > .5 ? 1 : 0) + ',1 ' + sx.toFixed(1) + ',' + sy.toFixed(1) + '"/>' : '';
-  $('magellan').innerHTML = '<svg class="far-art ring" viewBox="0 0 164 164" style="width:' + (164 * ks).toFixed(1) + 'px" role="img" aria-label="' + farPct(lap) + '% of the way round on lap ' + fmt(done + 1) + '">' +
+  $('magellan').innerHTML = '<svg class="far-art ring" viewBox="0 0 164 164" style="width:' + (164 * ks).toFixed(1) + 'px" role="img" aria-label="' + farPct(laps - done) + '% of the way round on lap ' + fmt(done + 1) + '">' +
     planet('earth', cx, cy, 128) + '<circle class="trk" cx="' + cx + '" cy="' + cy + '" r="' + r + '"/>' + arc +
     rider(sx, sy, 'var(--m-road)', '', 'caravel', 24, 0, -1) + '</svg>' +
     '<div class="far-stat">' + (laps < 1
       ? stat('', farPct(laps) + '%', 'around the world', dist(EARTH_KM - kmT) + ' to go to make it all the way round')
-      : stat('', fmt(laps, laps < 10 ? 2 : 1), '× around the world', (done === 1 ? 'Once round' : done === 2 ? 'Twice round' : fmt(done) + ' times round') + ', and ' + dist(EARTH_KM - lap * EARTH_KM) + ' from finishing lap ' + fmt(done + 1))) + '</div>';
+      : stat('', fmt(laps, laps < 10 ? 2 : 1), '× around the world', (done === 1 ? 'Once round' : done === 2 ? 'Twice round' : fmt(done) + ' times round') + ', and ' + dist(EARTH_KM - (laps - done) * EARTH_KM) + ' from finishing lap ' + fmt(done + 1))) + '</div>';
 }
 // Armstrong: one leg is the Earth to the Moon. Odd legs head out along the top of the loop, even legs come home underneath.
 function renderArmstrong(g) {
   var legs = FAR.km * g / MOON_KM, leg = Math.floor(legs), part = legs - leg, trips = Math.floor(leg / 2), back = leg % 2 === 1, left = dist(MOON_KM - part * MOON_KM);
-  var f = (back ? .5 : 0) + part / 2, sub, note, value;
+  var dl = farDrawKm(FAR.km, 2 * MOON_KM, g) / MOON_KM, dleg = Math.floor(dl), dpart = dl - dleg, dback = dleg % 2 === 1;
+  var f = (dback ? .5 : 0) + dpart / 2, sub, note, value;
   if (legs < 1) { value = farPct(legs) + '%'; sub = 'of the way to the Moon'; note = left + ' still to go'; }
   else {
     var there = trips ? 'There and back ' + (trips === 1 ? 'once' : trips === 2 ? 'twice' : fmt(trips) + ' times') : '';
     value = fmt(legs / 2, legs < 20 ? 2 : 1); sub = '× to the Moon and back';
     note = back ? (trips ? there + ', then out again and on the way home: ' : 'Made it to the Moon! On the way home, with ') + left + ' to go' : there + '. On the way out again, with ' + left + ' to the Moon';
   }
-  $('armstrong').innerHTML = eightArt('armstrong', f, 'moon', 35, 32, 'space', 'capsule', back ? farPct(part) + '% of the way home from the Moon' : farPct(part) + '% of the way to the Moon') +
+  $('armstrong').innerHTML = eightArt('armstrong', f, 'moon', 35, 32, 'space', 'capsule', dback ? farPct(dpart) + '% of the way home from the Moon' : farPct(dpart) + '% of the way to the Moon') +
     '<div class="far-stat">' + stat('', value, sub, note) + '</div>';
 }
 // Each score drawn with g of the distance (1 is all of it), in the carousel's order.
