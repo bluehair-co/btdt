@@ -1565,15 +1565,15 @@ details.when-more > .sec:last-child { border-bottom: 0; }
 .cc-pick .btn { gap: var(--sp-4); }
 .cc-pick .btn .f { font-size: var(--fs-lg); }
 .cc-pick .btn .ic { width: 18px; height: 18px; fill: currentColor; }
-.cc-menu { position: absolute; left: 0; top: calc(100% + 6px); z-index: 5; width: min(360px, 100%); max-height: min(340px, 55vh); overflow-y: auto; padding: var(--sp-3); border: 2px solid var(--edge); border-radius: var(--r-xl); background: var(--panel); box-shadow: 0 10px 30px rgba(10, 8, 30, .25); }
+.cc-menu { position: absolute; left: 0; top: calc(100% + 6px); z-index: 5; width: max-content; min-width: 100%; max-width: min(380px, calc(100vw - 40px)); max-height: min(340px, 55vh); overflow: hidden auto; padding: var(--sp-3); border: 2px solid var(--edge); border-radius: var(--r-xl); background: var(--panel); box-shadow: 0 10px 30px rgba(10, 8, 30, .25); }
 .cc-menu[hidden] { display: none; }
 .cc-menu button { display: flex; align-items: center; gap: var(--sp-4); width: 100%; padding: var(--sp-4) var(--sp-5); border: 0; border-radius: 9px; background: transparent; color: var(--fg); font: inherit; font-size: var(--fs-md); text-align: left; cursor: pointer; }
 .cc-menu button:hover, .cc-menu button:focus-visible, .cc-menu button.peek { background: var(--grid); outline: none; }
 .cc-menu button[aria-selected="true"] { font-weight: 700; }
 .cc-menu .f { width: 26px; text-align: center; font-size: var(--fs-lg); flex: none; }
 .cc-menu .f .ic { width: 18px; height: 18px; fill: currentColor; vertical-align: middle; }
-.cc-menu .t { flex: 1; min-width: 0; }
-.cc-menu small { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cc-menu .t { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cc-menu small { flex: none; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 /* Weekly rhythm as a dot screen (rhythmDot in insights.js) */
 .rhythm .c { position: relative; border-radius: 0; background: none; }
 .rhythm .c i, .rhythm-scale .rd i { position: absolute; left: 50%; top: 50%; width: calc(var(--s) * 100%); aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%); background: var(--fg); pointer-events: none; }
@@ -12700,7 +12700,7 @@ $('cctlBars').addEventListener('click', function (ev) { var b = ev.target.closes
   var btn = $('ccPickBtn'), menu = $('ccPickMenu');
   function show(open) {
     menu.hidden = !open; btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-    if (open) { var s = menu.querySelector('[aria-selected="true"]') || menu.firstElementChild; if (s) { s.scrollIntoView({ block: 'nearest' }); s.focus(); } }
+    if (open) { menu.scrollIntoView({ block: 'center' }); var s = menu.querySelector('[aria-selected="true"]') || menu.firstElementChild; if (s) { s.scrollIntoView({ block: 'nearest' }); s.focus({ preventScroll: true }); } }
   }
   btn.addEventListener('click', function (e) { e.stopPropagation(); if (CT) show(menu.hidden); });
   document.addEventListener('click', function (e) { if (!menu.hidden && !$('ccPick').contains(e.target)) show(false); });
