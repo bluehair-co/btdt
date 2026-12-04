@@ -1406,7 +1406,8 @@ function cctlZoom(ppd, ax) {
   sc.scrollLeft = at * ppd - ax;
   cctlAxis();
 }
-var CCTL_DAYS = 18;   // px per day from which the axis names every day, and flags appear on the strip
+var CCTL_DAYS = 18;   // px per day from which the axis names every day
+var CCTL_FLAGS = 3.5;   // px per day from which the axis shows day numbers (the Mondays), and flags appear on the strip
 var CCTL_MONTHS = 1.1;   // px per day from which every month on the axis gets its name
 var CCTL_SPLIT = 36;   // px per day from which a day in two countries is drawn split
 function cctlDraw() {
@@ -1422,8 +1423,8 @@ function cctlDraw() {
       var c = CT.byCc[cc], n = r.d1 - r.d0 + 1, lab = '';
       if (prev !== null && cc !== prev) alt = 1 - alt;
       prev = cc;
-      // No labels on the strip. Flags only once zoomed in far enough for the day labels (CCTL_DAYS), where there is room.
-      if (ppd >= CCTL_DAYS && pw >= 24) lab = '<span class="f">' + flag(cc) + '</span>';
+      // No labels on the strip. Flags only once zoomed in far enough for the day labels (CCTL_FLAGS), where there is room.
+      if (ppd >= CCTL_FLAGS && pw >= 24) lab = '<span class="f">' + flag(cc) + '</span>';
       h.push('<b data-r="' + k + '" data-p="' + p + '" data-cc="' + cc + '" class="a' + alt + (r.guess ? ' q' : '') + (pw >= 6 ? ' g' : '') + (CT.hl === cc ? ' hl' : '') + '" style="left:' + (x + p * pw).toFixed(2) + 'px;width:' + Math.max(pw, 1).toFixed(2) + 'px">' + lab + '</b>');
     });
   });
@@ -1450,7 +1451,7 @@ function cctlDraw() {
   // sit close together they're small marks that just say there was a stop.
   function pin(x, k) {
     var c = CT.byCc[x.cc], low = airside(x);
-    return '<button type="button" data-s="' + k + '" data-cc="' + x.cc + '" class="' + (low ? 'dot' : 'pent') + (x.layover ? ' air' : '') + (ppd >= CCTL_DAYS ? '' : ' mini') + (CT.hl === x.cc ? ' hl' : '') + '" style="left:' + (typeof keep[k] === 'number' ? keep[k] : ((x.p0 + x.p1) / 2 - CT.lo) * ppd).toFixed(1) + 'px" aria-label="' + esc(ccName(x.cc)) + ' ' + stopKind(x) + '">' + (low ? '' : '<i></i>') + (ppd >= CCTL_DAYS ? '<span>' + (flag(x.cc) || '·') + '</span>' : '') + '</button>';
+    return '<button type="button" data-s="' + k + '" data-cc="' + x.cc + '" class="' + (low ? 'dot' : 'pent') + (x.layover ? ' air' : '') + (ppd >= CCTL_FLAGS ? '' : ' mini') + (CT.hl === x.cc ? ' hl' : '') + '" style="left:' + (typeof keep[k] === 'number' ? keep[k] : ((x.p0 + x.p1) / 2 - CT.lo) * ppd).toFixed(1) + 'px" aria-label="' + esc(ccName(x.cc)) + ' ' + stopKind(x) + '">' + (low ? '' : '<i></i>') + (ppd >= CCTL_FLAGS ? '<span>' + (flag(x.cc) || '·') + '</span>' : '') + '</button>';
   }
   $('cctlPins').innerHTML = CT.stops.map(function (x, k) { return (k in keep) && !airside(x) ? pin(x, k) : ''; }).join('');
   $('cctlPinsLow').innerHTML = CT.stops.map(function (x, k) { return (k in keep) && airside(x) ? pin(x, k) : ''; }).join('');
