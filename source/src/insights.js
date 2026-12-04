@@ -1567,7 +1567,7 @@ $('cctlBars').addEventListener('click', function (ev) { var b = ev.target.closes
   var btn = $('ccPickBtn'), menu = $('ccPickMenu');
   function show(open) {
     menu.hidden = !open; btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-    if (open) { var s = menu.querySelector('[aria-selected="true"]') || menu.firstElementChild; if (s) { s.scrollIntoView({ block: 'nearest' }); s.focus(); } }
+    if (open) { menu.scrollIntoView({ block: 'center' }); var s = menu.querySelector('[aria-selected="true"]') || menu.firstElementChild; if (s) { s.scrollIntoView({ block: 'nearest' }); s.focus({ preventScroll: true }); } }
   }
   btn.addEventListener('click', function (e) { e.stopPropagation(); if (CT) show(menu.hidden); });
   document.addEventListener('click', function (e) { if (!menu.hidden && !$('ccPick').contains(e.target)) show(false); });
