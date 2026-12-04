@@ -1392,10 +1392,10 @@ function cctlDraw() {
       var c = CT.byCc[cc], n = r.d1 - r.d0 + 1, lab = '';
       if (prev !== null && cc !== prev) alt = 1 - alt;
       prev = cc;
-      if (pw >= 150 && r.parts.length === 1) lab = '<span class="f">' + flag(cc) + '</span>' + esc(ccName(cc)) + ' · ' + fmt(n) + ' day' + (n > 1 ? 's' : '');
-      else if (pw >= 44 && r.parts.length === 1) lab = '<span class="f">' + flag(cc) + '</span>' + fmt(n) + 'd';
-      else if (pw >= 24) lab = '<span class="f">' + flag(cc) + '</span>';
-      if (r.guess) lab = pw >= 44 ? '<span class="f">' + flag(cc) + '</span>≈' + fmt(n) + 'd' : pw >= 24 ? '<span class="f">' + flag(cc) + '</span>' : '';
+      // No flags on the strip (the flag shows when you point at a country): names and days only, where there is room.
+      if (pw >= 150 && r.parts.length === 1) lab = esc(ccName(cc)) + ' · ' + fmt(n) + ' day' + (n > 1 ? 's' : '');
+      else if (pw >= 44 && r.parts.length === 1) lab = fmt(n) + 'd';
+      if (r.guess) lab = pw >= 44 ? '≈' + fmt(n) + 'd' : '';
       h.push('<b data-r="' + k + '" data-p="' + p + '" data-cc="' + cc + '" class="a' + alt + (r.guess ? ' q' : '') + (pw >= 6 ? ' g' : '') + (CT.hl === cc ? ' hl' : '') + '" style="left:' + (x + p * pw).toFixed(2) + 'px;width:' + Math.max(pw, 1).toFixed(2) + 'px">' + lab + '</b>');
     });
   });
@@ -1411,26 +1411,18 @@ function cctlDraw() {
   });
   var keep = {}, placedLow = [];
   function airside(x) { return x.layover && !x.visit; }
-  var CCTL_ROOM = 44;   // px a pin needs either side to show its flag
   order.forEach(function (k) {
     var x = CT.stops[k], px = ((x.p0 + x.p1) / 2 - CT.lo) * ppd, must = x.layover || CT.byCc[x.cc].kind, lane = airside(x) ? placedLow : placed;
     if (lane.some(function (q) { return Math.abs(q.x - px) < 20 && (!must || q.cc === x.cc); })) return;
-    // Pins that must show but would sit on top of each other step aside, so none hides another.
-    var at = px;
-    while (lane.some(function (q) { return Math.abs(q.x - at) < 20; })) at += 22;
-    lane.push({ x: at, cc: x.cc }); keep[k] = at;
+    // A pin always sits exactly at its time. Pins of different countries that land close together overlap
+    // (zoom in to tell them apart) rather than being moved to a time they did not happen.
+    lane.push({ x: px, cc: x.cc }); keep[k] = px;
   });
   // A pin shows its flag only with room around it (or while its country is picked below); where pins
   // sit close together they're small marks that just say there was a stop.
-  var roomy = {};
-  [placed, placedLow].forEach(function (lane) { lane.forEach(function (q, n) { q.n = n; }); });
-  Object.keys(keep).forEach(function (k) {
-    var x = CT.stops[k], lane = airside(x) ? placedLow : placed, at = keep[k];
-    roomy[k] = !lane.some(function (q) { return q.x !== at && Math.abs(q.x - at) < CCTL_ROOM; });
-  });
   function pin(x, k) {
     var c = CT.byCc[x.cc], low = airside(x);
-    return '<button type="button" data-s="' + k + '" data-cc="' + x.cc + '" class="' + (low ? 'dot' : 'pent') + (x.layover ? ' air' : '') + (roomy[k] ? '' : ' mini') + (CT.hl === x.cc ? ' hl' : '') + '" style="left:' + (typeof keep[k] === 'number' ? keep[k] : ((x.p0 + x.p1) / 2 - CT.lo) * ppd).toFixed(1) + 'px" aria-label="' + esc(ccName(x.cc)) + ' ' + stopKind(x) + '">' + (low ? '' : '<i></i>') + '<span>' + (flag(x.cc) || '·') + '</span></button>';
+    return '<button type="button" data-s="' + k + '" data-cc="' + x.cc + '" class="' + (low ? 'dot' : 'pent') + (x.layover ? ' air' : '') + ' mini' + (CT.hl === x.cc ? ' hl' : '') + '" style="left:' + (typeof keep[k] === 'number' ? keep[k] : ((x.p0 + x.p1) / 2 - CT.lo) * ppd).toFixed(1) + 'px" aria-label="' + esc(ccName(x.cc)) + ' ' + stopKind(x) + '">' + (low ? '' : '<i></i>') + '</button>';
   }
   $('cctlPins').innerHTML = CT.stops.map(function (x, k) { return (k in keep) && !airside(x) ? pin(x, k) : ''; }).join('');
   $('cctlPinsLow').innerHTML = CT.stops.map(function (x, k) { return (k in keep) && airside(x) ? pin(x, k) : ''; }).join('');
