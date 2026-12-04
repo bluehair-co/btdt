@@ -906,18 +906,6 @@ svg text { font-family: var(--font-body); font-size: var(--fs-2xs); fill: var(--
 /* ---------- the landing picture behind Insights and Timeline ---------- */
 /* A veil of the page colour keeps text readable: lighter at the top so the sky shows,
    nearly solid lower down where the cards are. Cards and the list are frosted glass. */
-/* v2.0: the landing picture as a header at the top of Insights and Timeline. It scrolls away with the
-   page and fades into the paper; the cards below are solid. At night it's recoloured in the night blue. */
-#insightsPage, #timelinePage { isolation: isolate; }
-#insightsPage::before, #timelinePage::before {
-  content: ""; position: absolute; left: 0; right: 0; top: 0; height: clamp(280px, 42vh, 460px); z-index: -1; pointer-events: none;
-  background: linear-gradient(transparent 35%, var(--bg)), url(landing-riso.webp) 32% 18% / cover no-repeat;
-}
-:root[data-theme="dark"] :is(#insightsPage, #timelinePage)::before {
-  background: linear-gradient(rgba(18, 28, 82, .35), rgba(18, 28, 82, .55) 45%, var(--bg)), url(landing-riso.webp) 32% 18% / cover no-repeat;
-  background-blend-mode: normal, luminosity;
-}
-#insightsPage .pnav + .cards { margin-top: clamp(110px, 22vh, 240px); }
 #timelinePage .tl-inner { margin: 8px max(8px, calc((100% - 760px) / 2)) calc(var(--dock-h) + var(--dock-gap) + 32px + var(--safe-b)); box-sizing: content-box; }
 
 /* ---------- wider screens ---------- */
