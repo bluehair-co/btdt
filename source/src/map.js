@@ -403,7 +403,7 @@ function layerToggles() {
     if (!x[1] && map.hasLayer(x[0])) map.removeLayer(x[0]);
   });
   if (PREFS.cc && ccLayer._ver !== ccVer()) buildCC();
-  if (PREFS.pins && (pinLayer._ver !== selVer() || pinLayer._d !== D)) buildPins();
+  if (PREFS.pins && (pinLayer._ver !== selVer() + (pinShort() ? 's' : '') || pinLayer._d !== D)) buildPins();
   else if (PREFS.pins && !pinLayer.getLayers().length) renderPins();
   if (PREFS.squares && (sqLayer._ver !== applyCount || sqLayer._d !== D || sqLayer._c !== cssVar('--sq'))) buildSquares();
   if ((PREFS.speedPaths || PREFS.hrPaths) && (speedLayer._ver !== applyCount || speedLayer._d !== D || speedLayer._m !== pathsKey() || speedLayer._z !== map.getZoom() || !speedLayer._b || !speedLayer._b.contains(map.getBounds()))) buildSpeed();
@@ -720,15 +720,22 @@ function pinStyle() {
     if (el && el.firstChild) el.firstChild.classList.toggle('on', on);
   });
 }
+// True when the dates in the filters span a day, a week or less.
+function pinShort() {
+  if (F.dm === 'one') return F.unit === 'day' || F.unit === 'week';
+  if (F.dm === 'range' || F.dm === 'week') return F.to - F.from <= 6;
+  return false;
+}
 function buildPins() {
   pinLayer.clearLayers();
-  pinLayer._ver = selVer(); pinLayer._d = D;
+  pinLayer._ver = selVer() + (pinShort() ? 's' : ''); pinLayer._d = D;
   pinSpots = [];
   if (!D) return;
   needPlaces(); findHome();
   if (!D.spotN) { D.spotN = {}; for (var v = 0; v < D.vs.length; v++) if (D.pv[v] >= 0) { var k0 = spotKey(v); D.spotN[k0] = (D.spotN[k0] || 0) + 1; } }
-  var inSel = [];
-  for (var j = 0; j < selV.length; j++) if (D.pv[selV[j]] >= 0 && D.spotN[spotKey(selV[j])] >= PIN_MIN) inSel.push(selV[j]);
+  // When the filters cover a week or less, every place you stayed at gets a pin, even a one-off.
+  var min = pinShort() ? 1 : PIN_MIN, inSel = [];
+  for (var j = 0; j < selV.length; j++) if (D.pv[selV[j]] >= 0 && D.spotN[spotKey(selV[j])] >= min) inSel.push(selV[j]);
   var spots = spotsOf(inSel).sort(function (a, b) { return D.spotN[b.key] - D.spotN[a.key]; }).slice(0, PIN_MAX);
   pinSpots = spots.map(function (s) {
     var n = D.spotN[s.key], z = Math.round(Math.min(34, 20 + 4 * Math.log10(n)));
