@@ -6780,6 +6780,60 @@ function modeStats() {
   }
   return { modes: MODES.filter(function (m) { return present[m]; }), sports: Object.keys(sp).map(Number).sort(function (a, b) { return a - b; }), sportN: sp, plain: plain };
 }
+// Timeline often writes one stay as two or more in a row: the first ends the very moment the next
+// starts, at the same place (the second may have a place ID or a name the first lacks). They are
+// joined into one stay across the whole time, on D only (RAW keeps what was read). Stays join when
+// the gap is at most JOIN_GAP_MS, they are within JOIN_KM of each other, and their place IDs agree
+// (one may have none). The joined stay takes the first one's start, the latest end, and the place ID,
+// name (any of theirs) and position of the one that has an ID (else a name, else the longer stay).
+var JOIN_GAP_MS = 60000, JOIN_KM = 0.1;
+function joinStays(R) {
+  var nv = R.vs ? R.vs.length : 0, i, ord = [];
+  if (nv < 2) return R;
+  var lost = [];
+  for (i = 0; i < nv; i++) if (isFinite(R.vll[2 * i])) ord.push(i); else lost.push(i);
+  ord.sort(function (a, b) { return R.vs[a] - R.vs[b] || R.ve[a] - R.ve[b]; });
+  var groups = [], cur = null;
+  function pid(v) { return R.vpid && R.vpid[v] ? R.vpid[v] : ''; }
+  function joins(g, v) {
+    var last = g.v[g.v.length - 1];
+    if (R.vs[v] - g.end > JOIN_GAP_MS || R.vs[v] < R.vs[last]) return false;
+    if (R.vsrcs && R.vsrcs[v] !== R.vsrcs[last]) return false;
+    if (km([R.vll[2 * v], R.vll[2 * v + 1]], [R.vll[2 * last], R.vll[2 * last + 1]]) > JOIN_KM) return false;
+    var a = pid(v);
+    return !(a && g.pid && a !== g.pid);
+  }
+  ord.forEach(function (v) {
+    if (cur && joins(cur, v)) { cur.v.push(v); cur.end = Math.max(cur.end, R.ve[v]); if (!cur.pid) cur.pid = pid(v); }
+    else { cur = { v: [v], end: R.ve[v], pid: pid(v) }; groups.push(cur); }
+  });
+  if (groups.length === ord.length) return R;
+  // Stays without a position stay as they are.
+  lost.forEach(function (v) { groups.push({ v: [v], end: R.ve[v], pid: pid(v) }); });
+  var m = groups.length, O = Object.assign({}, R), at = {};
+  function pick(key, w, ctor) {
+    var a = R[key];
+    if (a == null) return a;
+    if (Array.isArray(a)) return groups.map(function (g) { return a[g.lead]; });
+    var b = new (ctor || a.constructor)(m * w);
+    groups.forEach(function (g, j) { for (var q = 0; q < w; q++) b[w * j + q] = a[w * g.lead + q]; });
+    return b;
+  }
+  groups.forEach(function (g) {
+    var best = g.v[0], bestScore = -1;
+    g.v.forEach(function (v) {
+      var score = (pid(v) ? 2e15 : 0) + (R.vname && R.vname[v] ? 1e15 : 0) + (R.ve[v] - R.vs[v]);
+      if (score > bestScore) { bestScore = score; best = v; }
+    });
+    g.lead = best;
+  });
+  O.vs = Float64Array.from(groups.map(function (g) { return R.vs[g.v[0]]; }));
+  O.ve = Float64Array.from(groups.map(function (g) { return g.end; }));
+  O.vday = pick('vday', 1); O.voff = pick('voff', 1); O.vll = pick('vll', 2);
+  groups.forEach(function (g, j) { O.vday[j] = R.vday[g.v[0]]; O.voff[j] = R.voff[g.v[0]]; });
+  O.vtype = pick('vtype', 1); O.vname = pick('vname', 1) || []; O.vpid = pick('vpid', 1) || []; O.vgoog = pick('vgoog', 2); O.vsrcs = pick('vsrcs', 1);
+  return O;
+}
 function setData(R) { runAll(setDataSteps(R)); }
 // setData a slice at a time (runSoon), for when the loader shows: while it runs, BUILDING is set,
 // and a reapply of the rules asked for meanwhile (a road pack ready) waits until it's done.
@@ -6807,6 +6861,8 @@ function* setDataSteps(R) {
   D = splitTrips(D);
   // Walks you made stays (My Edits corrections with then.stay): their stays join the stays here.
   D = mrStayInject(D);
+  // Stays Timeline wrote in pieces (and walks made stays) that run into each other become one.
+  D = joinStays(D);
   yield;
   $('app').classList.remove('no-data');
   var n = D.day.length, nv = D.vs.length, i, yc = {};
