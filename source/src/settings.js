@@ -15,9 +15,13 @@ function renderSettings() {
   $('homeSec').hidden = !D || !!DEMO;
   $('homeEdit').hidden = true;
   if (!D || DEMO) { $('homeNote').textContent = ''; return; }
-  var h = findHome();
-  $('homeNote').textContent = h >= 0 ? 'Home is ' + describeHome(h) + ', judging by ' + D.homeHow + '. It’s shown as Home in lists.' : 'Couldn’t tell where home is from this data.';
-  $('homeEdit').hidden = h < 0;
+  var h = findHome(), g = h < 0 ? guessHome() : null;
+  $('homeNote').textContent = h >= 0 ? 'Home is ' + describeHome(h) + ', from your edits. It’s shown as Home in lists.'
+    : g ? 'No Home set. It looks like it’s ' + describeHome(g.p) + ', judging by ' + g.how + '.'
+    : 'No Home set. Open a place you stayed at and choose Home as what it is.';
+  $('homeEdit').hidden = h < 0 && !g;
+  $('homeEdit').textContent = h >= 0 ? 'Edit' : 'Set as Home';
+  $('homeEdit').dataset.p = h >= 0 ? '' : g ? g.p : '';
 }
 // The Menu's rows: each says what its page holds (fixed text in app.html), and shows a short status
 // on the right only when something isn't the default or needs you: your edits turned off or not
@@ -30,7 +34,11 @@ function renderMenu() {
   menuStat('cleanupSheet', chk ? fmt(chk) + ' to check' : '');
   menuStat('prefsSheet', '');
 }
-$('homeEdit').addEventListener('click', function () { var h = findHome(); if (h >= 0) openPlace(h); });
+$('homeEdit').addEventListener('click', function () {
+  var h = findHome();
+  if (h >= 0) openPlace(h);
+  else if (this.dataset.p !== '') { if ($('homeAsk')) $('homeAsk').hidden = true; homeSet(+this.dataset.p); }
+});
 // Leave out cell-tower fixes (see mrApplyDrops): the switch, and how many points and trips it takes.
 function netSettings() {
   var el = $('netFix');
@@ -106,6 +114,11 @@ $('maxHr').addEventListener('change', function () {
   savePrefs(); mrSettingsSave(); renderHrSettings();
   if (D) { dirty.map = dirty.insights = true; renderTab(); if (hlTrip != null) highlight(hlTrip); }
 });
+// Where a place is, in words: "in Amsterdam", "near Haarlem".
+function homeWhere(h) {
+  var q = D.places[h], c = nearestCity(q.lat, q.lng);
+  return c ? (c.d > 8 ? 'near ' : 'in ') + c.name : 'at ' + ll(q.lat, q.lng);
+}
 function describeHome(h) {
   var q = D.places[h], c = nearestCity(q.lat, q.lng);
   return (c ? (c.d > 8 ? 'near ' : 'in ') + c.name : 'at ' + ll(q.lat, q.lng)) + ' (' + ll(q.lat, q.lng) + ')';
@@ -217,7 +230,7 @@ busy('Opening your saved trips…');
 // the roads in one go. setDataSoon works through the trips in slices, so the loader keeps moving.
 mrLoad().then(packsLoad).then(function () { return roadOn() && !RG ? roadsLoad() : null; }).then(routesLoad).then(loadSaved).then(function (R) {
   if (!R || D) return;
-  return setDataSoon(R).then(function () { toast('Showing the trips saved on this device.'); });
+  return setDataSoon(R).then(function () { toast('Showing the trips saved on this device.'); setTimeout(homeAsk, 2500); });
 }).catch(function () { /* opens without them */ }).then(function () { busy(''); driveStart(); });
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
   navigator.serviceWorker.register('sw.js').catch(function () { /* offline start unavailable */ });
