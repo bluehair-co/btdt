@@ -8477,12 +8477,12 @@ function initMap() {
   map = L.map('map', { preferCanvas: true, worldCopyJump: true, minZoom: 2, zoomControl: !coarse }).setView([50, 8], 4);
   if (map.zoomControl) map.zoomControl.setPosition('topleft');
   addTiles(map);
-  map.createPane('cc'); map.getPane('cc').style.zIndex = 320;
+  map.createPane('cc'); map.getPane('cc').style.zIndex = 320; map.getPane('cc').style.transition = 'opacity .25s'; ccFade(map.getZoom());
   map.createPane('heat'); map.getPane('heat').style.zIndex = 380; map.getPane('heat').style.pointerEvents = 'none';
   map.createPane('sky'); map.getPane('sky').style.zIndex = 350; map.getPane('sky').style.pointerEvents = 'none';
   map.on('move zoomend resize viewreset', function () { paintSky(true); });
-  map.on('zoom', function () { moveLines(map.getZoom()); });
-  map.on('zoomanim', function (e) { moveLines(e.zoom); });
+  map.on('zoom', function () { moveLines(map.getZoom()); ccFade(map.getZoom()); });
+  map.on('zoomanim', function (e) { moveLines(e.zoom); ccFade(e.zoom); });
   renderer = L.canvas({ padding: 0.4, tolerance: 0 });
   pathLayer = L.layerGroup();
   ccLayer = L.layerGroup();
@@ -9002,6 +9002,12 @@ function renderPins() {
   pinStyle();
 }
 // The countries are drawn again when the theme changes too, since their colours follow it.
+// Countries visited fades out as you zoom in: full at country level (zoom 7 or less), gone at city
+// level (zoom 10 or more), so a filled country doesn't tint the whole screen and hide the lines.
+function ccFade(z) {
+  var p = map && map.getPane('cc');
+  if (p) p.style.opacity = Math.max(0, Math.min(1, (10 - z) / 3)).toFixed(2);
+}
 function ccVer() { return selVer() + '|' + ccReach().key + '|' + cssVar('--cc-visit') + cssVar('--cc-air'); }
 function selVer() { return sel.length + ':' + (sel[0] || 0) + ':' + (sel[sel.length - 1] || 0) + ':' + selV.length; }
 // all: every trip, the far-off ends too (the zoom to all button).
