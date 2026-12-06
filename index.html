@@ -2030,6 +2030,24 @@ body.play-mode .playbar { transition: bottom .6s var(--ease-bounce), left 0s lin
   .hr-cols { grid-template-columns: minmax(0, 1fr); }
 }
 @container (min-width: 601px) and (max-width: 860px) { .hr-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-9); } }
+
+/* ---------- Tap targets: on a touch screen every control takes a tap within 44 × 44 px ----------
+   Small controls keep their look; an invisible ::after grows the area that takes the tap
+   (centred on the control, never smaller than it). Segmented controls clip their buttons and the
+   score dots draw in ::after, so those are 44 px tall instead. Chips (40 px tall) and the switches inside a
+   tappable row are already big enough. */
+@media (pointer: coarse) {
+  :where(.icon-btn, .quick button, .mt-caret, .demo-exit, .about-open) { position: relative; }
+  :where(.icon-btn, .quick button, .mt-caret, .demo-exit, .about-open)::after {
+    content: ""; position: absolute;
+    top: min(0px, calc((100% - 44px) / 2)); bottom: min(0px, calc((100% - 44px) / 2));
+    left: min(0px, calc((100% - 44px) / 2)); right: min(0px, calc((100% - 44px) / 2));
+  }
+  /* The score dots draw their dot in ::after, so their button grows instead. */
+  .far-dots button { height: 44px; }
+  /* A segmented control clips its buttons, so they grow instead. */
+  .seg button { min-height: 44px; }
+}
 </style>
 </head>
 <body>
