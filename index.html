@@ -221,8 +221,8 @@ svg.stroke { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: 
 .chip[aria-pressed="true"]::after, .chip[aria-pressed="mixed"]::after { border: 0; opacity: 1; background: var(--chip-ck) center / 70% no-repeat, var(--chip-on-bg); box-shadow: .9px 1.4px 0 var(--offset); }
 .chip[aria-pressed="mixed"]::after { background-image: var(--chip-part); }
 .chip .sw { width: var(--chip-dot); height: var(--chip-dot); border-radius: 50%; display: block; flex: none; box-shadow: .9px 1.4px 0 var(--offset); }
-.flag-r { width: var(--chip-dot); height: var(--chip-dot); border-radius: 50%; overflow: hidden; display: grid; place-items: center; flex: none; border: 1px solid var(--fg); box-sizing: border-box; box-shadow: .9px 1.4px 0 var(--offset); }
-.flag-r > .flag { height: 100%; width: auto; aspect-ratio: 4 / 3; border: 0; border-radius: 0; vertical-align: 0; font-size: inherit; }
+.flag-r { position: relative; width: var(--chip-dot); height: var(--chip-dot); border-radius: 50%; overflow: hidden; display: block; flex: none; border: 1px solid var(--fg); box-sizing: border-box; box-shadow: .9px 1.4px 0 var(--offset); }
+.flag-r > .flag { position: absolute; top: 0; left: 50%; transform: translateX(-50%); height: 100%; width: auto; aspect-ratio: 4 / 3; border: 0; border-radius: 0; vertical-align: 0; font-size: inherit; }
 .active-chips .on-chip { color: var(--fg); }
 .on-chip .ic.chip-x { width: var(--chip-dot); height: var(--chip-dot); padding: 4px; border-radius: 50%; box-sizing: border-box; background: var(--chip-on-bg); color: var(--chip-on-fg); box-shadow: .9px 1.4px 0 var(--offset); flex: none; }
 .raw { font-family: var(--font-mono); font-size: var(--fs-2xs); line-height: 1.45; white-space: pre-wrap; word-break: break-all; max-height: 50vh; overflow: auto; padding: var(--sp-5); border-radius: var(--r-md); background: var(--grid); user-select: text; }
