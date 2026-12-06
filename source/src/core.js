@@ -322,11 +322,10 @@ function simTag(i) { return (isSim(i) ? '<span class="guess sim">Simulated</span
 var REC_MARK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 12.5c2-.2 2.6-2 4.2-4.6C8.6 5.6 10 4 13 3.5" fill="none" style="stroke:var(--on-color)" stroke-width="2.2" stroke-linecap="round"/><circle cx="3" cy="12.5" r="1.9" style="fill:var(--on-color)"/></svg>';
 function recMark(app) { return app === 'Strava' ? STRAVA_MARK : '<span class="strava-mark rec-mark" title="Recorded' + (app ? ' on ' + esc(app) : '') + '">' + REC_MARK + '</span>'; }
 // The one transport or place badge: a round ring of ink on a coloured fill (--m-…, a place's colour).
-// Its icon is --badge-ink, except on the yellow cycling fill (class bike), where it is --on-bike.
+// Its icon is --badge-ink.
 // ic: the icon's name (none for a badge that shows its own icons, inner); inner: extra HTML inside (a mark).
 function badgeHtml(bg, ic, small, inner) {
-  var bike = /m-bike|FEDF02/i.test(bg);
-  return '<span class="mode-badge' + (small ? ' sm' : '') + (bike ? ' bike' : '') + '" style="background:' + bg + '">' + (ic ? icon(ic) : '') + (inner || '') + '</span>';
+  return '<span class="mode-badge' + (small ? ' sm' : '') + '" style="background:' + bg + '">' + (ic ? icon(ic) : '') + (inner || '') + '</span>';
 }
 function badge(m, small, app, ic) { return badgeHtml(modeColor(m), ic || m, small, app ? recMark(app === true ? '' : app) : ''); }
 // A ride on a cargo bike or a Halfbike shows that bike's icon.
@@ -732,7 +731,7 @@ function stampSvg(st) {
     var hx = function (r) { var p = []; for (var k = 0; k < 6; k++) p.push((60 + r * Math.cos((30 + 60 * k) * Math.PI / 180)).toFixed(1) + ',' + (60 + r * Math.sin((30 + 60 * k) * Math.PI / 180)).toFixed(1)); return p.join(' '); };
     g = '<polygon points="' + hx(54) + '" stroke-width="4" stroke-linejoin="round" ' + ln + '/><polygon points="' + hx(46) + '" stroke-width="1.2" stroke-linejoin="round" ' + ln + '/>' + ic(60, 54, 40) + txt(60, 88, 10, a, cond, ' letter-spacing="2.5"');
   } else if (kind === 'postage') g = '<rect x="14" y="10" width="92" height="100" style="fill:var(--chip-on-bg)"/><rect x="14" y="10" width="92" height="100" fill="none" stroke-width="7" stroke-dasharray="0 9" stroke-linecap="round" style="stroke:var(--bg)"/>' +
-    '<rect x="22" y="18" width="76" height="84" stroke-width="1.5" fill="none" style="stroke:var(--on-bike)"/>' + ic(60, 54, 44, .25).replace('fill:' + c, 'fill:var(--on-bike)') + txt(60, 94, 13, a, disp).replace('fill:' + c, 'fill:var(--on-bike)');
+    '<rect x="22" y="18" width="76" height="84" stroke-width="1.5" fill="none" style="stroke:var(--chip-on-fg)"/>' + ic(60, 54, 44, .25).replace('fill:' + c, 'fill:var(--chip-on-fg)') + txt(60, 94, 13, a, disp).replace('fill:' + c, 'fill:var(--chip-on-fg)');
   else if (kind === 'date') g = '<circle cx="60" cy="60" r="44" stroke-width="3" ' + ln + '/><path d="M10 52h18M10 60h18M10 68h18M92 52h18M92 60h18M92 68h18" stroke-width="2" style="stroke:' + c + '"/>' +
     txt(60, 48, 9, a, cond, ' letter-spacing="2"') + txt(60, 68, b.length > 8 ? 12 : 16, b, disp) + ic(60, 84, 16);
   return '<svg viewBox="0 0 120 120" aria-hidden="true"><g filter="url(#stampInk)">' + g + '</g></svg>';
@@ -926,13 +925,31 @@ function ccName(cc) { return cc ? country(cc) : 'Unknown place'; }
 var FLAGS_AT = 'ADAEAFAGAIALAMAOAQARASATAUAWAXAZBABBBDBEBFBGBHBIBJBLBMBNBOBQBRBSBTBVBWBYBZCACCCDCFCGCHCICKCLCMCNCOCPCRCUCVCWCXCYCZDEDGDJDKDMDODZECEEEGEHERESETEUFIFJFKFMFOFRGAGBGDGEGFGGGHGIGLGMGNGPGQGRGSGTGUGWGYHKHMHNHRHTHUICIDIEILIMINIOIQIRISITJEJMJOJPKEKGKHKIKMKNKPKRKWKYKZLALBLCLILKLRLSLTLULVLYMAMCMDMEMFMGMHMKMLMMMNMOMPMQMRMSMTMUMVMWMXMYMZNANCNENFNGNINLNONPNRNUNZOMPAPCPEPFPGPHPKPLPMPNPRPSPTPWPYQARERORSRURWSASBSCSDSESGSHSISJSKSLSMSNSOSRSSSTSVSXSYSZTCTDTFTGTHTJTKTLTMTNTOTRTTTVTWTZUAUGUMUNUSUYUZVAVCVEVGVIVNVUWFWSXKXXYEYTZAZMZW', FLAGS_COLS = 16, FLAGS_ROWS = 17;
 // A country's flag, printed in the inks: a piece of the flags.png sprite (made by source/icons/flags.py).
 // Countries not in it get no flag.
-function flag(cc) {
+function flag(cc, round) {
   var i = /^[A-Z]{2}$/.test(cc) ? FLAGS_AT.indexOf(cc) : -1;
   while (i > 0 && i % 2) i = FLAGS_AT.indexOf(cc, i + 1);
   if (i < 0) return '';
   var n = i / 2, c = n % FLAGS_COLS, r = Math.floor(n / FLAGS_COLS);
-  return '<i class="flag" style="background-size:' + FLAGS_COLS * 100 + '% ' + FLAGS_ROWS * 100 + '%;background-position:' + (c / (FLAGS_COLS - 1) * 100).toFixed(3) + '% ' + (r / (FLAGS_ROWS - 1) * 100).toFixed(3) + '%"></i>';
+  var f = '<i class="flag" style="background-size:' + FLAGS_COLS * 100 + '% ' + FLAGS_ROWS * 100 + '%;background-position:' + (c / (FLAGS_COLS - 1) * 100).toFixed(3) + '% ' + (r / (FLAGS_ROWS - 1) * 100).toFixed(3) + '%"></i>';
+  // round: the flag in a circle the size of a chip's dot (for chips)
+  return round ? '<i class="flag-r">' + f + '</i>' : f;
 }
+
+// ---------- chips ----------
+// The one chip (styles under "Chip" in app.css). label: its HTML, already escaped; o (all optional):
+// pressed (true, false or 'mixed': a toggle, which ends in a ring or a yellow check; leave it out
+// for a chip that isn't a toggle), lead (a leading mark: chipDot(colour) or flag(cc, true)),
+// n (a count), sub (the smaller chip), cls (more classes), attrs (more attributes, as a string), tag ('span' for a
+// chip that only shows something).
+function chipBtn(label, o) {
+  o = o || {};
+  var tag = o.tag || 'button';
+  return '<' + tag + (tag === 'button' ? ' type="button"' : '') + ' class="chip' + (o.sub ? ' sub' : '') + (o.cls ? ' ' + o.cls : '') + '"' + (o.attrs ? ' ' + o.attrs : '') +
+    (o.pressed != null ? ' aria-pressed="' + o.pressed + '"' : '') + '>' + (o.lead || '') + label +
+    (o.n != null ? '<span class="n">' + fmt(o.n) + '</span>' : '') + '</' + tag + '>';
+}
+// A chip's leading colour dot, the size of its check.
+function chipDot(color) { return '<i class="sw" style="background:' + color + '"></i>'; }
 
 // ---------- airports and towns ----------
 var AP = null;

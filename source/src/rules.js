@@ -2265,7 +2265,7 @@ function mrDaysRow(w) {
   var all = !Object.keys(on).length;
   return '<div class="field"><span>Days</span><span class="chips" id="mrWDays">' + MR_WEEK.map(function (k) {
     var d = MR_DOW[k];
-    return '<button type="button" class="chip sub" data-d="' + d + '" aria-pressed="' + (all || on[d] ? 'true' : 'false') + '">' + d.charAt(0).toUpperCase() + d.slice(1) + '</button>';
+    return chipBtn(d.charAt(0).toUpperCase() + d.slice(1), { sub: true, attrs: 'data-d="' + d + '"', pressed: !!(all || on[d]) });
   }).join('') + '</span></div>' +
     '<div class="field"><span>Leaving between</span><span class="mr-dates"><input type="time" id="mrWT0" value="' + esc(t[0] || '') + '" aria-label="Earliest start"> and <input type="time" id="mrWT1" value="' + esc(t[1] || '') + '" aria-label="Latest start"><small class="fine">Empty: any time.</small></span></div>';
 }
@@ -2311,7 +2311,7 @@ function mrCcRow(st) {
   return '<div class="field"><span>Countries</span><div class="seg full" id="mrCcHow" role="group" aria-label="Countries">' +
     [['all', 'Everywhere'], ['only', 'Only in'], ['not', 'Not in']].map(function (o) { return '<button type="button" data-how="' + o[0] + '" aria-pressed="' + (st.how === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>' +
     '<span class="chips mr-cc" id="mrCc"' + (st.how === 'all' ? ' hidden' : '') + '>' + (codes.length ? codes.map(function (c) {
-      return '<button type="button" class="chip sub" data-cc="' + c + '" aria-pressed="' + !!on[c] + '">' + (flag(c) ? flag(c) + ' ' : '') + esc(ccName(c)) + '</button>';
+      return chipBtn(esc(ccName(c)), { sub: true, attrs: 'data-cc="' + c + '"', pressed: !!on[c], lead: flag(c, true) });
     }).join('') : '<small class="fine">Load your location files to pick countries.</small>') + '</span>' +
     '<small class="fine" id="mrCcNote"' + (st.how === 'all' ? ' hidden' : '') + '>A trip counts when it starts or ends in one.</small></div>';
 }
@@ -2612,7 +2612,7 @@ function osmNameFill(c, rad) {
     if (!names.length) { out.innerHTML = '<p class="fine">OpenStreetMap has no named place here.</p>'; return; }
     $('mrPName').value = names[0];
     out.innerHTML = (names.length > 1 ? '<p class="fine">Or one of the other places nearby:</p><div class="chips">' +
-      names.map(function (t, i) { return '<button type="button" class="chip" data-gname="' + esc(t) + '" aria-pressed="' + (i ? 'false' : 'true') + '">' + esc(t) + '</button>'; }).join('') + '</div>' : '') +
+      names.map(function (t, i) { return chipBtn(esc(t), { attrs: 'data-gname="' + esc(t) + '"', pressed: !i }); }).join('') + '</div>' : '') +
       '<p class="g-attr">Names © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors</p>';
     out.querySelectorAll('[data-gname]').forEach(function (b) {
       b.addEventListener('click', function () {
@@ -3189,7 +3189,7 @@ function mrTurnOffHere(id) {
   if (!x) return;
   var r = x.r, n = x.trips.length, fc = mrFilterCond(), lk = mrRuleLook(r), name = r.name || r.id;
   var noun = lk.gear && r.mode === 'CYCLING' ? 'rides' : 'trips', what = n === 1 ? noun.replace(/s$/, '') : noun;
-  var chips = fc.words.map(function (w) { return '<span class="chip" aria-pressed="true" style="pointer-events:none">' + esc(w) + '</span>'; }).join(' ');
+  var chips = fc.words.map(function (w) { return chipBtn(esc(w), { tag: 'span', pressed: true, attrs: 'style="pointer-events:none"' }); }).join(' ');
   var extra = '<div class="mr-form">' + (fc.cond ? '<p class="fine mr-here-f">Your filters: ' + chips + '</p>' +
     '<label class="mr-opt"><input type="radio" name="mrOffHow" value="cond" checked><span><b>' + (noun === 'rides' ? 'Rides' : 'Trips') + ' like these: ' + esc(mrUnlessText(fc.cond)) + '</b><small class="fine">Saved on the bulk edit as “not on ' + esc(mrUnlessText(fc.cond)) + '”. ' + (noun === 'rides' ? 'Rides' : 'Trips') + ' loaded later follow it too.</small></span></label>' : '') +
     '<label class="mr-opt"><input type="radio" name="mrOffHow" value="trips"' + (fc.cond ? '' : ' checked') + '><span><b>Just ' + (n === 1 ? 'this ' : 'these ') + fmt(n) + ' ' + what + '</b><small class="fine">Saved as the bulk edit\'s exceptions, one per ' + what.replace(/s$/, '') + '. Nothing else changes.</small></span></label></div>';

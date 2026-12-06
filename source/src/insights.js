@@ -116,7 +116,7 @@ function glyph(name, x, y, s, color, rot) {
 // (a dark one on the yellow cycling fill). Printed clean: the ink grain stays off it (.rider-g).
 function rider(x, y, fill, color, name, s, rot, nudge) {
   return '<g class="rider-g"><circle class="rider" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (s / 2).toFixed(1) + '" fill="' + fill + '"/>' +
-    glyph(name, x, y + (nudge || 0) * .7, s * .66, fill === 'var(--m-bike)' ? 'var(--on-bike)' : 'var(--on-color)', rot) + '</g>';
+    glyph(name, x, y + (nudge || 0) * .7, s * .66, 'var(--on-color)', rot) + '</g>';
 }
 function polyD(pts) { return pts.map(function (p, k) { return (k ? 'L' : 'M') + p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(''); }
 // One of the planets drawn in Figma, centred on (x, y) and s across.
@@ -1158,7 +1158,7 @@ function renderRecords() {
   var h = items.filter(function (x) { return best[x[0]]; }).map(function (x) {
     var r = best[x[0]];
     var m = modeOf(r.i), mc = modeColor(m);
-    return '<button type="button" class="record" data-i="' + r.i + '"><span class="stub" style="background:' + mc + '"' + (/m-bike|^#fedf02$/i.test(mc) ? ' data-bike' : '') + '>' + icon(m) + '</span><span class="k">' + x[2] + '</span><span class="v">' + x[3](r) + '</span><span class="s">' + esc(r.legs > 1 ? placeLabel(D.pa[r.i]) + ' → ' + placeLabel(D.pb[r.last]) : tripRoute(r.i)) + ' · ' + niceDate(D.day[r.i]) + (r.legs > 1 ? ' · ' + r.legs + ' legs' : '') + '</span></button>';
+    return '<button type="button" class="record" data-i="' + r.i + '"><span class="stub" style="background:' + mc + '">' + icon(m) + '</span><span class="k">' + x[2] + '</span><span class="v">' + x[3](r) + '</span><span class="s">' + esc(r.legs > 1 ? placeLabel(D.pa[r.i]) + ' → ' + placeLabel(D.pb[r.last]) : tripRoute(r.i)) + ' · ' + niceDate(D.day[r.i]) + (r.legs > 1 ? ' · ' + r.legs + ' legs' : '') + '</span></button>';
   }).join('');
   if (bd) h += '<button type="button" class="record" data-day="' + bd + '"><span class="stub day">' + icon('calendar') + '</span><span class="k">Furthest in a day</span><span class="v">' + dist(byDay[bd].km) + '</span><span class="s">' + longDate(+bd) + '</span></button>';
   if (bn) h += '<button type="button" class="record" data-day="' + bn + '"><span class="stub day">' + icon('calendar') + '</span><span class="k">Most trips in a day</span><span class="v">' + fmt(byDay[bn].n) + '</span><span class="s">' + longDate(+bn) + '</span></button>';

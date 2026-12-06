@@ -572,8 +572,9 @@ document.addEventListener('click', function (ev) {
   syncFilterUI(); changed();
 });
 
-function chipHtml(f, v, label, n) {
-  return '<button type="button" class="chip" data-f="' + f + '" data-v="' + v + '" aria-pressed="false">' + label + (n != null ? '<span class="n">' + fmt(n) + '</span>' : '') + '</button>';
+function chipHtml(f, v, label, n, o) {
+  o = o || {};
+  return chipBtn(label, { attrs: 'data-f="' + f + '" data-v="' + v + '"', pressed: false, n: n, lead: o.lead, sub: o.sub });
 }
 // The hour filter's choices, in the chosen clock format (kept selected when the format changes).
 function fillHourOpts() {
@@ -596,11 +597,11 @@ function buildFilterUI() {
   // Under a type: its Strava sports, then its gear (each bike or pair of shoes, most used first,
   // and No gear for the type's other trips).
   function sportChips(m) {
-    var h = M.sports.filter(function (k) { return SPORTS[k][2] === m; }).map(function (k) { return chipHtml('sports', k, esc(SPORTS[k][1]), M.sportN[k]).replace('class="chip"', 'class="chip sub"'); }).join('');
+    var h = M.sports.filter(function (k) { return SPORTS[k][2] === m; }).map(function (k) { return chipHtml('sports', k, esc(SPORTS[k][1]), M.sportN[k], { sub: true }); }).join('');
     var gs = M.gearMode[MODE_IDX[m]];
     if (gs) h += '<div class="gear-chips" aria-label="' + esc(LABEL[m] || m) + ' gear"><span class="gear-lbl">Gear</span>' + gs.map(function (g) {
-      return chipHtml('gear', g, '<span style="display:flex">' + icon(gearIcon(g)) + '</span>' + esc(M.gear[g].name), M.gear[g].n).replace('class="chip"', 'class="chip sub"');
-    }).join('') + chipHtml('gear', NO_GEAR + MODE_IDX[m], 'No gear', gearlessN(m)).replace('class="chip"', 'class="chip sub"') + '</div>';
+      return chipHtml('gear', g, '<span style="display:flex">' + icon(gearIcon(g)) + '</span>' + esc(M.gear[g].name), M.gear[g].n, { sub: true });
+    }).join('') + chipHtml('gear', NO_GEAR + MODE_IDX[m], 'No gear', gearlessN(m), { sub: true }) + '</div>';
     return h;
   }
   $('modeTree').innerHTML = groups.map(function (g) {
@@ -611,8 +612,8 @@ function buildFilterUI() {
       return '<div class="mt-mode">' + chipHtml('modes', m, '<span style="color:' + g.color + ';display:flex">' + icon(m) + '</span>' + (LABEL[m] || m), mc[m]) +
         (subs ? '<div class="subchips" aria-label="' + (LABEL[m] || m) + ' on Strava">' + subs + '</div>' : '') + '</div>';
     }).join('');
-    var head = one ? chipHtml('modes', ms[0], '<i class="sw" style="background:' + g.color + '"></i>' + g.label, n)
-      : chipHtml('group', g.key, '<i class="sw" style="background:' + g.color + '"></i>' + g.label, n);
+    var head = one ? chipHtml('modes', ms[0], g.label, n, { lead: chipDot(g.color) })
+      : chipHtml('group', g.key, g.label, n, { lead: chipDot(g.color) });
     var open = !!modeTreeOpen[g.key];
     return '<div class="mt-group" data-g="' + g.key + '">' +
       '<div class="mt-row">' + (kids ? '<button type="button" class="mt-caret" data-mt="' + g.key + '" aria-expanded="' + open + '" aria-controls="mt-' + g.key + '" aria-label="Show what ' + esc(g.label) + ' includes">' + icon('right') + '</button>' : '<span class="mt-caret-pad"></span>') +
@@ -621,7 +622,7 @@ function buildFilterUI() {
   }).join('');
   $('countries').innerHTML = M.countries.map(function (k) {
     var cc = D.ccList[k];
-    return chipHtml('countries', k, (flag(cc) ? flag(cc) + ' ' : '') + esc(ccName(cc)));
+    return chipHtml('countries', k, esc(ccName(cc)), null, { lead: flag(cc, true) });
   }).join('');
   $('ccSearch').hidden = M.countries.length < 12;
   $('guessWrap').hidden = !M.anyGuess && !M.nCheck;
@@ -712,7 +713,7 @@ function activeChips() {
 function renderActiveChips() {
   var box = $('activeChips'), list = activeChips();
   box.hidden = !list.length;
-  box.innerHTML = list.map(function (c) { return '<button type="button" class="chip on-chip" data-clear="' + c[0] + '" aria-label="Clear ' + esc(c[1]) + '">' + esc(c[1]) + icon('close', 'chip-x') + '</button>'; }).join('');
+  box.innerHTML = list.map(function (c) { return chipBtn(esc(c[1]) + icon('close', 'chip-x'), { attrs: 'data-clear="' + c[0] + '" aria-label="Clear ' + esc(c[1]) + '"', cls: 'on-chip' }); }).join('');
   // More about when: closed unless one of its filters is in use (and then it opens once).
   var when = list.filter(function (c) { return /^(years|months|dows|hours)$/.test(c[0]); });
   $('whenMoreSub').textContent = when.length ? when.map(function (c) { return c[1]; }).join(' · ') : ymFilters() ? 'Years, months, days of the week, time of day' : calFilters() ? 'Days of the week, time of day' : 'Time of day';
