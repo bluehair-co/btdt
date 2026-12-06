@@ -800,7 +800,7 @@ function zoomAll() {
   fitAll(true);
 }
 var allView = null;
-// The ⋮ button right of the dock: a small menu with Playback, Views and layers, Select trips on the
+// The ⋮ button right of the dock: a small menu with Playback, Map layers, Select trips on the
 // map and New map snap; each item closes the menu and does its thing.
 function toolsMenu(open) {
   var menu = $('toolsMenu'), r = $('toolsBtn').getBoundingClientRect();

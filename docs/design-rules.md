@@ -8,7 +8,7 @@ The rules David has set for how BT•DT looks and behaves, collected from the pr
 - **Show only the filters that matter.** Years and Months only show for *All*; Days of the week only for *All* and *Date range*. Choices that already pin the days hide the rest.
 - **Less prominent by default.** Secondary features (for example the your edits summary in Filters) sit in a small section at the bottom with a count and a button, not as a big block at the top.
 - **The landing page stays short:** the picture, the tagline, *Load location files*, *Try the demo*, the supported services as small tags below the separator, and the *About* (i) and *How to get your files* (?) entry points. Longer text belongs in those two modals.
-- **Fixed places for fixed controls.** The Filters button (Material's filter_alt) is at the left of the top bar and the Menu button (Material's menu, three lines) at its right, the same on every tab and screen size. Playback (bottom left) and Views and layers (bottom right) sit beside the dock-like tab bar on desktop and never inside it. Calendars and pickers keep the same size so buttons don't move.
+- **Fixed places for fixed controls.** The Filters button (Material's filter_alt) is at the left of the top bar and the Menu button (Material's menu, three lines) at its right, the same on every tab and screen size. Playback (bottom left) and Map layers (bottom right) sit beside the dock-like tab bar on desktop and never inside it. Calendars and pickers keep the same size so buttons don't move.
 
 ## One home per job (UX clean-up, Nov 2026)
 
@@ -16,8 +16,8 @@ Every place in the app answers one question, and a new feature goes where its qu
 
 - **Filters**: what am I looking at? Only filters: the search (trips by name or place; the box above the Timeline is the same filter), *When* (Navigator, All, Date range), *More about when* (years, months, days of the week, time of day, closed unless one is in use), transport and countries (each a tree: a parent such as *All countries* with its items under it, opened with the arrow), source. Filters in use show as chips at the top, each with ✕.
 - **Menu** (the three-line button): my data and the app. *Your data* (files, import, export, Home, remove), *Your edits*, *Trip clean-up* (every switch that changes how trips are split or drawn, and the packs they need), *Preferences* (units, dates, theme, heart rate, CO₂), *About*. Each page has a back arrow to the Menu, and each Menu row shows what is on right now.
-- **The map's ⋮ button** (a small round button right of the dock) opens one menu: *Playback*, *Views and layers*, then the map tools. Left of the dock, *Zoom to all trips* slides in only while some trips are out of view (from the left on a phone, from below on a desktop); the zoom buttons don't have it.
-- **Map sheet** (*⋮ › Views and layers*): how the map looks. The view, *Colour lines by* (Transport, Speed, Heart rate, No lines), the heatmap, the legend, and what sits on top. Actions on the map are not here.
+- **The map's ⋮ button** (a small round button right of the dock) opens one menu: *Playback*, *Map layers*, then the map tools. Left of the dock, *Zoom to all trips* slides in only while some trips are out of view (from the left on a phone, from below on a desktop); the zoom buttons don't have it.
+- **Map layers** (*⋮ › Map layers*, the map sheet): how the map looks. The view, *Colour lines by* (Transport, Speed, Heart rate, No lines), the heatmap, the legend, and what sits on top. Actions on the map are not here.
 - **Map tools** (the lower items of the ⋮ menu): things you do on the map, such as *Select trips on the map* and *New map snap…*. A new map action goes in this menu, not as another floating button. While one runs (selecting trips, making a map snap, ignoring GPS points), the top bar, tabs and map buttons step aside so only the map, the tool's bar and its own panel show.
 - **Trip pages:** the header (icon, title, the facts that matter) with a pencil at its right. The pencil opens the trip's edit menu: *Trip info* (type, title, gear), *Split trip…*, *Ignore GPS points…* and *Hide this trip*. Anything you can change about one trip lives in that menu. Beside the pencil, ⋯ (`moreMenu`) holds the rest: *Group with similar trips…*, *Show this day on the map*, *Open in Google Timeline* and *Raw data*. A trip page has no row of buttons under its header.
 - **Place pages:** the header, then one row with the main action (*Edit this place…* or *Name this place…*; *Show on the map* for a town), at most one outline button beside it (*Show on the map*) and ⋯ (`moreMenu`) for the rest (*Open in Google Maps*, *This place moved…*).
@@ -163,6 +163,7 @@ One name per thing. Use the word in the first column and never the retired words
 | **trip** | any movement from one place to another | journey |
 | **activity** | only a recording from Strava, Garmin, a watch or bike computer (*recorded activity*) | |
 | **leg** | one part of a trip split where Google Timeline merged two | |
+| **Map layers** | the map sheet (⋮ › *Map layers*): the view, line colours, heatmap, legend and what sits on the map; same name on the menu item and the sheet | Views and layers, Map (as the sheet's title) |
 | **stay** | time spent at one place | |
 | **visit** | only as a count or in a list of stays at one place (*12 visits*, *First visit*) | |
 | **place** | somewhere you stayed, whether you or Google named it | spot |

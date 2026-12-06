@@ -942,7 +942,7 @@ svg text { font-family: var(--font-body); font-size: var(--fs-2xs); fill: var(--
   /* Sheets become floating panels next to the button that opened them. */
   .sheet { left: 16px; right: auto; width: 420px; bottom: calc(var(--dock-h) + var(--dock-gap) + 92px + var(--safe-b)); max-height: calc(100dvh - 200px); border-radius: var(--r-4xl); border: 1px solid var(--line); transform: translateY(12px); opacity: 0; transition: transform .2s ease, opacity .2s ease, visibility 0s .2s; }
   .sheet.open { transform: none; opacity: 1; transition: transform .2s ease, opacity .2s ease; }
-  /* Views and layers is a full-height panel on the right, so the map stays in view while it changes;
+  /* Map layers is a full-height panel on the right, so the map stays in view while it changes;
      the top bar moves over into the space left of it. */
   .sheet.right { left: auto; right: 16px; top: calc(16px + var(--safe-t)); bottom: calc(16px + var(--safe-b)); width: 360px; max-height: none; transform: translateX(12px); }
   .sheet.right.open { transform: none; }
@@ -951,7 +951,7 @@ svg text { font-family: var(--font-body); font-size: var(--fs-2xs); fill: var(--
   /* Imported data opens in the same place, from the top of the filters. */
   :is(#filtersSheet, #importsSheet, #mrHereSheet) { top: calc(16px + var(--safe-t)); bottom: calc(16px + var(--safe-b)); max-height: none; transform: translateX(-12px); }
   :is(#filtersSheet, #importsSheet, #mrHereSheet).open { transform: none; }
-  /* Settings is a right-hand panel like Views and layers, opened from the right of the top bar. */
+  /* Settings is a right-hand panel like Map layers, opened from the right of the top bar. */
   /* The zoom buttons on the left move out from under the filters panel. */
   #map .leaflet-top.leaflet-left, .proj-zoom { transition: left .2s ease; }
   body:has(:is(#filtersSheet, #importsSheet, #mrHereSheet).open) #map .leaflet-top.leaflet-left { left: 436px; }
@@ -1813,7 +1813,7 @@ body:has(#playBar:not([hidden])) #mapPage .fab { bottom: calc(var(--dock-gap) + 
 .map-legend, .play-date { --bleed: 0px; }
 
 /* ---------- Side panels on a desktop: everything else moves into the space left ----------
-   With a panel open on the left (Filters, Your data) or the right (Menu, Views and layers, …), the top
+   With a panel open on the left (Filters, Your data) or the right (Menu, Map layers, …), the top
    bar, the dock with the buttons beside it, the playback bar and the Insights and Timeline pages centre
    themselves in the remaining space, narrowing if they must. Insights drops to one column when that
    space gets too narrow for two. */
@@ -2306,7 +2306,7 @@ body.play-mode .playbar { transition: bottom .6s var(--ease-bounce), left 0s lin
     <button type="button" class="fab tools-fab" id="toolsBtn" aria-label="More for the map" title="More" aria-haspopup="menu" aria-expanded="false" aria-controls="toolsMenu"><span data-icon="kebab"></span></button>
     <div class="tools-menu" id="toolsMenu" role="menu" aria-label="More for the map" hidden>
       <button type="button" role="menuitem" id="scrubToggle" aria-pressed="false"><span data-icon="clock"></span><span class="data-row-txt"><b>Playback</b><small>Play your trips back on a time slider</small></span></button>
-      <button type="button" role="menuitem" id="layersBtn" aria-controls="layersSheet" aria-expanded="false"><span data-icon="layers"></span><span class="data-row-txt"><b>Views and layers</b><small>The view, line colours, heatmap and legend</small></span></button>
+      <button type="button" role="menuitem" id="layersBtn" aria-controls="layersSheet" aria-expanded="false"><span data-icon="layers"></span><span class="data-row-txt"><b>Map layers</b><small>The view, line colours, heatmap and legend</small></span></button>
       <button type="button" role="menuitem" id="selNewBtn"><span data-icon="select"></span><span class="data-row-txt"><b>Select trips on the map</b><small>Draw around trips to change or export them at once</small></span></button>
       <button type="button" role="menuitem" id="snapNewBtn"><span data-icon="TRAIN"></span><span class="data-row-txt"><b>New map snap…</b><small>Draw trips along one line between two stations</small></span></button>
     </div>
@@ -2390,7 +2390,7 @@ body.play-mode .playbar { transition: bottom .6s var(--ease-bounce), left 0s lin
           <div id="kindRows"></div>
         </section>
         <section class="card" id="sqCard" data-span="1" hidden>
-          <div class="card-head"><div class="card-title"><h2>Explorer squares</h2><button type="button" class="icon-btn info-btn" aria-expanded="false" aria-label="About this card" title="About this card"><span data-icon="info"></span></button></div><span class="fine info-text">The map cut into squares of about <span data-dist-km="1.5">1.5 km</span> (zoom 14 map tiles). A square counts once any trip on the ground passed through it. The biggest cluster is the largest connected block of squares whose four neighbours you have all visited; the max square is the biggest all-visited square. Turn on Explorer squares in ⋮ › Views and layers to see them.</span></div>
+          <div class="card-head"><div class="card-title"><h2>Explorer squares</h2><button type="button" class="icon-btn info-btn" aria-expanded="false" aria-label="About this card" title="About this card"><span data-icon="info"></span></button></div><span class="fine info-text">The map cut into squares of about <span data-dist-km="1.5">1.5 km</span> (zoom 14 map tiles). A square counts once any trip on the ground passed through it. The biggest cluster is the largest connected block of squares whose four neighbours you have all visited; the max square is the biggest all-visited square. Turn on Explorer squares in ⋮ › Map layers to see them.</span></div>
           <div class="stats" id="sqStats"></div>
           <div class="bars" id="sqYears" style="margin-top:14px"></div>
         </section>
@@ -2555,9 +2555,9 @@ body.play-mode .playbar { transition: bottom .6s var(--ease-bounce), left 0s lin
 </aside>
 
 
-<!-- Views and layers -->
-<aside class="sheet right" id="layersSheet" aria-label="Map" role="dialog">
-  <div class="sheet-head"><h2>Map</h2><div class="acts"><button type="button" class="icon-btn" data-close aria-label="Close"><span data-icon="close"></span></button></div></div>
+<!-- Map layers -->
+<aside class="sheet right" id="layersSheet" aria-label="Map layers" role="dialog">
+  <div class="sheet-head"><h2>Map layers</h2><div class="acts"><button type="button" class="icon-btn" data-close aria-label="Close"><span data-icon="close"></span></button></div></div>
   <div class="sheet-body">
     <div class="sec">
       <h3>View</h3>
@@ -9078,7 +9078,7 @@ function zoomAll() {
   fitAll(true);
 }
 var allView = null;
-// The ⋮ button right of the dock: a small menu with Playback, Views and layers, Select trips on the
+// The ⋮ button right of the dock: a small menu with Playback, Map layers, Select trips on the
 // map and New map snap; each item closes the menu and does its thing.
 function toolsMenu(open) {
   var menu = $('toolsMenu'), r = $('toolsBtn').getBoundingClientRect();
@@ -19213,7 +19213,7 @@ $('tripBody').addEventListener('click', function (ev) {
 });
 
 // ---------- selecting trips on the map, to change their type at once ----------
-// Select trips (Views and layers, or the button under the zoom buttons): you draw an area on the map,
+// Select trips (Map layers, or the button under the zoom buttons): you draw an area on the map,
 // a free shape (lasso) or a rectangle, and every trip the map shows (so, the filters) that passes
 // through it is picked. Drawing again adds more; a tap on a trip, or its box in the list, drops it or
 // adds it. Change transport… and Set gear… save one correction listing them all (a bulk edit, Your edits

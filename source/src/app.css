@@ -894,7 +894,7 @@ svg text { font-family: var(--font-body); font-size: var(--fs-2xs); fill: var(--
   /* Sheets become floating panels next to the button that opened them. */
   .sheet { left: 16px; right: auto; width: 420px; bottom: calc(var(--dock-h) + var(--dock-gap) + 92px + var(--safe-b)); max-height: calc(100dvh - 200px); border-radius: var(--r-4xl); border: 1px solid var(--line); transform: translateY(12px); opacity: 0; transition: transform .2s ease, opacity .2s ease, visibility 0s .2s; }
   .sheet.open { transform: none; opacity: 1; transition: transform .2s ease, opacity .2s ease; }
-  /* Views and layers is a full-height panel on the right, so the map stays in view while it changes;
+  /* Map layers is a full-height panel on the right, so the map stays in view while it changes;
      the top bar moves over into the space left of it. */
   .sheet.right { left: auto; right: 16px; top: calc(16px + var(--safe-t)); bottom: calc(16px + var(--safe-b)); width: 360px; max-height: none; transform: translateX(12px); }
   .sheet.right.open { transform: none; }
@@ -903,7 +903,7 @@ svg text { font-family: var(--font-body); font-size: var(--fs-2xs); fill: var(--
   /* Imported data opens in the same place, from the top of the filters. */
   :is(#filtersSheet, #importsSheet, #mrHereSheet) { top: calc(16px + var(--safe-t)); bottom: calc(16px + var(--safe-b)); max-height: none; transform: translateX(-12px); }
   :is(#filtersSheet, #importsSheet, #mrHereSheet).open { transform: none; }
-  /* Settings is a right-hand panel like Views and layers, opened from the right of the top bar. */
+  /* Settings is a right-hand panel like Map layers, opened from the right of the top bar. */
   /* The zoom buttons on the left move out from under the filters panel. */
   #map .leaflet-top.leaflet-left, .proj-zoom { transition: left .2s ease; }
   body:has(:is(#filtersSheet, #importsSheet, #mrHereSheet).open) #map .leaflet-top.leaflet-left { left: 436px; }
@@ -1765,7 +1765,7 @@ body:has(#playBar:not([hidden])) #mapPage .fab { bottom: calc(var(--dock-gap) + 
 .map-legend, .play-date { --bleed: 0px; }
 
 /* ---------- Side panels on a desktop: everything else moves into the space left ----------
-   With a panel open on the left (Filters, Your data) or the right (Menu, Views and layers, …), the top
+   With a panel open on the left (Filters, Your data) or the right (Menu, Map layers, …), the top
    bar, the dock with the buttons beside it, the playback bar and the Insights and Timeline pages centre
    themselves in the remaining space, narrowing if they must. Insights drops to one column when that
    space gets too narrow for two. */
