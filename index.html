@@ -55,9 +55,9 @@ document.documentElement.setAttribute('data-theme', t); })();</script>
 :root {
   /* Transport colours, both themes (the map uses the light set by day, the dark set at night) */
   --road-light: #2F5BD3; --air-light: #E8418A; --transit-light: #1F9466; --foot-light: #C85A1A;
-  --bike-light: #FEDF02; --water-light: #7444B5; --other-light: #9aa49d; --unknown-light: #6e7491;
+  --bike-light: #1797BA; --water-light: #7444B5; --other-light: #9aa49d; --unknown-light: #6e7491;
   --road-dark: #7F9CFF; --air-dark: #FF72B4; --transit-dark: #3DCB8E; --foot-dark: #FFA45C;
-  --bike-dark: #FEDF02; --water-dark: #B48DFF; --other-dark: #8a948d; --unknown-dark: #8e93ae;
+  --bike-dark: #5ED3F3; --water-dark: #B48DFF; --other-dark: #8a948d; --unknown-dark: #8e93ae;
 
   /* Surfaces and text: v2.0 is printed in three inks (blue, pink, yellow) on paper, like the landing picture */
   --bg: #F2E8D9;               /* the paper */
@@ -72,7 +72,6 @@ document.documentElement.setAttribute('data-theme', t); })();</script>
   --accent: #1E3A9E;
   --accent-fg: #FBF6EC;
   --on-color: #FBF6EC;         /* icons, text and outlines on a coloured fill, and the casing of lines on the map */
-  --on-bike: #1E3A9E;          /* icons on the yellow cycling fill, where paper colour wouldn't read */
   --danger: #C8283A;           /* Delete and Remove buttons, error messages, points to ignore, the playback dot */
   --pink: #FF4FA0;             /* the pink ink: marks and highlights */
   --edge: var(--fg);           /* the ink edge of everything that floats over the app */
@@ -159,7 +158,7 @@ document.documentElement.setAttribute('data-theme', t); })();</script>
 /* The dark theme: only what differs from the light one. */
 :root[data-theme="dark"] {
   --bg: #121C52; --panel: #1B2766; --glass: rgba(27, 39, 102, .94); --fg: #F2E8D9; --muted: #A9B0D8; --line: #2E3C86; --grid: #24317A;
-  --cc-air: #FEDF02; --chip-on-bg: #FEDF02; --chip-on-fg: #121C52; --accent: #FF72B4; --accent-fg: #121C52; --danger: #FF7A85; --on-bike: #121C52;
+  --cc-air: #FEDF02; --chip-on-bg: #FEDF02; --chip-on-fg: #121C52; --accent: #FF72B4; --accent-fg: #121C52; --danger: #FF7A85;
   --pink: #FF72B4; --edge: #3F51A8; --badge-ink: #121C52; --offset: rgba(255, 114, 180, .55);
   --m-road: var(--road-dark); --m-air: var(--air-dark); --m-transit: var(--transit-dark); --m-foot: var(--foot-dark);
   --m-bike: var(--bike-dark); --m-water: var(--water-dark); --m-other: var(--other-dark); --m-unknown: var(--unknown-dark);
@@ -200,10 +199,32 @@ svg.stroke { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: 
 .chips { display: flex; flex-wrap: wrap; gap: var(--sp-4); }
 .chip { display: inline-flex; align-items: center; gap: var(--sp-3); font-size: var(--fs-sm); padding: 7px var(--sp-6); border-radius: var(--r-pill); border: 1px solid var(--line); background: transparent; color: var(--muted); cursor: pointer; }
 .chip svg.ic { width: 16px; height: 16px; }
-.chip[aria-pressed="true"] { background: var(--chip-on-bg); color: var(--chip-on-fg); border-color: transparent; }
 /* Partly on: some of a type's sports are selected. */
-.chip[aria-pressed="mixed"] { background: color-mix(in srgb, var(--chip-on-bg) 40%, transparent); color: var(--chip-on-fg); border: 1px dashed var(--chip-on-fg); }
 .chip .n { font-family: var(--font-mono); font-size: var(--fs-2xs); opacity: .75; }
+/* ---------- Chip: the one chip (chipBtn(), chipDot() and flag(cc, true) in core.js) ----------
+   A chip stays paper, selected or not. A toggle chip (aria-pressed) ends in a round mark: an empty
+   ring when off, a yellow dot with a check when on, a dash when only part of it is on. So selection
+   shows as a shape, not only a colour, and the chip keeps its width. A leading colour dot (.sw) or
+   round flag (.flag-r) is the same size as that mark (--chip-dot). A chip that clears a filter
+   (.on-chip) ends in a yellow dot with an ✕. */
+:root { --chip-dot: 20px;
+  --chip-ck: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpolyline points='3.5 8.5 6.5 11.5 12.5 4.5' fill='none' stroke='%231E3A9E' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --chip-part: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cline x1='4.5' y1='8' x2='11.5' y2='8' stroke='%231E3A9E' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E"); }
+:root[data-theme="dark"] {
+  --chip-ck: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpolyline points='3.5 8.5 6.5 11.5 12.5 4.5' fill='none' stroke='%23121C52' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --chip-part: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cline x1='4.5' y1='8' x2='11.5' y2='8' stroke='%23121C52' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E"); }
+.chip.sub { --chip-dot: 16px; }
+.chip[aria-pressed], .chip.on-chip { padding-right: 5px; }
+.chip:has(> .sw:first-child), .chip:has(> .flag-r:first-child) { padding-left: 5px; }
+.chip[aria-pressed]::after { content: ""; flex: none; width: var(--chip-dot); height: var(--chip-dot); border-radius: 50%; box-sizing: border-box; border: 1.5px solid var(--muted); opacity: .6; }
+.chip[aria-pressed="true"], .chip[aria-pressed="mixed"] { color: var(--fg); }
+.chip[aria-pressed="true"]::after, .chip[aria-pressed="mixed"]::after { border: 0; opacity: 1; background: var(--chip-ck) center / 70% no-repeat, var(--chip-on-bg); box-shadow: .9px 1.4px 0 var(--offset); }
+.chip[aria-pressed="mixed"]::after { background-image: var(--chip-part); }
+.chip .sw { width: var(--chip-dot); height: var(--chip-dot); border-radius: 50%; display: block; flex: none; box-shadow: .9px 1.4px 0 var(--offset); }
+.flag-r { width: var(--chip-dot); height: var(--chip-dot); border-radius: 50%; overflow: hidden; display: grid; place-items: center; flex: none; border: 1px solid var(--fg); box-sizing: border-box; box-shadow: .9px 1.4px 0 var(--offset); }
+.flag-r > .flag { height: 100%; width: auto; aspect-ratio: 4 / 3; border: 0; border-radius: 0; vertical-align: 0; font-size: inherit; }
+.active-chips .on-chip { color: var(--fg); }
+.on-chip .ic.chip-x { width: var(--chip-dot); height: var(--chip-dot); padding: 4px; border-radius: 50%; box-sizing: border-box; background: var(--chip-on-bg); color: var(--chip-on-fg); box-shadow: .9px 1.4px 0 var(--offset); flex: none; }
 .raw { font-family: var(--font-mono); font-size: var(--fs-2xs); line-height: 1.45; white-space: pre-wrap; word-break: break-all; max-height: 50vh; overflow: auto; padding: var(--sp-5); border-radius: var(--r-md); background: var(--grid); user-select: text; }
 /* Strava sports, in a row under their transport mode. */
 .subchips { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: var(--sp-3); padding-left: var(--sp-7); border-left: 2px solid var(--line); margin: -2px 0 var(--sp-1) var(--sp-5); }
@@ -222,8 +243,6 @@ svg.stroke { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: 
 .mt-row .chip { font-weight: 600; }
 /* Transport colour dot in a filter chip: round, with the off-print like the map legend's dots; the yellow
    cycling dot gets a blue copy and a thin ink outline so it still shows on a selected (yellow) chip */
-.chip .sw { width: 12px; height: 12px; border-radius: 50%; display: block; flex: none; margin: 0 -1px 0 0; box-shadow: .9px 1.4px 0 var(--offset); }
-.chip .sw[style*="m-bike"] { box-shadow: 0 0 0 1.5px var(--fg), .9px 1.4px 0 #1E3A9E; }
 .mt-kids { display: flex; flex-wrap: wrap; gap: var(--sp-4); margin: var(--sp-1) 0 var(--sp-3) 47px; padding-left: var(--sp-6); border-left: 2px solid var(--line); }
 .mt-mode { display: contents; }
 .seg { display: inline-flex; border: 1px solid var(--line); border-radius: var(--r-md); overflow: hidden; background: var(--panel); }
@@ -956,6 +975,8 @@ svg text { font-family: var(--font-body); font-size: var(--fs-2xs); fill: var(--
 }
 @media (pointer: coarse) {
   .chip { padding: var(--sp-4) 13px; font-size: var(--fs-md); }
+  .chip[aria-pressed], .chip.on-chip { padding-right: 7px; }
+  .chip:has(> .sw:first-child), .chip:has(> .flag-r:first-child) { padding-left: 7px; }
   .seg button { padding: 9px var(--sp-6); }
   .quick button { padding: 7px var(--sp-5); font-size: var(--fs-sm); }
 }
@@ -1013,7 +1034,7 @@ svg text { font-family: var(--font-body); font-size: var(--fs-2xs); fill: var(--
 .file-txt { min-width: 0; display: flex; flex-direction: column; }
 .file-txt b { font-size: var(--fs-md); font-weight: 500; overflow-wrap: anywhere; }
 .file-txt small { font-size: var(--fs-xs); color: var(--muted); }
-.pnav-filters .badge { position: absolute; top: 0; right: 0; min-width: 18px; height: 18px; padding: 0 var(--sp-2); border-radius: 9px; background: var(--accent); color: var(--accent-fg); font-size: var(--fs-2xs); font-weight: 600; display: flex; align-items: center; justify-content: center; }
+.pnav-filters .badge { position: absolute; top: 0; right: 0; min-width: 18px; height: 18px; padding: 0 var(--sp-2); border-radius: 9px; background: var(--chip-on-bg); color: var(--chip-on-fg); border: 1.5px solid var(--fg); box-shadow: 1px 1.5px 0 var(--offset); box-sizing: border-box; font-size: var(--fs-2xs); font-weight: 600; display: flex; align-items: center; justify-content: center; }
 
 /* countries over time */
 .cctl-scroll { height: 142px; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; touch-action: pan-x; border-radius: var(--r-sm); background: var(--grid); scrollbar-width: thin; }
@@ -1308,7 +1329,6 @@ body.sel-mode .sel-bar { bottom: calc(16px + var(--safe-b)); }
 
 /* ---------- Filters: chips for what's in use, and More about when ---------- */
 .active-chips { display: flex; flex-wrap: wrap; gap: var(--sp-3); padding: var(--sp-6) 0 var(--sp-1); }
-.active-chips .on-chip { background: var(--chip-on-bg); color: var(--chip-on-fg); border-color: transparent; }
 .active-chips .on-chip span { font-size: var(--fs-2xs); opacity: .7; }
 details.when-more { border-bottom: 1px solid var(--grid); }
 details.when-more > summary { list-style: none; cursor: pointer; display: flex; flex-direction: column; gap: var(--sp-1); padding: var(--sp-7) var(--sp-14) var(--sp-7) 0; position: relative; }
@@ -1401,8 +1421,6 @@ details.when-more > .sec:last-child { border-bottom: 0; }
 .btn.quiet { border-color: transparent; }
 .btn.danger { border-color: var(--danger); }
 .chip { border-width: 2px; border-color: var(--fg); }
-.chip[aria-pressed="true"], .chip[aria-pressed="mixed"] { border-color: var(--fg); }
-:root[data-theme="dark"] .chip[aria-pressed="true"] { border-color: var(--chip-on-bg); }
 /* Segmented controls: no box, dotted rules between the options; the chosen one is stamped in the
    yellow ink, a little off and askew, pressed unevenly like a stamp running dry (SVG filters inkDry0–5
    in app.html, a different one per position so they don't all look alike). */
@@ -1422,7 +1440,6 @@ details.when-more > .sec:last-child { border-bottom: 0; }
 .mode-badge { border-radius: 50%; border: 2px solid var(--edge); box-shadow: 2px 2px 0 var(--offset); color: var(--badge-ink); box-sizing: border-box; }
 :root[data-theme="dark"] .mode-badge { border-color: var(--bg); }
 .mode-badge.sm { border-radius: 50%; }
-.mode-badge.bike { color: var(--on-bike); }
 .card-head h2, .card-title h2 { font-family: var(--font-display); font-weight: 800; }
 /* The map's paper grain (tintMap in map.js) */
 .map-grain { background: radial-gradient(circle, rgba(30, 58, 158, .10) .8px, transparent 1.3px) 0 0 / 6px 6px; }
@@ -1431,7 +1448,6 @@ details.when-more > .sec:last-child { border-bottom: 0; }
 .pos-dot { border: 2px solid var(--edge); box-shadow: 2px 2px 0 var(--offset); }
 :root[data-theme="dark"] .pos-dot, #map.sun-dark .pos-dot { border-color: var(--bg); }
 .pos-dot.moving { width: 32px; height: 32px; color: var(--badge-ink); }
-.pos-dot.moving[style*="bike"], .pos-dot.moving[style*="FEDF02"] { color: var(--on-bike); }
 .pos-speed { top: 36px; background: var(--fg); color: var(--bg); border: 0; box-shadow: none; }
 /* Phosphor icons: the soft second shape of the duotone icons, like a second, lighter ink */
 .ic .ph2 { opacity: .22; }
@@ -1501,15 +1517,14 @@ details.when-more > .sec:last-child { border-bottom: 0; }
 #hrFitChart path[fill="none"] { stroke-dasharray: 0 8; stroke-linecap: round; stroke-width: 5px; }
 @media (max-width: 600px) { .records { grid-template-columns: minmax(0, 1fr); } }
 /* At night in playback the transport colours turn light (neon), in either theme: icons on them go dark */
-#map.sun-dark { --badge-ink: #121C52; --on-bike: #121C52; }
-#map.sun-light { --badge-ink: #FBF6EC; --on-bike: #1E3A9E; }
+#map.sun-dark { --badge-ink: #121C52; }
+#map.sun-light { --badge-ink: #FBF6EC; }
 /* The loading screen, printed: the icon on a full-colour badge (ink ring, pink offset), a dotted
    track like the trail in the picture, the progress in the badge's ink */
 .loader { background: color-mix(in srgb, var(--bg) 96%, transparent); }
 .ld-t { font-family: var(--font-display); font-weight: 800; }
 #map .leaflet-control-zoom-in, #map .leaflet-control-zoom-out { display: flex; align-items: center; justify-content: center; }
 #map .leaflet-control-zoom-in svg, #map .leaflet-control-zoom-out svg { width: 18px; height: 18px; fill: currentColor; }
-.chip .ic.chip-x { width: 12px; height: 12px; margin-left: 2px; }
 /* Countries over time (v2.0): two colours in turn, one change of country to the next; the picked
    country (and, on desktop, the one pointed at) in the yellow ink everywhere: bars, pins, legend */
 :root { --cctl-a: #2F5BD3; --cctl-b: #8E99CF; }
@@ -1572,7 +1587,6 @@ details.when-more > .sec:last-child { border-bottom: 0; }
 .record { padding-right: 62px; }
 .record::after { right: 48px; }
 .record .stub { position: absolute; right: 0; top: 0; bottom: 0; width: 46px; display: grid; place-items: center; border-radius: 0 9px 9px 0; color: var(--badge-ink); }
-.record .stub[data-bike] { color: var(--on-bike); }
 .record .stub.day { background: var(--chip-on-bg); color: var(--chip-on-fg); }
 .record .stub .ic { width: 24px; height: 24px; }
 .record .stub .ic .ph2 { opacity: .4; }
@@ -1617,7 +1631,6 @@ details.when-more > .sec:last-child { border-bottom: 0; }
 .map-legend { color: var(--fg); }
 .map-legend::before { box-shadow: none; }
 .map-legend i { width: 10px; height: 10px; border-radius: 50%; box-shadow: .9px 1.4px 0 var(--offset); }
-.map-legend i[style*="m-bike"] { box-shadow: .9px 1.4px 0 #1E3A9E; }
 .map-legend i.lg-area { border-radius: 2px; box-shadow: none; }
 .map-legend .heat-scale { border-radius: var(--r-xs); box-shadow: none; }
 
@@ -1839,7 +1852,7 @@ select:focus, select:focus-visible { background: var(--chev) no-repeat right 12p
 .icon-btn:hover, .mt-caret:hover, .quick button:hover, .daynav .date-btn:hover, .cal-day:hover:not(.on), .hit-row:hover, .tl-trip:hover,
 .tl-search-clear:hover, .tools-menu button:hover, .tools-menu button:focus-visible, .more-menu > button:hover, .more-menu > a:hover,
 .split-menu button:hover, .about-close:hover, .about-maker:hover, .welcome-panel .demo-open:hover, #map .leaflet-control-zoom a:hover,
-.record:hover, .data-row:hover, .chip:not([aria-pressed="true"]):hover, .btn:not(.primary):not(:disabled):hover, .mr-edit:hover { background: var(--hover); }
+.record:hover, .data-row:hover, .chip:hover, .btn:not(.primary):not(:disabled):hover, .mr-edit:hover { background: var(--hover); }
 .btn:hover { border-color: var(--fg); }
 .data-row:hover { border-color: var(--fg); }
 .tools-menu button:disabled:hover { background: none; }
@@ -5863,11 +5876,10 @@ function simTag(i) { return (isSim(i) ? '<span class="guess sim">Simulated</span
 var REC_MARK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 12.5c2-.2 2.6-2 4.2-4.6C8.6 5.6 10 4 13 3.5" fill="none" style="stroke:var(--on-color)" stroke-width="2.2" stroke-linecap="round"/><circle cx="3" cy="12.5" r="1.9" style="fill:var(--on-color)"/></svg>';
 function recMark(app) { return app === 'Strava' ? STRAVA_MARK : '<span class="strava-mark rec-mark" title="Recorded' + (app ? ' on ' + esc(app) : '') + '">' + REC_MARK + '</span>'; }
 // The one transport or place badge: a round ring of ink on a coloured fill (--m-…, a place's colour).
-// Its icon is --badge-ink, except on the yellow cycling fill (class bike), where it is --on-bike.
+// Its icon is --badge-ink.
 // ic: the icon's name (none for a badge that shows its own icons, inner); inner: extra HTML inside (a mark).
 function badgeHtml(bg, ic, small, inner) {
-  var bike = /m-bike|FEDF02/i.test(bg);
-  return '<span class="mode-badge' + (small ? ' sm' : '') + (bike ? ' bike' : '') + '" style="background:' + bg + '">' + (ic ? icon(ic) : '') + (inner || '') + '</span>';
+  return '<span class="mode-badge' + (small ? ' sm' : '') + '" style="background:' + bg + '">' + (ic ? icon(ic) : '') + (inner || '') + '</span>';
 }
 function badge(m, small, app, ic) { return badgeHtml(modeColor(m), ic || m, small, app ? recMark(app === true ? '' : app) : ''); }
 // A ride on a cargo bike or a Halfbike shows that bike's icon.
@@ -6273,7 +6285,7 @@ function stampSvg(st) {
     var hx = function (r) { var p = []; for (var k = 0; k < 6; k++) p.push((60 + r * Math.cos((30 + 60 * k) * Math.PI / 180)).toFixed(1) + ',' + (60 + r * Math.sin((30 + 60 * k) * Math.PI / 180)).toFixed(1)); return p.join(' '); };
     g = '<polygon points="' + hx(54) + '" stroke-width="4" stroke-linejoin="round" ' + ln + '/><polygon points="' + hx(46) + '" stroke-width="1.2" stroke-linejoin="round" ' + ln + '/>' + ic(60, 54, 40) + txt(60, 88, 10, a, cond, ' letter-spacing="2.5"');
   } else if (kind === 'postage') g = '<rect x="14" y="10" width="92" height="100" style="fill:var(--chip-on-bg)"/><rect x="14" y="10" width="92" height="100" fill="none" stroke-width="7" stroke-dasharray="0 9" stroke-linecap="round" style="stroke:var(--bg)"/>' +
-    '<rect x="22" y="18" width="76" height="84" stroke-width="1.5" fill="none" style="stroke:var(--on-bike)"/>' + ic(60, 54, 44, .25).replace('fill:' + c, 'fill:var(--on-bike)') + txt(60, 94, 13, a, disp).replace('fill:' + c, 'fill:var(--on-bike)');
+    '<rect x="22" y="18" width="76" height="84" stroke-width="1.5" fill="none" style="stroke:var(--chip-on-fg)"/>' + ic(60, 54, 44, .25).replace('fill:' + c, 'fill:var(--chip-on-fg)') + txt(60, 94, 13, a, disp).replace('fill:' + c, 'fill:var(--chip-on-fg)');
   else if (kind === 'date') g = '<circle cx="60" cy="60" r="44" stroke-width="3" ' + ln + '/><path d="M10 52h18M10 60h18M10 68h18M92 52h18M92 60h18M92 68h18" stroke-width="2" style="stroke:' + c + '"/>' +
     txt(60, 48, 9, a, cond, ' letter-spacing="2"') + txt(60, 68, b.length > 8 ? 12 : 16, b, disp) + ic(60, 84, 16);
   return '<svg viewBox="0 0 120 120" aria-hidden="true"><g filter="url(#stampInk)">' + g + '</g></svg>';
@@ -6467,13 +6479,31 @@ function ccName(cc) { return cc ? country(cc) : 'Unknown place'; }
 var FLAGS_AT = 'ADAEAFAGAIALAMAOAQARASATAUAWAXAZBABBBDBEBFBGBHBIBJBLBMBNBOBQBRBSBTBVBWBYBZCACCCDCFCGCHCICKCLCMCNCOCPCRCUCVCWCXCYCZDEDGDJDKDMDODZECEEEGEHERESETEUFIFJFKFMFOFRGAGBGDGEGFGGGHGIGLGMGNGPGQGRGSGTGUGWGYHKHMHNHRHTHUICIDIEILIMINIOIQIRISITJEJMJOJPKEKGKHKIKMKNKPKRKWKYKZLALBLCLILKLRLSLTLULVLYMAMCMDMEMFMGMHMKMLMMMNMOMPMQMRMSMTMUMVMWMXMYMZNANCNENFNGNINLNONPNRNUNZOMPAPCPEPFPGPHPKPLPMPNPRPSPTPWPYQARERORSRURWSASBSCSDSESGSHSISJSKSLSMSNSOSRSSSTSVSXSYSZTCTDTFTGTHTJTKTLTMTNTOTRTTTVTWTZUAUGUMUNUSUYUZVAVCVEVGVIVNVUWFWSXKXXYEYTZAZMZW', FLAGS_COLS = 16, FLAGS_ROWS = 17;
 // A country's flag, printed in the inks: a piece of the flags.png sprite (made by source/icons/flags.py).
 // Countries not in it get no flag.
-function flag(cc) {
+function flag(cc, round) {
   var i = /^[A-Z]{2}$/.test(cc) ? FLAGS_AT.indexOf(cc) : -1;
   while (i > 0 && i % 2) i = FLAGS_AT.indexOf(cc, i + 1);
   if (i < 0) return '';
   var n = i / 2, c = n % FLAGS_COLS, r = Math.floor(n / FLAGS_COLS);
-  return '<i class="flag" style="background-size:' + FLAGS_COLS * 100 + '% ' + FLAGS_ROWS * 100 + '%;background-position:' + (c / (FLAGS_COLS - 1) * 100).toFixed(3) + '% ' + (r / (FLAGS_ROWS - 1) * 100).toFixed(3) + '%"></i>';
+  var f = '<i class="flag" style="background-size:' + FLAGS_COLS * 100 + '% ' + FLAGS_ROWS * 100 + '%;background-position:' + (c / (FLAGS_COLS - 1) * 100).toFixed(3) + '% ' + (r / (FLAGS_ROWS - 1) * 100).toFixed(3) + '%"></i>';
+  // round: the flag in a circle the size of a chip's dot (for chips)
+  return round ? '<i class="flag-r">' + f + '</i>' : f;
 }
+
+// ---------- chips ----------
+// The one chip (styles under "Chip" in app.css). label: its HTML, already escaped; o (all optional):
+// pressed (true, false or 'mixed': a toggle, which ends in a ring or a yellow check; leave it out
+// for a chip that isn't a toggle), lead (a leading mark: chipDot(colour) or flag(cc, true)),
+// n (a count), sub (the smaller chip), cls (more classes), attrs (more attributes, as a string), tag ('span' for a
+// chip that only shows something).
+function chipBtn(label, o) {
+  o = o || {};
+  var tag = o.tag || 'button';
+  return '<' + tag + (tag === 'button' ? ' type="button"' : '') + ' class="chip' + (o.sub ? ' sub' : '') + (o.cls ? ' ' + o.cls : '') + '"' + (o.attrs ? ' ' + o.attrs : '') +
+    (o.pressed != null ? ' aria-pressed="' + o.pressed + '"' : '') + '>' + (o.lead || '') + label +
+    (o.n != null ? '<span class="n">' + fmt(o.n) + '</span>' : '') + '</' + tag + '>';
+}
+// A chip's leading colour dot, the size of its check.
+function chipDot(color) { return '<i class="sw" style="background:' + color + '"></i>'; }
 
 // ---------- airports and towns ----------
 var AP = null;
@@ -7218,8 +7248,9 @@ document.addEventListener('click', function (ev) {
   syncFilterUI(); changed();
 });
 
-function chipHtml(f, v, label, n) {
-  return '<button type="button" class="chip" data-f="' + f + '" data-v="' + v + '" aria-pressed="false">' + label + (n != null ? '<span class="n">' + fmt(n) + '</span>' : '') + '</button>';
+function chipHtml(f, v, label, n, o) {
+  o = o || {};
+  return chipBtn(label, { attrs: 'data-f="' + f + '" data-v="' + v + '"', pressed: false, n: n, lead: o.lead, sub: o.sub });
 }
 // The hour filter's choices, in the chosen clock format (kept selected when the format changes).
 function fillHourOpts() {
@@ -7242,11 +7273,11 @@ function buildFilterUI() {
   // Under a type: its Strava sports, then its gear (each bike or pair of shoes, most used first,
   // and No gear for the type's other trips).
   function sportChips(m) {
-    var h = M.sports.filter(function (k) { return SPORTS[k][2] === m; }).map(function (k) { return chipHtml('sports', k, esc(SPORTS[k][1]), M.sportN[k]).replace('class="chip"', 'class="chip sub"'); }).join('');
+    var h = M.sports.filter(function (k) { return SPORTS[k][2] === m; }).map(function (k) { return chipHtml('sports', k, esc(SPORTS[k][1]), M.sportN[k], { sub: true }); }).join('');
     var gs = M.gearMode[MODE_IDX[m]];
     if (gs) h += '<div class="gear-chips" aria-label="' + esc(LABEL[m] || m) + ' gear"><span class="gear-lbl">Gear</span>' + gs.map(function (g) {
-      return chipHtml('gear', g, '<span style="display:flex">' + icon(gearIcon(g)) + '</span>' + esc(M.gear[g].name), M.gear[g].n).replace('class="chip"', 'class="chip sub"');
-    }).join('') + chipHtml('gear', NO_GEAR + MODE_IDX[m], 'No gear', gearlessN(m)).replace('class="chip"', 'class="chip sub"') + '</div>';
+      return chipHtml('gear', g, '<span style="display:flex">' + icon(gearIcon(g)) + '</span>' + esc(M.gear[g].name), M.gear[g].n, { sub: true });
+    }).join('') + chipHtml('gear', NO_GEAR + MODE_IDX[m], 'No gear', gearlessN(m), { sub: true }) + '</div>';
     return h;
   }
   $('modeTree').innerHTML = groups.map(function (g) {
@@ -7257,8 +7288,8 @@ function buildFilterUI() {
       return '<div class="mt-mode">' + chipHtml('modes', m, '<span style="color:' + g.color + ';display:flex">' + icon(m) + '</span>' + (LABEL[m] || m), mc[m]) +
         (subs ? '<div class="subchips" aria-label="' + (LABEL[m] || m) + ' on Strava">' + subs + '</div>' : '') + '</div>';
     }).join('');
-    var head = one ? chipHtml('modes', ms[0], '<i class="sw" style="background:' + g.color + '"></i>' + g.label, n)
-      : chipHtml('group', g.key, '<i class="sw" style="background:' + g.color + '"></i>' + g.label, n);
+    var head = one ? chipHtml('modes', ms[0], g.label, n, { lead: chipDot(g.color) })
+      : chipHtml('group', g.key, g.label, n, { lead: chipDot(g.color) });
     var open = !!modeTreeOpen[g.key];
     return '<div class="mt-group" data-g="' + g.key + '">' +
       '<div class="mt-row">' + (kids ? '<button type="button" class="mt-caret" data-mt="' + g.key + '" aria-expanded="' + open + '" aria-controls="mt-' + g.key + '" aria-label="Show what ' + esc(g.label) + ' includes">' + icon('right') + '</button>' : '<span class="mt-caret-pad"></span>') +
@@ -7267,7 +7298,7 @@ function buildFilterUI() {
   }).join('');
   $('countries').innerHTML = M.countries.map(function (k) {
     var cc = D.ccList[k];
-    return chipHtml('countries', k, (flag(cc) ? flag(cc) + ' ' : '') + esc(ccName(cc)));
+    return chipHtml('countries', k, esc(ccName(cc)), null, { lead: flag(cc, true) });
   }).join('');
   $('ccSearch').hidden = M.countries.length < 12;
   $('guessWrap').hidden = !M.anyGuess && !M.nCheck;
@@ -7358,7 +7389,7 @@ function activeChips() {
 function renderActiveChips() {
   var box = $('activeChips'), list = activeChips();
   box.hidden = !list.length;
-  box.innerHTML = list.map(function (c) { return '<button type="button" class="chip on-chip" data-clear="' + c[0] + '" aria-label="Clear ' + esc(c[1]) + '">' + esc(c[1]) + icon('close', 'chip-x') + '</button>'; }).join('');
+  box.innerHTML = list.map(function (c) { return chipBtn(esc(c[1]) + icon('close', 'chip-x'), { attrs: 'data-clear="' + c[0] + '" aria-label="Clear ' + esc(c[1]) + '"', cls: 'on-chip' }); }).join('');
   // More about when: closed unless one of its filters is in use (and then it opens once).
   var when = list.filter(function (c) { return /^(years|months|dows|hours)$/.test(c[0]); });
   $('whenMoreSub').textContent = when.length ? when.map(function (c) { return c[1]; }).join(' · ') : ymFilters() ? 'Years, months, days of the week, time of day' : calFilters() ? 'Days of the week, time of day' : 'Time of day';
@@ -8510,47 +8541,6 @@ function renderMapTab() {
 }
 // Transport colours as the map shows them: read from the map, which takes the light theme's
 // colours while a day's playback puts light tiles under dark mode.
-// Cycling is printed in the yellow ink, which needs some ink to read on the light map (not on the
-// dark tiles at night): a copy of the line in blue ink, printed a little off register under it, like
-// the pink offset of panels. The copies are drawn on their own canvas in a pane below the lines,
-// shifted by CSS, and added, removed and faded with their trips.
-function caseRenderer(m) {
-  if (!m._caseR) { m.createPane('casePane').style.zIndex = 399; m._caseR = L.canvas({ pane: 'casePane', padding: 0.5 }); }
-  return m._caseR;
-}
-var BIKE_INK = /^#fedf02$/i, BIKE_COPY = '#1E3A9E';  // always the blue ink: the copy only shows on the light (day) tiles
-function caseOn(l) { return !(tilesDark(map) || sunNight()) && l.options.opacity > 0; }
-var CasedLine = null;
-function makeCased() { return L.Polyline.extend({
-  onAdd: function (m) {
-    if (BIKE_INK.test(this.options.color)) {
-      if (!this._case) this._case = L.polyline(this._latlngs, { renderer: caseRenderer(m), color: BIKE_COPY, weight: this.options.weight + 1, opacity: 0, lineCap: 'round', lineJoin: 'round', interactive: false });
-      this._case.addTo(m); this._case.setStyle({ opacity: caseOn(this) ? this.options.opacity : 0 });
-    }
-    return L.Polyline.prototype.onAdd.call(this, m);
-  },
-  onRemove: function (m) {
-    if (this._case && m.hasLayer(this._case)) m.removeLayer(this._case);
-    return L.Polyline.prototype.onRemove.call(this, m);
-  },
-  // Playback draws the trip being played point by point: its copy follows.
-  setLatLngs: function (ll) {
-    L.Polyline.prototype.setLatLngs.call(this, ll);
-    if (this._case) this._case.setLatLngs(ll);
-    return this;
-  },
-  addLatLng: function (ll, ring) {
-    L.Polyline.prototype.addLatLng.call(this, ll, ring);
-    if (this._case) this._case.setLatLngs(this.getLatLngs());
-    return this;
-  },
-  setStyle: function (st) {
-    L.Polyline.prototype.setStyle.call(this, st);
-    if (this._case) this._case.setStyle({ opacity: caseOn(this) ? this.options.opacity : 0, weight: this.options.weight + 1, color: BIKE_COPY });
-    return this;
-  }
-}); }
-function casedLine(pts, o) { CasedLine = CasedLine || makeCased(); return new CasedLine(pts, o); }
 function groupColor(g) { return getComputedStyle($('map')).getPropertyValue(g.v).trim() || cssVar(g.v); }
 function buildPaths() {
   pathLayer.clearLayers(); hlLayer.clearLayers(); hits = []; lines = []; groupLines = []; hovered = []; curLine = null; carryLine = null;
@@ -8572,7 +8562,7 @@ function buildPaths() {
     var h = { i: i, k: k, parts: [pts], bb: bb, w: LINE_W, color: colors[groupOf(m).key] };
     hits.push(h);
     if (!many) {
-      h.line = casedLine(pts, { renderer: renderer, color: h.color, weight: LINE_W, opacity: lineOp(), lineCap: 'round', lineJoin: 'round', interactive: false });
+      h.line = L.polyline(pts, { renderer: renderer, color: h.color, weight: LINE_W, opacity: lineOp(), lineCap: 'round', lineJoin: 'round', interactive: false });
       pathLayer.addLayer(h.line);
       lines[k] = h.line;
     }
@@ -8591,7 +8581,7 @@ function buildGroups(limit) {
   var by = {};
   hits.forEach(function (h) { if (h.k < limit) (by[h.color] || (by[h.color] = [])).push(h.parts[0]); });
   Object.keys(by).forEach(function (c) {
-    var l = casedLine(by[c], { renderer: renderer, color: c, weight: LINE_W - 0.5, opacity: lineOp(), lineCap: 'round', lineJoin: 'round', interactive: false });
+    var l = L.polyline(by[c], { renderer: renderer, color: c, weight: LINE_W - 0.5, opacity: lineOp(), lineCap: 'round', lineJoin: 'round', interactive: false });
     pathLayer.addLayer(l); groupLines.push(l);
   });
 }
@@ -9974,13 +9964,13 @@ function scrubTo(v) {
   if (map) {
     if (curLine) { pathLayer.removeLayer(curLine); curLine = null; }
     if (cur && cur.pts.length > 1) {
-      curLine = casedLine(cur.pts, { renderer: renderer, color: groupColor(groupOf(modeOf(cur.i))), weight: LINE_W + 2, opacity: 1, interactive: false });
+      curLine = L.polyline(cur.pts, { renderer: renderer, color: groupColor(groupOf(modeOf(cur.i))), weight: LINE_W + 2, opacity: 1, interactive: false });
       pathLayer.addLayer(curLine);
     }
     // The trip carried over from the day before stays drawn once it has ended.
     var cdone = !!carry && scrubV < 1000 && t >= D.end[carry.i];
     if (cdone && !carryLine) {
-      carryLine = casedLine(tripPath(carry.i), { renderer: renderer, color: groupColor(groupOf(modeOf(carry.i))), weight: LINE_W, opacity: lineOp(), lineCap: 'round', lineJoin: 'round', interactive: false });
+      carryLine = L.polyline(tripPath(carry.i), { renderer: renderer, color: groupColor(groupOf(modeOf(carry.i))), weight: LINE_W, opacity: lineOp(), lineCap: 'round', lineJoin: 'round', interactive: false });
       pathLayer.addLayer(carryLine);
     } else if (!cdone && carryLine) { pathLayer.removeLayer(carryLine); carryLine = null; }
     if (P_pos) {
@@ -10068,7 +10058,7 @@ function playMoveEnd() {
     requestAnimationFrame(function () { requestAnimationFrame(function () { linePanes().forEach(function (p) { p.style.opacity = ''; }); }); });
   }
 }
-function linePanes() { return [map.getPane('overlayPane'), map.getPane('casePane')].filter(Boolean); }
+function linePanes() { return [map.getPane('overlayPane')]; }
 function moveLines(z) {
   if (!moveFx.on || moveFx.lines || moveFx.z === null || z - moveFx.z <= 1) return;
   moveFx.lines = true; linePanes().forEach(function (p) { p.style.opacity = 0; });
@@ -11096,7 +11086,7 @@ function paintProj(fast) {
         var col = cssVar(groupOf(pm).v);
         ctx.globalAlpha = 1; ctx.fillStyle = cssVar('--on-color'); ctx.beginPath(); ctx.arc(xy[0], xy[1], 15, 0, 7); ctx.fill();
         ctx.fillStyle = col; ctx.beginPath(); ctx.arc(xy[0], xy[1], 12, 0, 7); ctx.fill();
-        var ic = posIc(), img = LINE_ICONS[ic] ? lineIconImage(ic) : PH[ic] || PH[pm] ? phIconImage(PH[ic] ? ic : pm, cssVar(/^#fedf02$/i.test(col) ? '--on-bike' : '--badge-ink')) : null;
+        var ic = posIc(), img = LINE_ICONS[ic] ? lineIconImage(ic) : PH[ic] || PH[pm] ? phIconImage(PH[ic] ? ic : pm, cssVar('--badge-ink')) : null;
         if (img) ctx.drawImage(img, xy[0] - 8, xy[1] - 8, 16, 16);
         else {
           ctx.save(); ctx.translate(xy[0] - 8, xy[1] - 8); ctx.scale(16 / 24, 16 / 24); ctx.fillStyle = cssVar('--on-color');
@@ -11300,7 +11290,7 @@ function glyph(name, x, y, s, color, rot) {
 // (a dark one on the yellow cycling fill). Printed clean: the ink grain stays off it (.rider-g).
 function rider(x, y, fill, color, name, s, rot, nudge) {
   return '<g class="rider-g"><circle class="rider" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (s / 2).toFixed(1) + '" fill="' + fill + '"/>' +
-    glyph(name, x, y + (nudge || 0) * .7, s * .66, fill === 'var(--m-bike)' ? 'var(--on-bike)' : 'var(--on-color)', rot) + '</g>';
+    glyph(name, x, y + (nudge || 0) * .7, s * .66, 'var(--on-color)', rot) + '</g>';
 }
 function polyD(pts) { return pts.map(function (p, k) { return (k ? 'L' : 'M') + p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(''); }
 // One of the planets drawn in Figma, centred on (x, y) and s across.
@@ -12342,7 +12332,7 @@ function renderRecords() {
   var h = items.filter(function (x) { return best[x[0]]; }).map(function (x) {
     var r = best[x[0]];
     var m = modeOf(r.i), mc = modeColor(m);
-    return '<button type="button" class="record" data-i="' + r.i + '"><span class="stub" style="background:' + mc + '"' + (/m-bike|^#fedf02$/i.test(mc) ? ' data-bike' : '') + '>' + icon(m) + '</span><span class="k">' + x[2] + '</span><span class="v">' + x[3](r) + '</span><span class="s">' + esc(r.legs > 1 ? placeLabel(D.pa[r.i]) + ' → ' + placeLabel(D.pb[r.last]) : tripRoute(r.i)) + ' · ' + niceDate(D.day[r.i]) + (r.legs > 1 ? ' · ' + r.legs + ' legs' : '') + '</span></button>';
+    return '<button type="button" class="record" data-i="' + r.i + '"><span class="stub" style="background:' + mc + '">' + icon(m) + '</span><span class="k">' + x[2] + '</span><span class="v">' + x[3](r) + '</span><span class="s">' + esc(r.legs > 1 ? placeLabel(D.pa[r.i]) + ' → ' + placeLabel(D.pb[r.last]) : tripRoute(r.i)) + ' · ' + niceDate(D.day[r.i]) + (r.legs > 1 ? ' · ' + r.legs + ' legs' : '') + '</span></button>';
   }).join('');
   if (bd) h += '<button type="button" class="record" data-day="' + bd + '"><span class="stub day">' + icon('calendar') + '</span><span class="k">Furthest in a day</span><span class="v">' + dist(byDay[bd].km) + '</span><span class="s">' + longDate(+bd) + '</span></button>';
   if (bn) h += '<button type="button" class="record" data-day="' + bn + '"><span class="stub day">' + icon('calendar') + '</span><span class="k">Most trips in a day</span><span class="v">' + fmt(byDay[bn].n) + '</span><span class="s">' + longDate(+bn) + '</span></button>';
@@ -15781,7 +15771,7 @@ function mrDaysRow(w) {
   var all = !Object.keys(on).length;
   return '<div class="field"><span>Days</span><span class="chips" id="mrWDays">' + MR_WEEK.map(function (k) {
     var d = MR_DOW[k];
-    return '<button type="button" class="chip sub" data-d="' + d + '" aria-pressed="' + (all || on[d] ? 'true' : 'false') + '">' + d.charAt(0).toUpperCase() + d.slice(1) + '</button>';
+    return chipBtn(d.charAt(0).toUpperCase() + d.slice(1), { sub: true, attrs: 'data-d="' + d + '"', pressed: !!(all || on[d]) });
   }).join('') + '</span></div>' +
     '<div class="field"><span>Leaving between</span><span class="mr-dates"><input type="time" id="mrWT0" value="' + esc(t[0] || '') + '" aria-label="Earliest start"> and <input type="time" id="mrWT1" value="' + esc(t[1] || '') + '" aria-label="Latest start"><small class="fine">Empty: any time.</small></span></div>';
 }
@@ -15827,7 +15817,7 @@ function mrCcRow(st) {
   return '<div class="field"><span>Countries</span><div class="seg full" id="mrCcHow" role="group" aria-label="Countries">' +
     [['all', 'Everywhere'], ['only', 'Only in'], ['not', 'Not in']].map(function (o) { return '<button type="button" data-how="' + o[0] + '" aria-pressed="' + (st.how === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>' +
     '<span class="chips mr-cc" id="mrCc"' + (st.how === 'all' ? ' hidden' : '') + '>' + (codes.length ? codes.map(function (c) {
-      return '<button type="button" class="chip sub" data-cc="' + c + '" aria-pressed="' + !!on[c] + '">' + (flag(c) ? flag(c) + ' ' : '') + esc(ccName(c)) + '</button>';
+      return chipBtn(esc(ccName(c)), { sub: true, attrs: 'data-cc="' + c + '"', pressed: !!on[c], lead: flag(c, true) });
     }).join('') : '<small class="fine">Load your location files to pick countries.</small>') + '</span>' +
     '<small class="fine" id="mrCcNote"' + (st.how === 'all' ? ' hidden' : '') + '>A trip counts when it starts or ends in one.</small></div>';
 }
@@ -16128,7 +16118,7 @@ function osmNameFill(c, rad) {
     if (!names.length) { out.innerHTML = '<p class="fine">OpenStreetMap has no named place here.</p>'; return; }
     $('mrPName').value = names[0];
     out.innerHTML = (names.length > 1 ? '<p class="fine">Or one of the other places nearby:</p><div class="chips">' +
-      names.map(function (t, i) { return '<button type="button" class="chip" data-gname="' + esc(t) + '" aria-pressed="' + (i ? 'false' : 'true') + '">' + esc(t) + '</button>'; }).join('') + '</div>' : '') +
+      names.map(function (t, i) { return chipBtn(esc(t), { attrs: 'data-gname="' + esc(t) + '"', pressed: !i }); }).join('') + '</div>' : '') +
       '<p class="g-attr">Names © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors</p>';
     out.querySelectorAll('[data-gname]').forEach(function (b) {
       b.addEventListener('click', function () {
@@ -16705,7 +16695,7 @@ function mrTurnOffHere(id) {
   if (!x) return;
   var r = x.r, n = x.trips.length, fc = mrFilterCond(), lk = mrRuleLook(r), name = r.name || r.id;
   var noun = lk.gear && r.mode === 'CYCLING' ? 'rides' : 'trips', what = n === 1 ? noun.replace(/s$/, '') : noun;
-  var chips = fc.words.map(function (w) { return '<span class="chip" aria-pressed="true" style="pointer-events:none">' + esc(w) + '</span>'; }).join(' ');
+  var chips = fc.words.map(function (w) { return chipBtn(esc(w), { tag: 'span', pressed: true, attrs: 'style="pointer-events:none"' }); }).join(' ');
   var extra = '<div class="mr-form">' + (fc.cond ? '<p class="fine mr-here-f">Your filters: ' + chips + '</p>' +
     '<label class="mr-opt"><input type="radio" name="mrOffHow" value="cond" checked><span><b>' + (noun === 'rides' ? 'Rides' : 'Trips') + ' like these: ' + esc(mrUnlessText(fc.cond)) + '</b><small class="fine">Saved on the bulk edit as “not on ' + esc(mrUnlessText(fc.cond)) + '”. ' + (noun === 'rides' ? 'Rides' : 'Trips') + ' loaded later follow it too.</small></span></label>' : '') +
     '<label class="mr-opt"><input type="radio" name="mrOffHow" value="trips"' + (fc.cond ? '' : ' checked') + '><span><b>Just ' + (n === 1 ? 'this ' : 'these ') + fmt(n) + ' ' + what + '</b><small class="fine">Saved as the bulk edit\'s exceptions, one per ' + what.replace(/s$/, '') + '. Nothing else changes.</small></span></label></div>';

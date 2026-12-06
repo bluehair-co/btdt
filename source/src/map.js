@@ -301,47 +301,6 @@ function renderMapTab() {
 }
 // Transport colours as the map shows them: read from the map, which takes the light theme's
 // colours while a day's playback puts light tiles under dark mode.
-// Cycling is printed in the yellow ink, which needs some ink to read on the light map (not on the
-// dark tiles at night): a copy of the line in blue ink, printed a little off register under it, like
-// the pink offset of panels. The copies are drawn on their own canvas in a pane below the lines,
-// shifted by CSS, and added, removed and faded with their trips.
-function caseRenderer(m) {
-  if (!m._caseR) { m.createPane('casePane').style.zIndex = 399; m._caseR = L.canvas({ pane: 'casePane', padding: 0.5 }); }
-  return m._caseR;
-}
-var BIKE_INK = /^#fedf02$/i, BIKE_COPY = '#1E3A9E';  // always the blue ink: the copy only shows on the light (day) tiles
-function caseOn(l) { return !(tilesDark(map) || sunNight()) && l.options.opacity > 0; }
-var CasedLine = null;
-function makeCased() { return L.Polyline.extend({
-  onAdd: function (m) {
-    if (BIKE_INK.test(this.options.color)) {
-      if (!this._case) this._case = L.polyline(this._latlngs, { renderer: caseRenderer(m), color: BIKE_COPY, weight: this.options.weight + 1, opacity: 0, lineCap: 'round', lineJoin: 'round', interactive: false });
-      this._case.addTo(m); this._case.setStyle({ opacity: caseOn(this) ? this.options.opacity : 0 });
-    }
-    return L.Polyline.prototype.onAdd.call(this, m);
-  },
-  onRemove: function (m) {
-    if (this._case && m.hasLayer(this._case)) m.removeLayer(this._case);
-    return L.Polyline.prototype.onRemove.call(this, m);
-  },
-  // Playback draws the trip being played point by point: its copy follows.
-  setLatLngs: function (ll) {
-    L.Polyline.prototype.setLatLngs.call(this, ll);
-    if (this._case) this._case.setLatLngs(ll);
-    return this;
-  },
-  addLatLng: function (ll, ring) {
-    L.Polyline.prototype.addLatLng.call(this, ll, ring);
-    if (this._case) this._case.setLatLngs(this.getLatLngs());
-    return this;
-  },
-  setStyle: function (st) {
-    L.Polyline.prototype.setStyle.call(this, st);
-    if (this._case) this._case.setStyle({ opacity: caseOn(this) ? this.options.opacity : 0, weight: this.options.weight + 1, color: BIKE_COPY });
-    return this;
-  }
-}); }
-function casedLine(pts, o) { CasedLine = CasedLine || makeCased(); return new CasedLine(pts, o); }
 function groupColor(g) { return getComputedStyle($('map')).getPropertyValue(g.v).trim() || cssVar(g.v); }
 function buildPaths() {
   pathLayer.clearLayers(); hlLayer.clearLayers(); hits = []; lines = []; groupLines = []; hovered = []; curLine = null; carryLine = null;
@@ -363,7 +322,7 @@ function buildPaths() {
     var h = { i: i, k: k, parts: [pts], bb: bb, w: LINE_W, color: colors[groupOf(m).key] };
     hits.push(h);
     if (!many) {
-      h.line = casedLine(pts, { renderer: renderer, color: h.color, weight: LINE_W, opacity: lineOp(), lineCap: 'round', lineJoin: 'round', interactive: false });
+      h.line = L.polyline(pts, { renderer: renderer, color: h.color, weight: LINE_W, opacity: lineOp(), lineCap: 'round', lineJoin: 'round', interactive: false });
       pathLayer.addLayer(h.line);
       lines[k] = h.line;
     }
@@ -382,7 +341,7 @@ function buildGroups(limit) {
   var by = {};
   hits.forEach(function (h) { if (h.k < limit) (by[h.color] || (by[h.color] = [])).push(h.parts[0]); });
   Object.keys(by).forEach(function (c) {
-    var l = casedLine(by[c], { renderer: renderer, color: c, weight: LINE_W - 0.5, opacity: lineOp(), lineCap: 'round', lineJoin: 'round', interactive: false });
+    var l = L.polyline(by[c], { renderer: renderer, color: c, weight: LINE_W - 0.5, opacity: lineOp(), lineCap: 'round', lineJoin: 'round', interactive: false });
     pathLayer.addLayer(l); groupLines.push(l);
   });
 }
@@ -1765,13 +1724,13 @@ function scrubTo(v) {
   if (map) {
     if (curLine) { pathLayer.removeLayer(curLine); curLine = null; }
     if (cur && cur.pts.length > 1) {
-      curLine = casedLine(cur.pts, { renderer: renderer, color: groupColor(groupOf(modeOf(cur.i))), weight: LINE_W + 2, opacity: 1, interactive: false });
+      curLine = L.polyline(cur.pts, { renderer: renderer, color: groupColor(groupOf(modeOf(cur.i))), weight: LINE_W + 2, opacity: 1, interactive: false });
       pathLayer.addLayer(curLine);
     }
     // The trip carried over from the day before stays drawn once it has ended.
     var cdone = !!carry && scrubV < 1000 && t >= D.end[carry.i];
     if (cdone && !carryLine) {
-      carryLine = casedLine(tripPath(carry.i), { renderer: renderer, color: groupColor(groupOf(modeOf(carry.i))), weight: LINE_W, opacity: lineOp(), lineCap: 'round', lineJoin: 'round', interactive: false });
+      carryLine = L.polyline(tripPath(carry.i), { renderer: renderer, color: groupColor(groupOf(modeOf(carry.i))), weight: LINE_W, opacity: lineOp(), lineCap: 'round', lineJoin: 'round', interactive: false });
       pathLayer.addLayer(carryLine);
     } else if (!cdone && carryLine) { pathLayer.removeLayer(carryLine); carryLine = null; }
     if (P_pos) {
@@ -1859,7 +1818,7 @@ function playMoveEnd() {
     requestAnimationFrame(function () { requestAnimationFrame(function () { linePanes().forEach(function (p) { p.style.opacity = ''; }); }); });
   }
 }
-function linePanes() { return [map.getPane('overlayPane'), map.getPane('casePane')].filter(Boolean); }
+function linePanes() { return [map.getPane('overlayPane')]; }
 function moveLines(z) {
   if (!moveFx.on || moveFx.lines || moveFx.z === null || z - moveFx.z <= 1) return;
   moveFx.lines = true; linePanes().forEach(function (p) { p.style.opacity = 0; });
@@ -2887,7 +2846,7 @@ function paintProj(fast) {
         var col = cssVar(groupOf(pm).v);
         ctx.globalAlpha = 1; ctx.fillStyle = cssVar('--on-color'); ctx.beginPath(); ctx.arc(xy[0], xy[1], 15, 0, 7); ctx.fill();
         ctx.fillStyle = col; ctx.beginPath(); ctx.arc(xy[0], xy[1], 12, 0, 7); ctx.fill();
-        var ic = posIc(), img = LINE_ICONS[ic] ? lineIconImage(ic) : PH[ic] || PH[pm] ? phIconImage(PH[ic] ? ic : pm, cssVar(/^#fedf02$/i.test(col) ? '--on-bike' : '--badge-ink')) : null;
+        var ic = posIc(), img = LINE_ICONS[ic] ? lineIconImage(ic) : PH[ic] || PH[pm] ? phIconImage(PH[ic] ? ic : pm, cssVar('--badge-ink')) : null;
         if (img) ctx.drawImage(img, xy[0] - 8, xy[1] - 8, 16, 16);
         else {
           ctx.save(); ctx.translate(xy[0] - 8, xy[1] - 8); ctx.scale(16 / 24, 16 / 24); ctx.fillStyle = cssVar('--on-color');

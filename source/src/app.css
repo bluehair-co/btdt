@@ -7,9 +7,9 @@
 :root {
   /* Transport colours, both themes (the map uses the light set by day, the dark set at night) */
   --road-light: #2F5BD3; --air-light: #E8418A; --transit-light: #1F9466; --foot-light: #C85A1A;
-  --bike-light: #FEDF02; --water-light: #7444B5; --other-light: #9aa49d; --unknown-light: #6e7491;
+  --bike-light: #1797BA; --water-light: #7444B5; --other-light: #9aa49d; --unknown-light: #6e7491;
   --road-dark: #7F9CFF; --air-dark: #FF72B4; --transit-dark: #3DCB8E; --foot-dark: #FFA45C;
-  --bike-dark: #FEDF02; --water-dark: #B48DFF; --other-dark: #8a948d; --unknown-dark: #8e93ae;
+  --bike-dark: #5ED3F3; --water-dark: #B48DFF; --other-dark: #8a948d; --unknown-dark: #8e93ae;
 
   /* Surfaces and text: v2.0 is printed in three inks (blue, pink, yellow) on paper, like the landing picture */
   --bg: #F2E8D9;               /* the paper */
@@ -24,7 +24,6 @@
   --accent: #1E3A9E;
   --accent-fg: #FBF6EC;
   --on-color: #FBF6EC;         /* icons, text and outlines on a coloured fill, and the casing of lines on the map */
-  --on-bike: #1E3A9E;          /* icons on the yellow cycling fill, where paper colour wouldn't read */
   --danger: #C8283A;           /* Delete and Remove buttons, error messages, points to ignore, the playback dot */
   --pink: #FF4FA0;             /* the pink ink: marks and highlights */
   --edge: var(--fg);           /* the ink edge of everything that floats over the app */
@@ -111,7 +110,7 @@
 /* The dark theme: only what differs from the light one. */
 :root[data-theme="dark"] {
   --bg: #121C52; --panel: #1B2766; --glass: rgba(27, 39, 102, .94); --fg: #F2E8D9; --muted: #A9B0D8; --line: #2E3C86; --grid: #24317A;
-  --cc-air: #FEDF02; --chip-on-bg: #FEDF02; --chip-on-fg: #121C52; --accent: #FF72B4; --accent-fg: #121C52; --danger: #FF7A85; --on-bike: #121C52;
+  --cc-air: #FEDF02; --chip-on-bg: #FEDF02; --chip-on-fg: #121C52; --accent: #FF72B4; --accent-fg: #121C52; --danger: #FF7A85;
   --pink: #FF72B4; --edge: #3F51A8; --badge-ink: #121C52; --offset: rgba(255, 114, 180, .55);
   --m-road: var(--road-dark); --m-air: var(--air-dark); --m-transit: var(--transit-dark); --m-foot: var(--foot-dark);
   --m-bike: var(--bike-dark); --m-water: var(--water-dark); --m-other: var(--other-dark); --m-unknown: var(--unknown-dark);
@@ -152,10 +151,32 @@ svg.stroke { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: 
 .chips { display: flex; flex-wrap: wrap; gap: var(--sp-4); }
 .chip { display: inline-flex; align-items: center; gap: var(--sp-3); font-size: var(--fs-sm); padding: 7px var(--sp-6); border-radius: var(--r-pill); border: 1px solid var(--line); background: transparent; color: var(--muted); cursor: pointer; }
 .chip svg.ic { width: 16px; height: 16px; }
-.chip[aria-pressed="true"] { background: var(--chip-on-bg); color: var(--chip-on-fg); border-color: transparent; }
 /* Partly on: some of a type's sports are selected. */
-.chip[aria-pressed="mixed"] { background: color-mix(in srgb, var(--chip-on-bg) 40%, transparent); color: var(--chip-on-fg); border: 1px dashed var(--chip-on-fg); }
 .chip .n { font-family: var(--font-mono); font-size: var(--fs-2xs); opacity: .75; }
+/* ---------- Chip: the one chip (chipBtn(), chipDot() and flag(cc, true) in core.js) ----------
+   A chip stays paper, selected or not. A toggle chip (aria-pressed) ends in a round mark: an empty
+   ring when off, a yellow dot with a check when on, a dash when only part of it is on. So selection
+   shows as a shape, not only a colour, and the chip keeps its width. A leading colour dot (.sw) or
+   round flag (.flag-r) is the same size as that mark (--chip-dot). A chip that clears a filter
+   (.on-chip) ends in a yellow dot with an ✕. */
+:root { --chip-dot: 20px;
+  --chip-ck: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpolyline points='3.5 8.5 6.5 11.5 12.5 4.5' fill='none' stroke='%231E3A9E' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --chip-part: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cline x1='4.5' y1='8' x2='11.5' y2='8' stroke='%231E3A9E' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E"); }
+:root[data-theme="dark"] {
+  --chip-ck: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpolyline points='3.5 8.5 6.5 11.5 12.5 4.5' fill='none' stroke='%23121C52' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --chip-part: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cline x1='4.5' y1='8' x2='11.5' y2='8' stroke='%23121C52' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E"); }
+.chip.sub { --chip-dot: 16px; }
+.chip[aria-pressed], .chip.on-chip { padding-right: 5px; }
+.chip:has(> .sw:first-child), .chip:has(> .flag-r:first-child) { padding-left: 5px; }
+.chip[aria-pressed]::after { content: ""; flex: none; width: var(--chip-dot); height: var(--chip-dot); border-radius: 50%; box-sizing: border-box; border: 1.5px solid var(--muted); opacity: .6; }
+.chip[aria-pressed="true"], .chip[aria-pressed="mixed"] { color: var(--fg); }
+.chip[aria-pressed="true"]::after, .chip[aria-pressed="mixed"]::after { border: 0; opacity: 1; background: var(--chip-ck) center / 70% no-repeat, var(--chip-on-bg); box-shadow: .9px 1.4px 0 var(--offset); }
+.chip[aria-pressed="mixed"]::after { background-image: var(--chip-part); }
+.chip .sw { width: var(--chip-dot); height: var(--chip-dot); border-radius: 50%; display: block; flex: none; box-shadow: .9px 1.4px 0 var(--offset); }
+.flag-r { width: var(--chip-dot); height: var(--chip-dot); border-radius: 50%; overflow: hidden; display: grid; place-items: center; flex: none; border: 1px solid var(--fg); box-sizing: border-box; box-shadow: .9px 1.4px 0 var(--offset); }
+.flag-r > .flag { height: 100%; width: auto; aspect-ratio: 4 / 3; border: 0; border-radius: 0; vertical-align: 0; font-size: inherit; }
+.active-chips .on-chip { color: var(--fg); }
+.on-chip .ic.chip-x { width: var(--chip-dot); height: var(--chip-dot); padding: 4px; border-radius: 50%; box-sizing: border-box; background: var(--chip-on-bg); color: var(--chip-on-fg); box-shadow: .9px 1.4px 0 var(--offset); flex: none; }
 .raw { font-family: var(--font-mono); font-size: var(--fs-2xs); line-height: 1.45; white-space: pre-wrap; word-break: break-all; max-height: 50vh; overflow: auto; padding: var(--sp-5); border-radius: var(--r-md); background: var(--grid); user-select: text; }
 /* Strava sports, in a row under their transport mode. */
 .subchips { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: var(--sp-3); padding-left: var(--sp-7); border-left: 2px solid var(--line); margin: -2px 0 var(--sp-1) var(--sp-5); }
@@ -174,8 +195,6 @@ svg.stroke { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: 
 .mt-row .chip { font-weight: 600; }
 /* Transport colour dot in a filter chip: round, with the off-print like the map legend's dots; the yellow
    cycling dot gets a blue copy and a thin ink outline so it still shows on a selected (yellow) chip */
-.chip .sw { width: 12px; height: 12px; border-radius: 50%; display: block; flex: none; margin: 0 -1px 0 0; box-shadow: .9px 1.4px 0 var(--offset); }
-.chip .sw[style*="m-bike"] { box-shadow: 0 0 0 1.5px var(--fg), .9px 1.4px 0 #1E3A9E; }
 .mt-kids { display: flex; flex-wrap: wrap; gap: var(--sp-4); margin: var(--sp-1) 0 var(--sp-3) 47px; padding-left: var(--sp-6); border-left: 2px solid var(--line); }
 .mt-mode { display: contents; }
 .seg { display: inline-flex; border: 1px solid var(--line); border-radius: var(--r-md); overflow: hidden; background: var(--panel); }
@@ -908,6 +927,8 @@ svg text { font-family: var(--font-body); font-size: var(--fs-2xs); fill: var(--
 }
 @media (pointer: coarse) {
   .chip { padding: var(--sp-4) 13px; font-size: var(--fs-md); }
+  .chip[aria-pressed], .chip.on-chip { padding-right: 7px; }
+  .chip:has(> .sw:first-child), .chip:has(> .flag-r:first-child) { padding-left: 7px; }
   .seg button { padding: 9px var(--sp-6); }
   .quick button { padding: 7px var(--sp-5); font-size: var(--fs-sm); }
 }
@@ -965,7 +986,7 @@ svg text { font-family: var(--font-body); font-size: var(--fs-2xs); fill: var(--
 .file-txt { min-width: 0; display: flex; flex-direction: column; }
 .file-txt b { font-size: var(--fs-md); font-weight: 500; overflow-wrap: anywhere; }
 .file-txt small { font-size: var(--fs-xs); color: var(--muted); }
-.pnav-filters .badge { position: absolute; top: 0; right: 0; min-width: 18px; height: 18px; padding: 0 var(--sp-2); border-radius: 9px; background: var(--accent); color: var(--accent-fg); font-size: var(--fs-2xs); font-weight: 600; display: flex; align-items: center; justify-content: center; }
+.pnav-filters .badge { position: absolute; top: 0; right: 0; min-width: 18px; height: 18px; padding: 0 var(--sp-2); border-radius: 9px; background: var(--chip-on-bg); color: var(--chip-on-fg); border: 1.5px solid var(--fg); box-shadow: 1px 1.5px 0 var(--offset); box-sizing: border-box; font-size: var(--fs-2xs); font-weight: 600; display: flex; align-items: center; justify-content: center; }
 
 /* countries over time */
 .cctl-scroll { height: 142px; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; touch-action: pan-x; border-radius: var(--r-sm); background: var(--grid); scrollbar-width: thin; }
@@ -1260,7 +1281,6 @@ body.sel-mode .sel-bar { bottom: calc(16px + var(--safe-b)); }
 
 /* ---------- Filters: chips for what's in use, and More about when ---------- */
 .active-chips { display: flex; flex-wrap: wrap; gap: var(--sp-3); padding: var(--sp-6) 0 var(--sp-1); }
-.active-chips .on-chip { background: var(--chip-on-bg); color: var(--chip-on-fg); border-color: transparent; }
 .active-chips .on-chip span { font-size: var(--fs-2xs); opacity: .7; }
 details.when-more { border-bottom: 1px solid var(--grid); }
 details.when-more > summary { list-style: none; cursor: pointer; display: flex; flex-direction: column; gap: var(--sp-1); padding: var(--sp-7) var(--sp-14) var(--sp-7) 0; position: relative; }
@@ -1353,8 +1373,6 @@ details.when-more > .sec:last-child { border-bottom: 0; }
 .btn.quiet { border-color: transparent; }
 .btn.danger { border-color: var(--danger); }
 .chip { border-width: 2px; border-color: var(--fg); }
-.chip[aria-pressed="true"], .chip[aria-pressed="mixed"] { border-color: var(--fg); }
-:root[data-theme="dark"] .chip[aria-pressed="true"] { border-color: var(--chip-on-bg); }
 /* Segmented controls: no box, dotted rules between the options; the chosen one is stamped in the
    yellow ink, a little off and askew, pressed unevenly like a stamp running dry (SVG filters inkDry0–5
    in app.html, a different one per position so they don't all look alike). */
@@ -1374,7 +1392,6 @@ details.when-more > .sec:last-child { border-bottom: 0; }
 .mode-badge { border-radius: 50%; border: 2px solid var(--edge); box-shadow: 2px 2px 0 var(--offset); color: var(--badge-ink); box-sizing: border-box; }
 :root[data-theme="dark"] .mode-badge { border-color: var(--bg); }
 .mode-badge.sm { border-radius: 50%; }
-.mode-badge.bike { color: var(--on-bike); }
 .card-head h2, .card-title h2 { font-family: var(--font-display); font-weight: 800; }
 /* The map's paper grain (tintMap in map.js) */
 .map-grain { background: radial-gradient(circle, rgba(30, 58, 158, .10) .8px, transparent 1.3px) 0 0 / 6px 6px; }
@@ -1383,7 +1400,6 @@ details.when-more > .sec:last-child { border-bottom: 0; }
 .pos-dot { border: 2px solid var(--edge); box-shadow: 2px 2px 0 var(--offset); }
 :root[data-theme="dark"] .pos-dot, #map.sun-dark .pos-dot { border-color: var(--bg); }
 .pos-dot.moving { width: 32px; height: 32px; color: var(--badge-ink); }
-.pos-dot.moving[style*="bike"], .pos-dot.moving[style*="FEDF02"] { color: var(--on-bike); }
 .pos-speed { top: 36px; background: var(--fg); color: var(--bg); border: 0; box-shadow: none; }
 /* Phosphor icons: the soft second shape of the duotone icons, like a second, lighter ink */
 .ic .ph2 { opacity: .22; }
@@ -1453,15 +1469,14 @@ details.when-more > .sec:last-child { border-bottom: 0; }
 #hrFitChart path[fill="none"] { stroke-dasharray: 0 8; stroke-linecap: round; stroke-width: 5px; }
 @media (max-width: 600px) { .records { grid-template-columns: minmax(0, 1fr); } }
 /* At night in playback the transport colours turn light (neon), in either theme: icons on them go dark */
-#map.sun-dark { --badge-ink: #121C52; --on-bike: #121C52; }
-#map.sun-light { --badge-ink: #FBF6EC; --on-bike: #1E3A9E; }
+#map.sun-dark { --badge-ink: #121C52; }
+#map.sun-light { --badge-ink: #FBF6EC; }
 /* The loading screen, printed: the icon on a full-colour badge (ink ring, pink offset), a dotted
    track like the trail in the picture, the progress in the badge's ink */
 .loader { background: color-mix(in srgb, var(--bg) 96%, transparent); }
 .ld-t { font-family: var(--font-display); font-weight: 800; }
 #map .leaflet-control-zoom-in, #map .leaflet-control-zoom-out { display: flex; align-items: center; justify-content: center; }
 #map .leaflet-control-zoom-in svg, #map .leaflet-control-zoom-out svg { width: 18px; height: 18px; fill: currentColor; }
-.chip .ic.chip-x { width: 12px; height: 12px; margin-left: 2px; }
 /* Countries over time (v2.0): two colours in turn, one change of country to the next; the picked
    country (and, on desktop, the one pointed at) in the yellow ink everywhere: bars, pins, legend */
 :root { --cctl-a: #2F5BD3; --cctl-b: #8E99CF; }
@@ -1524,7 +1539,6 @@ details.when-more > .sec:last-child { border-bottom: 0; }
 .record { padding-right: 62px; }
 .record::after { right: 48px; }
 .record .stub { position: absolute; right: 0; top: 0; bottom: 0; width: 46px; display: grid; place-items: center; border-radius: 0 9px 9px 0; color: var(--badge-ink); }
-.record .stub[data-bike] { color: var(--on-bike); }
 .record .stub.day { background: var(--chip-on-bg); color: var(--chip-on-fg); }
 .record .stub .ic { width: 24px; height: 24px; }
 .record .stub .ic .ph2 { opacity: .4; }
@@ -1569,7 +1583,6 @@ details.when-more > .sec:last-child { border-bottom: 0; }
 .map-legend { color: var(--fg); }
 .map-legend::before { box-shadow: none; }
 .map-legend i { width: 10px; height: 10px; border-radius: 50%; box-shadow: .9px 1.4px 0 var(--offset); }
-.map-legend i[style*="m-bike"] { box-shadow: .9px 1.4px 0 #1E3A9E; }
 .map-legend i.lg-area { border-radius: 2px; box-shadow: none; }
 .map-legend .heat-scale { border-radius: var(--r-xs); box-shadow: none; }
 
@@ -1791,7 +1804,7 @@ select:focus, select:focus-visible { background: var(--chev) no-repeat right 12p
 .icon-btn:hover, .mt-caret:hover, .quick button:hover, .daynav .date-btn:hover, .cal-day:hover:not(.on), .hit-row:hover, .tl-trip:hover,
 .tl-search-clear:hover, .tools-menu button:hover, .tools-menu button:focus-visible, .more-menu > button:hover, .more-menu > a:hover,
 .split-menu button:hover, .about-close:hover, .about-maker:hover, .welcome-panel .demo-open:hover, #map .leaflet-control-zoom a:hover,
-.record:hover, .data-row:hover, .chip:not([aria-pressed="true"]):hover, .btn:not(.primary):not(:disabled):hover, .mr-edit:hover { background: var(--hover); }
+.record:hover, .data-row:hover, .chip:hover, .btn:not(.primary):not(:disabled):hover, .mr-edit:hover { background: var(--hover); }
 .btn:hover { border-color: var(--fg); }
 .data-row:hover { border-color: var(--fg); }
 .tools-menu button:disabled:hover { background: none; }
