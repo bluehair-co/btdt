@@ -821,7 +821,7 @@ function renderPlaces() {
     if (byN) list.sort(function (a, b) { return b.n - a.n || b.h - a.h; });
     if (!list.length) { $('topPlaces').innerHTML = '<p class="empty">No places in this selection.</p>'; return; }
     $('topPlaces').innerHTML = list.slice(0, 10).map(function (s) {
-      var cc = countryAt(s.lat, s.lng), r = mrRuleOf(s), nm = spotName(s), plain = /^Spot in /.test(nm);
+      var cc = countryAt(s.lat, s.lng), r = mrRuleOf(s), nm = spotName(s), plain = nm.indexOf(SPOT_TOWN) === 0;
       var kind = r && MR_KIND[r.role], st = !r && spotStop(s);
       var sub = [plain ? spotHint(s) : '', kind && nm !== MR_KIND[r.role][0] ? MR_KIND[r.role][0] : st ? st.kind : '', byN ? hoursLabel(s.h).replace(/ \d+ min$/, '') : '', '\u0001' + ccName(cc), byN ? '' : fmt(s.n) + ' stay' + (s.n > 1 ? 's' : '')].filter(Boolean);
       return '<button type="button" class="hit-row" data-spot="' + esc(s.key) + '">' + lookBadge(spotLook(s), true) +
@@ -1877,6 +1877,9 @@ function spotsOf(vs) {
   order.sort(function (a, b) { return b.h - a.h; });
   return order;
 }
+// The start of the name of a place with no name of its own ("Place in Amsterdam"): Top places adds a
+// hint to these, so it tests for this, never for the words themselves.
+var SPOT_TOWN = 'Place in ';
 // A spot's name: the one Takeout gave it, Home, or the town it's in.
 function spotName(s, k) {
   // Your own name from Your edits wins.
@@ -1891,7 +1894,7 @@ function spotName(s, k) {
   // Just outside a place you named, it is the town's spot, not the named place's.
   var town = placeLabel(s.p), q = D.places[s.p];
   if (q && mrPlaceName(q) === town) { var c = nearestCity(s.lat, s.lng); if (c) town = c.name; }
-  return k != null ? 'Place ' + (k + 1) : 'Place in ' + town;
+  return k != null ? 'Place ' + (k + 1) : SPOT_TOWN + town;
 }
 // Time spent there by weekday and hour, local time, as minutes per cell.
 function presence(vs) {
