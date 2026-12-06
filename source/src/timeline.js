@@ -110,7 +110,7 @@ function tlAt(y) {
 // how far. Where it went from and to needn't be said: the stays above and below it say so.
 function tlTrip(i) {
   var m = modeOf(i), ms = D.end[i] - D.start[i], name = tripName(i);
-  var when = clock(D.start[i], D.off[i]) + (ms > 0 ? '–' + clock(D.end[i], D.off[i]) : '') + (D.est[i] & 16 ? ' · ' + esc(actApp(i) || 'Activity') : D.est[i] & 4 ? ' · type guessed' : '');
+  var when = clock(D.start[i], D.off[i]) + (ms > 0 ? '–' + clock(D.end[i], D.off[i]) : '') + (D.est[i] & 16 ? ' · ' + esc(actApp(i) || 'Activity') : D.est[i] & 4 ? ' · transport guessed' : '');
   return '<button type="button" class="tl-trip" data-i="' + i + '" aria-pressed="' + (i === TL.sel) + '">' + badge(m, false, D.est[i] & 16 ? actApp(i) || true : 0, tripIcon(i)) +
     '<span class="t"><b>' + (name ? esc(name) : tripLabel(i) + simTag(i)) + '</b><small>' + (name ? tripLabel(i) + simTag(i) + ' · ' : '') + when + '</small></span>' +
     '<span class="r">' + dist(D.km[i]) + '<small>' + (ms > 0 ? duration(ms) : '') + '</small></span></button>';
@@ -145,7 +145,7 @@ function tlRender(force) {
     } else {
       var q = '<mark>\u201c' + esc(TL.q) + '\u201d</mark>';
       if (!TL.days.length) out += '<div class="tl-item tl-end tl-empty" ' + top + '>' + emptyCard() + '</div>';
-      else out += '<div class="tl-item tl-end" ' + top + '>' + (!TL.words.length ? (!sel.length ? 'No trips match your filters.' : 'That\'s all ' + tripsText(sel.length) + ' for ' + esc(filterText()) + '.') :
+      else out += '<div class="tl-item tl-end" ' + top + '>' + (!TL.words.length ? (!sel.length ? 'No trips match your filters.' : 'That’s all ' + tripsText(sel.length) + ' for ' + esc(filterText()) + '.') :
         !sel.length ? 'No trips match ' + q + ' in ' + esc(filterText(true)) + '.' :
         tripsText(sel.length) + (sel.length === 1 ? ' matches ' : ' match ') + q + ' in ' + esc(filterText(true)) + '.') + '</div>';
     }
@@ -190,7 +190,7 @@ function tlSheetMap(i) {
   if (TL.map) { TL.map.remove(); TL.map = null; }
   var el = $('tripMap');
   if (!el) return;
-  if (!window.L) { el.innerHTML = '<p class="empty">The map library couldn\'t load. Check your internet connection and reload.</p>'; return; }
+  if (!window.L) { el.innerHTML = '<p class="empty">The map couldn’t load. Check your internet connection and try again.</p>'; return; }
   TL.map = L.map(el, { worldCopyJump: true, minZoom: 2, zoomControl: false, attributionControl: true }).setView([50, 8], 4);
   addTiles(TL.map);
   TL.layer = L.layerGroup().addTo(TL.map);

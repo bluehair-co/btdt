@@ -1,9 +1,9 @@
 // ---------- car trips along the roads ----------
-// With "Snap car trips to roads" on (Menu › Trip cleanup), car, taxi, motorcycle and bus trips are
+// With "Snap car trips to roads" on (Menu › Trip clean-up), car, taxi, motorcycle and bus trips are
 // drawn along the motorways and main roads of a road pack (roads/NL.json.gz on the packs branch:
 // motorway, trunk and primary roads with their links, from OpenStreetMap, same node and line format
 // as a station pack). The packs are downloaded like station packs (offered after an import, or Add a
-// country in Menu › Trip cleanup; the first one turns snapping on), kept in IndexedDB
+// country in Menu › Trip clean-up; the first one turns snapping on), kept in IndexedDB
 // "btdt-roads" until you remove them (turning snapping off keeps them); they are only read and turned into a graph while
 // it is on.
 // Each GPS point of a trip (one every ROAD_STEP_KM or more) is put on the nearest road within
@@ -12,7 +12,7 @@
 // the straight line plus ROAD_DETOUR_KM; else, and where its points are away from the roads (side
 // streets, car parks), it keeps its own points. A trip takes the result when ROAD_MIN % of its
 // length is along the roads. That is worked out in the background, a slice at a time with a pill
-// over the map, once per trip (ROAD_CACHE, by its start and end); applied after My Edits and the
+// over the map, once per trip (ROAD_CACHE, by its start and end); applied after Your edits and the
 // tracks, it changes the line, the times along it and the distance, never the type.
 var ROAD_MODES = { CAR: 1, TAXI: 1, MOTORCYCLE: 1, BUS: 1 };
 // Buses: the data doesn't say city bus or coach, so they must fit the main roads better. Only trips of
@@ -387,7 +387,7 @@ $('roadList').addEventListener('click', function (ev) {
   if (!b) return;
   var key = b.dataset.key;
   if (b.dataset.roadAct === 'remove') roadRemovePack(key);
-  else { cpOpen('road'); $('cpSel').hidden = true; roadDownload([key], function (t, f) { if (t) cpStatus(t, f, f == null); }).then(function (r) { cpStatus(r.got.length ? roadLabel(key) + ' is up to date.' : 'The update couldn\'t be downloaded.'); }); }
+  else { cpOpen('road'); $('cpSel').hidden = true; roadDownload([key], function (t, f) { if (t) cpStatus(t, f, f == null); }).then(function (r) { cpStatus(r.got.length ? roadLabel(key) + ' is up to date.' : 'The update couldn’t be downloaded.'); }); }
 });
 $('roadSnap').addEventListener('change', function () {
   $('roadOnBox').hidden = !this.checked;

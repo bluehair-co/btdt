@@ -6,7 +6,7 @@ The rules David has set for how BT•DT looks and behaves, collected from the pr
 
 - **Long explanations go behind an (i) button.** A card, panel, section, switch or dialog shows only its short label and controls. Any sentence that explains what something shows, how a number is worked out or what a switch does goes behind the (i) next to it. Use the helpers in `core.js`: `infoHead()` for a heading with its explanation, `infoBtn()` + `infoBox()` next to a switch or label, `infoMore()` for a short line with more behind it, and `mrAsk`'s `info` for dialogs. Insights cards use `.info-btn` + `.info-text` inside `.card-head`. The click handler in `data.js` opens the box named by the button's `aria-controls`. Status lines (how many points were left out, which packs are kept) stay in view. This rule dates from the first UI clean-up (8 Nov 2026) and was applied across the whole app on 20 Nov 2026 (PR #219). Every new feature must follow it from the start.
 - **Show only the filters that matter.** Years and Months only show for *All*; Days of the week only for *All* and *Date range*. Choices that already pin the days hide the rest.
-- **Less prominent by default.** Secondary features (for example the My Edits summary in Filters) sit in a small section at the bottom with a count and a button, not as a big block at the top.
+- **Less prominent by default.** Secondary features (for example the your edits summary in Filters) sit in a small section at the bottom with a count and a button, not as a big block at the top.
 - **The landing page stays short:** the picture, the tagline, *Load location files*, *Try the demo*, the supported services as small tags below the separator, and the *About* (i) and *How to get your files* (?) entry points. Longer text belongs in those two modals.
 - **Fixed places for fixed controls.** The Filters button (Material's filter_alt) is at the left of the top bar and the Menu button (Material's menu, three lines) at its right, the same on every tab and screen size. Playback (bottom left) and Views and layers (bottom right) sit beside the dock-like tab bar on desktop and never inside it. Calendars and pickers keep the same size so buttons don't move.
 
@@ -15,13 +15,13 @@ The rules David has set for how BT•DT looks and behaves, collected from the pr
 Every place in the app answers one question, and a new feature goes where its question is answered. This came out of the UX audit of 20 Nov 2026; the app before it is kept on the `v1.0` branch.
 
 - **Filters**: what am I looking at? Only filters: the search (trips by name or place; the box above the Timeline is the same filter), *When* (Navigator, All, Date range), *More about when* (years, months, days of the week, time of day, closed unless one is in use), transport, countries, source. Filters in use show as chips at the top, each with ✕.
-- **Menu** (the three-line button): my data and the app. *Your data* (files, import, export, Home, remove), *My Edits*, *Trip cleanup* (every switch that changes how trips are split or drawn, and the packs they need), *Preferences* (units, dates, theme, heart rate, CO₂), *About*. Each page has a back arrow to the Menu, and each Menu row shows what is on right now.
+- **Menu** (the three-line button): my data and the app. *Your data* (files, import, export, Home, remove), *Your edits*, *Trip clean-up* (every switch that changes how trips are split or drawn, and the packs they need), *Preferences* (units, dates, theme, heart rate, CO₂), *About*. Each page has a back arrow to the Menu, and each Menu row shows what is on right now.
 - **The map's ⋮ button** (a small round button right of the dock) opens one menu: *Playback*, *Views and layers*, then the map tools. Left of the dock, *Zoom to all trips* slides in only while some trips are out of view (from the left on a phone, from below on a desktop); the zoom buttons don't have it.
 - **Map sheet** (*⋮ › Views and layers*): how the map looks. The view, *Colour lines by* (Transport, Speed, Heart rate, No lines), the heatmap, the legend, and what sits on top. Actions on the map are not here.
-- **Map tools** (the lower items of the ⋮ menu): things you do on the map, such as *Select trips on the map* and *New map snap*. A new map action goes in this menu, not as another floating button. While one runs (selecting trips, making a map snap, ignoring GPS points), the top bar, tabs and map buttons step aside so only the map, the tool's bar and its own panel show.
-- **Trip pages:** the header (icon, title, the facts that matter) with a pencil at its right. The pencil opens the trip's edit menu: *Trip info* (type, title, gear), *Split trip*, *Ignore GPS points* and *Hide this trip*. Anything you can change about one trip lives in that menu. Beside the pencil, ⋯ (`moreMenu`) holds the rest: *Group with similar trips*, *Show this day on the map*, *Open in Timeline* and *Raw data*. A trip page has no row of buttons under its header.
-- **Place pages:** the header, then one row with the main action (*Edit this place* or *Name this place*; *Show on the map* for a town), at most one outline button beside it (*Show on the map*) and ⋯ (`moreMenu`) for the rest (*Open in Google Maps*, *This place moved…*).
-- **My Edits rows** show the name and two facts; the rest of what a rule does sits behind its (i).
+- **Map tools** (the lower items of the ⋮ menu): things you do on the map, such as *Select trips on the map* and *New map snap…*. A new map action goes in this menu, not as another floating button. While one runs (selecting trips, making a map snap, ignoring GPS points), the top bar, tabs and map buttons step aside so only the map, the tool's bar and its own panel show.
+- **Trip pages:** the header (icon, title, the facts that matter) with a pencil at its right. The pencil opens the trip's edit menu: *Trip info* (type, title, gear), *Split trip…*, *Ignore GPS points…* and *Hide this trip*. Anything you can change about one trip lives in that menu. Beside the pencil, ⋯ (`moreMenu`) holds the rest: *Group with similar trips…*, *Show this day on the map*, *Open in Google Timeline* and *Raw data*. A trip page has no row of buttons under its header.
+- **Place pages:** the header, then one row with the main action (*Edit this place…* or *Name this place…*; *Show on the map* for a town), at most one outline button beside it (*Show on the map*) and ⋯ (`moreMenu`) for the rest (*Open in Google Maps*, *This place moved…*).
+- **your edits rows** show the name and two facts; the rest of what a rule does sits behind its (i).
 - **One door per thing.** A feature has one entry point and one name. Don't add a second button for something that already has one.
 - **Importance sets depth.** What drives the app sits shallow; rarely changed settings can sit a level deeper.
 - **A choice of one is a segmented control**, never switches that turn each other off.
@@ -35,8 +35,8 @@ Every place in the app answers one question, and a new feature goes where its qu
 | Buttons | One filled button per sheet or dialog, at most one outline button, the rest in ⋯ (`moreMenu`) |
 | Switch rows | Label · (i) · switch, with a status line underneath that stays in view |
 | A choice of one | A segmented control, never switches that turn each other off |
-| Names | One name per thing: *Zoom to all trips*, *Export trips*, *Export My Edits file*, *Country packs* (stations and roads) |
-| Where it goes | A filter › Filters · how the map looks › map sheet · an action on the map › *Map tools* · a change to how trips are cleaned › *Menu › Trip cleanup* · an action on one trip › its pencil menu · a new Insights card › one of its groups (Scores, Overview, Places, Countries, Fitness), with a `data-span` (1, 2, 3 or `all` columns on a wide screen) and a place in `INS_CARDS` |
+| Names | One name per thing: *Zoom to all trips*, *Export trips*, *Export edits file*, *Country packs* (stations and roads) |
+| Where it goes | A filter › Filters · how the map looks › map sheet · an action on the map › *Map tools* · a change to how trips are cleaned › *Menu › Trip clean-up* · an action on one trip › its pencil menu · a new Insights card › one of its groups (Scores, Overview, Places, Countries, Fitness), with a `data-span` (1, 2, 3 or `all` columns on a wide screen) and a place in `INS_CARDS` |
 | Lists of trips | One tap opens the trip. Where the main map isn't in view, the sheet shows the trip's own map at the top. |
 
 ## Transitions: standard UI and focused tasks
@@ -51,22 +51,22 @@ The standard UI is the top bar, the dock, the buttons by the dock (zoom to all, 
 ## Feedback while the app works
 
 - **Every action that saves shows the "Working on it…" pill at once** (`saving(fn)` or `working(text, fn)` in `core.js`): a spinner pill and a veil over the page, fading in after 150 ms so quick changes don't flash. That covers switches (applying rules, snapping trains to tracks or cars to roads, splitting trips) and every tap that saves: *[type] is right*, *Undo*, *Not this trip*, *Hide this trip*, *Keep as one trip*, *Use Google's location*, merging places, and the *Save*, *Delete* and *Remove* buttons of every dialog (`mrAsk` does this for its primary and danger buttons). A tap must never look like nothing happened.
-- **Bars over the app are prompts** (`promptBar()` in `core.js`, `.prompt` in `app.css`). Anything that floats over the map or the app with a short message and a few buttons (*Sync My Edits with Google Drive*, the bar of *Select trips*, *Ignore GPS points*, *This was a stay*, *Split trip*, *New map snap*, walks that may be stays, the road-snapping pill) is a prompt, so they all look and fit the same: an icon or spinner, a bold title and a muted line of text, buttons on the right, a × when it can be put away. On a wide screen it is as wide as its content, centred; on a phone it takes the full width less 12 px each side, and the buttons move to a line of their own when they don't fit beside the text. A map tool's prompt (`mode: true`) sits at the top of the screen while the top bar steps aside; any other sits just under the top bar. Never centre a floating element with `left: 50%` and a transform without giving it a width: the browser then fits it into half the screen and the words wrap word by word. A new floating prompt uses `promptBar()`, never its own bar.
+- **Bars over the app are prompts** (`promptBar()` in `core.js`, `.prompt` in `app.css`). Anything that floats over the map or the app with a short message and a few buttons (*Sync your edits with Google Drive*, the bar of *Select trips*, *Ignore GPS points*, *This was a stay*, *Split trip*, *New map snap*, walks that may be stays, the road-snapping pill) is a prompt, so they all look and fit the same: an icon or spinner, a bold title and a muted line of text, buttons on the right, a × when it can be put away. On a wide screen it is as wide as its content, centred; on a phone it takes the full width less 12 px each side, and the buttons move to a line of their own when they don't fit beside the text. A map tool's prompt (`mode: true`) sits at the top of the screen while the top bar steps aside; any other sits just under the top bar. Never centre a floating element with `left: 50%` and a transform without giving it a width: the browser then fits it into half the screen and the words wrap word by word. A new floating prompt uses `promptBar()`, never its own bar.
 - **Downloads show a progress bar** (station and road packs, and *Getting the map ready…* before playback, in the Working pill with `workingBar()`). Once a pack is on the device, turning its switch off and on again only shows the spinner; nothing is downloaded twice. Adding a country pack happens in one dialog that shows the choice, the download and the snapping till it's done.
 - **Playback moves stay light.** While playback moves the map between trips, the place names fade out and come back once it has landed. The trip lines stay, except when the map zooms in far past where the move began (after a long trip): they fade out then, since the map would only stretch them, and back in once redrawn.
 - **The loading screen** (`busy()` in `core.js`): a donut that fills with progress around an icon that changes between transport types, pins and landmarks. It must keep moving through every step, including *Opening your saved trips*.
 
 ## Honesty about data
 
-- **Never pass off a guess as a recording.** Guessed types are marked and can be checked (*Check*), fixed trips are flagged in their details, values from My Edits are tagged *Bulk edit* or *Map snap*, and the user's own fixes are tagged *Edited*. Every change can be undone per trip and per rule.
+- **Never pass off a guess as a recording.** Guessed types are marked and can be checked (*Check*), fixed trips are flagged in their details, values from your edits are tagged *Bulk edit* or *Map snap*, and the user's own fixes are tagged *Edited*. Every change can be undone per trip and per rule.
 - **Rules apply fully or not at all.** A routine sets type, line and gear together; a trip it can't fully apply to is left alone. A generic "Vehicle" counts as undefined.
 - **Show what a rule would do,** even when it is switched off, instead of a bare 0.
-- **Generic, not personal.** Fixes for one person's data (an office Google moved, a bike owned between two dates) become features driven by My Edits, never special cases in code.
+- **Generic, not personal.** Fixes for one person's data (an office Google moved, a bike owned between two dates) become features driven by your edits, never special cases in code.
 
 ## Privacy and attribution
 
 - Files are read on the device and never uploaded. Anything fetched from the internet is fetched only when the user asks (a country's pack, *Get the name from OpenStreetMap*, *Use the line from OpenStreetMap*), sends as little as possible, and is described in About → *How it works*.
-- **Credits:** every library, data source, service or asset that needs attribution gets a line in About → *Credits & license*, with its licence, in the same PR that adds it. The README's license section lists them too. (The landing picture is credited as made with Google Gemini.)
+- **Credits:** every library, data source, service or asset that needs attribution gets a line in About → *Credits & licence*, with its licence, in the same PR that adds it. The README's license section lists them too. (The landing picture is credited as made with Google Gemini.)
 - The app is CC BY-NC 4.0 by BlueHair; the BlueHair name and logo are not covered.
 
 ## Look
@@ -105,8 +105,96 @@ The standard UI is the top bar, the dock, the buttons by the dock (zoom to all, 
 
 - **Insights card titles in two inks.** A solid ink with the blue screened over it in fine dots, multiplied like riso inks: green (yellow + blue) for travel and places, purple (pink + blue) for time, records and scores (`INK_PURPLE` in `core.js`). On night paper the dots sit on top of the ink. Panel and dialog titles stay blue.
 
+## Copy (6 Dec 2026)
+
+Every word the user sees follows these rules: labels, buttons, menus, messages, (i) texts, empty states and errors. They came out of a review of all the app's text (`open-topics/copy-review.md` in the project). Check new or changed text against them and the glossary below before every PR. When a feature needs a new term, add it to the glossary in the same PR.
+
+### Voice
+- **The app speaks to *you*.** Sentences use *you* and *your*. Labels drop the pronoun when it adds nothing.
+- **Never *I*, *me* or *my*** in a label, option or button (no *My Edits*, no *Where I travelled*). The only exceptions are other apps' own button names that we quote (Dawarich's *Export my data*), and the maker's signed note in About › *Who made this*.
+- ***Your* in a name** is only for things that belong to the user: *Your data*, *Your edits*, *Your gear*.
+- **The app never refers to itself.** Don't write *BT•DT*, *the app* or *we* in UI text. Name what happened, or use the passive: *Guessed: cycling*, *Shown as Home in lists*, *This trip was made from GPS points*. The only exception is the About page, where the app is the subject.
+- **Tone:** plain, calm and honest.
+  - Short words and short sentences.
+  - Say so when something is a guess.
+  - Describe the result, not the machinery (*Your edits fill in what your files leave out*, not how the rules engine works).
+  - A little humour is welcome in empty states, the loading stamps and the scores, never in errors or dialogs.
+- **No jargon in labels.** Keep technical words (cell tower, OpenStreetMap, JSON) for the (i) texts, where they explain.
+- **Plain verbs for actions:** *Trip info*, *Edit this place…*, *Group with similar trips…*, *Not for these trips*, *Keep as one trip*.
+
+### Spelling and punctuation
+- **British English:** colour, travelled, kilometres, metres, centre, neighbours, recognised, grey, *licence* (the noun; *licensed* as the verb), *clean-up* (the noun; *clean up* the verb).
+- **Sentence case** for every label, button, title and heading. Proper names keep their capitals (Google Timeline, Strava, OpenStreetMap).
+- **Curly apostrophes and quotes:** ’ “ ”. In JavaScript strings write ’, not `\'`.
+- **Ellipsis:** always the single … character, never three dots.
+  - A button or menu item ends with … when it opens a dialog or tool where you still choose something before anything changes: *Set gear…*, *Change transport…*, *Split trip…*, *Ignore GPS points…*, *This was a stay…*, *New map snap…*, *Edit this place…*.
+  - Items that open a page or sheet with its own name don't get one (*Trip info*, *Your data*), and neither do actions that happen at once (*Hide this trip*).
+  - The Working pill's text also ends with … (*Applying your edits…*).
+- **Full stops:** a short message that is a fragment has none (*Export ready*, *Edit deleted*, *Done*). A full sentence ends with one, and so does every sentence of a text with several.
+- **Contractions** always: couldn’t, isn’t, don’t (not *could not*).
+- **Numbers:** numerals (*3 times*, *5 or more GPS points*).
+- **Units, dates and times** only through the helpers (standing rule 9). Never write *km*, *m* or a date format into text.
+- **Paths:** › for our own screens (*Menu › Your edits › Trip edits*), → for other apps' settings (*Settings → Location → Timeline*).
+- **Confirmation dialogs** ask a question as their title (*Delete this edit?*, *Remove your data from this device?*). The danger button repeats the verb (*Delete*, *Remove*).
+
+### Verbs
+- **Load** your location files the first time (landing page). **Add files** for more files later (*Menu › Your data*).
+- **Export** for everything that leaves the app: trips (JSON, CSV) and the edits file (*Export edits*).
+- **Delete:** gone for good (edits, notes, names you gave). **Remove:** taken off this device while the original still exists elsewhere (your data, packs). **Clear:** empty a filter, a search box or a selection.
+- **Turn on / Turn off** for switches and edits. A state reads *On* or *Off*; *switch* is only the control's name in code.
+- **Stopping an edit**, four verbs only:
+  - **Undo**: right after doing something, from the message that confirms it.
+  - **Turn off**: pause an edit; it can be turned on again.
+  - **Not this trip** / **Not for these trips**: leave trips out of a bulk edit.
+  - **Delete edit**: gone for good.
+- **Ignore** for GPS points the app should skip (*Ignore GPS points…*, *Ignore cell-tower points*). **Hide** for trips and places taken out of view. **Leave out** only in filters (*Include / Leave out / Only these*) and in counts (*12 left out*).
+
+### Errors
+- One sentence when there's no connection: *Couldn’t connect. Check your internet connection and try again.* It can start with what failed: *The map couldn’t load. Check your internet connection and try again.*
+- Other errors say what happened and what to do next, in that order, without blame or codes.
+
+## Glossary
+
+One name per thing. Use the word in the first column and never the retired words.
+
+| Use | For | Not |
+|---|---|---|
+| **trip** | any movement from one place to another | journey |
+| **activity** | only a recording from Strava, Garmin, a watch or bike computer (*recorded activity*) | |
+| **leg** | one part of a trip split where Google Timeline merged two | |
+| **stay** | time spent at one place | |
+| **visit** | only as a count or in a list of stays at one place (*12 visits*, *First visit*) | |
+| **place** | somewhere you stayed, whether you or Google named it | spot |
+| **location** | a position on the map (*Google’s location*, *your phone’s location*) | |
+| **Home** | the place where most nights were spent, or the one you set | |
+| **transport** | what a trip was by, in the filter and on a trip (*Change transport…*, *Guessed transport*, *Transport checked*) | type, transport type, mode, kind of transport |
+| **sport** | only when quoting Strava or Garmin | |
+| **kind** | only for places and gear (*kind of place*) | |
+| **gear** | bikes, shoes, cars, boats, skis: what a trip was made with | equipment |
+| **line** | what is drawn on the map for a trip | path, trail, way |
+| **GPS points** | the recorded positions | fixes |
+| **GPS track** | the GPS points of a trip, and track files you load (GPX, KML…) | GPS trail |
+| **railway** | where train trips are snapped (*Snap train trips to the railway*) | tracks |
+| **route** | only *Top routes*: trips between the same two places | |
+| **Google Timeline** | Google’s app and its data, always with *Google* (*Open in Google Timeline*, *trips Google Timeline merged*) | Timeline alone |
+| **Timeline** | our tab | |
+| **your data** | everything loaded into the app | location history, outside the landing page and About |
+| **location files** | the files you load | |
+| **All time** | the widest date scope | All history |
+| **Your edits** | the Menu page with everything you added or fixed; *your edits* in a sentence | My Edits, MyRules, rules, corrections |
+| **edits file** | the exported file, *BTDT-Edits.json* | |
+| **edit** | one item of your edits | rule, correction |
+| **trip edit** | an edit of one trip (tag *Edited*); the *Trip edits* section | correction |
+| **bulk edit** | an edit that covers many trips (tag *Bulk edit*): routines, gear periods, map snaps, bad GPS areas | rule |
+| **routine** | a bulk edit for trips between the same two places | |
+| **gear period** | gear given to trips without gear over a period | |
+| **map snap** | a bulk edit that draws trips along one line between two stations | |
+| **bad GPS area** | an edit that ignores GPS points around one location | bad GPS spot |
+| **station pack / road pack** | the OpenStreetMap data downloaded per country; *packs* together | |
+| **Vehicle** | Google’s generic transport | In vehicle |
+| **Fitness** | only the heart-rate trend; the Insights section is *Gear & training* | |
+
 ## Process
 
 - When David asks for a mockup first, make the mockup (screenshots or a small HTML page), wait for his pick, then build.
 - Show screenshots of new UI on a phone and a desktop viewport.
-- Name things in the UI with plain verbs: *Trip info*, *Edit this place*, *Group with similar trips*, *Turn off for these trips*, *Keep as one trip*.

@@ -1,8 +1,8 @@
-// ---------- My Edits ----------
-// A My Edits file (*.myrules.json) holds what only you know: which bike you rode when, where home was.
+// ---------- Your edits ----------
+// An edits file (BTDT-Edits.json) holds what only you know: which bike you rode when, where home was.
 // It is applied on top of the location files. Values a rule fills in are marked Rule applied (Map snap for a map snap's line); values a
 // correction sets on a trip (its type, title, gear, or hiding it) are marked Edited.
-// The format is in docs/myrules.md; this version applies gear periods, places, routines (type, gear
+// The format is in docs/edits.md; this version applies gear periods, places, routines (type, gear
 // and lines) and corrections.
 // Corrections that replace trips are kept in the file (and exported again) but not applied yet.
 // MR is null until a file is loaded or a rule is made in the app. It is saved in this browser's
@@ -137,7 +137,7 @@ function mrRefTrips(ref) {
 function mrExcept(r) {
   var s = {};
   (Array.isArray(r.except) ? r.except : []).forEach(function (ref) { mrRefTrips(ref).forEach(function (i) { s[i] = 1; }); });
-  // unless: conditions written by Turn off for these trips. A trip matching any of them is left alone.
+  // unless: conditions written by Not for these trips. A trip matching any of them is left alone.
   var U = mrUnless(r);
   if (U.length) for (var i = 0; i < D.day.length; i++) if (!s[i] && U.some(function (u) { return mrUnlessOk(u, i); })) s[i] = 1;
   return s;
@@ -343,7 +343,7 @@ function mrSnapped(i) { return !!(D.mrSnap && D.mrSnap[i] && D.snap && D.snap[i]
 function mrRoaded(i) { return !!(D.mrRoad && D.mrRoad[i] && D.snap && D.snap[i] === D.mrRoad[i]); }
 function mrTracked(i) { return !!(D.mrTrack && D.mrTrack[i] && D.snap && D.snap[i]); }
 function mrRuleOther(i) { var sn = mrSnapped(i); return !!(D.drift && D.drift[i] || D.mrGear && D.mrGear[i] && !D.mrGear[i].cor && !D.mrGear[i].def || !sn && (D.mrMode && D.mrMode[i] && D.mrMode[i].inf || D.snap && D.snap[i] && !D.snap[i].track && !D.snap[i].road)); }
-function mrTag(i) { return !D ? '' : (mrEdited(i) ? '<span class="guess inf">Edited</span>' : '') + (mrSnapped(i) ? '<span class="guess inf">Map snap</span>' : '') + (mrTracked(i) ? '<span class="guess inf" title="Drawn along the railway of your station packs">On the tracks</span>' : '') + (mrRoaded(i) ? '<span class="guess inf" title="Drawn along the roads of your road pack">On the roads</span>' : '') + (mrRuleOther(i) ? '<span class="guess inf">Bulk edit</span>' : '') + (D.mrGear && D.mrGear[i] && D.mrGear[i].def ? '<span class="guess" title="Guessed: your default car">Default car</span>' : '') + (mrCheck(i) ? '<span class="guess">Check</span>' : ''); }
+function mrTag(i) { return !D ? '' : (mrEdited(i) ? '<span class="guess inf">Edited</span>' : '') + (mrSnapped(i) ? '<span class="guess inf">Map snap</span>' : '') + (mrTracked(i) ? '<span class="guess inf" title="Drawn along the railway of your station packs">On the railway</span>' : '') + (mrRoaded(i) ? '<span class="guess inf" title="Drawn along the roads of your road pack">On the roads</span>' : '') + (mrRuleOther(i) ? '<span class="guess inf">Bulk edit</span>' : '') + (D.mrGear && D.mrGear[i] && D.mrGear[i].def ? '<span class="guess" title="Guessed: your default car">Default car</span>' : '') + (mrCheck(i) ? '<span class="guess">Check</span>' : ''); }
 function mrCheck(i) { return !!(D.chk && D.chk[i] >= 0); }
 
 // Corrections, ready to apply: the switched-on ones that point at trips, those on a day or span
@@ -362,7 +362,7 @@ function mrCorrections() {
 }
 // Types, titles and hiding from corrections, on D's own copy of the files' values (D.base). Called by
 // setData before anything counts types, and again by mrReapply. Gear is set later, in mrApplyGear.
-// With My Edits switched off: what the routines and corrections would do if they were on (counts,
+// With Your edits switched off: what the routines and corrections would do if they were on (counts,
 // trips left out, lines), for the rules sheet. Worked out by applying them once and starting again.
 var MR_WOULD = null, MR_OFFCOUNT = null;
 function mrApplyCorrections(dry) { runAll(mrCorrectSteps(dry)); }
@@ -411,7 +411,7 @@ function* mrCorrectSteps(dry) {
     try { mrApplyCorrections(true); MR_OFFCOUNT = MR_COUNT; } finally { MR_ALLON = false; }
     reset();
   }
-  // With My Edits off, cell-tower fixes still go (a setting of their own).
+  // With Your edits off, cell-tower fixes still go (a setting of their own).
   if (!MR || !MR.on) { mrApplyDrops(true); yield* mrTrackSteps(); mrApplyRoads(); yield; yield* mrLearnSteps(); return; }
   // GPS points you said to ignore go first, so routines, lines and distances all go without them.
   mrApplyDrops();
@@ -433,7 +433,7 @@ function* mrCorrectSteps(dry) {
   // A trip a correction made a flight isn't drawn along a routine's line.
   D.snap.forEach(function (s, i) { if (s && MODES[D.mode[i]] === 'FLYING') { D.snap[i] = null; D.km[i] = b.km[i]; } });
   if (dry) return;
-  // Walks that were really a stay, where GPS drifts (My Edits places, drift.js).
+  // Walks that were really a stay, where GPS drifts (Your edits places, drift.js).
   driftApply();
   yield;
   // Train trips nothing above drew, along the tracks of the packs (when that's on).
@@ -467,7 +467,7 @@ function mrBasePoints(i) {
   return out;
 }
 // Cell-tower and Wi-Fi fixes (netFixes in parser.js) are left out the same way, for every trip, while
-// Leave out cell-tower fixes is on in Trip cleanup (PREFS.netFix, on unless switched off). D.netDrop[i]:
+// Leave out cell-tower fixes is on in Trip clean-up (PREFS.netFix, on unless switched off). D.netDrop[i]:
 // { n (points left out), of, km (distance before) }; worked out once for the trips as loaded (D.base.net).
 function netFixOn() { return PREFS.netFix !== false; }
 function mrNetFixes() {
@@ -475,7 +475,7 @@ function mrNetFixes() {
   if (!b.net) b.net = netFixes(b === D ? D : Object.assign({}, D, b), D.order);
   return b.net;
 }
-// Bad GPS spots you marked (My Edits gps_spots, from Ignore GPS points › Every trip, here): a trip's
+// Bad GPS spots you marked (Your edits gps_spots, from Ignore GPS points › Every trip, here): a trip's
 // points within GPS_SPOT_KM of one are left out, but never its first or last point (where it starts and
 // ends), and a trip keeps at least two. Flights and recorded activities (their own GPS) are left alone.
 // rules: the spot rules to use (default: the active ones). { trip: { keep, rule, n } }.
@@ -512,7 +512,7 @@ function mrSpotDrops(rules) {
   }
   return out;
 }
-// netOnly: with My Edits off, only the network fixes.
+// netOnly: with Your edits off, only the network fixes.
 function mrApplyDrops(netOnly) {
   var b = D.base, by = {}, net = netFixOn() ? mrNetFixes() : {}, spots = netOnly ? {} : mrSpotDrops();
   D.netDrop = []; D.spotDrop = [];
@@ -574,7 +574,7 @@ function mrApplyDrops(netOnly) {
     var before = pathKm(x.pts.map(function (p) { return p.ll; })), after = pathKm(kept.map(function (p) { return p.ll; }));
     if (x.rule) D.mrDrop[i] = { rule: x.rule, n: (x.userKeep ? x.pts.length - x.userKeep : x.pts.length - kept.length), of: x.pts.length, km: b.km[i], gaps: gaps };
     if (x.net) D.netDrop[i] = { n: x.net, of: x.pts.length, km: b.km[i] };
-    if (x.spot) { var sr = mrById(x.spot.rule); D.spotDrop[i] = { n: x.spotN, rule: x.spot.rule, name: sr && sr.name || 'a bad GPS spot' }; }
+    if (x.spot) { var sr = mrById(x.spot.rule); D.spotDrop[i] = { n: x.spotN, rule: x.spot.rule, name: sr && sr.name || 'a bad GPS area' }; }
     // Never longer than before, nor shorter than the trail that's left.
     if (before > 0) D.km[i] = Math.min(b.km[i], Math.max(after, b.km[i] - (before - after)));
   }
@@ -583,7 +583,7 @@ function mrApplyDrops(netOnly) {
 }
 
 // ---------- learning from your fixes, and trips to check ----------
-// After My Edits, guessed trips vote again on your other trips between the same two places at a
+// After Your edits, guessed trips vote again on your other trips between the same two places at a
 // like speed (TripIndex), now with your own fixes in: a type you set or checked counts VOTE_FIX
 // times as much as one from your files, a recorded activity or a routine's twice. A guess that
 // changes is kept in D.learn. D.conf is how sure each guess is, and D.chk the type suggested for
@@ -603,7 +603,7 @@ function* mrLearnSteps() {
   // Kept on D, so mrReapplyTrip can change one trip's vote and decide its like trips again.
   var idx = D.tidx = new TripIndex(D, mrLearnWeight);
   for (i = 0; i < n; i++) {
-    if (!(i & 127)) { if (!(i & 2047)) loadStep('Checking trip types', i / n); yield; }
+    if (!(i & 127)) { if (!(i & 2047)) loadStep('Checking trips’ transport', i / n); yield; }
     mrLearnOne(idx, i);
   }
 }
@@ -673,7 +673,7 @@ function mrCheckUI() {
   if (!b) return;
   b.hidden = !c;
   b.setAttribute('aria-pressed', F && F.guess === 'check' ? 'true' : 'false');
-  b.innerHTML = icon('info') + (F && F.guess === 'check' ? 'Showing the ' : 'Check ') + fmt(c) + ' trip' + (c === 1 ? '' : 's') + ' whose type may be wrong';
+  b.innerHTML = icon('info') + (F && F.guess === 'check' ? 'Showing the ' : 'Check ') + fmt(c) + ' trip' + (c === 1 ? '' : 's') + ' whose transport may be wrong';
 }
 function mrCheckCount() {
   for (var i = 0, c = 0; D && D.chk && i < D.chk.length; i++) if (D.chk[i] >= 0) c++;
@@ -826,7 +826,7 @@ function mrApplyRoutines() {
 // encoding, 5 decimals) or { "geojson": "file.geojson" } (a LineString loaded with the rules, kept in
 // MR.lines). Each trip takes the stretch between the points nearest its start and end, its own times
 // spread along it by distance, and the line's length as its distance. A trip whose own points stray
-// over 1 km from the line for more than a third of them isn't snapped ("didn't fit").
+// over 1 km from the line for more than a third of them isn't snapped ("didn’t fit").
 function mrDecodePolyline(s) {
   var pts = [], idx = 0, lat = 0, lng = 0;
   s = String(s || '');
@@ -935,7 +935,7 @@ function mrSnapTimes(i, seg, cum, len, dur) {
 }
 
 // Places: hidden places leave their stays out of the map's pins and heatmap and the places in
-// Insights (trips to and from them still count); home from My Edits replaces the app's guess.
+// Insights (trips to and from them still count); home from Your edits replaces the app's guess.
 function mrApplyPlaces() {
   var nv = D.vs.length;
   D.vhide = new Uint8Array(nv);
@@ -1076,12 +1076,19 @@ function mrSettingsApply() {
 function mrSave() {
   if (DEMO) return Promise.resolve();
   driveChanged();
-  if (!MR) return withStore('btdt', 'readwrite', function (s) { return s.delete('myrules'); }).catch(function () {});
-  return withStore('btdt', 'readwrite', function (s) { return s.put({ doc: MR.doc, name: MR.name, on: MR.on, changes: MR.changes, exported: MR.exported, lines: MR.lines || {} }, 'myrules'); }).catch(function () {});
+  if (!MR) return withStore('btdt', 'readwrite', function (s) { s.delete('myrules'); return s.delete('edits'); }).catch(function () {});
+  return withStore('btdt', 'readwrite', function (s) { s.delete('myrules'); return s.put({ doc: MR.doc, name: MR.name, on: MR.on, changes: MR.changes, exported: MR.exported, lines: MR.lines || {} }, 'edits'); }).catch(function () {});
 }
 function mrLoad() {
-  return withStore('btdt', 'readonly', function (s) { return s.get('myrules'); }).then(function (x) {
-    if (x && x.doc) MR = { doc: x.doc, name: x.name || 'BTDT-Edits.json', on: x.on !== false, changes: x.changes || [], exported: x.exported || 0, lines: x.lines || {} };
+  // 'myrules' is where this device kept the edits before they were renamed (Dec 2026): read once, saved as 'edits'.
+  var old = false;
+  return withStore('btdt', 'readonly', function (s) { return s.get('edits'); }).then(function (x) {
+    if (x) return x;
+    old = true;
+    return withStore('btdt', 'readonly', function (s) { return s.get('myrules'); });
+  }).then(function (x) {
+    if (x && x.doc) MR = { doc: mrUpgrade(x.doc), name: 'BTDT-Edits.json', on: x.on !== false, changes: x.changes || [], exported: x.exported || 0, lines: x.lines || {} };
+    if (MR && old) return mrSave();
   }).catch(function () {}).then(function () { MR_LOADED = true; mrSettingsApply(); });
 }
 // Something changed in the app: kept with a short description, until the next export.
@@ -1096,12 +1103,12 @@ function mrChange(text, trip) {
 }
 // A change kept with its description and saved (and synced), without working the trips out again.
 function mrNote(text) {
-  // A new edit while My Edits are off switches them on again: the new edit and all the others apply
+  // A new edit while Your edits are off switches them on again: the new edit and all the others apply
   // and show (mrChange works the trips out again right after this).
   if (!MR.on) {
     MR.on = true;
     if ($('workingText')) {
-      $('workingText').textContent = 'Applying My Edits…'; workingShow(true);
+      $('workingText').textContent = 'Applying your edits…'; workingShow(true);
       if (!WORKING.n) setTimeout(function () { if (!WORKING.n) workingShow(false); }, 700);
     }
     setTimeout(function () { if (typeof renderImports === 'function') renderImports(); mrRenderRules(); }, 0);
@@ -1117,7 +1124,7 @@ function mrNote(text) {
 // 4. its vote changes in the like-trips index (D.tidx), and the guesses and checks of the trips
 //    between the same two places are decided again. Only trips with a vote can sway others, and
 //    deciding only ever changes guesses, so nothing further down can change.
-// False when it can't (My Edits off, trips still being set up or snapped, no snapshot): then mrReapply.
+// False when it can't (Your edits off, trips still being set up or snapped, no snapshot): then mrReapply.
 var MR_FAST = { n: 0, ms: 0 };
 function mrReapplyTrip(i) {
   var P = D && D.preCor, idx = D && D.tidx, n = D ? D.day.length : 0;
@@ -1199,7 +1206,7 @@ function mrIdxSet(idx, i, w) {
   }
 }
 function mrEnsure() {
-  if (!MR) MR = { doc: { $schema: 'https://bluehair-co.github.io/btdt/schema/myrules-0.1.json', myrules: '0.1', about: { generator: 'BT•DT' }, settings: mrSettingsNow() }, name: 'BTDT-Edits.json', on: true, changes: [], exported: 0 };
+  if (!MR) MR = { doc: { $schema: MR_SCHEMA, edits: MR_VER, about: { generator: 'BT•DT' }, settings: mrSettingsNow() }, name: 'BTDT-Edits.json', on: true, changes: [], exported: 0 };
   return MR;
 }
 function mrExport() {
@@ -1210,14 +1217,13 @@ function mrExport() {
   mrSave(); renderImports();
   if (openId === 'mrSheet') mrRenderRules();
 }
-// Whether a file is a My Edits file: by its name, or a small .json whose start says "myrules" (the key, unchanged).
+// Whether a file is an edits file: by its name, or a small .json whose start has the "edits" key.
 function mrIsFile(f) {
-  // The export is BTDT-Edits.json; files named *.myrules.json from before still load.
-  if (/\.myrules\.json$/i.test(f.name) || /^BTDT-Edits\.json$/i.test(f.name)) return Promise.resolve(true);
+  if (/^BTDT-Edits( ?\(\d+\))?\.json$/i.test(f.name)) return Promise.resolve(true);
   if (!/\.json$/i.test(f.name) || f.size > 5e6) return Promise.resolve(false);
-  return f.slice(0, 600).text().then(function (t) { return /^\s*\{[\s\S]*"myrules"\s*:/.test(t) && !/semanticSegments|timelineObjects|locations/.test(t); }).catch(function () { return false; });
+  return f.slice(0, 600).text().then(function (t) { return /^\s*\{[\s\S]*"(edits|myrules)"\s*:\s*"\d/.test(t) && !/semanticSegments|timelineObjects|locations/.test(t); }).catch(function () { return false; });
 }
-// GeoJSON lines for routines' snap: a .geojson file whose name a routine (here or in the My Edits
+// GeoJSON lines for routines' snap: a .geojson file whose name a routine (here or in the Your edits
 // files loaded with it) gives as its snap.geojson is a line, not location data. Its first LineString
 // (or the longest part of a MultiLineString) is kept in MR.lines, saved with the rules.
 function mrLineNames(texts) {
@@ -1246,25 +1252,25 @@ function mrImportLines(files) {
     MR.lines = MR.lines || {};
     got.forEach(function (g) { MR.lines[g[0]] = g[1]; });
     mrSave(); mrReapply();
-    setStatus('My Edits: loaded the line' + (got.length > 1 ? 's' : '') + ' ' + got.map(function (g) { return g[0]; }).join(', ') + '.');
-  }).catch(function (e) { setStatus('My Edits line: ' + (e && e.message || e), true); });
+    setStatus('Edits: loaded the line' + (got.length > 1 ? 's' : '') + ' ' + got.map(function (g) { return g[0]; }).join(', ') + '.');
+  }).catch(function (e) { setStatus('Edits line: ' + (e && e.message || e), true); });
 }
 function mrParse(text) {
-  var doc = JSON.parse(text);
-  if (!doc || typeof doc !== 'object' || typeof doc.myrules !== 'string') throw new Error('this isn\'t a My Edits file');
-  if (doc.myrules.split('.')[0] !== '0') throw new Error('it is My Edits version ' + doc.myrules + ', which this version of BT•DT can\'t read yet');
+  var doc = mrUpgrade(JSON.parse(text));
+  if (!doc || typeof doc !== 'object' || typeof doc.edits !== 'string') throw new Error('this isn’t an edits file');
+  if (doc.edits.split('.')[0] !== '1') throw new Error('it is edits file version ' + doc.edits + ', which is newer than this version can read');
   MR_SECTIONS.forEach(function (s) { if (doc[s] != null && !Array.isArray(doc[s])) throw new Error('"' + s + '" should be a list'); });
   if (doc.settings != null && (typeof doc.settings !== 'object' || Array.isArray(doc.settings))) throw new Error('"settings" should be an object');
   return doc;
 }
-// Loads My Edits files picked with the location files. With rules already here, asks whether to
+// Loads Your edits files picked with the location files. With rules already here, asks whether to
 // merge (same id replaced) or replace; replacing unsaved changes first offers to download them.
 function mrImport(files) {
   return Promise.all(files.map(function (f) { return f.text().then(function (t) { return { name: f.name, doc: mrParse(t) }; }); })).then(function (got) {
     var doc = got[0].doc;
     got.slice(1).forEach(function (g) { doc = mrMergeDocs(doc, g.doc); });
     var name = got[got.length - 1].name;
-    if (!MR) { saving(function () { mrUse(doc, name, false); }, 'Applying My Edits…'); return; }
+    if (!MR) { saving(function () { mrUse(doc, name, false); }, 'Applying your edits…'); return; }
     mrAsk({
       title: 'Add to your edits?',
       text: esc(name) + ' has ' + mrCount(doc) + '. You already have ' + mrCount(MR.doc) + '.',
@@ -1275,14 +1281,14 @@ function mrImport(files) {
       ],
       note: 'Merge keeps your edits and adds the new ones; an edit with the same id is replaced.'
     });
-  }).catch(function (e) { setStatus('My Edits: ' + (e && e.message || e), true); });
+  }).catch(function (e) { setStatus('Edits: ' + (e && e.message || e), true); });
 }
 function mrUse(doc, name, changed) {
   var had = MR && MR.changes || [];
   MR = { doc: doc, name: name, on: true, changes: changed ? had.concat([{ t: Date.now(), text: 'Merged ' + name }]) : [], exported: changed && MR ? MR.exported : 0, lines: MR && MR.lines || {} };
   mrSave();
   mrReapply();
-  setStatus('My Edits: loaded ' + mrCount(doc) + (D ? '.' : '. Load your location files to apply them.'));
+  setStatus('Edits: loaded ' + mrCount(doc) + (D ? '.' : '. Load your location files to apply them.'));
 }
 function mrMergeDocs(a, b) {
   var out = JSON.parse(JSON.stringify(a));
@@ -1302,7 +1308,7 @@ function mrCount(doc) {
 }
 
 // ---------- dialogs ----------
-// One small dialog for the questions My Edits asks: a title, text, a few buttons.
+// One small dialog for the questions Your edits asks: a title, text, a few buttons.
 // side: on a wide screen with the map in view, the dialog opens as a panel on the right instead,
 // non-modal, and its ghosts and line are drawn on the main map.
 var MR_SIDE = false;
@@ -1358,15 +1364,15 @@ function mrBeforeLosing(what, go) {
   var many = n + ' change' + (n === 1 ? '' : 's');
   mrAsk({
     title: 'Save your edits first?',
-    text: 'Your edits have <b>' + many + '</b> made in the app that are only on this device. ' + (what === 'Remove' ? 'Removing your data deletes them too.' : 'Replacing your edits deletes them.'),
+    text: 'Your edits have <b>' + many + '</b> that are only on this device. ' + (what === 'Remove' ? 'Removing your data deletes them too.' : 'Replacing your edits deletes them.'),
     extra: '<button type="button" class="btn quiet" id="mrSeeChanges" aria-expanded="false">See the ' + many + '</button><ul class="mr-changes" id="mrChangeList" hidden>' +
       MR.changes.slice().reverse().map(function (c) { return '<li>' + esc(c.text) + ' <span class="fine">' + niceDate(Math.floor((c.t - new Date(c.t).getTimezoneOffset() * 60000) / 864e5)) + '</span></li>'; }).join('') + '</ul>',
     buttons: [
-      [icon('upload') + 'Download My Edits', 'primary', function () { mrExport(); mrConfirm(what, 0, go); }],
+      [icon('upload') + 'Export edits', 'primary', function () { mrExport(); mrConfirm(what, 0, go); }],
       [what === 'Remove' ? 'Remove without saving' : 'Replace without saving', 'danger', function () { mrConfirm(what, n, go); }],
       ['Cancel', 'quiet', null]
     ],
-    note: 'After the download starts you\'ll be asked to confirm.',
+    note: 'After the download starts you’ll be asked to confirm.',
     after: function () {
       $('mrSeeChanges').addEventListener('click', function () {
         var l = $('mrChangeList'); l.hidden = !l.hidden; this.setAttribute('aria-expanded', l.hidden ? 'false' : 'true');
@@ -1381,38 +1387,38 @@ function mrConfirm(what, lost, go) {
     var r = MR ? mrCount(MR.doc) : '';
     mrAsk({
       title: what === 'Remove' ? 'Remove your data from this device?' : 'Replace your edits?',
-      text: what === 'Remove' ? 'Your trips, stays' + (MR ? ' and My Edits (' + r + ')' : '') + ' will be deleted from this browser. Your original files are not affected.' : 'Your ' + r + ' will be replaced by the new file.',
+      text: what === 'Remove' ? 'Your trips, stays' + (MR ? ' and your edits (' + r + ')' : '') + ' will be deleted from this browser. Your original files are not affected.' : 'Your ' + r + ' will be replaced by the new file.',
       buttons: [[(what === 'Remove' ? 'Remove' : 'Replace') + (lost ? ', and lose ' + lost + ' change' + (lost === 1 ? '' : 's') : ''), 'danger', go], ['Cancel', 'quiet', null]],
-      note: lost ? '' : MR && MR.exported ? 'Your exported My Edits file has all of your edits.' : ''
+      note: lost ? '' : MR && MR.exported ? 'Your exported edits file has all of your edits.' : ''
     });
   }, 0);
 }
 
-// ---------- Imported data: the My Edits card ----------
-function renderMyRules() {
+// ---------- Imported data: the edits card ----------
+function renderEdits() {
   var el = $('mrCard');
   if (!el) return;
   var unsaved = MR && MR.changes.length;
   $('mrExportData').hidden = !MR;
-  var intro = infoBox('mrIntro', 'What you know that your files don\'t: your gear over time, your places, your routines, and fixes to trips. Gear periods, routines and other bulk edits fill in what your files leave out (gear, a guessed type, a cleaner line) and show as <span class="guess inf">Bulk edit</span>, trips a map snap drew as <span class="guess inf">Map snap</span>; a trip you fixed on its own in Trip info shows as <span class="guess inf">Edited</span>. Switch an edit off to see your data without it.');
+  var intro = infoBox('mrIntro', 'What you know that your files don’t: your gear over time, your places, your routines, and fixes to trips. Gear periods, routines and other bulk edits fill in what your files leave out (gear, a guessed transport, a cleaner line) and show as <span class="guess inf">Bulk edit</span>, trips a map snap drew as <span class="guess inf">Map snap</span>; a trip you fixed on its own in Trip info shows as <span class="guess inf">Edited</span>. Turn an edit off to see your data without it.');
   if (!MR) {
     $('mrFoot').innerHTML = '';
-    el.innerHTML = '<p class="fine">' + infoMore('Add what only you know, like which bike you rode when or where home was.', 'BT•DT fills in what your files leave out and marks it <span class="guess inf">Bulk edit</span>. Fix a trip\'s type or title with <b>Trip info</b>, or hide it, from the pencil in its details; those changes are marked <span class="guess inf">Edited</span>. Load a <b>BTDT-Edits.json</b> file with your location files, or set a ride\'s gear or edit a trip to start.', 'About My Edits') + '</p>' + (DEMO ? '' : driveRow());
+    el.innerHTML = '<p class="fine">' + infoMore('Add what only you know, like which bike you rode when or where home was.', 'Your edits fill in what your files leave out, marked <span class="guess inf">Bulk edit</span>. Fix a trip’s transport or title with <b>Trip info</b>, or hide it, from the pencil in its details; those changes are marked <span class="guess inf">Edited</span>. Load a <b>BTDT-Edits.json</b> file with your location files, or set a ride’s gear or edit a trip to start.', 'About your edits') + '</p>' + (DEMO ? '' : driveRow());
     driveWire();
     return;
   }
   var nGear = 0, nEd = 0;
   if (D) for (var i = 0; i < D.day.length; i++) { if (mrInferred(i)) nGear++; if (mrEdited(i)) nEd++; }
   // The card: the edits, on or off. Where they're kept, and Export, sit under it.
-  el.innerHTML = '<div class="mr-card"><div class="mr-card-head"><span class="mr-ic">' + icon('edit') + '</span><span class="file-txt"><b>' + esc(MR.name) + ' ' + infoBtn('mrIntro', 'About My Edits') + '</b><small>' + mrCount(MR.doc) + '</small></span>' +
-    '<input type="checkbox" class="switch" id="mrOn" aria-label="Apply My Edits"' + (MR.on ? ' checked' : '') + '></div>' + intro +
-    '<p class="fine" style="margin:8px 0 0">' + (!MR.on ? 'Switched off: everything shows as your files have it.' : D ? 'Gear filled in on ' + tripsText(nGear) + (nEd ? ', ' + tripsText(nEd) + ' edited' : '') + '.' + (MR_AMB ? ' ' + tripsText(MR_AMB) + ' fit two gear periods equally, so got none.' : '') + ' Recorded data is never overwritten.' : 'Applied once you load your location files.') + '</p></div>' +
+  el.innerHTML = '<div class="mr-card"><div class="mr-card-head"><span class="mr-ic">' + icon('edit') + '</span><span class="file-txt"><b>' + esc(MR.name) + ' ' + infoBtn('mrIntro', 'About your edits') + '</b><small>' + mrCount(MR.doc) + '</small></span>' +
+    '<input type="checkbox" class="switch" id="mrOn" aria-label="Apply your edits"' + (MR.on ? ' checked' : '') + '></div>' + intro +
+    '<p class="fine" style="margin:8px 0 0">' + (!MR.on ? 'Off: everything shows as your files have it.' : D ? 'Gear filled in on ' + tripsText(nGear) + (nEd ? ', ' + tripsText(nEd) + ' edited' : '') + '.' + (MR_AMB ? ' ' + tripsText(MR_AMB) + ' fit two gear periods equally, so got none.' : '') + ' Recorded data is never overwritten.' : 'Applied once you load your location files.') + '</p></div>' +
     driveRow();
   // Export sits at the bottom of the panel, under all the edits.
   $('mrFoot').innerHTML = (DEMO ? '' : '<div class="mr-export-row"><button type="button" class="btn mr-export" id="mrSheetExport">' + icon('upload') + 'Export' + (unsaved ? '<i class="mr-dot"></i>' : '') + '</button>' +
       '<span class="fine mr-unsaved">' + (DRIVE.on && DRIVE.at ? '' : unsaved ? unsaved + ' change' + (unsaved === 1 ? '' : 's') + ' not exported' : '') + '</span></div>');
   driveWire();
-  $('mrOn').addEventListener('change', function () { var on = this.checked; working(on ? 'Applying My Edits…' : 'Switching My Edits off…', function () { MR.on = on; mrSave(); mrReapply(); }); });
+  $('mrOn').addEventListener('change', function () { var on = this.checked; working(on ? 'Applying your edits…' : 'Turning your edits off…', function () { MR.on = on; mrSave(); mrReapply(); }); });
 }
 
 // ---------- the rules sheet ----------
@@ -1426,7 +1432,7 @@ function mrWhenText(w) {
 }
 function mrRuleRow(sec, r, title, sub, ic, color, count) {
   var on = r.enabled !== false, ex = Array.isArray(r.except) && r.except.length, note = r.note ? esc(r.note) : '';
-  // Switched off, it shows what it would change when on (MR_OFFCOUNT), the same as with My Edits off.
+  // Switched off, it shows what it would change when on (MR_OFFCOUNT), the same as with Your edits off.
   var would = !on && count != null && MR.on && MR_OFFCOUNT;
   if (would) count = MR_OFFCOUNT[r.id] || 0;
   // A list of facts: the first two on the row, the rest (and the note) behind its (i).
@@ -1438,7 +1444,7 @@ function mrRuleRow(sec, r, title, sub, ic, color, count) {
   }
   return '<div class="mr-rule' + (on ? '' : ' off') + '">' + badgeHtml(color, ic, true)+ '<span class="file-txt mr-edit" role="button" tabindex="0" data-mr-edit="' + esc(sec) + ':' + esc(r.id) + '" aria-label="Edit ' + esc(title) + '"><b>' + esc(title) + icon('right', 'mr-chev') + '</b><small>' + sub +
     (ex ? ' · ' + ex + ' exception' + (ex === 1 ? '' : 's') : '') + (note ? '<br>' + note : '') + mrUnlessTags(r) + '</small></span>' +
-    (count != null && MR.on && !would ? '<span class="num fine">' + fmt(count) + '</span>' : count != null ? '<span class="num fine mr-would" title="' + (would ? 'Trips it would change when switched on' : 'Trips it would change with My Edits on') + '">' + fmt(count) + '</span>' : '') +
+    (count != null && MR.on && !would ? '<span class="num fine">' + fmt(count) + '</span>' : count != null ? '<span class="num fine mr-would" title="' + (would ? 'Trips it would change when turned on' : 'Trips it would change with your edits on') + '">' + fmt(count) + '</span>' : '') +
     '<input type="checkbox" class="switch" data-mr-on="' + esc(r.id) + '" aria-label="Apply ' + esc(title) + '"' + (on ? ' checked' : '') + '>' +
     '<button type="button" class="icon-btn" data-mr-del="' + esc(sec) + ':' + esc(r.id) + '" aria-label="Delete ' + esc(title) + '">' + icon('close') + '</button></div>';
 }
@@ -1456,7 +1462,7 @@ function mrRenderRules() {
   // Off: the counts, left-out trips and lines the rules would have.
   var W = MR.on || !MR_WOULD ? { count: MR_COUNT, left: MR_LEFT, line: D && D.mrLine } : MR_WOULD;
   // Switched off: the edits are hidden (they change nothing), with the switch at hand.
-  if (!MR.on) { $('mrBody').innerHTML = '<p class="fine mr-warn">' + infoMore('My Edits are switched off, so they\'re hidden.', 'None of your edits change your trips while they\'re off. If you edit a trip now, My Edits switch on again, with all your edits.', 'About switched-off edits') + ' <button type="button" class="link-btn" id="mrSwitchOn">Switch them on</button></p>'; return; }
+  if (!MR.on) { $('mrBody').innerHTML = '<p class="fine mr-warn">' + infoMore('Your edits are off, so they’re hidden.', 'None of your edits change your trips while they’re off. If you edit a trip now, your edits turn on again, all of them.', 'About edits that are off') + ' <button type="button" class="link-btn" id="mrSwitchOn">Turn them on</button></p>'; return; }
   if (D && MR.on) h += mrCleanBar();
   if (MR_AMB) h += '<p class="fine mr-warn">' + infoMore(tripsText(MR_AMB) + ' fit two gear periods equally well, so they got no gear.', 'Narrow one of the periods (a shorter period, or a distance limit) to pick one.') + '</p>';
   var gear = mrList('gear'), places = mrList('places'), moves = mrList('moves'), cor = mrList('corrections'), rout = mrList('routines'), snaps = mrList('snaps'), spots = mrList('gps_spots'), splits = mrList('splits'), merges = mrList('place_merges');
@@ -1478,7 +1484,7 @@ function mrRenderRules() {
     var sub = [r.role ? (MR_LIFE[r.role] ? (mrIsPast(r) ? 'Past ' + r.role : 'Current ' + r.role) : mrKindName(r.role)) : '', r.when ? mrWhenText(r.when) : '', r.hide ? 'Hidden from pins, heatmap and places' : '', (MR_COUNT[r.id] || 0) + ' stays', driftRowText(r)].filter(Boolean).join(' · ');
     return mrRuleRow('places', r, r.name || mrKindName(r.role) || r.id, sub, mrLook(r).ic, r.hide ? 'var(--map-grey)' : mrLook(r).bg, null);
   }).join('') + (moves.length ? '<h4 class="place-h mr-grp">Places that moved</h4>' + moves.map(function (r) {
-    var sub = (r.keep ? 'Google\'s location kept' : 'Where it was ' + mvWhen(r.when)) + ' · ' + mvStays(MR.on ? MR_COUNT[r.id] || 0 : 0);
+    var sub = (r.keep ? 'Google’s location kept' : 'Where it was ' + mvWhen(r.when)) + ' · ' + mvStays(MR.on ? MR_COUNT[r.id] || 0 : 0);
     return mrRuleRow('moves', r, r.name || r.id, sub, 'pin', r.keep ? 'var(--map-grey)' : 'var(--rule)', null);
   }).join('') : '') + (merges.length ? '<h4 class="place-h mr-grp">Places merged</h4>' + merges.map(function (r) {
     return mrRuleRow('place_merges', r, spotPidName(r.from) + ' → ' + spotPidName(r.into), 'Counted as one place, the second', 'pin', 'var(--map-grey)', null);
@@ -1489,12 +1495,12 @@ function mrRenderRules() {
   // Corrections by date (newest first) or by type (then newest first), with a heading per type.
   var csort = PREFS.corSort === 'type' ? 'type' : 'date', cgrp = null;
   cor = cor.slice().sort(function (a, b) { return csort === 'type' && mrCorGroup(a).localeCompare(mrCorGroup(b)) || mrCorTime(b) - mrCorTime(a); });
-  if (cor.length) h += '<div class="sec" data-mr-tab="corrections"><div class="sec-head"><h3>Corrections</h3>' + (cor.length > 1 ? '<div class="seg mr-sort" role="group" aria-label="Sort corrections"><button type="button" data-cor-sort="date" aria-pressed="' + (csort === 'date') + '">By date</button><button type="button" data-cor-sort="type" aria-pressed="' + (csort === 'type') + '">By type</button></div>' : '') + '</div>' + cor.map(function (c) {
+  if (cor.length) h += '<div class="sec" data-mr-tab="corrections"><div class="sec-head"><h3>Trip edits</h3>' + (cor.length > 1 ? '<div class="seg mr-sort" role="group" aria-label="Sort corrections"><button type="button" data-cor-sort="date" aria-pressed="' + (csort === 'date') + '">By date</button><button type="button" data-cor-sort="type" aria-pressed="' + (csort === 'type') + '">By type</button></div>' : '') + '</div>' + cor.map(function (c) {
     var gh = '';
     if (csort === 'type' && mrCorGroup(c) !== cgrp) { cgrp = mrCorGroup(c); gh = '<h4 class="place-h mr-grp">' + esc(cgrp) + '</h4>'; }
     var t = c.trip || {}, th = c.then || {}, g = th.gear, gr = g && String(g).charAt(0) === '@' ? mrById(g) : null, bits = [];
     var when = t.trips ? (c.name || 'Bulk edit of ' + tripsText(t.trips.length)) : t.start ? t.start.slice(0, 16).replace('T', ', ') : t.day || (t.span ? t.span.join(' – ') : '');
-    if (th.mode) bits.push('Type: ' + esc(LABEL[th.mode] || th.mode));
+    if (th.mode) bits.push('Transport: ' + esc(LABEL[th.mode] || th.mode));
     if (th.name) bits.push('Title: “' + esc(th.name) + '”');
     if (g) bits.push('Gear: ' + esc(gr ? gr.name || gr.id : g));
     if (th.stay && typeof th.stay === 'object') bits.push('Made a stay' + (th.stay.name ? ' at ' + esc(th.stay.name) : ''));
@@ -1502,7 +1508,7 @@ function mrRenderRules() {
     if (th.hide === false) bits.push('Shown again');
     var ign = Array.isArray(th.ignore_points) ? th.ignore_points.length : 0;
     if (ign) bits.push(fmt(ign) + ' GPS point' + (ign === 1 ? '' : 's') + ' ignored');
-    if (th.replace) bits.push('Replace: not applied in this version of BT•DT');
+    if (th.replace) bits.push('Replace: not applied yet');
     var x = MR_COR && MR_COR.filter(function (y) { return y.c === c; })[0], first = x && x.trips.length ? x.trips[0] : null;
     var ic = th.stay ? 'home' : th.hide ? 'eyeSlash' : th.mode || (g ? 'CYCLING' : ign ? 'pinOff' : 'info');
     var applied = th.mode || th.name || g || th.hide != null || th.stay || ign;
@@ -1514,34 +1520,34 @@ function mrRenderRules() {
     function end(ref, e) { var pr = typeof ref === 'string' ? mrById(ref) : null; return pr ? pr.name || pr.role || pr.id : e ? (needPlaces(), placeLabel(mrNearestPlace(e.at))) : '?'; }
     bits.push(esc(end(r.from, a)) + (r.both_ways ? ' ⇄ ' : ' → ') + esc(end(r.to, b)));
     bits.push(mrWhenText(r.when));
-    if (t.mode) bits.push(esc(LABEL[t.mode] || t.mode) + (r.force ? ', always' : ', where the type was missing, generic or guessed'));
+    if (t.mode) bits.push(esc(LABEL[t.mode] || t.mode) + (r.force ? ', always' : ', where the transport was missing, generic or guessed'));
     if (t.gear) { var gr = String(t.gear).charAt(0) === '@' ? mrById(t.gear) : null; bits.push('Gear: ' + esc(gr ? gr.name || gr.id : t.gear)); }
     var left = D && W.left[r.id] || { type: 0, gear: 0, line: 0 };
-    if (!MR.on && D) bits.push('Would take ' + tripsText(W.count[r.id] || 0) + ' with My Edits on');
-    if (t.snap) bits.push(ln && ln.missing ? 'Line: ' + esc(ln.missing) + ' isn\'t loaded, so it takes no trips' : ln ? 'Line: ' + (ln.src === 'trip' ? 'learned from the trip on ' + esc(mrWhere(ln.from)) : esc(ln.src)) + ' · trips that follow it for ' + mrMatchMin(t) + '% or more' + (left.line ? ' (' + fmt(left.line) + ' below)' : '') : left.line ? 'Line: no trip with 5 or more GPS points to take it from yet, so it takes none of the ' + fmt(left.line) + ' it matches' : 'Line: no trip with 5 or more GPS points to take it from yet');
-    if (left.type) bits.push(fmt(left.type) + ' left out: your files give them another type' + (t.mode ? ' (turn on Always to take them)' : ''));
+    if (!MR.on && D) bits.push('Would take ' + tripsText(W.count[r.id] || 0) + ' with your edits on');
+    if (t.snap) bits.push(ln && ln.missing ? 'Line: ' + esc(ln.missing) + ' isn’t loaded, so it takes no trips' : ln ? 'Line: ' + (ln.src === 'trip' ? 'learned from the trip on ' + esc(mrWhere(ln.from)) : esc(ln.src)) + ' · trips that follow it for ' + mrMatchMin(t) + '% or more' + (left.line ? ' (' + fmt(left.line) + ' below)' : '') : left.line ? 'Line: no trip with 5 or more GPS points to take it from yet, so it takes none of the ' + fmt(left.line) + ' it matches' : 'Line: no trip with 5 or more GPS points to take it from yet');
+    if (left.type) bits.push(fmt(left.type) + ' left out: your files give them another transport' + (t.mode ? ' (turn on Always to take them)' : ''));
     if (left.gear) bits.push(fmt(left.gear) + ' left out: recorded with other gear');
-    if (!a || !b) bits.push('Its from or to isn\'t a place with a position');
+    if (!a || !b) bits.push('Its from or to isn’t a place with a position');
     return mrRuleRow('routines', r, r.name || r.id, bits, t.mode || 'OTHER', t.mode ? modeColor(t.mode) : 'var(--map-grey)', D ? W.count[r.id] || 0 : null);
   }).join('') + '</div>';
   if (snaps.length) h += '<div class="sec" data-mr-tab="snaps"><h3>Map snaps</h3>' + snaps.map(snapRuleRow).join('') + '</div>';
   // Bad GPS spots (Ignore GPS points › Every trip, here), with the corrections.
-  if (spots.length) h += '<div class="sec" data-mr-tab="corrections"><h3>Bad GPS spots</h3>' + spots.map(function (r) {
+  if (spots.length) h += '<div class="sec" data-mr-tab="corrections"><h3>Bad GPS areas</h3>' + spots.map(function (r) {
     var n = Array.isArray(r.at) ? r.at.length : 0;
-    return mrRuleRow('gps_spots', r, r.name || 'Bad GPS spot', [fmt(n) + ' spot' + (n === 1 ? '' : 's'), distShort(GPS_SPOT_KM * 1000) + ' around each', 'its points are left out of every trip, except where a trip starts or ends'], 'pinOff', 'var(--muted)', MR.on ? MR_COUNT[r.id] || 0 : null);
+    return mrRuleRow('gps_spots', r, r.name || 'Bad GPS area', [fmt(n) + ' spot' + (n === 1 ? '' : 's'), distShort(GPS_SPOT_KM * 1000) + ' around each', 'its points are left out of every trip, except where a trip starts or ends'], 'pinOff', 'var(--muted)', MR.on ? MR_COUNT[r.id] || 0 : null);
   }).join('') + '</div>';
   // Trips Timeline merged that you split or kept whole, with the corrections.
   if (splits.length) h += '<div class="sec" data-mr-tab="corrections"><h3>Split trips</h3>' + splits.slice().sort(function (a, b) { return Date.parse(b.trip && b.trip.start) - Date.parse(a.trip && a.trip.start); }).map(function (r) {
     var n = Array.isArray(r.at) ? r.at.length : 0, bits = [];
     if (r.keep) bits.push('Kept as one trip');
-    if (r.split) bits.push('Split where BT•DT suggested');
+    if (r.split) bits.push('Split where suggested');
     if (n) bits.push(fmt(n) + ' cut' + (n === 1 ? '' : 's') + ' made by hand');
     var t = r.trip && r.trip.start ? mrRefWhen(r.trip.start) : r.id;
     return mrRuleRow('splits', r, t + (r.trip && r.trip.mode ? ' · ' + (LABEL[r.trip.mode] || r.trip.mode).toLowerCase() : ''), bits.join(' · '), r.keep ? 'undo' : 'split', 'var(--muted)', null);
   }).join('') + '</div>';
-  if (!gear.length && !places.length && !moves.length && !cor.length && !rout.length && !snaps.length && !spots.length && !splits.length && !merges.length) h = '<p class="fine">No edits yet. Edit a trip (its type, title or gear) to make one, or add gear here.</p>' + h;
+  if (!gear.length && !places.length && !moves.length && !cor.length && !rout.length && !snaps.length && !spots.length && !splits.length && !merges.length) h = '<p class="fine">No edits yet. Edit a trip (its transport, title or gear) to make one, or add gear here.</p>' + h;
   // One accordion per kind of edit that has any, so a long list is easy to browse; which are open is kept.
-  var groups = [['gear', 'Gear', gear.length, 1], ['places', 'Places', places.length + moves.length + merges.length], ['routines', 'Routines', rout.length], ['snaps', 'Map snaps', snaps.length], ['corrections', 'Corrections', cor.length + spots.length + splits.length]].filter(function (t) { return t[2] || t[3]; });
+  var groups = [['gear', 'Gear', gear.length, 1], ['places', 'Places', places.length + moves.length + merges.length], ['routines', 'Routines', rout.length], ['snaps', 'Map snaps', snaps.length], ['corrections', 'Trip edits', cor.length + spots.length + splits.length]].filter(function (t) { return t[2] || t[3]; });
   var body = $('mrBody');
   body.innerHTML = h;
   body.classList.toggle('mr-acc-on', groups.length > 1);
@@ -1567,13 +1573,13 @@ function mrCorTime(c) {
 // What sort of change it makes, to sort and group by: the type it sets, else what else it does.
 function mrCorGroup(c) {
   var th = c.then || {};
-  return th.mode ? LABEL[th.mode] || th.mode : th.stay ? 'Made a stay' : th.hide === true ? 'Hidden' : th.gear ? 'Gear' : th.name ? 'Titles' : th.checked ? 'Type checked' : Array.isArray(th.ignore_points) && th.ignore_points.length ? 'Ignored GPS points' : 'Other';
+  return th.mode ? LABEL[th.mode] || th.mode : th.stay ? 'Made a stay' : th.hide === true ? 'Hidden' : th.gear ? 'Gear' : th.name ? 'Titles' : th.checked ? 'Transport checked' : Array.isArray(th.ignore_points) && th.ignore_points.length ? 'Ignored GPS points' : 'Other';
 }
 // ---------- cleaning up the corrections ----------
 // Edits pile up: a trip fixed twice, a type set to what the files already said, a trip that is no
 // longer in the data, bulk edits made in several goes. mrCleanPlan finds them, with what would change
 // (nothing on the map: every step keeps what the corrections do to the trips loaded), and mrCleanRun
-// does the ones ticked. Needs the trips and My Edits on, since it looks at what each correction did.
+// does the ones ticked. Needs the trips and Your edits on, since it looks at what each correction did.
 // Groups: empty (nothing to change), gone (no trip in the data, only for dates the data covers), same
 // (a type the trip already had in the files: kept as Type checked, which is what it did), dup (more
 // than one edit on one trip: one edit with all of it, the later one winning a field both set), bulk
@@ -1581,8 +1587,8 @@ function mrCorGroup(c) {
 var MR_CLEAN = null;   // the last clean-up, for Undo: { before (the rules), stamp (about.updated after it), text }
 var MR_CLEAN_GROUPS = [
   ['dup', 'Several edits on one trip', 'joined into one edit per trip'],
-  ['same', 'Type set to what your files already say', 'kept as Type checked, which is all they did'],
-  ['gone', 'Edits on trips that aren\'t in your data', 'deleted (only for dates your data covers)'],
+  ['same', 'Transport set to what your files already say', 'kept as Transport checked, which is all they did'],
+  ['gone', 'Edits on trips that aren’t in your data', 'deleted (only for dates your data covers)'],
   ['empty', 'Edits that change nothing', 'deleted'],
   ['bulk', 'Bulk edits that do the same thing', 'joined into one']
 ];
@@ -1687,7 +1693,7 @@ function mrCleanRun(plan, kinds) {
 }
 function mrCleanAsk() {
   var plan = mrCleanPlan();
-  if (!plan.items.length) { toast('Your corrections are already tidy'); return; }
+  if (!plan.items.length) { toast('Your trip edits are already tidy'); return; }
   var groups = MR_CLEAN_GROUPS.filter(function (g) { return plan.n[g[0]]; });
   var extra = '<div class="mr-clean">' + groups.map(function (g) {
     var items = plan.items.filter(function (x) { return x.kind === g[0]; });
@@ -1696,7 +1702,7 @@ function mrCleanAsk() {
       '<details><summary class="fine">See ' + (items.length === 1 ? 'it' : 'them') + '</summary><ul class="mr-changes">' + items.map(function (x) { return '<li>' + esc(x.text) + '</li>'; }).join('') + '</ul></details></div>';
   }).join('') + '</div>';
   mrAsk({
-    title: 'Clean up your corrections?',
+    title: 'Clean up your trip edits?',
     text: 'Your trips stay as they are now: these only tidy how your edits are written down, so the file is shorter and easier to go through.',
     extra: extra,
     buttons: [['Clean up', 'primary', function () {
@@ -1711,7 +1717,7 @@ function mrCleanAsk() {
 function mrCleanDo(plan, kinds) {
   var before = JSON.parse(JSON.stringify(MR.doc)), n0 = mrList('corrections').length;
   var r = mrCleanRun(plan, kinds), n1 = mrList('corrections').length;
-  var text = 'Cleaned up corrections: ' + fmt(n0) + ' → ' + fmt(n1) + (r.changed ? ', ' + fmt(r.changed) + ' rewritten' : '');
+  var text = 'Cleaned up trip edits: ' + fmt(n0) + ' → ' + fmt(n1) + (r.changed ? ', ' + fmt(r.changed) + ' rewritten' : '');
   mrChange(text);
   MR_CLEAN = { before: before, stamp: MR.doc.about && MR.doc.about.updated, text: text };
   if (openId === 'mrSheet') mrRenderRules();
@@ -1731,14 +1737,14 @@ function mrCleanBar() {
   if (MR_CLEAN && MR.doc.about && MR.doc.about.updated === MR_CLEAN.stamp) return '<p class="fine mr-warn">' + esc(MR_CLEAN.text) + '. <button type="button" class="link-btn" id="mrCleanUndo">Undo</button></p>';
   var plan = mrCleanPlan(), n = plan.items.length;
   if (!n) return '';
-  return '<p class="fine mr-warn mr-clean-bar">' + infoMore('Some corrections can be written more simply.', 'Cleaning up joins several edits on one trip, turns a type your files already had into Type checked, and deletes edits on trips not in your data. Your trips stay the same, and you can undo it.', 'About Clean up edits') + ' <button type="button" class="link-btn" id="mrCleanBtn">Clean up edits</button></p>';
+  return '<p class="fine mr-warn mr-clean-bar">' + infoMore('Some trip edits can be written more simply.', 'Cleaning up joins several edits on one trip, turns a transport your files already had into Transport checked, and deletes edits on trips not in your data. Your trips stay the same, and you can undo it.', 'About Clean up edits') + ' <button type="button" class="link-btn" id="mrCleanBtn">Clean up edits</button></p>';
 }
 $('mrBody').addEventListener('click', function (ev) {
   var cs = ev.target.closest('[data-cor-sort]');
   if (cs) { PREFS.corSort = cs.dataset.corSort; savePrefs(); mrRenderRules(); return; }
   if (ev.target.closest('#mrCleanBtn')) { mrCleanAsk(); return; }
   if (ev.target.closest('#mrCleanUndo')) { working('Undoing the clean-up…', mrCleanUndo); return; }
-  if (ev.target.closest('#mrSwitchOn')) { working('Applying My Edits…', function () { MR.on = true; mrSave(); mrReapply(); mrRenderRules(); renderImports(); }); return; }
+  if (ev.target.closest('#mrSwitchOn')) { working('Applying your edits…', function () { MR.on = true; mrSave(); mrReapply(); mrRenderRules(); renderImports(); }); return; }
 });
 $('mrBody').addEventListener('click', function (ev) { if (ev.target.closest('[data-mr-newgear]')) mrGearRuleDialog(); });
 $('mrBody').addEventListener('change', function (ev) {
@@ -1747,9 +1753,9 @@ $('mrBody').addEventListener('change', function (ev) {
   var r = mrById(id);
   if (!r) return;
   var on = ev.target.checked;
-  working(on ? 'Applying the bulk edit…' : 'Switching the bulk edit off…', function () {
+  working(on ? 'Applying the bulk edit…' : 'Turning the bulk edit off…', function () {
     if (on) delete r.enabled; else r.enabled = false;
-    mrChange((on ? 'Switched on: ' : 'Switched off: ') + (r.name || r.id));
+    mrChange((on ? 'Turned on: ' : 'Turned off: ') + (r.name || r.id));
   });
 });
 $('mrBody').addEventListener('keydown', function (ev) {
@@ -1764,7 +1770,7 @@ $('mrBody').addEventListener('click', function (ev) {
     saving(function () {
       ur.unless.splice(uk, 1);
       if (!ur.unless.length) delete ur.unless;
-      mrChange((ur.name || ur.id) + ' on again for ' + mrUnlessText(u));
+      mrChange((ur.name || ur.id) + ' back for ' + mrUnlessText(u));
     });
     return;
   }
@@ -1778,7 +1784,7 @@ $('mrBody').addEventListener('click', function (ev) {
   if (!b) return;
   var p = b.dataset.mrDel.split(':'), sec = p[0], id = p.slice(1).join(':'), r = mrById(id);
   mrAsk({
-    title: 'Delete this edit?', text: esc(r && (r.name || r.id) || id) + ' will be removed from your edits.',
+    title: 'Delete this edit?', text: esc(r && (r.name || r.id) || id) + ' will be deleted from your edits.',
     buttons: [['Delete', 'danger', function () {
       MR.doc[sec] = mrList(sec).filter(function (x) { return x.id !== id; });
       mrChange('Deleted: ' + (r && (r.name || r.id) || id));
@@ -1789,7 +1795,7 @@ $('mrFoot').addEventListener('click', function (ev) { if (ev.target.closest('#mr
 $('mrExportData').addEventListener('click', mrExport);
 
 // ---------- trip details ----------
-// What My Edits did to a trip, each with Undo (a correction) or Not this trip (a gear period); Edit
+// What Your edits did to a trip, each with Undo (a correction) or Not this trip (a gear period); Edit
 // trip (type, title, hide) for every trip, and Set gear for the types that have gear (MR_GEAR_KINDS):
 // rides, runs, walks, car and motorbike trips, boat trips (not ferries) and snow sports.
 var MR_GEAR_MODES = MR_GEAR_KINDS;
@@ -1799,8 +1805,8 @@ function mrTripBlock(i) {
   var h = '', g = D.mrGear && D.mrGear[i], amb = D.mrAmb && D.mrAmb[i], md = D.mrMode && D.mrMode[i], nm = D.mrName && D.mrName[i];
   function src(id, field) {
     var r = mrById(id), one = r && r.trip && r.trip.start, bulk = r && r.trip && Array.isArray(r.trip.trips);
-    if (bulk) return '<div class="fine">From the bulk edit <i>' + esc(r.name || r.id) + '</i> (' + tripsText(r.trip.trips.length) + ') · <button type="button" class="link-btn" data-mr-act="detach" data-r="' + esc(id) + '" data-t="' + i + '">Detach this trip</button>' + (r.trip.trips.length > 1 ? ' · <button type="button" class="link-btn" data-mr-trips="' + esc(id) + '">List its trips</button>' : '') + '</div>';
-    return '<div class="fine">' + (one ? 'Set for this trip' : r && r.trip ? 'From the correction for ' + esc(r.trip.day || (r.trip.span || []).join(' – ')) : 'From the bulk edit <i>' + esc(r ? r.name || r.id : id) + '</i>' + (r && r.when ? ', ' + esc(mrWhenText(r.when)) : '')) +
+    if (bulk) return '<div class="fine">From the bulk edit <i>' + esc(r.name || r.id) + '</i> (' + tripsText(r.trip.trips.length) + ') · <button type="button" class="link-btn" data-mr-act="detach" data-r="' + esc(id) + '" data-t="' + i + '">Not this trip</button>' + (r.trip.trips.length > 1 ? ' · <button type="button" class="link-btn" data-mr-trips="' + esc(id) + '">List its trips</button>' : '') + '</div>';
+    return '<div class="fine">' + (one ? 'Set for this trip' : r && r.trip ? 'From the trip edit for ' + esc(r.trip.day || (r.trip.span || []).join(' – ')) : 'From the bulk edit <i>' + esc(r ? r.name || r.id : id) + '</i>' + (r && r.when ? ', ' + esc(mrWhenText(r.when)) : '')) +
       (field ? ' · <button type="button" class="link-btn" data-mr-act="undo" data-f="' + field + '" data-r="' + esc(id) + '" data-t="' + i + '">Undo</button>' : '') + '</div>';
   }
   var ms0 = D.mrStay && D.mrStay[i];
@@ -1809,8 +1815,8 @@ function mrTripBlock(i) {
     var hc = mrCorrections().filter(function (x) { return x.c.then.hide === true && x.trips.indexOf(i) >= 0; }).pop();
     h += '<div class="mr-chg"><b>Hidden</b> from the map, lists and totals' + (hc ? src(hc.c.id, 'hide') : '') + '</div>';
   }
-  if (D.mrOk && D.mrOk[i]) { var okc = mrTripCorrection(i); h += '<div class="mr-chg"><b>Type checked:</b> ' + esc(LABEL[MODES[D.mode[i]]] || MODES[D.mode[i]]) + ' is right' + (okc ? src(okc.id, 'checked') : '') + '</div>'; }
-  if (md) h += '<div class="mr-chg"><b>Type:</b> ' + esc(LABEL[MODES[D.mode[i]]] || MODES[D.mode[i]]) + ' <span class="fine">(was ' + esc((LABEL[md.was] || md.was).toLowerCase()) + (md.guessed ? ', guessed' : '') + ')</span>' + src(md.rule, md.inf ? '' : 'mode') + '</div>';
+  if (D.mrOk && D.mrOk[i]) { var okc = mrTripCorrection(i); h += '<div class="mr-chg"><b>Transport checked:</b> ' + esc(LABEL[MODES[D.mode[i]]] || MODES[D.mode[i]]) + ' is right' + (okc ? src(okc.id, 'checked') : '') + '</div>'; }
+  if (md) h += '<div class="mr-chg"><b>Transport:</b> ' + esc(LABEL[MODES[D.mode[i]]] || MODES[D.mode[i]]) + ' <span class="fine">(was ' + esc((LABEL[md.was] || md.was).toLowerCase()) + (md.guessed ? ', guessed' : '') + ')</span>' + src(md.rule, md.inf ? '' : 'mode') + '</div>';
   if (nm) h += '<div class="mr-chg"><b>Title:</b> ' + esc(nm.name) + (recName(i) ? ' <span class="fine">(was “' + esc(recName(i)) + '”)</span>' : '') + src(nm.rule, 'name') + '</div>';
   if (g && g.def) h += '<div class="mr-chg"><b>Gear:</b> ' + esc(GEAR[g.gear].name) + ' <span class="fine">(guessed)</span><div class="fine">' +
     infoMore('Your default car, until you say it was.', 'Car trips without gear get your default car as a guess, and its CO₂ is counted with it. Confirm this trip, or every trip in a period at once (that saves a gear period). To pick another car, use Change gear in Trip info.', 'About the default car') + '</div>' +
@@ -1827,55 +1833,55 @@ function mrTripBlock(i) {
     // Everything it set: its type, gear and line all applied, or it wouldn't have this trip.
     var rm = rr.then && rr.then.mode, bits = [];
     h += '<div class="mr-chg"><b>Routine:</b> ' + esc(rr.name || rr.id) + way(rt.dir);
-    if (rm && !md) bits.push('Type: ' + esc((LABEL[rm] || rm).toLowerCase()) + (MODES[D.mode[i]] === rm ? ', as in your files.' : ', but a fix on this trip wins.'));
+    if (rm && !md) bits.push('Transport: ' + esc((LABEL[rm] || rm).toLowerCase()) + (MODES[D.mode[i]] === rm ? ', as in your files.' : ', but a fix on this trip wins.'));
     if (rm && md && md.rule !== rr.id) bits.push('Type: ' + esc((LABEL[rm] || rm).toLowerCase()) + ' from the routine, but a fix on this trip wins.');
     if (sn) bits.push('Drawn along ' + (ln && ln.src === 'trip' ? 'the line of the trip on ' + esc(mrWhere(ln.from)) : esc(ln ? ln.src : 'its line')) + ': ' + dist(sn.km) + ' (its own GPS points, dashed: ' + dist(D.base.km[i]) + '). ' +
       (sn.added ? 'You added it to the routine: it follows the line for ' + sn.score + '% of its GPS points.' : 'It follows the line for ' + sn.score + '% of its GPS points.'));
-    else if (ln && ln.from === i) bits.push('This trip\'s GPS trail is the line the routine\'s other trips are drawn along.');
+    else if (ln && ln.from === i) bits.push('This trip’s GPS track is the line the routine’s other trips are drawn along.');
     h += bits.map(function (t) { return '<div class="fine">' + t + '</div>'; }).join('') + '</div>';
   } else if (mr) {
     // Matched by place and time, but something the routine sets can't apply, so none of it does.
     // The line in view says what, for this trip; the (i) says why and what to do about it.
     var mm = mr.then && mr.then.mode, short, why, lbl = function (m) { return esc((LABEL[m] || m || '').toLowerCase()); };
     if (ms.why === 'type') {
-      short = 'Its type, ' + lbl(MODES[D.base.mode[i]]) + ', is one the routine leaves as it is.';
-      why = 'The routine sets ' + lbl(mm) + ' only where your files have no type, a generic one (In vehicle) or a guess. Your files say ' + lbl(MODES[D.base.mode[i]]) + ' for this trip. Turn on Always in the routine to take trips like this one, or fix this trip\'s type in Trip info.';
+      short = 'Its transport, ' + lbl(MODES[D.base.mode[i]]) + ', is one the routine leaves as it is.';
+      why = 'The routine sets ' + lbl(mm) + ' only where your files have no transport, a generic one (Vehicle) or a guess. Your files say ' + lbl(MODES[D.base.mode[i]]) + ' for this trip. Turn on Always in the routine to take trips like this one, or fix this trip’s type in Trip info.';
     } else if (ms.why === 'gear') {
       short = 'It was recorded with ' + esc(mrRecGear(i)) + ', and the routine sets ' + esc(mrGearName(mr.then.gear)) + '.';
-      why = 'A routine never replaces gear that was recorded with the activity, so it can\'t set its gear on this trip, and the rest of the routine goes with it.';
+      why = 'A routine never replaces gear that was recorded with the activity, so it can’t set its gear on this trip, and the rest of the routine goes with it.';
     } else if (ms.why === 'missing') {
-      short = 'The routine\'s line, ' + esc(mln && mln.missing || 'a GeoJSON file') + ', isn\'t loaded.';
+      short = 'The routine’s line, ' + esc(mln && mln.missing || 'a GeoJSON file') + ', isn’t loaded.';
       why = 'The routine draws its trips along the line in that file. Load it with your location files.';
     } else if (ms.why === 'noline') {
       short = 'The routine has no line to draw its trips along yet.';
-      why = 'It is set to draw its trips along one line, and none of its trips has a GPS trail of 5 or more points to take it from. Turn off Draw them along one line in the routine, give it a line in your edits file, or use this trip\'s line if it has one.';
+      why = 'It is set to draw its trips along one line, and none of its trips has a GPS track of 5 or more points to take it from. Turn off Draw them along one line in the routine, give it a line in your edits file, or use this trip’s line if it has one.';
     } else {
       var far = mrLineFar(mr), pts = mln && mln.pts, ea = pts ? mrToLine([D.from[2 * i], D.from[2 * i + 1]], pts) : null, eb = pts ? mrToLine([D.to[2 * i], D.to[2 * i + 1]], pts) : null;
       if (!ms.can && ea && eb && (ea.d > far || eb.d > far)) {
         var both = ea.d > far && eb.d > far, e = ea.d > far ? ea : eb;
-        short = both ? 'Its start and end are ' + dist(ea.d) + ' and ' + dist(eb.d) + ' from the routine\'s line.' : 'Its ' + (ea.d > far ? 'start' : 'end') + ' is ' + dist(e.d) + ' from the routine\'s line.';
-        why = 'A trip is drawn along the routine\'s line only when both its ends are within ' + dist(far) + ' of it (as far as the routine reaches for its trips). Make the routine reach further at that end, or give it a line that goes there.';
+        short = both ? 'Its start and end are ' + dist(ea.d) + ' and ' + dist(eb.d) + ' from the routine’s line.' : 'Its ' + (ea.d > far ? 'start' : 'end') + ' is ' + dist(e.d) + ' from the routine’s line.';
+        why = 'A trip is drawn along the routine’s line only when both its ends are within ' + dist(far) + ' of it (as far as the routine reaches for its trips). Make the routine reach further at that end, or give it a line that goes there.';
       } else if (!ms.can) {
-        short = 'Its start and end meet the routine\'s line at the same point.';
+        short = 'Its start and end meet the routine’s line at the same point.';
         why = 'There is no stretch of the line between them to draw this trip along, so it may be going another way than the line.';
       } else {
-        short = 'It follows the routine\'s line for ' + (ms.score || 0) + '% of its GPS points; the routine takes trips from ' + ms.min + '%.';
+        short = 'It follows the routine’s line for ' + (ms.score || 0) + '% of its GPS points; the routine takes trips from ' + ms.min + '%.';
         why = 'A trip counts as following the line when enough of its GPS points are within ' + dist(MR_MATCH_KM) + ' of it. This one probably went another way that day. Lower the match in the routine, or use Add to routine to take just this trip.';
       }
     }
-    h += '<div class="mr-chg"><b>Not in routine:</b> ' + esc(mr.name || mr.id) + way(ms.dir) + '<div class="fine">' + infoMore(short, why + ' Everything a routine sets (type, gear, line) applies together or not at all.', 'Why it is not in the routine') + '</div></div>';
+    h += '<div class="mr-chg"><b>Not in routine:</b> ' + esc(mr.name || mr.id) + way(ms.dir) + '<div class="fine">' + infoMore(short, why + ' Everything a routine sets (transport, gear, line) applies together or not at all.', 'Why it is not in the routine') + '</div></div>';
   }
   var msn = !rr && D.mrSnap && D.mrSnap[i], msr = msn && mrById(msn.rule);
   if (msr && sn) h += '<div class="mr-chg"><b>Map snap:</b> ' + esc(msr.name || msr.id) + way(msn.dir) + '<div class="fine">Drawn ' + esc(msr.line && msr.line.name ? msr.line.name.charAt(0).toLowerCase() + msr.line.name.slice(1) : 'along its line') + ': ' + infoMore(dist(sn.km) + '.', 'Its own GPS points, dashed on the map, come to ' + dist(D.base.km[i]) + '. It follows the line for ' + sn.score + '% of its GPS points.') + '</div></div>';
   var tk = D.mrTrack && D.mrTrack[i];
-  if (tk && sn) h += '<div class="mr-chg"><b>On the tracks:</b> ' + esc(tk.from) + ' – ' + esc(tk.to) + '<div class="fine">Drawn ' + esc(tk.name.charAt(0).toLowerCase() + tk.name.slice(1)) + ' from your ' + esc(packNames(tk.packs || [])) + ' station pack' + ((tk.packs || []).length > 1 ? 's' : '') + ': ' + infoMore(dist(sn.km) + '.', 'Its own GPS points, dashed on the map, come to ' + dist(D.base.km[i]) + '. ' + tk.score + '% of them are near the line. Turn it off in Menu › Trip cleanup.') + '</div></div>';
-  if (mrRoaded(i)) h += '<div class="mr-chg"><b>On the roads</b><div class="fine">' + infoMore('Drawn along main roads for ' + D.snap[i].cov + '% of the way: ' + dist(D.snap[i].km) + '.', 'It follows the motorways and main roads of your road pack where its GPS points stay close to them, and its own GPS points elsewhere. Its own GPS points, dashed on the map, come to ' + dist(D.base.km[i]) + '. Turn it off in Menu › Trip cleanup.') + '</div></div>';
+  if (tk && sn) h += '<div class="mr-chg"><b>On the railway:</b> ' + esc(tk.from) + ' – ' + esc(tk.to) + '<div class="fine">Drawn ' + esc(tk.name.charAt(0).toLowerCase() + tk.name.slice(1)) + ' from your ' + esc(packNames(tk.packs || [])) + ' station pack' + ((tk.packs || []).length > 1 ? 's' : '') + ': ' + infoMore(dist(sn.km) + '.', 'Its own GPS points, dashed on the map, come to ' + dist(D.base.km[i]) + '. ' + tk.score + '% of them are near the line. Turn it off in Menu › Trip clean-up.') + '</div></div>';
+  if (mrRoaded(i)) h += '<div class="mr-chg"><b>On the roads</b><div class="fine">' + infoMore('Drawn along main roads for ' + D.snap[i].cov + '% of the way: ' + dist(D.snap[i].km) + '.', 'It follows the motorways and main roads of your road pack where its GPS points stay close to them, and its own GPS points elsewhere. Its own GPS points, dashed on the map, come to ' + dist(D.base.km[i]) + '. Turn it off in Menu › Trip clean-up.') + '</div></div>';
   if (amb) h += '<div class="mr-chg"><b>Gear:</b> none<div class="fine">' + amb.map(function (id) { var r = mrById(id); return '<i>' + esc(r ? r.name || r.id : id) + '</i>'; }).join(' and ') + ' both fit this trip equally well. Set its gear, or narrow one of them.</div></div>';
   // Trip info is in the pencil menu of the trip's header (mrEditMenu).
   var btns = '';
   // Remove edit: every correction that changed this trip lets go of it (mrRemoveEdits).
   var eds = mrTripEdits(i);
-  if (eds.length) btns += '<button type="button" class="btn" data-mr-act="remove" data-t="' + i + '">' + icon('undo') + (eds.length > 1 ? 'Remove edits' : 'Remove edit') + '</button>';
+  if (eds.length) btns += '<button type="button" class="btn" data-mr-act="remove" data-t="' + i + '">' + icon('undo') + (eds.length > 1 ? 'Delete edits' : 'Delete edit') + '</button>';
   // Not this trip: out of the routine (its type, gear and line), else out of the gear period.
   var dx = D.driftInfo && D.driftInfo[i];
   if (dx) btns += '<button type="button" class="btn" data-mr-act="not" data-r="' + esc(dx.rule) + '" data-t="' + i + '">Not this trip</button>';
@@ -1886,18 +1892,18 @@ function mrTripBlock(i) {
   if (msr && sn) btns += '<button type="button" class="btn" data-mr-act="snaprule" data-r="' + esc(msr.id) + '" data-t="' + i + '">Open map snap</button>';
   // A trip of your own as the line: one in the routine, or one left out for want of a line or for going another way.
   var lr = rr || ms && (ms.why === 'noline' || ms.why === 'fit') && mr, lln = lr && D.mrLine[lr.id];
-  if (lr && lr.then && lr.then.snap && mrLearned(lr.then.snap) && !(lln && lln.from === i) && D.pathOff[i + 1] - D.pathOff[i] >= 5) btns += '<button type="button" class="btn" data-mr-act="line" data-r="' + esc(lr.id) + '" data-t="' + i + '">Use this trip\'s line</button>';
+  if (lr && lr.then && lr.then.snap && mrLearned(lr.then.snap) && !(lln && lln.from === i) && D.pathOff[i + 1] - D.pathOff[i] >= 5) btns += '<button type="button" class="btn" data-mr-act="line" data-r="' + esc(lr.id) + '" data-t="' + i + '">Use this trip’s line</button>';
   if (!h && !btns) return mrCheckBlock(i);
-  return mrCheckBlock(i) + '<div class="mr-trip">' + (h ? '<h4 class="place-h">From My Edits</h4>' + h : '') + (btns ? '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">' + btns + '</div>' : '') + '</div>';
+  return mrCheckBlock(i) + '<div class="mr-trip">' + (h ? '<h4 class="place-h">From your edits</h4>' + h : '') + (btns ? '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">' + btns + '</div>' : '') + '</div>';
 }
 // ⋯ beside the pencil in the trip's header: Group with similar trips, Show this day on the map,
 // Open in Timeline and Raw data.
 function mrEditTop(i) {
   if (!D) return '';
   var more = [];
-  if (mrSimilarOk(i)) more.push(moreItem('data-mr-act="similar" data-t="' + i + '"', 'groupWork', 'Group with similar trips'));
+  if (mrSimilarOk(i)) more.push(moreItem('data-mr-act="similar" data-t="' + i + '"', 'groupWork', 'Group with similar trips…'));
   if (F.dm !== 'one' || F.unit !== 'day' || tab !== 'map') more.push(moreItem('data-act="day" data-i="' + i + '"', 'calendar', 'Show this day on the map'));
-  if (tab !== 'timeline') more.push(moreItem('data-act="tl" data-i="' + i + '"', 'history', 'Open in Timeline'));
+  if (tab !== 'timeline') more.push(moreItem('data-act="tl" data-i="' + i + '"', 'history', 'Open in Google Timeline'));
   more.push(moreItem('data-act="raw" data-i="' + i + '" aria-expanded="false"', 'file', 'Raw data'));
   return moreMenu(more, 'More for this trip', 'more', 'end');
 }
@@ -1906,8 +1912,8 @@ function mrEditTop(i) {
 function mrEditMenu(i) {
   if (!D || isDup(i)) return '';
   var it = [moreItem('data-mr-act="edit" data-t="' + i + '"', 'edit', 'Trip info')];
-  if (splitHandOk(i)) it.push(moreItem('data-split-hand="' + i + '"', 'split', 'Split trip'));
-  if (ignOk(i)) it.push(moreItem('data-ign="' + i + '"', 'pinOff', 'Ignore GPS points'));
+  if (splitHandOk(i)) it.push(moreItem('data-split-hand="' + i + '"', 'split', 'Split trip…'));
+  if (ignOk(i)) it.push(moreItem('data-ign="' + i + '"', 'pinOff', 'Ignore GPS points…'));
   if (stayPickOk(i)) it.push(moreItem('data-stay-pick="' + i + '"', 'home', 'This was a stay…'));
   if (D.mrStay && D.mrStay[i]) it.push(moreItem('data-mr-act="undo" data-f="stay" data-r="' + esc(D.mrStay[i].rule) + '" data-t="' + i + '"', 'undo', 'Make it a trip again'));
   else it.push(D.mrHide && D.mrHide[i] ? moreItem('data-mr-act="show" data-t="' + i + '"', 'undo', 'Show this trip again') : moreItem('data-mr-act="hide" data-t="' + i + '"', 'hide', 'Hide this trip'));
@@ -1920,14 +1926,14 @@ function mrSimilarOk(i) {
   if (isDup(i) || D.mrRoute && D.mrRoute[i] && mrById(D.mrRoute[i].rule) || D.mrMiss && D.mrMiss[i] && mrById(D.mrMiss[i].rule)) return false;
   return MODES[D.mode[i]] !== 'FLYING' && isFinite(D.from[2 * i]) && isFinite(D.to[2 * i]) && km([D.from[2 * i], D.from[2 * i + 1]], [D.to[2 * i], D.to[2 * i + 1]]) > 1;
 }
-// Is this the right type? For a trip in the check list: why, and one tap to keep or change its type.
+// Is this the right transport? For a trip in the check list: why, and one tap to keep or change its type.
 function mrCheckBlock(i) {
   if (!mrCheck(i)) return '';
   var m = MODES[D.mode[i]], alt = MODES[D.chk[i]], w = D.chkWhy[i] || {}, lab = function (x) { return esc((LABEL[x] || x).toLowerCase()); }, why;
   if (w.kind === 'speed') why = 'Your files say ' + lab(m) + ', but it averaged ' + speed(w.avg) + ', faster than a bike ride.';
   else if (w.kind === 'history') why = 'Your files say ' + lab(m) + ', but ' + fmt(w.n) + ' of your trips between these places at a like speed were mostly by ' + lab(alt) + '.';
-  else why = 'BT•DT guessed ' + lab(m) + ' but isn\'t sure. It may have been ' + lab(alt) + '.';
-  return '<div class="mr-check"><h4 class="place-h">Is this the right type?</h4><p class="fine">' + infoMore(why, 'Your answer is saved in My Edits and teaches BT•DT for trips like it.') + '</p>' +
+  else why = 'Guessed: ' + lab(m) + ', but not for sure. It may have been ' + lab(alt) + '.';
+  return '<div class="mr-check"><h4 class="place-h">Is this the right transport?</h4><p class="fine">' + infoMore(why, 'Your answer is saved in your edits and used for trips like it.') + '</p>' +
     '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">' +
     '<button type="button" class="btn primary" data-mr-act="type" data-m="' + m + '" data-t="' + i + '">' + esc(LABEL[m] || m) + ' is right</button>' +
     '<button type="button" class="btn" data-mr-act="type" data-m="' + alt + '" data-t="' + i + '">It was ' + lab(alt) + '</button>' +
@@ -1942,7 +1948,7 @@ function mrQuickType(i, type) {
   if (!c) { c = { id: mrNewId('trip-' + isoDay(D.day[i])), trip: { start: mrIsoLocal(i), mode: was }, then: {} }; (MR.doc.corrections || (MR.doc.corrections = [])).push(c); }
   var t = c.then || (c.then = {});
   if (type !== was || D.base.est[i] & GUESSED) { t.mode = type; delete t.checked; } else { delete t.mode; t.checked = true; }
-  mrChange('Trip on ' + mrWhere(i) + ': ' + (type === cur ? 'type checked, ' : 'type ') + (LABEL[type] || type).toLowerCase(), i);
+  mrChange('Trip on ' + mrWhere(i) + ': ' + (type === cur ? 'transport checked, ' : 'type ') + (LABEL[type] || type).toLowerCase(), i);
   var next = mrNextCheck(i);
   toast(type === cur ? 'Kept as ' + (LABEL[type] || type).toLowerCase() + '.' : 'Changed to ' + (LABEL[type] || type).toLowerCase() + '.');
   if (type !== cur) { openTrip(i); setTimeout(function () { mrOfferRoutine(i, type); }, 0); }
@@ -1984,27 +1990,27 @@ function mrRemoveEdits(i) {
     if (t.name) b.push('title “' + t.name + '”');
     if (t.gear) b.push('gear');
     if (t.hide === true) b.push('hidden');
-    if (t.checked === true) b.push('type checked');
+    if (t.checked === true) b.push('transport checked');
     if (Array.isArray(t.ignore_points) && t.ignore_points.length) b.push(fmt(t.ignore_points.length) + ' GPS point' + (t.ignore_points.length === 1 ? '' : 's') + ' ignored');
     return b.join(', ');
   }
   var lines = eds.map(function (c) {
     var w = what(c), nm = esc(c.name || c.id);
-    if (c.trip.start) return '<li>This trip\'s own edit' + (w ? ' (' + esc(w) + ')' : '') + ' is deleted.</li>';
-    if (Array.isArray(c.trip.trips)) return '<li>The trip is detached from the bulk edit <i>' + nm + '</i>' + (w ? ' (' + esc(w) + ')' : '') + (c.trip.trips.length > 1 ? '; its other trips keep it.' : ', which goes with it.') + '</li>';
-    return '<li>The trip is left out of the correction for ' + esc(c.trip.day || (c.trip.span || []).join(' – ')) + (w ? ' (' + esc(w) + ')' : '') + '; its other trips keep it.</li>';
+    if (c.trip.start) return '<li>This trip’s own edit' + (w ? ' (' + esc(w) + ')' : '') + ' is deleted.</li>';
+    if (Array.isArray(c.trip.trips)) return '<li>The trip is left out of the bulk edit <i>' + nm + '</i>' + (w ? ' (' + esc(w) + ')' : '') + (c.trip.trips.length > 1 ? '; its other trips keep it.' : ', which goes with it.') + '</li>';
+    return '<li>The trip is left out of the trip edit for ' + esc(c.trip.day || (c.trip.span || []).join(' – ')) + (w ? ' (' + esc(w) + ')' : '') + '; its other trips keep it.</li>';
   }).join('');
   mrAsk({
-    title: eds.length > 1 ? 'Remove the edits on this trip?' : 'Remove the edit on this trip?',
+    title: eds.length > 1 ? 'Delete the edits on this trip?' : 'Delete the edit on this trip?',
     text: esc(tripRoute(i)) + ' · ' + mrWhere(i) + '<ul class="fine" style="margin:8px 0 0;padding-left:18px">' + lines + '</ul>',
-    buttons: [['Remove', 'danger', function () {
+    buttons: [['Delete', 'danger', function () {
       eds.forEach(function (c) {
         if (c.trip.start) MR.doc.corrections = mrList('corrections').filter(function (x) { return x !== c; });
         else if (Array.isArray(c.trip.trips)) mrDetach(c, i);
         else (c.except || (c.except = [])).push({ start: mrIsoLocal(i), mode: MODES[D.base.mode[i]] });
       });
-      mrChange('Edit removed: the trip on ' + mrWhere(i), eds.some(function (c) { return c.then && c.then.ignore_points; }) ? null : i);
-      toast(eds.length > 1 ? 'Edits removed.' : 'Edit removed.');
+      mrChange('Edit deleted: the trip on ' + mrWhere(i), eds.some(function (c) { return c.then && c.then.ignore_points; }) ? null : i);
+      toast(eds.length > 1 ? 'Edits deleted' : 'Edit deleted');
       openTrip(i);
     }], ['Cancel', 'quiet', null]],
     note: 'It goes back to what your files say. Bulk edits like routines and gear periods still apply.'
@@ -2014,7 +2020,7 @@ function mrDropAction(c, field) {
   delete c.then[field];
   if (!Object.keys(c.then).length) MR.doc.corrections = mrList('corrections').filter(function (x) { return x !== c; });
 }
-var MR_UNDO = { mode: 'Type', name: 'Title', gear: 'Gear', hide: 'Hidden', checked: 'Type checked', ignore_points: 'Ignored GPS points', stay: 'Made a stay' };
+var MR_UNDO = { mode: 'Transport', name: 'Title', gear: 'Gear', hide: 'Hidden', checked: 'Transport checked', ignore_points: 'Ignored GPS points', stay: 'Made a stay' };
 $('tripBody').addEventListener('click', function (ev) {
   var lt = ev.target.closest('[data-mr-trips]');
   if (lt) { mrBulkList(lt.dataset.mrTrips); return; }
@@ -2023,7 +2029,7 @@ $('tripBody').addEventListener('click', function (ev) {
   var i = +b.dataset.t, act = b.dataset.mrAct;
   if (MR_SAVE_ACTS[act]) saving(function () { mrTripAct(b, i, act); }); else mrTripAct(b, i, act);
 });
-// The trip page's My Edits buttons; the ones that save (MR_SAVE_ACTS) run behind the Working pill.
+// The trip page's Your edits buttons; the ones that save (MR_SAVE_ACTS) run behind the Working pill.
 var MR_SAVE_ACTS = { line: 1, not: 1, undo: 1, detach: 1, include: 1, type: 1, hide: 1, show: 1, gearok: 1 };
 function mrTripAct(b, i, act) {
   if (act === 'line') {
@@ -2055,7 +2061,7 @@ function mrTripAct(b, i, act) {
     var bc = mrById(b.dataset.r);
     if (!bc || !bc.trip || !Array.isArray(bc.trip.trips)) return;
     mrDetach(bc, i);
-    mrChange('Detached from ' + (bc.name || bc.id) + ': the trip on ' + mrWhere(i), bc.then && bc.then.ignore_points ? null : i);
+    mrChange('Left out of ' + (bc.name || bc.id) + ': the trip on ' + mrWhere(i), bc.then && bc.then.ignore_points ? null : i);
     openTrip(i);
   } else if (act === 'rule') mrEditRule('routines:' + b.dataset.r);
   else if (act === 'snaprule') mrEditRule('snaps:' + b.dataset.r);
@@ -2089,13 +2095,13 @@ function mrEditDialog(i) {
   mrAsk({
     title: 'Trip info',
     text: esc(tripRoute(i)) + ' · ' + mrWhere(i) + ' · ' + dist(D.km[i]),
-    extra: '<div class="mr-form"><label class="field"><span>Type</span><select id="mrEType">' + modes.map(function (m) {
+    extra: '<div class="mr-form"><label class="field"><span>Transport</span><select id="mrEType">' + modes.map(function (m) {
       return '<option value="' + m + '"' + (m === cur ? ' selected' : '') + '>' + esc(LABEL[m] || m) + (m === 'UNKNOWN' && m !== was ? ' (not sure what it was)' : '') + (m === was ? (D.base.est[i] & GUESSED ? ' (guessed from speed)' : ' (from your files)') : '') + '</option>';
     }).join('') + '</select></label>' +
       '<label class="field"><span>Title</span><input type="text" id="mrEName" value="' + esc(tripName(i)) + '" placeholder="' + esc(recName(i) || 'e.g. Ride to the coast') + '"></label>' +
       mrGearField(i) + '</div>',
     buttons: [['Save', 'primary', function () { mrSaveEdit(i); }], ['Cancel', 'quiet', null]],
-    note: 'Saved in My Edits as a correction on this trip. It replaces what your files say.',
+    note: 'Saved in your edits as a trip edit. It replaces what your files say.',
     after: function () { var gb = $('mrEGear'); if (gb) gb.addEventListener('click', function () { $('mrDlg').close(); mrGearDialog(i); }); }
   });
 }
@@ -2123,7 +2129,7 @@ function mrSaveEdit(i) {
   if (!what.length && !(isNew && Object.keys(t).length)) return;
   if (isNew) { if (!Object.keys(t).length) return; (MR.doc.corrections || (MR.doc.corrections = [])).push(c); }
   else if (!Object.keys(t).length) MR.doc.corrections = mrList('corrections').filter(function (x) { return x !== c; });
-  mrChange('Trip on ' + mrWhere(i) + ': ' + (what.join(', ') || 'type confirmed'), i);
+  mrChange('Trip on ' + mrWhere(i) + ': ' + (what.join(', ') || 'transport confirmed'), i);
   if (openId === 'mrSheet') return;
   openTrip(i); if (type !== oldMode && type !== 'UNKNOWN') setTimeout(function () { mrOfferRoutine(i, type); }, 0);
 }
@@ -2138,7 +2144,7 @@ function mrHideTrip(i, on) {
   if (!Object.keys(t).length) MR.doc.corrections = mrList('corrections').filter(function (x) { return x !== c; });
   mrChange('Trip on ' + mrWhere(i) + ': ' + (on ? 'hidden' : 'shown again'), i);
   if (openId === 'mrSheet') return;
-  if (on) { closeSheets(); toast('Trip hidden. Show it again from My Edits in Imported data.'); }
+  if (on) { closeSheets(); toast('Trip hidden. Show it again from Menu › Your edits.'); }
   else openTrip(i);
 }
 
@@ -2146,7 +2152,7 @@ function mrHideTrip(i, on) {
 // (a gear period), with the dates from the first and last trip on that gear and a live count.
 function mrGearDialog(i) {
   var mode = MODES[D.mode[i]], opts = gearOrder().filter(function (g) { return GEAR[g].mode === mode || GEAR[g].modes && GEAR[g].modes[mode]; });
-  // Gear in your list (My Edits) that no trip has yet.
+  // Gear in your list (Your edits) that no trip has yet.
   var listed = mrList('gear').filter(function (r) { return r.mode === mode && r.name && !opts.some(function (g) { return GEAR[g].name === r.name; }); })
     .filter(function (r, k, a) { return a.findIndex(function (x) { return x.name === r.name; }) === k; });
   function span(g) {
@@ -2159,8 +2165,8 @@ function mrGearDialog(i) {
     title: 'Set gear',
     text: esc(tripRoute(i)) + ' · ' + niceDate(D.day[i]) + ', ' + clock(D.start[i], D.off[i]) + ' · ' + dist(D.km[i]),
     extra: '<div class="mr-form"><label class="field"><span>Gear</span><select id="mrG">' + opts.map(function (g) { return '<option value="' + g + '">' + esc(GEAR[g].name) + '</option>'; }).join('') + listed.map(function (r) { return '<option value="r:' + esc(r.id) + '">' + esc(r.name) + '</option>'; }).join('') + '<option value="new">New gear…</option></select></label>' +
-      '<div id="mrNew" hidden class="grid2"><label class="field"><span>Name</span><input type="text" id="mrName" placeholder="e.g. ' + esc(MR_GEAR_EG[mode] || 'My gear') + '"></label><label class="field"><span>Kind</span><select id="mrKind">' + kinds.map(function (k) { return '<option value="' + k + '">' + MR_KINDS[k] + '</option>'; }).join('') + '</select></label></div>' +
-      '<label class="mr-opt"><input type="radio" name="mrScope" value="one" checked><span><b>Just this trip</b><small class="fine">Saved as a correction.</small></span></label>' +
+      '<div id="mrNew" hidden class="grid2"><label class="field"><span>Name</span><input type="text" id="mrName" placeholder="e.g. ' + esc(MR_GEAR_EG[mode] || 'Work bike') + '"></label><label class="field"><span>Kind</span><select id="mrKind">' + kinds.map(function (k) { return '<option value="' + k + '">' + MR_KINDS[k] + '</option>'; }).join('') + '</select></label></div>' +
+      '<label class="mr-opt"><input type="radio" name="mrScope" value="one" checked><span><b>Just this trip</b><small class="fine">Saved as a trip edit.</small></span></label>' +
       '<label class="mr-opt"><input type="radio" name="mrScope" value="period"><span><b>Every ' + esc((LABEL[mode] || mode).toLowerCase()) + ' trip without gear in a period</b>' +
       // The period's details show once this option is picked.
       '<span class="mr-opt-more" id="mrPeriodMore" hidden><span class="mr-dates"><input type="date" id="mrFrom" aria-label="From"> to <input type="date" id="mrTo" aria-label="To (empty: until now)"></span>' +
@@ -2198,7 +2204,7 @@ function mrSaveGear(i) {
   var name = sel === 'new' ? $('mrName').value.trim() : lr ? lr.name : GEAR[+sel].name, kind = sel === 'new' ? $('mrKind').value : lr ? lr.kind : GEAR[+sel].kind;
   if (!name) { toast('Give the gear a name'); return; }
   mrEnsure();
-  // A gear period of the same name already in My Edits is pointed at; Strava's gear by its name.
+  // A gear period of the same name already in your edits is pointed at; Strava's gear by its name.
   var existing = lr || mrList('gear').filter(function (r) { return (r.name === name || r.strava_name === name) && r.mode === mode && !r.default; })[0] ||
     mrList('gear').filter(function (r) { return r.name === name && r.mode === mode && r.default; })[0];
   var recorded = sel !== 'new' && !lr && !existing && !GEAR[+sel].rule;
@@ -2224,8 +2230,8 @@ function mrSaveGear(i) {
   openTrip(i);
 }
 
-// ---------- editing a rule from My Edits ----------
-// Tap a rule in My Edits to change it in a dialog over the list, which is drawn again when you save,
+// ---------- editing a rule from Your edits ----------
+// Tap a rule in your edits to change it in a dialog over the list, which is drawn again when you save,
 // so you can go on to the next one. Places and trip fixes use the same dialogs as their pages; gear
 // periods and routines have their own here.
 function mrEditRule(ref) {
@@ -2237,7 +2243,7 @@ function mrEditRule(ref) {
   if (sec === 'stay_notes') { mrStayNoteDialog(r.stay.start, stayFind(r.stay.start), r); return; }
   if (sec === 'splits' || sec === 'place_merges') { mrUndoRuleDialog(sec, r); return; }
   if (sec === 'snaps') { closeSheets(true); snapStart(r); return; }
-  if (!D) { toast('Load your Timeline file to edit this'); return; }
+  if (!D) { toast('Load your Google Timeline file to edit this'); return; }
   if (sec === 'moves') { mvEditRule(r); return; }
   if (sec === 'places') {
     if (!Array.isArray(r.at)) { toast('This place has no position to edit'); return; }
@@ -2249,7 +2255,7 @@ function mrEditRule(ref) {
     var x = mrCorrections().filter(function (y) { return y.c === r; })[0];
     if (x && x.trips.length && Array.isArray(r.trip.trips)) mrBulkList(r.id);
     else if (x && x.trips.length) mrEditDialog(x.trips[0]);
-    else toast('This trip isn\'t in the data you loaded');
+    else toast('This trip isn’t in the data you loaded');
   }
 }
 function mrDateRow(w) {
@@ -2287,7 +2293,7 @@ function mrDatesInto(r) {
   return true;
 }
 // Countries of a gear period: Everywhere, Only in (match.countries) or Not in (an unless entry with
-// countries alone, as Turn off for these trips writes). Switching between Only in and Not in flips the
+// countries alone, as Not for these trips writes). Switching between Only in and Not in flips the
 // chips, so "not in all but Spain" becomes "only in Spain", which also leaves out countries visited later.
 function mrCcState(r) {
   var m = r && r.match || {}, not = {};
@@ -2346,11 +2352,11 @@ function mrCcInto(r, st) {
   if (st.how === 'only') m.countries = st.list;
   if (Object.keys(m).length) r.match = m; else delete r.match;
   var u = (Array.isArray(r.unless) ? r.unless : []).filter(function (x) { return !mrCcOnly(x); });
-  if (st.how === 'not') { u.push({ countries: st.list }); mrUseV2(); }
+  if (st.how === 'not') { u.push({ countries: st.list }); }
   if (u.length) r.unless = u; else delete r.unless;
 }
 function mrCcText(st) { return st.how === 'all' ? '' : (st.how === 'only' ? 'only in ' : 'not in ') + st.list.map(ccName).join(', '); }
-// Edit a gear period, or (no r) make new gear from My Edits › Gear: its type, kind, period and countries.
+// Edit a gear period, or (no r) make new gear from Your edits › Gear: its type, kind, period and countries.
 function mrGearRuleDialog(r) {
   var isNew = !r;
   if (isNew) r = { mode: 'CYCLING', assign: false };
@@ -2368,8 +2374,8 @@ function mrGearRuleDialog(r) {
   mrAsk({
     title: isNew ? 'New gear' : 'Edit gear',
     text: '<span id="mrGLead">' + lead(r.mode) + '</span>',
-    extra: '<div class="mr-form"><div class="grid2"><label class="field"><span>Name</span><input type="text" id="mrGName" value="' + esc(r.name || '') + '" placeholder="e.g. ' + esc(MR_GEAR_EG[r.mode] || 'My gear') + '"></label>' +
-      '<label class="field"><span>Type</span><select id="mrGMode">' + modes.map(function (m) { return '<option value="' + esc(m) + '"' + (m === r.mode ? ' selected' : '') + '>' + esc(LABEL[m] || m) + '</option>'; }).join('') + '</select></label></div>' +
+    extra: '<div class="mr-form"><div class="grid2"><label class="field"><span>Name</span><input type="text" id="mrGName" value="' + esc(r.name || '') + '" placeholder="e.g. ' + esc(MR_GEAR_EG[r.mode] || 'Work bike') + '"></label>' +
+      '<label class="field"><span>Transport</span><select id="mrGMode">' + modes.map(function (m) { return '<option value="' + esc(m) + '"' + (m === r.mode ? ' selected' : '') + '>' + esc(LABEL[m] || m) + '</option>'; }).join('') + '</select></label></div>' +
       '<label class="field"><span>Kind</span><select id="mrGKind">' + kindOpts(r.mode, r.kind) + '</select></label>' +
       // Off: gear in your list, set on trips by hand (Set gear). On: trips without gear in the period
       // and countries get it.
@@ -2398,7 +2404,7 @@ function mrGearRuleDialog(r) {
       $('mrGMode').addEventListener('change', function () {
         var m = this.value;
         $('mrGKind').innerHTML = kindOpts(m, null);
-        $('mrGName').placeholder = 'e.g. ' + (MR_GEAR_EG[m] || 'My gear');
+        $('mrGName').placeholder = 'e.g. ' + (MR_GEAR_EG[m] || 'Work bike');
         $('mrGLead').innerHTML = lead(m);
         $('mrGDefTxt').innerHTML = defTxt(m);
       });
@@ -2417,18 +2423,18 @@ function mrSimilar(i) {
   if (D.pathOff[i + 1] - D.pathOff[i] < 5) delete r.then.snap;
   mrRoutineDialog(r, true);
 }
-// isNew: a routine not saved yet (Group with similar trips), added to My Edits on Save.
+// isNew: a routine not saved yet (Group with similar trips), added to Your edits on Save.
 function mrRoutineDialog(r, isNew) {
   var t = r.then || {}, rt = r.return_when && Array.isArray(r.return_when.time) ? r.return_when.time : [];
   mrAsk({
     side: true,
     title: isNew ? 'Trips like this one' : 'Edit routine',
     text: (isNew ? 'Your trips between the same two ends, any day and any time.' : 'Trips between its two ends in this period get what you set here.') +
-      (MR && !MR.on ? '<b class="mr-off-warn">My Edits are switched off, so this routine won\'t change any trips until you switch them on.</b>' : ''),
-    info: isNew ? (t.snap ? 'Only those that follow this trip\'s line closely enough: set how closely below, then save them as a routine.' :
+      (MR && !MR.on ? '<b class="mr-off-warn">Your edits are off, so this routine won’t change any trips until you turn them on.</b>' : ''),
+    info: isNew ? (t.snap ? 'Only those that follow this trip’s line closely enough: set how closely below, then save them as a routine.' :
       'This trip has too few GPS points to be a line, so they go by their ends: set how close below, then save them as a routine.') : '',
     extra: '<div class="mr-form"><label class="field"><span>Name</span><input type="text" id="mrRName" value="' + esc(r.name || '') + '" placeholder="e.g. Train to work"></label>' +
-      '<label class="field"><span>Type</span><select id="mrRMode"><option value="">Leave the type as it is</option>' + MODES.filter(function (m) { return m !== 'UNKNOWN'; }).map(function (m) {
+      '<label class="field"><span>Transport</span><select id="mrRMode"><option value="">Leave the transport as it is</option>' + MODES.filter(function (m) { return m !== 'UNKNOWN'; }).map(function (m) {
         return '<option value="' + m + '"' + (m === t.mode ? ' selected' : '') + '>' + esc(LABEL[m] || m) + '</option>';
       }).join('') + '</select></label>' +
       mrDateRow(r.when) + mrDaysRow(r.when) +
@@ -2440,8 +2446,8 @@ function mrRoutineDialog(r, isNew) {
       '<label class="toggle-row"><span class="lbl">Both ways<small class="fine" style="display:block">Also the trips back.</small></span><input type="checkbox" class="switch" id="mrRBoth"' + (r.both_ways ? ' checked' : '') + '></label>' +
       '<div class="field" id="mrWBackRow"' + (r.both_ways ? '' : ' hidden') + '><span>Back between</span><span class="mr-dates"><input type="time" id="mrWB0" value="' + esc(rt[0] || '') + '" aria-label="Earliest return"> and <input type="time" id="mrWB1" value="' + esc(rt[1] || '') + '" aria-label="Latest return"><small class="fine">Empty: the same times as there.</small></span></div>' +
       '<label class="toggle-row"><span class="lbl">Always' + infoBtn('mrRForceInfo', 'About Always') + '</span><input type="checkbox" class="switch" id="mrRForce"' + (r.force ? ' checked' : '') + '></label>' +
-      infoBox('mrRForceInfo', 'Replace the type your files have, not only a missing, generic (Vehicle) or guessed one. Without it, trips your files give another type stay out of the routine.') +
-      '<label class="toggle-row"><span class="lbl">Draw them along one line<small class="fine" style="display:block">Trips that don\'t follow it closely enough stay out of the routine.</small></span><input type="checkbox" class="switch" id="mrRSnap"' + (t.snap ? ' checked' : '') + '></label>' + mrGhostHtml() + '</div>',
+      infoBox('mrRForceInfo', 'Replace the transport your files have, not only a missing, generic (Vehicle) or guessed one. Without it, trips your files give another transport stay out of the routine.') +
+      '<label class="toggle-row"><span class="lbl">Draw them along one line<small class="fine" style="display:block">Trips that don’t follow it closely enough stay out of the routine.</small></span><input type="checkbox" class="switch" id="mrRSnap"' + (t.snap ? ' checked' : '') + '></label>' + mrGhostHtml() + '</div>',
     buttons: [[isNew ? 'Save as routine' : 'Save', 'primary', function () {
       var d = mrGhostSnap(form(true));
       if (!d) return;
@@ -2449,7 +2455,7 @@ function mrRoutineDialog(r, isNew) {
       Object.assign(r, d);
       if (isNew) { mrEnsure(); (MR.doc.routines || (MR.doc.routines = [])).push(r); mrChange('New routine: ' + (r.name || r.id)); }
       else mrChange('Routine changed: ' + (r.name || r.id));
-      if (!MR.on) toast((r.name || 'Routine') + ' saved. My Edits are switched off, so it changes no trips yet.');
+      if (!MR.on) toast((r.name || 'Routine') + ' saved. Your edits are off, so it changes no trips yet.');
       else if (isNew) toast((r.name || 'Routine') + ': ' + tripsText(MR_COUNT[r.id] || 0) + ' match.');
     }], ['Cancel', 'quiet', null]],
     after: function () {
@@ -2496,7 +2502,7 @@ function mrRoutineDialog(r, isNew) {
 // ---------- naming a place from its pin ----------
 // A spot page (a regular place's pin) has Name this place: a name, what it is (home, work…), the
 // radius that counts as this place (set on its own map with Define radius), and Hide. Saved as a
-// place rule in My Edits.
+// place rule in your edits.
 var MR_ROLES = [['', 'A place'], ['home', 'Home'], ['work', 'Work'], ['school', 'School'], ['family', 'Family'], ['friends', 'Friends'], ['sport', 'Sport'],
   ['restaurant', 'Restaurant'], ['cafe', 'Bar / café'], ['supermarket', 'Supermarket'], ['store', 'Store'], ['entertainment', 'Entertainment'], ['transit', 'Transport stop'], ['airport', 'Airport']];
 // Each kind of place: its name and icon, for pins, the places list and Time by kind of place.
@@ -2534,7 +2540,7 @@ function mrSpotRule(key) {
 }
 function mrSpotHtml(key) {
   var r = mrSpotRule(key), st = !r && spotStop((spotsOf(spotStays(key))[0]) || null);
-  return '<h4 class="place-h">Name</h4>' + (r ? '<p class="fine">Named <b>' + esc(r.name || r.role) + '</b> in My Edits: everything within ' + fmt(+r.radius_m || 100) + ' m' + (r.role ? ', as ' + (MR_LIFE[r.role] ? (mrIsPast(r) ? 'past ' : 'current ') : '') + esc(mrKindName(r.role).toLowerCase()) + (mrIsPast(r) ? ' until ' + niceDate(mrDayNum(r.when.to)) : '') : '') + (r.hide ? ', hidden from the map' : '') + (r.enabled === false ? ' (switched off)' : '') + '.</p>' : (st ? '<p class="fine">' + (st.airport ? 'Within ' + dist(Math.max(st.d, 0.1)) + ' of <b>' + esc(st.name) + '</b> (from OurAirports), so it counts as an airport.' : esc(st.kind) + ' <b>' + esc(st.name) + '</b> in your station packs (OpenStreetMap), so it counts as a transport stop.') + ' Name it yourself to change that.</p>' : '<p class="fine">Give this place your own name with <i>Name this place</i>, and choose how far around it counts as this place.</p>'));
+  return '<h4 class="place-h">Name</h4>' + (r ? '<p class="fine">Named <b>' + esc(r.name || r.role) + '</b> in your edits: everything within ' + fmt(+r.radius_m || 100) + ' m' + (r.role ? ', as ' + (MR_LIFE[r.role] ? (mrIsPast(r) ? 'past ' : 'current ') : '') + esc(mrKindName(r.role).toLowerCase()) + (mrIsPast(r) ? ' until ' + niceDate(mrDayNum(r.when.to)) : '') : '') + (r.hide ? ', hidden from the map' : '') + (r.enabled === false ? ' (off)' : '') + '.</p>' : (st ? '<p class="fine">' + (st.airport ? 'Within ' + dist(Math.max(st.d, 0.1)) + ' of <b>' + esc(st.name) + '</b> (from OurAirports), so it counts as an airport.' : esc(st.kind) + ' <b>' + esc(st.name) + '</b> in your station packs (OpenStreetMap), so it counts as a transport stop.') + ' Name it yourself to change that.</p>' : '<p class="fine">Give this place your own name with <i>Name this place</i>, and choose how far around it counts as this place.</p>'));
 }
 function mrPlaceDialog(key) {
   var r = mrSpotRule(key), c = r ? r.at : mrSpotCentre(key), s = spotsOf(spotStays(key))[0] || {};
@@ -2554,11 +2560,11 @@ function mrPlaceDialog(key) {
       '<div class="field"><span>Counts as this place within</span><div class="mr-rad-row"><span><b id="mrPRadTxt"></b> <small class="fine" id="mrPCount"></small></span>' +
       '<button type="button" class="btn" id="mrPRadBtn">' + icon('pin') + 'Define radius</button></div><input type="hidden" id="mrPRad" value="' + rad + '"></div>' +
       '<label class="toggle-row"><span class="lbl">Hide from pins, heatmap and places</span><input type="checkbox" class="switch" id="mrPHide"' + (r && r.hide ? ' checked' : '') + '></label>' + driftPlaceHtml(r) + '</div>',
-    buttons: [['Save', 'primary', function () { mrSavePlace(key, r, c); }]].concat(r ? [['Remove the name', 'danger', function () {
+    buttons: [['Save', 'primary', function () { mrSavePlace(key, r, c); }]].concat(r ? [['Delete the name', 'danger', function () {
       var vs = spotStays(key);
       placeLast = null;
       MR.doc.places = mrList('places').filter(function (x) { return x !== r; });
-      mrChange('Name removed: ' + (r.name || r.id));
+      mrChange('Name deleted: ' + (r.name || r.id));
       if (openId !== 'mrSheet') mrReopenSpot(vs);
     }]] : []).concat([['Cancel', 'quiet', null]]),
     after: function () {
@@ -2622,7 +2628,7 @@ function osmNameFill(c, rad) {
     });
   }).catch(function (e) {
     btn.disabled = false;
-    out.innerHTML = '<p class="fine">Couldn\'t get a name from OpenStreetMap: ' + esc(e && e.message || 'no connection') + '. Try again in a moment.</p>';
+    out.innerHTML = '<p class="fine">Couldn’t get a name from OpenStreetMap: ' + esc(e && e.message || 'no connection') + '. Try again in a moment.</p>';
   });
 }
 function mrStaysWithin(c, m) {
@@ -2635,7 +2641,7 @@ function mrStaysWithin(c, m) {
 var MR_RAD = null;
 function mrRadiusMap(c, rad, title, done) {
   var d = $('mrRadDlg');
-  if (!window.L) { toast('The map couldn\'t load. Check your internet connection.'); return; }
+  if (!window.L) { toast('The map couldn’t load. Check your internet connection and try again.'); return; }
   $('mrRadTitle').textContent = title;
   $('mrRadIn').value = rad;
   d.showModal();
@@ -2697,7 +2703,7 @@ function mrSavePlace(key, r, c) {
   // The spot's key changes (see buildSpotKeys): its page is opened again below, not refreshed.
   placeLast = null;
   mrChange((isNew ? 'Place named: ' : 'Place changed: ') + (name || role) + ' (' + rad + ' m' + (MR_LIFE[role] ? ', ' + (past ? 'past, until ' + niceDate(mrDayNum(r.when.to)) : 'current') : '') + ')');
-  // Edited from My Edits: you stay there (mrChange draws the list again).
+  // Edited from Your edits: you stay there (mrChange draws the list again).
   if (openId !== 'mrSheet') mrReopenSpot(vs);
 }
 // Naming a place merges the spots within its radius into one (and removing the name splits them
@@ -2751,11 +2757,11 @@ function mrOfferRoutine(i, mode) {
       '<span class="mr-dates">From <input type="date" id="mrRFrom" value="' + isoDay(d0) + '" aria-label="From"> to <input type="date" id="mrRTo" value="' + isoDay(d1) + '" aria-label="To (empty: until now)"></span>' +
       '<span class="mr-dates">Leaving between <input type="time" id="mrRT0" value="' + mrHm(m0 - 90) + '" aria-label="Earliest start"> and <input type="time" id="mrRT1" value="' + mrHm(m0 + 90) + '" aria-label="Latest start"></span>' +
       (x.back.length ? '<label class="mr-opt"><input type="checkbox" id="mrRBoth"' + (x.back.length >= 3 ? ' checked' : '') + '><span><b>Both ways</b><span class="mr-dates">Back between <input type="time" id="mrRB0" value="' + (mb != null ? mrHm(mb - 120) : '15:00') + '" aria-label="Earliest return"> and <input type="time" id="mrRB1" value="' + (mb != null ? mrHm(mb + 120) : '20:00') + '" aria-label="Latest return"></span></span></label>' : '') +
-      '<label class="mr-opt"><input type="checkbox" id="mrRForce"><span><b>Also where your files recorded another type</b><small class="fine">Off: only trips whose type was missing or guessed from speed.</small></span></label>' +
-      '<label class="mr-opt"><input type="checkbox" id="mrRSnap"' + (MR_RAIL[mode] ? ' checked' : '') + '><span><b>Draw them along one line</b><small class="fine">From one of these trips, or from OpenStreetMap for public transport. Trips that don\'t follow it closely enough keep their own.</small></span></label></div>',
+      '<label class="mr-opt"><input type="checkbox" id="mrRForce"><span><b>Also where your files recorded another transport</b><small class="fine">Off: only trips whose transport was missing or guessed from speed.</small></span></label>' +
+      '<label class="mr-opt"><input type="checkbox" id="mrRSnap"' + (MR_RAIL[mode] ? ' checked' : '') + '><span><b>Draw them along one line</b><small class="fine">From one of these trips, or from OpenStreetMap for public transport. Trips that don’t follow it closely enough keep their own.</small></span></label></div>',
     buttons: [['Make a routine', 'primary', function () { mrSaveRoutine(i, mode, x, A, B); }], ['Not now', 'quiet', null]],
     after: function () { mrGhostStart(function () { return mrOfferDraft(i, mode, x, A, B); }); },
-    note: 'Saved in My Edits. What it fills in is marked Bulk edit, and you can leave out any trip.'
+    note: 'Saved in your edits. What it fills in is marked Bulk edit, and you can leave out any trip.'
   });
 }
 // ---------- a routine's trips as ghosts ----------
@@ -2948,7 +2954,7 @@ function mrGhostStart(draft) {
       var nw = W ? W.length : 0, ways = W && W[k] ? W[k].all.length : 0, rec = from != null && from === MR_GHOST.cands[0], inRes = from != null && res.dir[from];
       $('mrPickTxt').innerHTML = osm ? '<b>OpenStreetMap line</b><small class="fine">' + esc(osm.name || '') + '</small>' : from == null ? 'No trip with 5 or more GPS points to take the line from' :
         (nw > 1 && k >= 0 ? '<b>Way ' + fmt(k + 1) + ' of ' + fmt(nw) + '</b> · ' + fmt(ways) + ' trip' + (ways === 1 ? '' : 's') + (k === 0 && rec ? ' · recommended' : '') : rec ? '<b>Recommended line</b>' : '<b>Your chosen line</b>') +
-        '<small class="fine">' + (nw === 1 && k === 0 && rec ? 'Your ' + fmt(ways) + ' trips here all take this way. ' : !inRes ? 'Its trip isn\'t in this period. ' : '') + 'From the trip on ' + esc(mrWhere(from)) + '. Tap a ghost to use that trip instead.</small>';
+        '<small class="fine">' + (nw === 1 && k === 0 && rec ? 'Your ' + fmt(ways) + ' trips here all take this way. ' : !inRes ? 'Its trip isn’t in this period. ' : '') + 'From the trip on ' + esc(mrWhere(from)) + '. Tap a ghost to use that trip instead.</small>';
       $('mrPickPrev').disabled = $('mrPickNext').disabled = !osm && nw < 2 && k >= 0;
       $('mrPickRec').hidden = !osm && (rec || from == null || !MR_GHOST.cands.length);
     }
@@ -2974,7 +2980,7 @@ function mrGhostStart(draft) {
     $('mrGhostTxt').innerHTML = (res.trips.length ? '<b class="num">' + fmt(lkey ? ink : res.trips.length) + '</b> ' + ((lkey ? ink : res.trips.length) === 1 ? 'trip' : 'trips') + (lkey ? ' follow the line closely enough' : ' covered, shown as ghosts') +
       (lkey && outk ? ' · ' + fmt(outk) + ' below, dashed' : '') +
       (mode ? ' · ' + fmt(res.change) + ' would become ' + esc((LABEL[mode] || mode).toLowerCase()) : '') : 'No trips covered with these settings.') +
-      (res.left ? ' · ' + fmt(res.left) + ' left out: your files give them another type or gear' : '');
+      (res.left ? ' · ' + fmt(res.left) + ' left out: your files give them another transport or gear' : '');
     if (!MR_GHOST.map) return;
     MR_GHOST.layer.clearLayers();
     var bounds = L.latLngBounds([]);
@@ -3048,7 +3054,7 @@ function mrGhostStart(draft) {
       if (local.length) $('mrOsmTxt').textContent = (list.length > 1 ? list.length + ' ways along the ' + (m === 'TRAIN' ? 'railway' : 'lines') + ' from your ' + packNames(local[0].packs) + ' station pack' + (local[0].packs.length > 1 ? 's' : '') + ': pick one (the arrows step through them too).' : 'Line drawn along the ' + (m === 'TRAIN' ? 'railway' : 'lines') + ' from your ' + packNames(local[0].packs) + ' station pack' + (local[0].packs.length > 1 ? 's' : '') + '.') + ' Saved with the routine.';
       else $('mrOsmTxt').textContent = list.length === 1 ? 'Line found. Saved with the routine.' : list.length + ' lines found: pick one. Saved with the routine.';
       draw();
-    }).catch(function () { btn.disabled = false; $('mrOsmTxt').textContent = 'OpenStreetMap couldn\'t be reached. Check your connection and try again.'; });
+    }).catch(function () { btn.disabled = false; $('mrOsmTxt').textContent = 'Couldn’t connect to OpenStreetMap. Check your internet connection and try again.'; });
   };
   var box = $('mrDlgExtra'), tm = null;
   function later() { clearTimeout(tm); tm = setTimeout(draw, 150); }
@@ -3081,12 +3087,22 @@ function mrSaveRoutine(i, mode, x, A, B) {
 
 // ---------- rules in these trips ----------
 // The last line of Filters says how many gear periods and routines changed the trips the filters
-// show; Show rules lists them, each with Turn off for these trips. That writes the filters as an
+// show; Show rules lists them, each with Not for these trips. That writes the filters as an
 // unless condition on the rule (dates, years, months, days of the week, time of day, countries), so
 // trips like these, loaded now or later, are left alone; or, with Just these trips, the trips
 // themselves into its except. Transport, gear, source and guessed filters aren't part of it: a rule
 // only touches its own type anyway, and the gear filter is often how the rule's trips were found.
-var MR_VER = '0.2', MR_SCHEMA = 'https://bluehair-co.github.io/btdt/schema/myrules-0.2.json';
+var MR_VER = '1.0', MR_SCHEMA = 'https://bluehair-co.github.io/btdt/schema/edits-1.0.json';
+// Before Dec 2026 the file's version key was "myrules" (0.1/0.2). David's own edits are the only ones in
+// that shape: they are turned into 1.0 here when read (from this device, a file or Google Drive).
+function mrUpgrade(doc) {
+  if (doc && typeof doc === 'object' && typeof doc.myrules === 'string' && doc.edits == null) {
+    var out = { $schema: MR_SCHEMA, edits: MR_VER };
+    Object.keys(doc).forEach(function (k) { if (k !== 'myrules' && k !== '$schema') out[k] = doc[k]; });
+    return out;
+  }
+  return doc;
+}
 // The gear periods and routines that changed a trip shown now, most trips first, each with its trips.
 function mrHere() {
   var by = {}, j, i;
@@ -3172,7 +3188,7 @@ function mrRenderHere(L) {
     var what = lk.gear ? 'Gear on <b class="num">' + fmt(n) + '</b> of the ' + fmt(shown[r.mode] || n) + ' ' + esc((LABEL[r.mode] || r.mode || '').toLowerCase()) + ' trips shown' : 'Matched <b class="num">' + fmt(n) + '</b> of the trips shown';
     return '<div class="mr-rule mr-here">' + badgeHtml(lk.color, lk.ic, true) +
       '<span class="file-txt"><b>' + esc(r.name || r.id) + '</b><small>' + lk.kind + ' · ' + mrWhenText(r.when) + '<br>' + what + '</small></span>' +
-      '<button type="button" class="btn" data-mr-off="' + esc(r.id) + '">Turn off for these trips</button></div>';
+      '<button type="button" class="btn" data-mr-off="' + esc(r.id) + '">Not for these trips</button></div>';
   }).join('');
 }
 function mrOpenHere() { mrRenderHere(); openSheet('mrHereSheet'); }
@@ -3182,7 +3198,7 @@ $('mrHereList').addEventListener('click', function (ev) {
   var b = ev.target.closest('[data-mr-off]');
   if (b) mrTurnOffHere(b.dataset.mrOff);
 });
-// Turn off for these trips: the filters as a condition on the rule (the default, when any filter
+// Not for these trips: the filters as a condition on the rule (the default, when any filter
 // can be written down), or just the trips shown, one by one, in its except.
 function mrTurnOffHere(id) {
   var x = mrHere().filter(function (y) { return y.r.id === id; })[0];
@@ -3192,50 +3208,45 @@ function mrTurnOffHere(id) {
   var chips = fc.words.map(function (w) { return chipBtn(esc(w), { tag: 'span', pressed: true, attrs: 'style="pointer-events:none"' }); }).join(' ');
   var extra = '<div class="mr-form">' + (fc.cond ? '<p class="fine mr-here-f">Your filters: ' + chips + '</p>' +
     '<label class="mr-opt"><input type="radio" name="mrOffHow" value="cond" checked><span><b>' + (noun === 'rides' ? 'Rides' : 'Trips') + ' like these: ' + esc(mrUnlessText(fc.cond)) + '</b><small class="fine">Saved on the bulk edit as “not on ' + esc(mrUnlessText(fc.cond)) + '”. ' + (noun === 'rides' ? 'Rides' : 'Trips') + ' loaded later follow it too.</small></span></label>' : '') +
-    '<label class="mr-opt"><input type="radio" name="mrOffHow" value="trips"' + (fc.cond ? '' : ' checked') + '><span><b>Just ' + (n === 1 ? 'this ' : 'these ') + fmt(n) + ' ' + what + '</b><small class="fine">Saved as the bulk edit\'s exceptions, one per ' + what.replace(/s$/, '') + '. Nothing else changes.</small></span></label></div>';
+    '<label class="mr-opt"><input type="radio" name="mrOffHow" value="trips"' + (fc.cond ? '' : ' checked') + '><span><b>Just ' + (n === 1 ? 'this ' : 'these ') + fmt(n) + ' ' + what + '</b><small class="fine">Saved as the bulk edit’s exceptions, one per ' + what.replace(/s$/, '') + '. Nothing else changes.</small></span></label></div>';
   mrAsk({
-    title: 'Turn off ' + name + ' for these trips?',
-    text: lk.gear ? 'It gave gear to <b>' + fmt(n) + '</b> ' + what + ' in what the filters show now. They\'ll have no gear, unless another bulk edit fits them.'
-      : 'It matched <b>' + fmt(n) + '</b> ' + what + ' in what the filters show now. They\'ll be as your files have them, unless another bulk edit fits them.',
+    title: name + ': not for these trips?',
+    text: lk.gear ? 'It gave gear to <b>' + fmt(n) + '</b> ' + what + ' in what the filters show now. They’ll have no gear, unless another bulk edit fits them.'
+      : 'It matched <b>' + fmt(n) + '</b> ' + what + ' in what the filters show now. They’ll be as your files have them, unless another bulk edit fits them.',
     extra: extra,
-    note: (fc.cond ? 'Transport and gear filters aren\'t part of it: the bulk edit only touches ' + esc((LABEL[lk.gear ? r.mode : (r.then || {}).mode] || 'its own type').toLowerCase()) + ' anyway. ' : 'No date, day, time or country filter is on, so only the trips themselves can be saved. ') + 'Undo it from the bulk edit in My Edits.',
-    buttons: [['Turn off for ' + fmt(n) + ' ' + what, 'primary', function () {
+    note: (fc.cond ? 'Transport and gear filters aren’t part of it: the bulk edit only touches ' + esc((LABEL[lk.gear ? r.mode : (r.then || {}).mode] || 'its own transport').toLowerCase()) + ' anyway. ' : 'No date, day, time or country filter is on, so only the trips themselves can be saved. ') + 'Undo it from the bulk edit in Menu › Your edits.',
+    buttons: [['Not for these ' + fmt(n) + ' ' + what, 'primary', function () {
       var how = (document.querySelector('input[name=mrOffHow]:checked') || {}).value;
       if (how === 'cond' && fc.cond) {
         (r.unless || (r.unless = [])).push(fc.cond);
-        mrUseV2();
-        mrChange(name + ' turned off for ' + mrUnlessText(fc.cond));
+        
+        mrChange(name + ': not for ' + mrUnlessText(fc.cond));
       } else {
         var ex = r.except || (r.except = []), have = mrExcept(r);
         x.trips.forEach(function (i) { if (!have[i]) ex.push({ start: mrIsoLocal(i), mode: MODES[D.base.mode[i]] }); });
-        mrChange(name + ' turned off for ' + fmt(n) + ' ' + what);
+        mrChange(name + ': not for ' + fmt(n) + ' ' + what);
       }
-      toast(name + ' is off for ' + fmt(n) + ' ' + what + '.');
+      toast(name + ' now leaves out ' + fmt(n) + ' ' + what);
     }], ['Cancel', 'quiet', null]]
   });
-}
-// A file with an unless is version 0.2 (0.2 only adds unless to 0.1).
-function mrUseV2() {
-  var v = String(MR.doc.myrules || '0.1').split('.');
-  if (v[0] === '0' && +v[1] < 2) { MR.doc.myrules = MR_VER; if (!MR.doc.$schema || /myrules-0\.1\.json$/.test(MR.doc.$schema)) MR.doc.$schema = MR_SCHEMA; }
 }
 
 // ---------- the default car ----------
 // One car of yours, set up in Preferences › CO₂ estimates: a gear rule with "default": true. Car trips
-// without gear get it as a guess (tagged Default car); its fuel sets their CO₂. Saved in My Edits like
+// without gear get it as a guess (tagged Default car); its fuel sets their CO₂. Saved in your edits like
 // any gear, so it goes with your rules file.
 function mrDefaultCarDialog() {
   var r = mrDefaultCar(), kind = r && MR_CAR_FUELS.indexOf(r.kind) >= 0 ? r.kind : CAR[A.car] != null ? A.car : 'petrol';
   mrAsk({
     title: r ? 'Default car' : 'Set your default car',
     text: 'Car trips without gear get this car as a guess.',
-    info: 'They are tagged Default car until you confirm them, one trip or a whole period at once, and their CO₂ follows what the car runs on. Cars you add with Set gear on a trip count for their own trips. The default car is saved in My Edits.',
+    info: 'They are tagged Default car until you confirm them, one trip or a whole period at once, and their CO₂ follows what the car runs on. Cars you add with Set gear on a trip count for their own trips. The default car is saved in your edits.',
     extra: '<div class="mr-dates" style="display:grid;gap:10px">' +
       '<label class="field"><span>Name</span><input type="text" id="mrDcName" maxlength="60" placeholder="e.g. Family car" value="' + esc(r ? r.name || '' : '') + '"></label>' +
       '<label class="field"><span>Make and model (optional)</span><input type="text" id="mrDcModel" maxlength="80" placeholder="e.g. Volvo XC40" value="' + esc(r && r.model || '') + '"></label>' +
       '<label class="field"><span>Runs on</span><select id="mrDcKind">' + MR_CAR_FUELS.map(function (k) { return '<option value="' + k + '"' + (k === kind ? ' selected' : '') + '>' + esc(MR_KINDS[k]) + '</option>'; }).join('') + '</select></label></div>',
     buttons: [[r ? 'Save' : 'Set default', 'primary', function () {
-      var name = $('mrDcName').value.trim() || 'My car', model = $('mrDcModel').value.trim(), k = $('mrDcKind').value;
+      var name = $('mrDcName').value.trim() || 'Car', model = $('mrDcModel').value.trim(), k = $('mrDcKind').value;
       mrEnsure();
       var x = mrDefaultCar();
       if (!x) { x = { id: mrNewId(name), name: name, mode: 'CAR', default: true }; (MR.doc.gear || (MR.doc.gear = [])).push(x); }
@@ -3246,13 +3257,13 @@ function mrDefaultCarDialog() {
       if (was && was !== name) mrList('gear').forEach(function (p) { if (p !== x && p.mode === 'CAR' && p.name === was) p.name = name; });
       mrChange('Default car: ' + name + ' (' + MR_KINDS[k].toLowerCase() + ')');
       if (typeof renderDefCar === 'function') renderDefCar();
-    }]].concat(r ? [['Remove', 'danger', function () {
+    }]].concat(r ? [['Delete', 'danger', function () {
       var x = mrDefaultCar();
       if (!x) return;
       // Confirmed trips keep it as a car of yours (corrections point at it): then it stops being the default only.
       var used = mrList('corrections').some(function (c) { return c.then && c.then.gear === '@' + x.id; });
       if (used) delete x.default; else MR.doc.gear = mrList('gear').filter(function (p) { return p !== x; });
-      mrChange('Default car removed: ' + x.name);
+      mrChange('Default car deleted: ' + x.name);
       if (typeof renderDefCar === 'function') renderDefCar();
     }]] : []).concat([['Cancel', 'quiet', null]])
   });
@@ -3266,7 +3277,7 @@ function mrGearOk(i) {
   if (!c) (MR.doc.corrections || (MR.doc.corrections = [])).push(c = { id: mrNewId((r.name || 'car') + '-' + isoDay(D.day[i])), trip: { start: mrIsoLocal(i), mode: MODES[D.base.mode[i]] }, then: {} });
   c.then.gear = '@' + r.id; delete c.then.gear_kind;
   mrChange('Gear ' + (r.name || r.id) + ' confirmed on ' + mrWhere(i), i);
-  toast((r.name || 'Your car') + ' confirmed.');
+  toast((r.name || 'Car') + ' confirmed');
   openTrip(i);
 }
 // Confirm for a period: a gear period for the default car, so every trip in it that has no gear
@@ -3304,7 +3315,7 @@ function mrGearPeriodDialog(i) {
 
 // A split trip or a place merge: Undo, which brings the trip (or the two places) back as loaded.
 // ---------- notes on stays ----------
-// A note on one stay (My Edits stay_notes: { id, stay: { start, at }, note }). The stay is named by its
+// A note on one stay (Your edits stay_notes: { id, stay: { start, at }, note }). The stay is named by its
 // start, local time to the minute with the UTC offset, as trips are; they show on a place page's visits.
 var STN = { a: null, n: -1, m: {} };
 function stayKey(v) { return mrIsoAt(D.vs[v], D.voff[v]); }
@@ -3341,7 +3352,7 @@ function mrStayNoteDialog(key, v, r) {
     }]] : []).concat([['Cancel', 'quiet', null]])
   });
 }
-function stayNoteDone() { STN.a = null; renderMyRules(); if (typeof placeLast !== 'undefined' && placeLast != null && $('placeVisits')) placePage(placeLast, true); }
+function stayNoteDone() { STN.a = null; renderEdits(); if (typeof placeLast !== 'undefined' && placeLast != null && $('placeVisits')) placePage(placeLast, true); }
 function mrUndoRuleDialog(sec, r) {
   var split = sec === 'splits';
   mrAsk({
@@ -3351,7 +3362,7 @@ function mrUndoRuleDialog(sec, r) {
     buttons: [[split ? 'Undo' : 'Separate them', 'danger', function () {
       MR.doc[sec] = mrList(sec).filter(function (x) { return x !== r; });
       if (split) mrChange((r.keep ? 'Keep as one trip' : 'Split') + ' undone: ' + mrRefWhen(r.trip && r.trip.start));
-      else { mrNote('Places separated again'); respot(); renderMyRules(); }
+      else { mrNote('Places separated again'); respot(); renderEdits(); }
     }], ['Cancel', 'quiet', null]]
   });
 }
@@ -3359,15 +3370,15 @@ function mrUndoRuleDialog(sec, r) {
 function mrSpotDialog(r) {
   var n = Array.isArray(r.at) ? r.at.length : 0, t = MR.on ? MR_COUNT[r.id] || 0 : null;
   mrAsk({
-    title: 'Bad GPS spot',
+    title: 'Bad GPS area',
     text: fmt(n) + ' spot' + (n === 1 ? '' : 's') + (t != null ? ', on ' + tripsText(t) : '') + '. GPS points within ' + distShort(GPS_SPOT_KM * 1000) + ' of ' + (n === 1 ? 'it' : 'them') + ' are left out of every trip, except where a trip starts or ends.',
     extra: '<label class="field"><span>Name</span><input type="text" id="mrSpName" maxlength="80" value="' + esc(r.name || '') + '"></label>',
     buttons: [['Save', 'primary', function () {
       r.name = $('mrSpName').value.trim() || r.name;
-      mrChange('Bad GPS spot renamed: ' + r.name);
+      mrChange('Bad GPS area renamed: ' + r.name);
     }], ['Delete', 'danger', function () {
       MR.doc.gps_spots = mrList('gps_spots').filter(function (x) { return x !== r; });
-      mrChange('Bad GPS spot deleted: ' + (r.name || r.id));
+      mrChange('Bad GPS area deleted: ' + (r.name || r.id));
     }], ['Cancel', 'quiet', null]]
   });
 }

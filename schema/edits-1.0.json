@@ -1,11 +1,11 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://bluehair-co.github.io/btdt/schema/myrules-0.2.json",
-  "title": "MyRules file",
-  "description": "Facts about a person's own history (gear, places, routines, map snaps, corrections) applied on top of location data. Draft v0.2: v0.1 plus unless on rules.",
+  "$id": "https://bluehair-co.github.io/btdt/schema/edits-1.0.json",
+  "title": "BT•DT edits file",
+  "description": "Facts about a person's own history (gear, places, routines, map snaps, corrections) applied on top of location data. Version 1.0.",
   "type": "object",
   "required": [
-    "myrules"
+    "edits"
   ],
   "properties": {
     "$schema": {
@@ -73,7 +73,7 @@
     },
     "splits": {
       "type": "array",
-      "description": "Trips Timeline merged that you split into legs, cut by hand or kept as one trip. They apply whether MyRules are switched on or off.",
+      "description": "Trips Timeline merged that you split into legs, cut by hand or kept as one trip. They apply whether your edits are on or off.",
       "items": {
         "type": "object",
         "required": ["id", "trip"],
@@ -91,7 +91,7 @@
     },
     "place_merges": {
       "type": "array",
-      "description": "Places you merged on a place page: the stays at Google place ID from count as stays at into. They apply whether MyRules are switched on or off.",
+      "description": "Places you merged on a place page: the stays at Google place ID from count as stays at into. They apply whether your edits are on or off.",
       "items": {
         "type": "object",
         "required": ["id", "from", "into"],
@@ -144,9 +144,9 @@
         }
       }
     },
-    "myrules": {
+    "edits": {
       "type": "string",
-      "pattern": "^0\\.[0-9]+$"
+      "pattern": "^1\\.[0-9]+$"
     }
   },
   "patternProperties": {
@@ -742,7 +742,7 @@
               "properties": {
                 "at": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2, "description": "[latitude, longitude] of the place" },
                 "name": { "type": "string" },
-                "place": { "type": "string", "description": "id of the MyRules place, when the place has one" }
+                "place": { "type": "string", "description": "id of the place in your edits, when the place has one" }
               }
             },
             "ignore_points": {

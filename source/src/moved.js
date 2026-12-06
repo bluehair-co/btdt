@@ -2,7 +2,7 @@
 // Timeline keeps one location per place, today's. When a place moves (an employer relocating) and
 // Google keeps its place ID, every old stay there shows at the new address. When a file is read,
 // movedPlaces (parser.js) puts those stays back where your phone's GPS was, when that is clear, and
-// keeps Google's location in vgoog. On top of that, My Edits moves (MR.doc.moves, one rule per place
+// keeps Google's location in vgoog. On top of that, Your edits moves (MR.doc.moves, one rule per place
 // that moved, by Google's place IDs):
 // - { google_place_ids, at, when: { from, to } }: you say where the place was then (This place
 //   moved… on its page). Its stays in those dates go to at.
@@ -151,16 +151,16 @@ function mvSpotHtml(key) {
   var on = MR && MR.on, auto = vs.filter(mvAuto), R = mvRulesFor(ids), keep = R.filter(function (r) { return r.keep && r.enabled !== false; })[0], h = '';
   if (auto.length) {
     var phone = D.base.vll, d = km(mvGoogle(auto[0]), [phone[2 * auto[0]], phone[2 * auto[0] + 1]]);
-    if (keep && on) h += '<p class="fine">' + infoMore('Shown at Google\'s location for this place, as you chose.', 'During ' + mvStays(auto.length) + ' here (' + mvSpan(auto) + ') your phone was ' + dist(d) + ' away.') + '</p>' +
-      '<div class="mv-acts"><button type="button" class="btn" data-mv-unkeep="' + esc(keep.id) + '" data-key="' + esc(key) + '">' + icon('pin') + 'Show where my phone was</button></div>';
+    if (keep && on) h += '<p class="fine">' + infoMore('Shown at Google’s location for this place, as you chose.', 'During ' + mvStays(auto.length) + ' here (' + mvSpan(auto) + ') your phone was ' + dist(d) + ' away.') + '</p>' +
+      '<div class="mv-acts"><button type="button" class="btn" data-mv-unkeep="' + esc(keep.id) + '" data-key="' + esc(key) + '">' + icon('pin') + 'Use your phone’s location</button></div>';
     else h += '<p class="fine">' + infoMore('Google now puts this place ' + dist(d) + ' from where your phone was.', 'That was during ' + mvStays(auto.length) + ' here (' + mvSpan(auto) + '). It most likely moved and kept its Google place ID, so those stays and the trips to and from them are shown where your phone was.') + '</p>' +
-      '<div class="mv-acts"><button type="button" class="btn quiet" data-mv-keep="' + esc(key) + '">Use Google\'s location</button></div>';
+      '<div class="mv-acts"><button type="button" class="btn quiet" data-mv-keep="' + esc(key) + '">Use Google’s location</button></div>';
   }
   R.filter(function (r) { return !r.keep; }).forEach(function (r) {
     var n = vs.filter(function (v) { return D.mvStay && D.mvStay[v] && D.mvStay[v].rule === r.id; }).length;
     var g = mvGoogle(vs[0]), d = Array.isArray(r.at) ? km(g, r.at) : 0;
-    h += '<p class="fine">You said this place was ' + dist(d) + ' from Google\'s location ' + mvWhen(r.when) +
-      (on && r.enabled !== false ? ': ' + mvStays(n) + ' here are shown there.' : r.enabled === false ? ' (switched off).' : ', but My Edits are switched off.') + '</p>' +
+    h += '<p class="fine">You said this place was ' + dist(d) + ' from Google’s location ' + mvWhen(r.when) +
+      (on && r.enabled !== false ? ': ' + mvStays(n) + ' here are shown there.' : r.enabled === false ? ' (off).' : ', but your edits are off.') + '</p>' +
       '<div class="mv-acts"><button type="button" class="btn" data-mv-edit="' + esc(r.id) + '" data-key="' + esc(key) + '">' + icon('edit') + 'Edit where it was</button></div>';
   });
   // Nothing to say: This place moved… is in the page's ⋯ menu (placeActs, mvCanNew).
@@ -172,7 +172,6 @@ function mvName(key) {
 }
 function mvSave(r, isNew, text, key) {
   if (isNew) (MR.doc.moves || (MR.doc.moves = [])).push(r);
-  mrUseV2();
   var vs = spotStays(key);
   placeLast = null;
   mrChange(text);
@@ -185,7 +184,7 @@ function mvKeep(key) {
   var r = mvRulesFor(ids).filter(function (x) { return x.keep; })[0], isNew = !r;
   if (isNew) r = { id: mrNewId('google ' + nm), name: nm, google_place_ids: ids, keep: true };
   delete r.enabled;
-  mvSave(r, isNew, 'Google\'s location kept: ' + nm, key);
+  mvSave(r, isNew, 'Google’s location kept: ' + nm, key);
 }
 function mvUnkeep(id, key) {
   var r = mrById(id);
@@ -195,9 +194,9 @@ function mvUnkeep(id, key) {
 }
 var MV_MAP = null;
 function mvDialog(key, r) {
-  if (!window.L) { toast('The map couldn\'t load. Check your internet connection.'); return; }
+  if (!window.L) { toast('The map couldn’t load. Check your internet connection and try again.'); return; }
   var vs = spotStays(key), ids = r ? r.google_place_ids : mvPids(vs);
-  if (!ids || !ids.length) { toast('Load your Timeline file again: this place has no Google place ID yet'); return; }
+  if (!ids || !ids.length) { toast('Load your Google Timeline file again: this place has no Google place ID yet'); return; }
   var g = mvGoogle(vs[0]), auto = vs.filter(mvAuto), base = D.base.vll;
   // The pin starts where it was (your rule), else where your phone was, else at Google's location.
   var pin = r && Array.isArray(r.at) ? [+r.at[0], +r.at[1]] : auto.length ? [base[2 * auto[0]], base[2 * auto[0] + 1]] : g.slice();
@@ -207,7 +206,7 @@ function mvDialog(key, r) {
   mrAsk({
     title: 'This place moved',
     text: 'Put the pin where this place was when you went there.',
-    info: 'Google keeps one location per place: today\'s. Your stays here in those dates, with the trips to and from them, move to where you put the pin.',
+    info: 'Google keeps one location per place: today’s. Your stays here in those dates, with the trips to and from them, move to where you put the pin.',
     extra: '<div class="mr-form"><div class="field"><span>When it was there</span><span class="mr-dates">From <input type="date" id="mvFrom" value="' + esc(w.from || '') + '" aria-label="From"> until <input type="date" id="mvTo" value="' + esc(w.to || (r ? '' : isFinite(last) ? isoDay(last) : '')) + '" aria-label="Until"></span>' +
       '<small class="fine">Leave a date empty for no limit on that side.</small></div>' +
       '<label class="field"><span>Where it was</span><input type="text" id="mvAt" placeholder="52.0786, 4.3358 · 38HP+C8 · a Google Maps link" autocomplete="off" spellcheck="false"></label>' +
@@ -226,9 +225,9 @@ function mvDialog(key, r) {
       if (t) wh.to = t; else delete wh.to;
       if (Object.keys(wh).length) r.when = wh; else delete r.when;
       mvSave(r, isNew, (isNew ? 'Place moved: ' : 'Place moved, changed: ') + nm + ' (' + mvWhen(r.when) + ')', key);
-    }]].concat(r ? [['Remove', 'danger', function () {
+    }]].concat(r ? [['Delete', 'danger', function () {
       MR.doc.moves = mrList('moves').filter(function (x) { return x !== r; });
-      mvSave(r, false, 'Place moved, removed: ' + nm, key);
+      mvSave(r, false, 'Place moved, deleted: ' + nm, key);
     }]] : []).concat([['Cancel', 'quiet', null]]),
     after: function () {
       if (MV_MAP) { MV_MAP.remove(); MV_MAP = null; }
@@ -236,12 +235,12 @@ function mvDialog(key, r) {
       L.control.zoom({ position: 'topright' }).addTo(m);
       m.setView(pin, 15, { animate: false });
       addTiles(m);
-      L.circleMarker(g, { radius: 6, color: cssVar('--on-color'), weight: 2, fillColor: cssVar('--map-grey'), fillOpacity: 1 }).addTo(m).bindTooltip('Google\'s location now');
+      L.circleMarker(g, { radius: 6, color: cssVar('--on-color'), weight: 2, fillColor: cssVar('--map-grey'), fillOpacity: 1 }).addTo(m).bindTooltip('Google’s location now');
       var mk = L.circleMarker(pin, { radius: 9, color: cssVar('--on-color'), weight: 3, fillColor: cssVar('--rule'), fillOpacity: 1, interactive: false }).addTo(m);
       function count() {
         var f = mrDayNum($('mvFrom').value), t = mrDayNum($('mvTo').value), n = 0;
         vs.forEach(function (v) { if ((f == null || D.vday[v] >= f) && (t == null || D.vday[v] <= t)) n++; });
-        $('mvInfo').textContent = mvStays(n) + ' here in those dates · ' + dist(km(g, pin)) + ' from Google\'s location. Tap the map to move the pin.';
+        $('mvInfo').textContent = mvStays(n) + ' here in those dates · ' + dist(km(g, pin)) + ' from Google’s location. Tap the map to move the pin.';
       }
       function put(p, pan) { pin = p; mk.setLatLng(p); if (pan) m.setView(p, Math.max(m.getZoom(), 16)); count(); }
       m.on('click', function (e) { put([+e.latlng.lat.toFixed(6), +e.latlng.lng.toFixed(6)]); $('mvAt').value = pin[0] + ', ' + pin[1]; });
@@ -263,8 +262,8 @@ $('tripBody').addEventListener('click', function (ev) {
 });
 // From the rules sheet: the dialog on the place's spot, found by its first place ID.
 function mvEditRule(r) {
-  if (r.keep) { toast('Switch it off or delete it to show where your phone was again'); return; }
+  if (r.keep) { toast('Turn it off or delete it to use your phone’s location again'); return; }
   var ids = r.google_place_ids || [];
   for (var v = 0; v < D.vs.length; v++) if (ids.indexOf(D.vpid[v]) >= 0) { needPlaces(); mvDialog(spotKey(v), r); return; }
-  toast('This place isn\'t in the data you loaded');
+  toast('This place isn’t in the data you loaded');
 }

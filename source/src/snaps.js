@@ -2,7 +2,7 @@
 // A map snap draws your trips between two stations along one line of a station pack, to clean up
 // how their paths look. You tap the two stations on the map, pick the type (train, tram or metro,
 // one type the whole way) and the way along the tracks, and see your trips between them: solid when
-// they follow the line closely enough, dashed when not, with the accuracy slider. Saved in My Edits
+// they follow the line closely enough, dashed when not, with the accuracy slider. Saved in your edits
 // under "snaps", both ways, with no period, days or times (that's what routines are for):
 //   { "id", "name", "mode": "TRAIN", "from": [lat, lng], "to": [lat, lng], "from_name", "to_name",
 //     "radius_m": { "from": 300, "to": 800 } (or one number for both), "line": { "polyline": "…", "name": "Along the railway via Haarlem" },
@@ -69,13 +69,13 @@ function mrApplySnaps() {
     } else if (near) MR_LEFT[near.s.id][near.why]++;
   }
 }
-// The line in My Edits' list.
+// The line in your edits' list.
 function snapRuleRow(s) {
   var left = D && MR_LEFT[s.id] || { type: 0, line: 0 }, bits = [];
   bits.push(esc(s.from_name || 'Start') + ' ⇄ ' + esc(s.to_name || 'End'));
   bits.push(esc(LABEL[s.mode] || s.mode) + (s.line && s.line.name ? ', ' + esc(s.line.name.replace(/^Along the [a-z ]+? (via|\()/, '$1').replace(/^\(|\)$/g, '')) : ''));
   bits.push('trips that follow it for ' + mrMatchMin(s) + '% or more' + (left.line ? ' (' + fmt(left.line) + ' below)' : ''));
-  if (left.type) bits.push(fmt(left.type) + ' left out: your files give them another type (turn on Other types to take them)');
+  if (left.type) bits.push(fmt(left.type) + ' left out: your files give them another transport (turn on Other transport too to take them)');
   if (!snapOk(s)) bits.push('It has no line or ends, so it takes no trips');
   return mrRuleRow('snaps', s, s.name || s.id, bits, s.mode || 'OTHER', s.mode ? modeColor(s.mode) : 'var(--map-grey)', D ? MR_COUNT[s.id] || 0 : null);
 }
@@ -84,8 +84,8 @@ function snapRuleRow(s) {
 // SN while you make or edit one: phase 'pick' (tapping the two ends) or 'edit' (the panel).
 var SN = null;
 function snapStart(r) {
-  if (!D) { toast('Load your Timeline file first'); return; }
-  if (!packCodes().length) { toast('Map snaps follow the lines of a station pack: add one in Menu › Trip cleanup first'); return; }
+  if (!D) { toast('Load your Google Timeline file first'); return; }
+  if (!packCodes().length) { toast('Map snaps follow the lines of a station pack: add one in Menu › Trip clean-up first'); return; }
   taskStart(); closeSheets(true);
   if (PREFS.proj !== 'merc') setProj('merc');
   setTab('map');
@@ -157,7 +157,7 @@ function snapPanel() {
   mrAsk({
     side: true,
     title: r ? 'Edit map snap' : 'New map snap',
-    text: 'Your trips between <b>' + esc(SN.a.name) + '</b> and <b>' + esc(SN.b.name) + '</b>, both ways, drawn along one line of your station packs. Solid trips follow it closely enough and take it; dashed ones keep their own path.',
+    text: 'Your trips between <b>' + esc(SN.a.name) + '</b> and <b>' + esc(SN.b.name) + '</b>, both ways, drawn along one line of your station packs. Solid trips follow it closely enough and take it; dashed ones keep their own line.',
     extra: '<div class="mr-form">' +
       (modes.length ? '<div class="seg full" role="group" aria-label="Type" id="snapMode">' + modes.map(function (m) { return '<button type="button" data-m="' + m + '" aria-pressed="' + (m === SN.mode) + '">' + icon(m) + esc(LABEL[m] || m) + '</button>'; }).join('') + '</div>' +
         '<label class="field"><span>Way</span><select id="snapWay"></select></label>' :
@@ -167,8 +167,8 @@ function snapPanel() {
       '<label class="field mr-match"><span>Within <b class="num" id="snapRaV"></b> of ' + esc(SN.a.name) + '</span><input type="range" id="snapRa" min="100" max="2000" step="50" value="' + SN.ra + '"></label>' +
       '<label class="field mr-match"><span>Within <b class="num" id="snapRbV"></b> of ' + esc(SN.b.name) + '</span><input type="range" id="snapRb" min="100" max="2000" step="50" value="' + SN.rb + '"></label>' +
       '<label class="field mr-match"><span>Follow the line for at least <b class="num" id="snapMatchV"></b></span><input type="range" id="snapMatch" min="10" max="100" step="5" value="' + SN.match + '"></label>' +
-      '<label class="toggle-row"><span class="lbl">Other types too' + infoBtn('snapOtherInfo', 'About other types') + '</span><input type="checkbox" class="switch" id="snapOther"' + (SN.other ? ' checked' : '') + '></label>' +
-      infoBox('snapOtherInfo', 'Also trips your files give another type (a bus, a car), which then become ' + esc((LABEL[SN.mode] || 'this type').toLowerCase()) + '. Without it, only trips of this type, with no type, Vehicle or a guessed one.') +
+      '<label class="toggle-row"><span class="lbl">Other transport too' + infoBtn('snapOtherInfo', 'About other transport') + '</span><input type="checkbox" class="switch" id="snapOther"' + (SN.other ? ' checked' : '') + '></label>' +
+      infoBox('snapOtherInfo', 'Also trips your files give another transport (a bus, a car), which then become ' + esc((LABEL[SN.mode] || 'this transport').toLowerCase()) + '. Without it, only trips of this transport, with no transport, Vehicle or a guessed one.') +
       '<small class="fine" id="snapTxt" aria-live="polite"></small>' +
       '<button type="button" class="btn quiet" id="snapRepick">' + icon('pin') + 'Pick other ends</button></div>',
     buttons: [[r ? 'Save' : 'Save map snap', 'primary', snapSave], ['Cancel', 'quiet', null]],
@@ -262,7 +262,7 @@ function snapDraw(fit) {
     L.polyline(pts, snapOpt({ color: col, weight: 4.5, opacity: 1 })).addTo(SN.layer);
   }
   $('snapTxt').innerHTML = !s ? '' : '<b>' + tripsText(on) + '</b> follow the line closely enough' + (off ? ' · ' + fmt(off) + ' below, dashed' : '') + (become ? ' · ' + fmt(become) + ' would become ' + esc((LABEL[s.mode] || s.mode).toLowerCase()) : '') +
-    (typeOut ? ' · ' + fmt(typeOut) + ' of another type left out' : '') + (other ? ' · ' + fmt(other) + ' taken by another map snap' : '') + '.';
+    (typeOut ? ' · ' + fmt(typeOut) + ' of another transport left out' : '') + (other ? ' · ' + fmt(other) + ' taken by another map snap' : '') + '.';
   if (fit) {
     if (SN.main) map.fitBounds(bounds, { paddingTopLeft: [40, 40], paddingBottomRight: [$('mrDlg').offsetWidth + 40, 40], maxZoom: 15 });
     else { SN.map.invalidateSize(); SN.map.fitBounds(bounds, { padding: [16, 16], maxZoom: 15, animate: false }); }
@@ -274,7 +274,6 @@ function snapSave() {
   mrEnsure();
   var list = MR.doc.snaps || (MR.doc.snaps = []), k = SN.r ? list.indexOf(SN.r) : -1;
   if (k >= 0) list[k] = s; else list.push(s);
-  if (MR.doc.myrules < MR_VER) { MR.doc.myrules = MR_VER; MR.doc.$schema = MR_SCHEMA; }
   snapEnd();   // back to the normal map: the bar and panel go, the top bar and tabs return
   mrChange((k >= 0 ? 'Map snap changed: ' : 'Map snap added: ') + s.name);
   toast(s.name + ': ' + tripsText(MR_COUNT[s.id] || 0) + ' snapped.');
@@ -295,7 +294,7 @@ function snapEnd() {
 $('snapNewBtn').addEventListener('click', function () { snapStart(); });
 
 // ---------- train trips along the tracks ----------
-// With "Snap train trips to the tracks" on (Menu › Trip cleanup), every train trip that no
+// With "Snap train trips to the railway" on (Menu › Trip clean-up), every train trip that no
 // routine, map snap or correction drew is drawn along the railway of the installed packs: from the
 // railway station nearest its start (within TRACK_END_KM) to the one nearest its end, along whichever
 // of packLines' ways its GPS points follow best. A train's ends and points are often off by some way
@@ -304,7 +303,7 @@ $('snapNewBtn').addEventListener('click', function () { snapStart(); });
 // The ways between two stations are worked out once (PK.tw). Each trip's result is kept in TRACK_CACHE
 // by tripSig, and saved between visits (routesSave, packs.js). Opening the app takes the trips already
 // worked out at once; the others are worked out after the map shows, a slice at a time with a pill
-// (trackRun), and the rules applied again with them. Applied after My Edits, also with no rules file
+// (trackRun), and the rules applied again with them. Applied after Your edits, also with no rules file
 // loaded; it changes the line and the distance, never the type.
 var TRACK_END_KM = 3, TRACK_KM = 0.6, TRACK_MIN = 70;
 function trackOn() { return !!PREFS.trackSnap && packCodes().length > 0; }
@@ -363,7 +362,7 @@ function trackRun(todo) {
 }
 // The pill for it, as roadPill: in the Country packs dialog while it's open for stations.
 function trackPill(done, all, text) {
-  var t = text || (done != null ? 'Snapping train trips to the tracks… ' + fmt(done) + ' of ' + fmt(all) : null);
+  var t = text || (done != null ? 'Snapping train trips to the railway… ' + fmt(done) + ' of ' + fmt(all) : null);
   if ($('pwDlg').open) { if (t) pwStatus('rail', t, done == null ? null : done / Math.max(1, all), done == null); spinPill('trackPill', null); return; }
   if (CP.kind === 'rail' && $('cpDlg').open) { if (t) cpStatus(t, done == null ? null : done / Math.max(1, all), done == null); spinPill('trackPill', null); return; }
   spinPill('trackPill', t, done == null ? null : done / Math.max(1, all));
@@ -395,7 +394,7 @@ function trackSettings() {
   el.checked = !!PREFS.trackSnap;
   var n = 0;
   if (D && D.mrTrack) D.mrTrack.forEach(function (x) { if (x) n++; });
-  $('trackNote').textContent = PREFS.trackSnap && packCodes().length && D ? (TRACK_RUN ? 'Snapping train trips to the tracks…' : tripsText(n) + ' drawn along the railway.') : '';
+  $('trackNote').textContent = PREFS.trackSnap && packCodes().length && D ? (TRACK_RUN ? 'Snapping train trips to the railway…' : tripsText(n) + ' drawn along the railway.') : '';
   if (!TRACK_RUN) cpDone('rail', $('trackNote').textContent);
 }
 $('trackSnap').addEventListener('change', function () {
@@ -403,7 +402,7 @@ $('trackSnap').addEventListener('change', function () {
   $('packOn').hidden = !on;
   // On with no pack yet: pick a country first (the dialog downloads it and snaps).
   if (on && !packCodes().length) { PREFS.trackSnap = true; savePrefs(); cpOpen('rail'); return; }
-  working(on ? 'Snapping train trips to the tracks…' : 'Taking train trips off the tracks…', function () {
+  working(on ? 'Snapping train trips to the railway…' : 'Taking train trips off the railway…', function () {
     PREFS.trackSnap = on; savePrefs();
     mrReapply();
     trackSettings();

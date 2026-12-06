@@ -1,5 +1,5 @@
 // ---------- state ----------
-var D = null;   // all trips and stays (typed arrays), with Strava laid over Timeline
+var D = null;   // all trips and stays (typed arrays), with Strava laid over Google Timeline
 var RAW = null; // the same as loaded and saved, before Strava is laid over
 var M = null;   // facts about D: years, modes, countries, days
 var F = null;   // the filters, shared by every tab
@@ -16,7 +16,7 @@ function localHour(ms, off) {
   return new Date(ms).getHours();
 }
 
-// Fills in what older saved imports lack: times along the GPS trail and the stays.
+// Fills in what older saved imports lack: times along the GPS track and the stays.
 function upgrade(R) {
   var n = R.day.length;
   if (!R.pathOff) { R.pathOff = new Uint32Array(n + 1); R.pathPts = new Float32Array(0); }
@@ -124,7 +124,7 @@ function rematchSports(S) {
     S.sport[i] = st.sport; S.mode[i] = MODE_IDX[st.mode]; S.est[i] &= ~GUESSED; S.stype[i] = '';
   }
 }
-// The types and Strava sports there are trips of (after My Edits corrections), for M and the filters.
+// The types and Strava sports there are trips of (after Your edits corrections), for M and the filters.
 function modeStats() {
   var present = {}, sp = {}, plain = {};
   for (var i = 0; i < D.day.length; i++) {
@@ -209,11 +209,11 @@ function* setDataSteps(R) {
   rematchSports(RAW.strava);
   D = withStrava(RAW);
   yield;
-  // My Edits corrections change types on D, never on what is saved: D gets its own copy of RAW's fields.
+  // Your edits corrections change types on D, never on what is saved: D gets its own copy of RAW's fields.
   if (D === RAW) D = Object.assign({}, RAW);
   // Trips Timeline merged are split into their legs (split.js), on D only.
   D = splitTrips(D);
-  // Walks you made stays (My Edits corrections with then.stay): their stays join the stays here.
+  // Walks you made stays (Your edits corrections with then.stay): their stays join the stays here.
   D = mrStayInject(D);
   // Stays Timeline wrote in pieces (and walks made stays) that run into each other become one.
   D = joinStays(D);
@@ -294,7 +294,7 @@ function actFrom(i) { var a = actApp(i); return a ? 'on ' + a : 'in an activity 
 // come from one, else Activities.
 function actsLabel(st) { var k = st && st.apps ? Object.keys(st.apps) : ['Strava']; return k.length === 1 && k[0] ? k[0] : 'Activities'; }
 function recName(i) { var s = D.est[i] & STRAVA && stravaInfo(i); return s && s.name || ''; }
-// A trip's title: the one a My Edits correction gives it, else its activity's name.
+// A trip's title: the one an edits correction gives it, else its activity's name.
 function tripName(i) { return D.mrName && D.mrName[i] ? D.mrName[i].name : recName(i); }
 // Gear kinds by name, brand or model: front-loading cargo bikes and the Halfbike.
 var CARGO_RE = /cargo|bakfiets|urban ?arrow|babboe|bullitt|long ?john|christiania|riese|\bgsd\b|douze|carqon|packster|triobike|workcycles|load ?60|load ?75|\bbakfi/i;
@@ -320,7 +320,7 @@ function buildGear() {
     if (s.info && !x.info) x.info = s.info;
     D.gear[i] = g; x.n++; x.modes[m] = (x.modes[m] || 0) + 1;
   }
-  // Gear from My Edits (see mrApplyGear): a period's gear joins Strava's when it names it, else it is
+  // Gear from Your edits (see mrApplyGear): a period's gear joins Strava's when it names it, else it is
   // a gear of its own, with the kind the rule gives.
   var before = new Uint16Array(D.gear);
   mrApplyGear(by, function (name, kind, mode) {
@@ -487,10 +487,10 @@ function apply() {
   for (k = 0; k < ord.length; k++) {
     i = ord[k];
     if (!(D.sport[i] ? F.sports.has(D.sport[i]) : modeOk[D.mode[i]]) || !F.years.has(D.year[i]) || !F.months.has(D.month[i]) || !F.dows.has(D.dow[i])) continue;
-    // Guessed types and gear My Edits filled in go together.
+    // Guessed types and gear Your edits filled in go together.
     if (F.guess === 'check') { if (!mrCheck(i)) continue; }
     else if (F.guess !== 'all' && (F.guess === 'no') === !!(D.est[i] & 4 || mrInferred(i))) continue;
-    // Trips a My Edits correction hides, and walks that became part of a stay (GPS drifts here, drift.js).
+    // Trips an edits correction hides, and walks that became part of a stay (GPS drifts here, drift.js).
     if (D.mrHide[i] || D.drift && D.drift[i] === 1) continue;
     if (search && !tlMatch(i)) continue;
     if (F.src !== 'all' && !(D.est[i] & STRAVA) === (F.src === 'strava')) continue;
@@ -514,7 +514,7 @@ function apply() {
     i = D.vorder[k];
     if (!F.years.has(D.vyear[i]) || !F.months.has(D.vmonth[i]) || !F.dows.has(D.vdow[i]) || !dayOk(D.vday[i])) continue;
     if (!allCC && !F.countries.has(D.vcc[i])) continue;
-    // Stays at a place My Edits hides.
+    // Stays at a place Your edits hides.
     if (D.vhide && D.vhide[i]) continue;
     if (search && !tlMatch(i, true)) continue;
     outV.push(i);
@@ -546,7 +546,7 @@ function emptyCard() {
   var other = activeFilters() - (F.dm !== 'all' ? 1 : 0), h, b, btns;
   var when = F.dm === 'one' ? periodLabel(F.one, F.unit) : F.dm !== 'all' ? (F.from === F.to ? niceDate(F.from) : niceDate(F.from) + ' – ' + niceDate(F.to)) : '';
   if (other) { h = 'Been there, done that. Just not like this.'; b = 'No trips match ' + (F.q && other === 1 ? '\u201c' + esc(F.q) + '\u201d' : 'your filters') + (when ? ' in ' + esc(when) : '') + '.'; btns = [['clear', 'Clear filters', ' primary'], ['dates', 'Change dates', '']]; }
-  else if (F.dm !== 'all') { h = 'A quiet stretch.'; b = 'No trips in ' + esc(when) + '.'; btns = [['all', 'Show all history', ' primary'], ['dates', 'Change dates', '']]; }
+  else if (F.dm !== 'all') { h = 'A quiet stretch.'; b = 'No trips in ' + esc(when) + '.'; btns = [['all', 'Show all time', ' primary'], ['dates', 'Change dates', '']]; }
   else { h = 'No trips here.'; b = 'Your files have no trips to show.'; btns = []; }
   return '<div class="empty-card"><svg width="150" height="52" viewBox="0 0 150 52" aria-hidden="true"><path class="ec-route" d="M16 34 C 40 6, 66 50, 92 24 S 118 18, 126 22"/><circle class="ec-start" cx="16" cy="34" r="11"/><circle class="ec-dot" cx="16" cy="34" r="3.200"/><circle class="ec-end" cx="132" cy="22" r="11"/></svg>' +
     '<h2>' + h + '</h2><p>' + b + '</p>' +
@@ -706,8 +706,8 @@ function activeChips() {
     out.push(['modes', on.length ? listText(on.map(function (m) { return LABEL[m] || m; }), 2, function (n) { return n + ' types'; }) + (on.some(function (m) { return modeState(m) === 'mixed'; }) ? ' (part)' : '') : 'No transport']);
   }
   if (F.countries.size !== M.countries.length) out.push(['countries', F.countries.size ? listText(M.countries.filter(function (k) { return F.countries.has(k); }).map(function (k) { return ccName(D.ccList[k]); }), 2, function (n) { return n + ' countries'; }) : 'No countries']);
-  if (F.guess !== 'all') out.push(['guess', F.guess === 'check' ? 'Trips to check' : F.guess === 'only' ? 'Only guessed types' : 'No guessed types']);
-  if (F.src !== 'all') out.push(['src', F.src === 'timeline' ? 'Timeline only' : actsLabel(D.stravaStats) + ' only']);
+  if (F.guess !== 'all') out.push(['guess', F.guess === 'check' ? 'Trips to check' : F.guess === 'only' ? 'Only guessed transport' : 'No guessed transport']);
+  if (F.src !== 'all') out.push(['src', F.src === 'timeline' ? 'Google Timeline only' : actsLabel(D.stravaStats) + ' only']);
   return out;
 }
 function renderActiveChips() {
@@ -852,7 +852,7 @@ function openSheet(id) {
   $('filtersBtn').setAttribute('aria-expanded', id === 'filtersSheet' ? 'true' : 'false');
   document.querySelectorAll('[data-open-settings]').forEach(function (b) { b.setAttribute('aria-expanded', menuSheet(id) ? 'true' : 'false'); });
   $('layersBtn').setAttribute('aria-expanded', id === 'layersSheet' ? 'true' : 'false');
-  // Trip cleanup looks for places where walks may be stays when it opens (drift.js).
+  // Trip clean-up looks for places where walks may be stays when it opens (drift.js).
   if (id === 'cleanupSheet' && typeof driftSettings === 'function') driftSettings(true);
 }
 function closeSheets(quiet) {
@@ -905,7 +905,7 @@ function hideTip() { tipEl.hidden = true; }
 function tagPlaces() {
   var n = D.day.length, nv = D.vs.length, grid = {}, byAp = {};
   D.places = []; D.routeStay = null; D.pa = new Int32Array(n); D.pb = new Int32Array(n); D.pv = new Int32Array(nv);
-  // A place you named in My Edits is a place of its own, made of exactly what is within its radius:
+  // A place you named in your edits is a place of its own, made of exactly what is within its radius:
   // it takes nothing from the 300 m grouping around it, and gives nothing to it.
   var byRule = {}, pf = mrPlaceFinder(), rules = pf.n > 0;
   function ruled(r, name) {
@@ -969,7 +969,7 @@ function tripRoute(i) {
 function findHome() {
   if (D.home !== undefined) return D.home;
   needPlaces();
-  // Home from My Edits wins over the guess.
+  // Home from Your edits wins over the guess.
   var mh = mrHomePlace();
   if (mh != null && mh >= 0) { D.home = mh; D.homeHow = 'your edits'; return mh; }
   var score = {}, best = -1, bs = 0, v, i, how = '';
@@ -978,7 +978,7 @@ function findHome() {
       // A stay that covers 3 am local time counts as a night there.
       var off = D.voff[v] !== NO_OFF ? D.voff[v] * 60000 : -new Date(D.vs[v]).getTimezoneOffset() * 60000;
       var s = D.vs[v] + off, e = D.ve[v] + off, night = Math.ceil((s - 3 * 36e5) / 864e5) * 864e5 + 3 * 36e5;
-      // Not a place My Edits says is something else, or a home you have left.
+      // Not a place Your edits says is something else, or a home you have left.
       var rq = D.pv[v] >= 0 && D.places[D.pv[v]].mr && mrRuleOf(D.places[D.pv[v]]);
       if (rq && rq.role && (rq.role !== 'home' || mrIsPast(rq))) continue;
       if (night <= e) score[D.pv[v]] = (score[D.pv[v]] || 0) + Math.min(30, Math.floor((e - night) / 864e5) + 1);
@@ -1127,7 +1127,7 @@ function merge(base, parts) {
     R.vll[2 * j] = p.vll[2 * i]; R.vll[2 * j + 1] = p.vll[2 * i + 1]; R.vtype[j] = p.vtype[i]; R.vname.push(p.vname[i] || ''); R.vpid.push(p.vpid && p.vpid[i] || ''); R.vsrcs[j] = vsrc(p, i);
     if (anyG && p.vgoog) { R.vgoog[2 * j] = p.vgoog[2 * i]; R.vgoog[2 * j + 1] = p.vgoog[2 * i + 1]; }
   });
-  // Records.json and Dawarich points give the Timeline trips their full GPS trail (see withTrack).
+  // Records.json and Dawarich points give the Timeline trips their full GPS track (see withTrack).
   var track = mergeTracks(all.map(function (p) { return p.track; }));
   if (track) {
     var before = 0, after = 0, i_;
@@ -1335,8 +1335,8 @@ function withStrava(R) {
 function stravaText(st) {
   if (!st) return '';
   var one = actsLabel(st), apps = Object.keys(st.apps || {}).filter(Boolean);
-  return fmt(st.acts) + (one === 'Activities' ? ' recorded ' + (st.acts === 1 ? 'activity' : 'activities') + (apps.length ? ' (' + apps.join(', ') + ')' : '') : ' ' + one + ' ' + (st.acts === 1 ? 'activity' : 'activities')) + ': ' + fmt(st.matched) + ' replaced ' + fmt(st.replaced) + ' Timeline trip' + (st.replaced === 1 ? '' : 's') +
-    (st.added ? ', ' + fmt(st.added) + ' added where Timeline had nothing' : '') + '.';
+  return fmt(st.acts) + (one === 'Activities' ? ' recorded ' + (st.acts === 1 ? 'activity' : 'activities') + (apps.length ? ' (' + apps.join(', ') + ')' : '') : ' ' + one + ' ' + (st.acts === 1 ? 'activity' : 'activities')) + ': ' + fmt(st.matched) + ' replaced ' + fmt(st.replaced) + ' Google Timeline trip' + (st.replaced === 1 ? '' : 's') +
+    (st.added ? ', ' + fmt(st.added) + ' added where Google Timeline had nothing' : '') + '.';
 }
 function runParser(files) {
   return new Promise(function (resolve) {
@@ -1368,7 +1368,7 @@ function runParser(files) {
     }
   });
 }
-// My Edits files are picked out first (see mrIsFile) and loaded on their own; the rest are location files.
+// Your edits files are picked out first (see mrIsFile) and loaded on their own; the rest are location files.
 function importFiles(list) {
   var all = Array.prototype.slice.call(list);
   Promise.all(all.map(mrIsFile)).then(function (is) {
@@ -1385,7 +1385,7 @@ function importFiles(list) {
 }
 function importLocationFiles(list) {
   var files = Array.prototype.filter.call(list, function (f) { return isLocationName(f.name); });
-  if (!files.length) { setStatus('No location files found there. BT•DT reads Google Timeline and Dawarich (.json), Strava and Garmin exports (.zip), and .gpx, .kml, .kmz, .geojson, .tcx and .fit files.', true); return; }
+  if (!files.length) { setStatus('No location files found there. Files that load: Google Timeline and Dawarich (.json), Strava and Garmin exports (.zip), and .gpx, .kml, .kmz, .geojson, .tcx and .fit files.', true); return; }
   setStatus('');
   busy('Reading…');
   runParser(files).then(function (r) {
@@ -1404,8 +1404,8 @@ function importLocationFiles(list) {
         var msg = onlyStrava ? '' : 'Loaded ' + tripsText(tripTotal()) + (nv ? ' and ' + fmt(nv) + ' stays' : '') + ' from ' + nfiles + ' file' + (nfiles > 1 ? 's' : '') + '.';
         if (r.skipped) msg += ' Skipped ' + r.skipped + ' file' + (r.skipped > 1 ? 's' : '') + ' without location data.';
         if (next.dropped) msg += ' Left out ' + fmt(next.dropped) + ' trips already covered by another export.';
-        if (next.gapKept) msg += ' Kept ' + tripsText(next.gapKept) + ' from ' + pointsName(next.files) + ' where Timeline recorded nothing.';
-        if (next.redrawn) msg += ' Drew ' + tripsText(next.redrawn) + ' along the GPS trail from ' + pointsName(next.files) + '.';
+        if (next.gapKept) msg += ' Kept ' + tripsText(next.gapKept) + ' from ' + pointsName(next.files) + ' where Google Timeline recorded nothing.';
+        if (next.redrawn) msg += ' Drew ' + tripsText(next.redrawn) + ' along the GPS track from ' + pointsName(next.files) + '.';
         if (next.simReplaced) msg += ' Simulated trips replaced ' + fmt(next.simReplaced) + ' exported trip' + (next.simReplaced === 1 ? '' : 's') + '.';
         if (r.results.some(function (x) { return x.strava; })) msg += ' ' + stravaText(D.stravaStats);
         msg = msg.trim();
@@ -1485,7 +1485,7 @@ $('demoBtn').addEventListener('click', function () {
     PREFS.cc = true;
     syncLayersUI();
     RAW = null;
-    // Your own My Edits don't apply to the made-up person; a file loaded during the demo does, unsaved.
+    // Your own Your edits don't apply to the made-up person; a file loaded during the demo does, unsaved.
     MR = null;
     return setDataSoon(merge(null, r.results)).then(function () {
       // The demo opens on all of its data, the whole map in view.
@@ -1498,7 +1498,7 @@ $('demoBtn').addEventListener('click', function () {
     });
   }).catch(function () {
     busy('');
-    setStatus('The demo couldn\'t open. Check your internet connection and try again.', true);
+    setStatus('The demo couldn’t open. Check your internet connection and try again.', true);
   });
 });
 function leaveDemo() {
@@ -1549,7 +1549,7 @@ function loadSaved() {
     });
   });
 }
-// Remove from this device: My Edits changes not exported are offered for download first, then it asks.
+// Remove from this device: Your edits changes not exported are offered for download first, then it asks.
 $('forgetBtn').addEventListener('click', function () {
   if (MR && MR.changes.length) mrBeforeLosing('Remove', forgetAll);
   else mrConfirm('Remove', 0, forgetAll);
@@ -1557,7 +1557,7 @@ $('forgetBtn').addEventListener('click', function () {
 function forgetAll() {
   // A clean sheet: the packs are offered again for the new trips (installed ones are not).
   PREFS.packAsked = []; PREFS.roadAsked = []; savePrefs();
-  var del = function (s) { s.delete('myrules'); return s.delete('trips'); };
+  var del = function (s) { s.delete('myrules'); s.delete('edits'); return s.delete('trips'); };
   Promise.all([withStore('btdt', 'readwrite', del).catch(function () {}), withStore('timeliner', 'readwrite', del).catch(function () {}), withStore('footprint', 'readwrite', del).catch(function () {})])
     .then(function () { location.reload(); });
 }

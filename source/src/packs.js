@@ -75,7 +75,7 @@ function packRemove(cc) {
   return packStore('readwrite', function (s) { return s.delete(cc); }).then(function () { delete PACKS[cc]; PK = null; });
 }
 // Remove all downloaded packs: station and road packs, and the train and car lines kept from them. The
-// snapping switches go off (there is nothing to snap to); trips, My Edits and the other settings stay.
+// snapping switches go off (there is nothing to snap to); trips, Your edits and the other settings stay.
 function packsClearShow() {
   var b = $('packsClear');
   if (b) b.hidden = !packCodes().length && !(typeof roadCodes === 'function' && roadCodes().length) && !Object.keys(typeof ROAD_KEPT !== 'undefined' ? ROAD_KEPT : {}).length;
@@ -91,7 +91,7 @@ function packsRemoveAll() {
 $('packsClear').addEventListener('click', function () {
   mrAsk({
     title: 'Remove all downloaded packs?',
-    text: 'The station and road packs and the train and car lines kept from them are deleted from this device. Trips snapped to tracks and roads go back to their own paths. Your trips and My Edits are not affected.',
+    text: 'The station and road packs and the train and car lines kept from them are deleted from this device. Trips snapped to the railway and roads go back to their own lines. Your trips and edits are not affected.',
     buttons: [['Remove packs', 'danger', function () { return packsRemoveAll(); }], ['Cancel', 'quiet', null]]
   });
 });
@@ -443,14 +443,14 @@ function cpOpen(kind) {
     cpStatus(n ? '' : 'You have every pack there is.');
     sel.hidden = !n;
     if (n) sel.focus();
-  }, function () { cpStatus('The list of packs couldn\'t be fetched. Check your connection and try again.'); });
+  }, function () { cpStatus('The list of packs couldn’t load. Check your internet connection and try again.'); });
   if (!d.open) d.showModal();
 }
 // The snapping after a download is done: what it came to, in the dialog.
 function cpDone(kind, text) {
   if (!CP.wait || CP.kind !== kind) return;
   CP.wait = false;
-  cpStatus(text || 'Done.');
+  cpStatus(text || 'Done');
 }
 $('cpSel').addEventListener('change', function () {
   var key = this.value, sel = this, kind = CP.kind;
@@ -461,10 +461,10 @@ $('cpSel').addEventListener('change', function () {
   if (kind === 'rail' && !PREFS.trackSnap) { PREFS.trackSnap = true; savePrefs(); }
   (kind === 'rail' ? packDownload([key], note) : roadDownload([key], note)).then(function (r) {
     sel.disabled = false; sel.value = '';
-    if (!r.got.length) { cpStatus(name + ' couldn\'t be downloaded. Check your connection and try again.'); return; }
+    if (!r.got.length) { cpStatus(name + ' couldn’t be downloaded. Check your internet connection and try again.'); return; }
     sel.hidden = true;
     CP.wait = true;
-    cpStatus(name + ' is ready. ' + (kind === 'rail' ? 'Snapping train trips to the tracks…' : 'Snapping car trips to roads…'), null, true);
+    cpStatus(name + ' is ready. ' + (kind === 'rail' ? 'Snapping train trips to the railway…' : 'Snapping car trips to roads…'), null, true);
     // If the trips were already worked out before this point, say so anyway.
     setTimeout(function () { cpDone(kind, $(kind === 'rail' ? 'trackNote' : 'roadNote').textContent); }, 4000);
   });
@@ -504,7 +504,7 @@ $('packList').addEventListener('click', function (ev) {
   if (!b) return;
   var cc = b.dataset.cc;
   if (b.dataset.packAct === 'remove') packRemove(cc).then(function () { packsChanged(); });
-  else { cpOpen('rail'); $('cpSel').hidden = true; packDownload([cc], function (t, f) { if (t) cpStatus(t, f, f == null); }).then(function (r) { cpStatus(r.got.length ? packName(cc) + ' is up to date.' : 'The update couldn\'t be downloaded.'); }); }
+  else { cpOpen('rail'); $('cpSel').hidden = true; packDownload([cc], function (t, f) { if (t) cpStatus(t, f, f == null); }).then(function (r) { cpStatus(r.got.length ? packName(cc) + ' is up to date.' : 'The update couldn’t be downloaded.'); }); }
 });
 
 // ---------- offered after an import ----------
@@ -592,19 +592,19 @@ function pwRun(ccs, rks) {
   dlg.showModal();
   var nr = function (t, f) { if (t) pwStatus('rail', t, f, f == null); }, nd = function (t, f) { if (t) pwStatus('road', t, f, f == null); };
   Promise.all([
-    ccs.length ? packDownload(ccs, nr, true).then(function (r) { failed += r.failed.length; got.rail = r.got.length; if (!r.got.length) pwStatus('rail', 'The station packs couldn\'t be downloaded. Check your connection and try again from Menu › Trip cleanup.'); }) : null,
-    rks.length ? roadDownload(rks, nd, true).then(function (r) { failed += r.failed.length; got.road = r.got.length; if (!r.got.length) pwStatus('road', 'The road packs couldn\'t be downloaded. Check your connection and try again from Menu › Trip cleanup.'); }) : null
+    ccs.length ? packDownload(ccs, nr, true).then(function (r) { failed += r.failed.length; got.rail = r.got.length; if (!r.got.length) pwStatus('rail', 'The station packs couldn’t be downloaded. Check your internet connection and try again from Menu › Trip clean-up.'); }) : null,
+    rks.length ? roadDownload(rks, nd, true).then(function (r) { failed += r.failed.length; got.road = r.got.length; if (!r.got.length) pwStatus('road', 'The road packs couldn’t be downloaded. Check your internet connection and try again from Menu › Trip clean-up.'); }) : null
   ]).then(function () {
     // Both downloaded: now the snapping, the stations first, then the roads.
-    if (got.rail) { if (!PREFS.trackSnap) { PREFS.trackSnap = true; savePrefs(); } pwStatus('rail', 'Snapping train trips to the tracks…', null, true); packsChanged(); }
+    if (got.rail) { if (!PREFS.trackSnap) { PREFS.trackSnap = true; savePrefs(); } pwStatus('rail', 'Snapping train trips to the railway…', null, true); packsChanged(); }
     if (got.road) { pwStatus('road', 'Snapping car trips to roads…', null, true); roadPacksChanged(); }
     var t0 = Date.now();
     (function wait() {
       if ((WORKING.n || TRACK_RUN || ROAD_RUN || ROAD_WAIT) && Date.now() - t0 < 6e5) { setTimeout(wait, 400); return; }
       trackSettings(); roadSettings();
-      if (got.rail) pwStatus('rail', $('trackNote').textContent || 'Ready.');
-      if (got.road) pwStatus('road', $('roadNote').textContent || 'Ready.');
-      $('pwTitle').textContent = failed ? 'Some packs weren\'t downloaded' : 'Your packs are ready';
+      if (got.rail) pwStatus('rail', $('trackNote').textContent || 'Ready');
+      if (got.road) pwStatus('road', $('roadNote').textContent || 'Ready');
+      $('pwTitle').textContent = failed ? 'Some packs weren’t downloaded' : 'Your packs are ready';
       $('pwClose').style.visibility = '';
       if (got.rail || got.road) { renderPacks(); roadSettings(); }
     })();
@@ -622,7 +622,7 @@ $('pwDlg').addEventListener('cancel', function (e) { if ($('pwClose').style.visi
 //   within 200 m of a railway station (their point can sit far from the platforms) or 80 m of a
 //   tram, metro or light rail stop: a Transport stop with the station's name.
 // It takes that name when Takeout gave none, its icon (plane, train, tram or metro) in teal on pins,
-// lists and its page, and counts as that kind in Time by kind of place. A My Edits rule, Home and Near
+// lists and its page, and counts as that kind in Time by kind of place. An edits rule, Home and Near
 // home always win. Worked out once per spot for the data shown, from all its stays.
 var STOP_TRAIN_KM = 0.2, STOP_TRAM_KM = 0.08, STOP_MAX_MS = 30 * 6e4, AIRPORT_MAX_MS = 6 * 36e5;
 var AIRPORT_KM = { 0.6: 1, 0.8: 1.5, 1: 2 };
@@ -668,7 +668,7 @@ function spotStopKey(key) {
   }
   return (D.stopOf[key] = st);
 }
-// The stop or airport a spot is, when no My Edits rule names it.
+// The stop or airport a spot is, when no Your edits rule names it.
 function spotStop(s) { return !s || s.home || s.nearHome || mrRuleOf(s) ? null : spotStopKey(s.key); }
 // How many spots are stops or airports, for Time by kind of place.
 function stopSpots() {
