@@ -967,35 +967,70 @@ function tripRoute(i) {
   var a = placeLabel(D.pa[i]), b = placeLabel(D.pb[i]);
   return D.pa[i] === D.pb[i] || a === b ? 'Around ' + a : a + ' → ' + b;
 }
-// Home: where most nights are spent, else the most common trip end (Google's home tag isn't used).
+// Home comes only from you: a place you made Home in Your edits. BT•DT never labels a place Home by
+// itself; it suggests one (guessHome, asked once by homeAsk) and you say yes or no. The demo has no
+// edits file, so there the guess is used as it is. (Google's home tag isn't used either.)
 function findHome() {
   if (D.home !== undefined) return D.home;
   needPlaces();
-  // Home from Your edits wins over the guess.
   var mh = mrHomePlace();
   if (mh != null && mh >= 0) { D.home = mh; D.homeHow = 'your edits'; return mh; }
+  var g = DEMO ? guessHome() : null;
+  D.home = g ? g.p : -1;
+  D.homeHow = g ? g.how : '';
+  if (D.home >= 0) D.places[D.home].label = null;
+  return D.home;
+}
+// The likeliest home: where most nights are spent, else the most common trip end. { p, how } or null.
+function guessHome() {
+  needPlaces();
   var score = {}, best = -1, bs = 0, v, i, how = '';
-  {
-    for (v = 0; v < D.vs.length; v++) {
-      // A stay that covers 3 am local time counts as a night there.
-      var off = D.voff[v] !== NO_OFF ? D.voff[v] * 60000 : -new Date(D.vs[v]).getTimezoneOffset() * 60000;
-      var s = D.vs[v] + off, e = D.ve[v] + off, night = Math.ceil((s - 3 * 36e5) / 864e5) * 864e5 + 3 * 36e5;
-      // Not a place Your edits says is something else, or a home you have left.
-      var rq = D.pv[v] >= 0 && D.places[D.pv[v]].mr && mrRuleOf(D.places[D.pv[v]]);
-      if (rq && rq.role && (rq.role !== 'home' || mrIsPast(rq))) continue;
-      if (night <= e) score[D.pv[v]] = (score[D.pv[v]] || 0) + Math.min(30, Math.floor((e - night) / 864e5) + 1);
-    }
-    if (Object.keys(score).length) how = 'where most nights were spent';
-    else {
-      for (i = 0; i < D.day.length; i++) if (D.pb[i] >= 0 && !isDup(i) && MODES[D.mode[i]] !== 'FLYING') score[D.pb[i]] = (score[D.pb[i]] || 0) + 1;
-      how = 'where most trips end';
-    }
+  for (v = 0; v < D.vs.length; v++) {
+    // A stay that covers 3 am local time counts as a night there.
+    var off = D.voff[v] !== NO_OFF ? D.voff[v] * 60000 : -new Date(D.vs[v]).getTimezoneOffset() * 60000;
+    var s = D.vs[v] + off, e = D.ve[v] + off, night = Math.ceil((s - 3 * 36e5) / 864e5) * 864e5 + 3 * 36e5;
+    // Not a place Your edits says is something else, or a home you have left.
+    var rq = D.pv[v] >= 0 && D.places[D.pv[v]].mr && mrRuleOf(D.places[D.pv[v]]);
+    if (rq && rq.role && (rq.role !== 'home' || mrIsPast(rq))) continue;
+    if (night <= e && D.pv[v] >= 0) score[D.pv[v]] = (score[D.pv[v]] || 0) + Math.min(30, Math.floor((e - night) / 864e5) + 1);
+  }
+  if (Object.keys(score).length) how = 'where most nights were spent';
+  else {
+    for (i = 0; i < D.day.length; i++) if (D.pb[i] >= 0 && !isDup(i) && MODES[D.mode[i]] !== 'FLYING') score[D.pb[i]] = (score[D.pb[i]] || 0) + 1;
+    how = 'where most trips end';
   }
   for (var k in score) if (score[k] > bs) { bs = score[k]; best = +k; }
-  D.home = best;
-  D.homeHow = how;
-  if (best >= 0) D.places[best].label = null;
-  return best;
+  return best >= 0 ? { p: best, how: how } : null;
+}
+// Asked once after loading, when you have no Home in Your edits: "Looks like home … Set as Home?".
+// Yes saves a home place there (like naming one yourself); no is remembered for that spot.
+function homeKey(q) { return q.lat.toFixed(3) + ',' + q.lng.toFixed(3); }
+function homeAsk() {
+  if (!D || DEMO || findHome() >= 0) return;
+  var g = guessHome();
+  if (!g) return;
+  var q = D.places[g.p], key = homeKey(q);
+  if ((PREFS.homeNo || []).indexOf(key) >= 0) return;
+  promptBar('homeAsk', {
+    icon: 'home', title: 'Is your home ' + esc(homeWhere(g.p)) + '?', text: 'Judging by ' + g.how + '. Set it as Home, and it’s shown as Home everywhere.',
+    acts: [['Set as Home', 'primary', 'yes'], ['It isn’t', 'quiet', 'no']], close: 'Ask me later',
+    on: function (a) {
+      if (a !== 'yes' && a !== 'no' && a !== 'close') return;
+      $('homeAsk').hidden = true;
+      if (a === 'close') return;
+      if (a === 'no') { PREFS.homeNo = (PREFS.homeNo || []).concat(key); savePrefs(); return; }
+      homeSet(g.p);
+    }
+  });
+}
+// Make place p Home in Your edits (from the question, or Your data's Set as Home).
+function homeSet(p) {
+  var q = D.places[p];
+  saving(function () {
+    mrEnsure();
+    (MR.doc.places || (MR.doc.places = [])).push({ id: mrNewId('home'), at: [+q.lat.toFixed(6), +q.lng.toFixed(6)], role: 'home', radius_m: 100 });
+    mrChange('Place named: Home (100 m, current)');
+  });
 }
 
 // ---------- import ----------
@@ -1415,6 +1450,8 @@ function importLocationFiles(list) {
         setStatus(msg, r.errors.length > 0);
         // Station packs for the countries the trips are in, offered once each.
         setTimeout(packOffer, 800);
+        // Then, without a Home in Your edits, the question whether the likeliest place is home.
+        setTimeout(homeAsk, 1500);
       });
     }, 30);
   });

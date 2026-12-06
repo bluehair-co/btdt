@@ -168,7 +168,7 @@ One name per thing. Use the word in the first column and never the retired words
 | **visit** | only as a count or in a list of stays at one place (*12 visits*, *First visit*) | |
 | **place** | somewhere you stayed, whether you or Google named it | spot |
 | **location** | a position on the map (*Google’s location*, *your phone’s location*) | |
-| **Home** | the place where most nights were spent, or the one you set | |
+| **Home** | the place you set as Home in Your edits. The app never labels a place Home by itself: after loading it asks once (*Is your home in …?*), and *Your data* offers *Set as Home*. Only the demo uses the guess as it is | |
 | **transport** | what a trip was by, in the filter and on a trip (*Change transport…*, *Guessed transport*, *Transport checked*) | type, transport type, mode, kind of transport |
 | **sport** | only when quoting Strava or Garmin | |
 | **kind** | only for places and gear (*kind of place*) | |
