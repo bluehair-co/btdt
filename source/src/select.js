@@ -1,5 +1,5 @@
 // ---------- selecting trips on the map, to change their type at once ----------
-// Select trips (Views and layers, or the button under the zoom buttons): you draw an area on the map,
+// Select trips (Map layers, or the button under the zoom buttons): you draw an area on the map,
 // a free shape (lasso) or a rectangle, and every trip the map shows (so, the filters) that passes
 // through it is picked. Drawing again adds more; a tap on a trip, or its box in the list, drops it or
 // adds it. Change transport… and Set gear… save one correction listing them all (a bulk edit, Your edits
