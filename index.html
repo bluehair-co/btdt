@@ -116,9 +116,10 @@ document.documentElement.setAttribute('data-theme', t); })();</script>
   --font-body: "Archivo", "Helvetica Neue", Arial, system-ui, sans-serif;
   --font-mono: "Archivo", "Helvetica Neue", Arial, system-ui, sans-serif;
 
-  /* Text sizes */
-  --fs-3xs: 10px;   /* tags */
-  --fs-2xs: 11px;   /* section headings in capitals, small numbers */
+  /* Text sizes. 12 px is the floor: nothing the user reads is smaller. On phones the whole scale is
+     one or two steps larger (body 16 px), in the media rule after :root. */
+  --fs-3xs: 12px;   /* tags */
+  --fs-2xs: 12px;   /* section headings in capitals, small numbers */
   --fs-xs: 12px;    /* notes, secondary lines */
   --fs-sm: 13px;
   --fs-md: 14px;    /* body text */
@@ -154,6 +155,10 @@ document.documentElement.setAttribute('data-theme', t); })();</script>
   --dock-h: 60px;
   --dock-gap: 14px;
   color-scheme: light;
+}
+/* Phones: larger type, body 16 px, so nothing needs a squint or a zoom. */
+@media (max-width: 700px) {
+  :root { --fs-3xs: 12px; --fs-2xs: 12px; --fs-xs: 13px; --fs-sm: 14px; --fs-md: 16px; --fs-lg: 16px; --fs-xl: 17px; --fs-2xl: 19px; --fs-3xl: 22px; }
 }
 /* The dark theme: only what differs from the light one. */
 :root[data-theme="dark"] {
@@ -422,7 +427,7 @@ details.help b { color: var(--fg); font-weight: 500; }
 .hz-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-4); font-size: var(--fs-sm); }
 .hz-bar { display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: var(--grid); }
 .hz-bar i { display: block; height: 100%; }
-.hz-rows { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto auto auto; gap: var(--sp-2) var(--sp-5); align-items: center; font-size: 12.5px; }
+.hz-rows { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto auto auto; gap: var(--sp-2) var(--sp-5); align-items: center; font-size: var(--fs-xs); }
 .hz-row { display: contents; }
 .hz-row > i { width: 10px; height: 10px; border-radius: 3px; }
 .hz-row.none > * { opacity: .45; }
@@ -462,7 +467,7 @@ details.help b { color: var(--fg); font-weight: 500; }
   body.chart-open .sheet.right, body.chart-open #filtersSheet { bottom: calc(16px + var(--chart-h) + var(--safe-b)); }
 }
 .tc-grid { stroke: var(--grid); stroke-width: 1; }
-.tc-ax { font-size: 9.5px; fill: var(--muted); font-family: var(--font-body); }
+.tc-ax { font-size: var(--fs-2xs); fill: var(--muted); font-family: var(--font-body); }
 .tc-ax.tc-hr { fill: var(--muted); font-style: italic; }
 .tc-cur { stroke: var(--fg); stroke-width: 1; stroke-dasharray: 3 3; }
 .gear-kv { display: inline-flex; align-items: center; gap: var(--sp-3); }
@@ -555,7 +560,7 @@ details.help b { color: var(--fg); font-weight: 500; }
 
 /* Map tooltip and hover (mouse only) */
 .leaflet-container { font-family: var(--font-body); background: var(--grid); }
-.leaflet-control-attribution { font-size: 9px; }
+.leaflet-control-attribution { font-size: 11px; }
 .leaflet-tooltip.trip-tip, .proj-tip { background: var(--panel); color: var(--fg); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: var(--r-md); padding: var(--sp-4) var(--sp-5); font-size: var(--fs-xs); min-width: 160px; max-width: 300px; }
 .leaflet-tooltip.trip-tip::before { display: none; }
 .proj-tip { position: absolute; z-index: 6; pointer-events: none; }
@@ -815,7 +820,7 @@ svg text { font-family: var(--font-body); font-size: var(--fs-2xs); fill: var(--
 }
 .welcome-panel p { color: rgba(255, 255, 255, .88); margin: 0 0 var(--sp-9); }
 /* What the Load button reads, quietly under the line: the services, then the formats. */
-.works-with { list-style: none; margin: var(--sp-7) 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-2) 0; font-family: var(--font-mono); font-size: 11.5px; letter-spacing: .02em; line-height: 1.4; color: rgba(255, 255, 255, .7); }
+.works-with { list-style: none; margin: var(--sp-7) 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-2) 0; font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: .02em; line-height: 1.4; color: rgba(255, 255, 255, .7); }
 .works-with li:not(.br):not(:last-child)::after { content: "·"; margin: 0 7px; opacity: .7; }
 .works-with li:has(+ .br)::after { content: none !important; }
 .works-with li.br { flex-basis: 100%; height: 0; }
@@ -868,7 +873,7 @@ svg text { font-family: var(--font-body); font-size: var(--fs-2xs); fill: var(--
 .about-privacy { display: flex; gap: var(--sp-6); align-items: flex-start; margin: 0 0 var(--sp-8); padding: var(--sp-7) var(--sp-8); border-radius: var(--r-xl); background: rgba(120, 220, 170, .1); border: 1px solid rgba(140, 230, 185, .35); }
 .about-privacy > .ic { flex: none; width: 26px; height: 26px; margin-top: 1px; fill: var(--on-image-ok); }
 .about .about-privacy h3 { margin: 0 0 var(--sp-2); font-size: var(--fs-lg); font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--on-color); }
-.about .about-privacy p { margin: 0; font-size: 13.5px; color: rgba(255, 255, 255, .86); }
+.about .about-privacy p { margin: 0; font-size: var(--fs-sm); color: rgba(255, 255, 255, .86); }
 .about details { border-top: 1px solid rgba(255, 255, 255, .16); }
 .about summary { display: flex; align-items: center; justify-content: space-between; padding: 13px 0; font-weight: 600; font-size: var(--fs-lg); color: var(--on-color); cursor: pointer; list-style: none; }
 .about summary::-webkit-details-marker { display: none; }
@@ -887,7 +892,7 @@ svg text { font-family: var(--font-body); font-size: var(--fs-2xs); fill: var(--
 .about-maker:hover { background: rgba(255, 255, 255, .12); }
 .about-maker img { width: 44px; height: 44px; object-fit: contain; }
 .about-maker span { display: flex; flex-direction: column; line-height: 1.3; }
-.about-maker small { font-size: 12.5px; color: var(--on-image-accent); }
+.about-maker small { font-size: var(--fs-xs); color: var(--on-image-accent); }
 .about-credits { list-style: none; padding-left: 0 !important; gap: var(--sp-4) !important; }
 .about-credits small { display: block; font-size: var(--fs-xs); color: rgba(255, 255, 255, .6); }
 .about :focus-visible { outline: 2px solid var(--on-color); outline-offset: 2px; }
@@ -919,7 +924,7 @@ svg text { font-family: var(--font-body); font-size: var(--fs-2xs); fill: var(--
 .def-car { display: flex; align-items: center; gap: var(--sp-5); justify-content: space-between; }
 .def-car-t { min-width: 0; }
 .def-car #defCarBtn { white-space: nowrap; flex: none; }
-.def-car-t small { display: block; color: var(--muted); }
+.def-car-t small { display: block; color: var(--muted); font-size: var(--fs-xs); }
 /* In the top layer (popover), above an open dialog; none of the popover's own box. */
 .working[popover] { width: auto; height: auto; margin: 0; border: 0; padding: 0; background: transparent; color: inherit; overflow: visible; }
 .working[popover]::backdrop { display: none; }
@@ -1028,7 +1033,7 @@ svg text { font-family: var(--font-body); font-size: var(--fs-2xs); fill: var(--
 .data-row > .ic:last-child { width: 20px; height: 20px; fill: var(--muted); }
 .data-row-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .data-row-txt b { font-size: var(--fs-lg); font-weight: 600; }
-.data-row-txt small { font-size: 12.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.data-row-txt small { font-size: var(--fs-xs); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* A Menu row's status: only when something isn't the default or needs you (renderMenu in settings.js). */
 .menu-body .data-row-txt small { white-space: normal; }
 .menu-stat { align-self: flex-start; margin-top: var(--sp-2); font-size: var(--fs-xs); font-weight: 600; color: var(--fg); border: 1.5px solid var(--fg); border-radius: 999px; padding: 2px var(--sp-4); white-space: nowrap; }
@@ -1343,7 +1348,7 @@ details.when-more > summary::-webkit-details-marker { display: none; }
 details.when-more > summary::after { content: ""; position: absolute; right: 6px; top: 20px; width: 8px; height: 8px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); transition: transform .15s; }
 details.when-more[open] > summary::after { transform: rotate(-135deg); top: 24px; }
 .when-more-t { font-weight: 600; font-size: var(--fs-md); }
-details.when-more > summary small { font-size: 12.5px; color: var(--muted); }
+details.when-more > summary small { font-size: var(--fs-xs); color: var(--muted); }
 details.when-more > .sec:last-child { border-bottom: 0; }
 
 /* ---------- Map tools: a small round button above the layers button, with its menu ---------- */
@@ -6692,7 +6697,30 @@ function inkTitle(el) {
   if (el.closest('#insightsPage .card')) { el.dataset.t = t; el.dataset.ink = INK_PURPLE.test(t) || el.id === 'farTitle' ? 'purple' : 'green'; }
   var head = el.closest('.sheet-head, .about-head');
   if (head) { head.style.setProperty('--dr', ((wordHash(t, 'd') * 2 - 1) * .35).toFixed(2) + 'deg'); head.style.setProperty('--dx', ((wordHash(t, 'x') * 2 - 1) * 2).toFixed(1) + 'px'); }
+  el._tw = 110 + Math.round(wordHash(t, 'w') * 15);
+  requestAnimationFrame(function () { fitTitle(el); });
 }
+// A printed title stays on one line: when its words don't fit, the type gets narrower (the width
+// axis, down to 75%), then a little smaller (down to 80%). Hidden titles are fitted when they show
+// (fitTitles on a tab change, a sheet opening and a resize).
+function fitTitle(el) {
+  if (!el._tw || !el.isConnected) return;
+  el.style.removeProperty('font-size');
+  el.style.setProperty('--tw', el._tw + '%');
+  if (!el.clientWidth) { el._fitLater = true; return; }
+  el._fitLater = false;
+  var lh = parseFloat(getComputedStyle(el).lineHeight) || 20;
+  var wraps = function () { return el.scrollHeight > lh * 1.5 || el.scrollWidth > el.clientWidth + 1; };
+  for (var w = el._tw; wraps() && w > 75; w -= 5) el.style.setProperty('--tw', Math.max(75, w - 5) + '%');
+  if (!wraps()) return;
+  var fs = parseFloat(getComputedStyle(el).fontSize);
+  for (var f = 0.95; wraps() && f >= 0.8; f -= 0.05) el.style.fontSize = (fs * f).toFixed(1) + 'px';
+}
+function fitTitles() { requestAnimationFrame(function () { document.querySelectorAll(TITLE_SEL).forEach(fitTitle); }); }
+function fitSoon() { clearTimeout(fitTitles.t); fitTitles.t = setTimeout(fitTitles, 150); }
+window.addEventListener('resize', fitSoon);
+// A tap can open a sheet, a dialog or a tab with titles not fitted yet (hidden ones measure 0).
+document.addEventListener('click', function () { setTimeout(function () { document.querySelectorAll(TITLE_SEL).forEach(function (el) { if (el._fitLater) fitTitle(el); }); }, 320); }, true);
 function paperWatch() {
   document.querySelectorAll(PAPER_SEL).forEach(paperCheck);
   document.querySelectorAll(TITLE_SEL).forEach(inkTitle);
@@ -7534,6 +7562,7 @@ function setTab(t) {
   $('mapPage').hidden = t !== 'map';
   $('insightsPage').hidden = t !== 'insights';
   $('timelinePage').hidden = t !== 'timeline';
+  fitSoon();
   document.querySelectorAll('.dock button').forEach(function (b) { if (b.dataset.tab === t) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   hideTip();
   if (openId && openId !== 'filtersSheet' && !menuSheet(openId)) closeSheets();
@@ -7564,6 +7593,7 @@ function openSheet(id) {
   if (openId && openId !== id) closeSheets(true);
   openId = id;
   $(id).classList.add('open');
+  fitSoon();
   // On a wide screen the side panels sit next to the map, so it stays usable.
   $('scrim').hidden = wide();
   $('filtersBtn').setAttribute('aria-expanded', id === 'filtersSheet' ? 'true' : 'false');

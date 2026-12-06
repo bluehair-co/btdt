@@ -819,6 +819,7 @@ function setTab(t) {
   $('mapPage').hidden = t !== 'map';
   $('insightsPage').hidden = t !== 'insights';
   $('timelinePage').hidden = t !== 'timeline';
+  fitSoon();
   document.querySelectorAll('.dock button').forEach(function (b) { if (b.dataset.tab === t) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   hideTip();
   if (openId && openId !== 'filtersSheet' && !menuSheet(openId)) closeSheets();
@@ -849,6 +850,7 @@ function openSheet(id) {
   if (openId && openId !== id) closeSheets(true);
   openId = id;
   $(id).classList.add('open');
+  fitSoon();
   // On a wide screen the side panels sit next to the map, so it stays usable.
   $('scrim').hidden = wide();
   $('filtersBtn').setAttribute('aria-expanded', id === 'filtersSheet' ? 'true' : 'false');
