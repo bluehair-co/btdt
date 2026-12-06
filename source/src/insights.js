@@ -199,9 +199,9 @@ function renderPolo(g) {
   for (j = 0; j < sel.length; j++) if (LAND[groupOf(MODES[D.mode[sel[j]]]).key]) km += D.km[sel[j]];
   var dl = farDrawKm(km, 2 * POLO_KM, g) / POLO_KM, dback = Math.floor(dl) % 2 === 1, dpart = dl - Math.floor(dl);
   km *= g;
-  FAR.notes[0] = 'How far your trips over land here would take you along the Silk Road from Venice to China, about ' + dist(POLO_KM) + ', and back. Only road, public transport, walking and cycling count; flights and boats don\'t.';
+  FAR.notes[0] = 'How far your trips over land here would take you along the Silk Road from Venice to China, about ' + dist(POLO_KM) + ', and back. Only road, public transport, walking and cycling count; flights and boats don’t.';
   var legs = km / POLO_KM, leg = Math.floor(legs), part = legs - leg, back = leg % 2 === 1, trips = Math.floor(leg / 2), left = dist(POLO_KM - part * POLO_KM), value, sub, note;
-  if (legs < 1) { value = farPct(legs) + '%'; sub = 'of the way to China'; note = left + ' still to go to Kublai Khan\'s court'; }
+  if (legs < 1) { value = farPct(legs) + '%'; sub = 'of the way to China'; note = left + ' still to go to Kublai Khan’s court'; }
   else {
     var there = trips ? 'There and back ' + (trips === 1 ? 'once' : trips === 2 ? 'twice' : fmt(trips) + ' times') : '';
     value = fmt(legs / 2, legs < 20 ? 2 : 1); sub = '× Venice to China and back';
@@ -240,7 +240,7 @@ function renderMerckx(g) {
   else if (tours < 1) { value = 'Stage ' + stage; sub = 'of 21'; note = left + ' still to ride to Paris'; }
   else {
     value = fmt(tours, tours < 10 ? 2 : 1); sub = '× the Tour de France';
-    note = (done >= 5 ? 'As many as Merckx\'s five wins' + (done > 5 ? ', and more' : '') + '. ' : (done === 1 ? 'One Tour' : fmt(done) + ' Tours') + ' done. ') + 'On stage ' + stage + ' of the next, ' + left + ' from Paris';
+    note = (done >= 5 ? 'As many as Merckx’s five wins' + (done > 5 ? ', and more' : '') + '. ' : (done === 1 ? 'One Tour' : fmt(done) + ' Tours') + ' done. ') + 'On stage ' + stage + ' of the next, ' + left + ' from Paris';
   }
   var road = (function (pts) { var len = [0]; for (var k = 1; k < pts.length; k++) len.push(len[k - 1] + Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1])); return { pts: pts, len: len }; })(TOUR);
   var at = loopAt(dpart, road), ks = farScale(farWidth('merckx')), dots = '', s;
@@ -269,8 +269,8 @@ function yearsText(y) {
 function renderMusk(g) {
   var kmT = FAR.km * g, share = kmT / MARS_KM, left = MARS_KM - kmT, note, value, sub;
   var d0 = D.day[sel[0]], d1 = D.day[sel[sel.length - 1]], perDay = kmT / Math.max(1, d1 - d0 + 1);
-  FAR.notes[4] = 'How far your trips here would take you towards Mars when it\'s closest, about ' + bigDist(MARS_KM) + ' away (it averages ' + bigDist(225e6) + ', and is ' + bigDist(401e6) + ' away on the far side of the Sun). The line is to scale: while your rocket is too close to the Earth to see, the magnifier zooms in on it. The pace is your distance per day over these dates.';
-  if (share < 1) { value = marsPct(share) + '%'; sub = 'of the way to Mars'; note = dist(left) + ' still to go' + (perDay > 0 ? '. At this pace you\'d land in ' + yearsText(left / perDay / 365.25) : ''); }
+  FAR.notes[4] = 'How far your trips here would take you towards Mars when it’s closest, about ' + bigDist(MARS_KM) + ' away (it averages ' + bigDist(225e6) + ', and is ' + bigDist(401e6) + ' away on the far side of the Sun). The line is to scale: while your rocket is too close to the Earth to see, the magnifier zooms in on it. The pace is your distance per day over these dates.';
+  if (share < 1) { value = marsPct(share) + '%'; sub = 'of the way to Mars'; note = dist(left) + ' still to go' + (perDay > 0 ? '. At this pace you’d land in ' + yearsText(left / perDay / 365.25) : ''); }
   else { value = fmt(share, share < 10 ? 2 : 1); sub = '× the way to Mars'; note = 'Made it to Mars, with ' + dist(kmT - MARS_KM) + ' to spare'; }
   $('musk').innerHTML = muskArt(share) +
     '<div class="far-stat">' + stat('', value, sub, note) + '</div>';
@@ -288,7 +288,7 @@ function raceTime(h) { return h * 60 < 1 ? fmt(Math.max(1, Math.round(h * 3600))
 function renderVoyager(g) {
   var kmT = FAR.km, dV = voyagerKm(), raceH = kmT / VOY_KMH, d0 = D.day[sel[0]], d1 = D.day[sel[sel.length - 1]], span = d1 - d0 + 1;
   var youF = Math.min(1, raceH / (span * 24)), faster = VOY_KMH / Math.max(1e-9, kmT / (span * 24)), share = kmT / dV, ratio = VOY_PER_DAY / Math.max(1, kmT);
-  FAR.notes[5] = 'It\'s the farthest thing people have made: about ' + bigDist(dV) + ' away, a light-day, and moving at about ' + fmt(distVal(VOY_KMH)) + ' ' + distUnit() + '/h. ' +
+  FAR.notes[5] = 'It’s the farthest thing people have made: about ' + bigDist(dV) + ' away, a light-day, and moving at about ' + fmt(distVal(VOY_KMH)) + ' ' + distUnit() + '/h. ' +
     'The race is your distance here against Voyager over the same distance, with you going at your average pace for these dates. Zoom out for the whole way to Voyager.';
   var out = FAR.zoom;
   function art(W, cls) {
@@ -307,7 +307,7 @@ function renderVoyager(g) {
   var chase = '<g class="v-chase"><path class="gold" stroke-width="10" d="M' + c0 + ',92H' + c1 + '"/>' + planet('earth', 40, 92, 48) +
     [.78e9, 1.43e9, 2.87e9, 4.5e9].map(function (k) { return '<circle cx="' + X(k).toFixed(1) + '" cy="92" r="3" fill="var(--bg)"/>'; }).join('') +
     '<path d="M' + ja.toFixed(1) + ',78V72H' + ne.toFixed(1) + 'V78" fill="none" stroke="var(--muted)"/><text class="vl" x="' + ((ja + ne) / 2).toFixed(1) + '" y="64" text-anchor="middle">Jupiter to Neptune</text>' +
-    '<line x1="' + hp.toFixed(1) + '" y1="58" x2="' + hp.toFixed(1) + '" y2="' + (W < 500 ? 106 : 126) + '" stroke="var(--muted)" stroke-dasharray="3 4"/><text class="vl" x="' + hp.toFixed(1) + '" y="50" text-anchor="middle">Leaves the Sun\'s bubble</text>' +
+    '<line x1="' + hp.toFixed(1) + '" y1="58" x2="' + hp.toFixed(1) + '" y2="' + (W < 500 ? 106 : 126) + '" stroke="var(--muted)" stroke-dasharray="3 4"/><text class="vl" x="' + hp.toFixed(1) + '" y="50" text-anchor="middle">Leaves the Sun’s bubble</text>' +
     rider(c1, 92, 'var(--m-foot)', 'var(--m-foot)', 'voyager', 24) + (W < 500 ? '<text class="vl" x="' + c1 + '" y="122" text-anchor="end">Voyager 1,<tspan x="' + c1 + '" dy="15">' + bigDist(dV) + '</tspan></text>'
       : '<text class="vl" x="' + c1 + '" y="136" text-anchor="end">Voyager 1, ' + bigDist(dV) + '</text>') +
     '<line x1="' + (c0 + 2) + '" y1="92" x2="156" y2="148" stroke="var(--accent)" stroke-width="1.2"/><circle cx="' + (c0 + 2) + '" cy="92" r="3" fill="var(--accent)"/>' +
@@ -318,7 +318,7 @@ function renderVoyager(g) {
   var wn = Math.round(Math.max(320, Math.min(640, $('farView').clientWidth - 8)));
   $('voyager').innerHTML = art(wn, 'far-n') + art(840, 'far-w') +
     '<div class="far-stat v-stats"><div' + (out ? ' hidden' : '') + '>' + stat('', raceTime(raceH * g), 'for Voyager to go as far as you', 'You took ' + (span === 1 ? 'a day' : fmt(span) + ' days') + '. Voyager is ' + fmt(faster) + '× faster than your average pace') + '</div>' +
-    '<div' + (out ? '' : ' hidden') + '>' + stat('', marsPct(share) + '%', 'of the way to Voyager 1', 'It\'s a light-day away and gets ' + bigDist(VOY_PER_DAY) + ' further every day' + (ratio >= 1.5 ? ': ' + fmt(ratio) + '× your distance here' : '')) + '</div></div>' +
+    '<div' + (out ? '' : ' hidden') + '>' + stat('', marsPct(share) + '%', 'of the way to Voyager 1', 'It’s a light-day away and gets ' + bigDist(VOY_PER_DAY) + ' further every day' + (ratio >= 1.5 ? ': ' + fmt(ratio) + '× your distance here' : '')) + '</div></div>' +
     '<div class="v-foot"><button type="button" class="v-zoom" id="vZoom" aria-pressed="' + out + '">' + icon(out ? 'zoomIn' : 'zoomOut') + '<span>' + (out ? 'Back to the race' : 'Zoom out') + '</span></button></div>';
 }
 function voyagerZoom(on) {
@@ -335,11 +335,11 @@ function voyagerZoom(on) {
 // until the period or filters change. It also waits while the card is hovered or Insights isn't showing.
 // Who each score is named after, and when they did it: the first line of each score's note.
 var FAR_WHO = [
-  'Marco Polo set out from Venice in 1271 and reached Kublai Khan\'s court in China in 1275, over land along the Silk Road.',
+  'Marco Polo set out from Venice in 1271 and reached Kublai Khan’s court in China in 1275, over land along the Silk Road.',
   'Eddy Merckx won the Tour de France five times, four of them in a row from 1969 to 1972, and again in 1974.',
   'Ferdinand Magellan set out in 1519 on the first voyage around the world, finished in 1522.',
   'Neil Armstrong was the first person to walk on the Moon, on 20 July 1969.',
-  'Elon Musk is planning to go to Mars... somewhere in the future.',
+  'Elon Musk is planning to go to Mars… somewhere in the future.',
   'Voyager 1 was launched by NASA on 5 September 1977 and reached interstellar space in 2012.'
 ];
 var FAR = { i: 0, auto: true, key: -1, timer: 0, zoom: false, notes: [], km: 0, g: 1, anim: 0 };
@@ -734,7 +734,7 @@ window.addEventListener('resize', function () { clearTimeout(rsT); rsT = setTime
 
 // ---------- routes, places, records, countries ----------
 // Top routes: trips between the same two places, either way. A place is where a trip starts or
-// ends (the 300 m spots of tagPlaces). A place with a name of its own (home, a My Edits place, one
+// ends (the 300 m spots of tagPlaces). A place with a name of its own (home, an edits place, one
 // Google named, an airport) counts as one place however many spots it covers; an unnamed one is
 // itself, so "Home ↔ Amsterdam" is never every trip from home into town. Unnamed ends are told apart
 // as in Top places (spotHint), and each end opens its place page.
@@ -813,7 +813,7 @@ function renderPlaces() {
   $('placesSeg').hidden = !useStays;
   setPressed('#placesSeg button', function (b) { return b.dataset.m === (byN ? 'n' : 'h'); });
   $('placesTitle').textContent = useStays ? 'Where you spent time' : 'Where you went';
-  $('placesNote').textContent = useStays ? 'The places you stayed, by ' + (byN ? 'number of visits (separate stays there)' : 'total time there') + ': each spot on its own, as on the map\'s pins. Ones without a name say where in the town they are; name them from their page. Tap one for its visits and a Google Maps link.' : 'Places your trips ended, by number of trips. Tap one to see it on the map.';
+  $('placesNote').textContent = useStays ? 'The places you stayed, by ' + (byN ? 'number of visits (separate stays there)' : 'total time there') + ': each place on its own, as on the map’s pins. Ones without a name say where in the town they are; name them from their page. Tap one for its visits and a Google Maps link.' : 'Places your trips ended, by number of trips. Tap one to see it on the map.';
   if (useStays) {
     var vs = [];
     for (j = 0; j < selV.length; j++) if (D.pv[selV[j]] >= 0) vs.push(selV[j]);
@@ -846,7 +846,7 @@ function renderPlaces() {
 }
 $('placesView').addEventListener('click', function (ev) { var b = ev.target.closest('button[data-v]'); if (b) { PREFS.placesV = b.dataset.v; savePrefs(); renderPlaces(); } });
 $('placesSeg').addEventListener('click', function (ev) { var b = ev.target.closest('button[data-m]'); if (b) { PREFS.placesM = b.dataset.m; savePrefs(); renderPlaces(); } });
-// Time by kind of place: the kinds you gave places in My Edits (home, work, restaurant…), by time
+// Time by kind of place: the kinds you gave places in your edits (home, work, restaurant…), by time
 // stayed in the filters. Shown once at least MIN_KINDS places have a kind.
 var MIN_KINDS = 5;
 // Other places flips through places that aren't one of the kinds (nor the plain pin of a place
@@ -866,7 +866,7 @@ function renderKinds() {
     else other += h;
   }
   var keys = Object.keys(by).sort(function (a, b) { return by[b] - by[a]; }), mx = Math.max.apply(null, keys.map(function (k) { return by[k]; }).concat([other, 1]));
-  $('kindNote').textContent = 'Time you stayed at the places you gave a kind in My Edits (' + fmt(rules.length) + ' places)' + (stops ? ' and at the ' + fmt(stops) + ' stations, stops and airports BT•DT named' : '') + ', in these filters. Give more places a kind from their page on the map.';
+  $('kindNote').textContent = 'Time you stayed at the places you gave a kind (' + fmt(rules.length) + ' places)' + (stops ? ' and at the ' + fmt(stops) + ' stations, stops and airports named automatically' : '') + ', in these filters. Give more places a kind from their page on the map.';
   $('kindRows').innerHTML = keys.length ? keys.map(function (k) {
     var kd = MR_KIND[k] || [mrKindName(k), 'pin'], np = Object.keys(n[k]).length;
     return '<div class="bar-row kind-row"><span class="kind-l">' + badgeHtml('var(--rule)', kd[1], true) + '<span><b>' + esc(kd[0]) + '</b><small class="fine">' + fmt(np) + ' place' + (np === 1 ? '' : 's') + ' · ' + Math.round(by[k] / all * 100) + '%</small></span></span>' +
@@ -1699,7 +1699,7 @@ function buildSpotKeys() {
   // Merges: one place under two place IDs (see mergedSpots), then the ones you made by hand.
   var root = mergedSpots(keys);
   for (v = 0; v < n; v++) keys[v] = root(keys[v]);
-  // A place you named in My Edits is one spot: every original place within its radius (see mrUnits),
+  // A place you named in your edits is one spot: every original place within its radius (see mrUnits),
   // whatever the grouping above did with it.
   var pf = mrPlaceFinder();
   if (pf.n) for (v = 0; v < n; v++) {
@@ -1716,7 +1716,7 @@ function buildSpotKeys() {
 // side of the handover. Neighbouring shops have their visits mixed in time, so they stay apart.
 // (Checked on a real Timeline: 11 of 440 ID pairs within 25 m merge, including a place whose ID
 // changed in 2022 with 2 visits to the new ID in 2020.) Merges you make on a spot page
-// (My Edits place_merges: { id, from, into } by Google place ID, so they sync with your rules) are
+// (Your edits place_merges: { id, from, into } by Google place ID, so they sync with your rules) are
 // applied on top. The merged spot keeps the key with
 // more time there.
 var AUTO_MERGE_KM = 0.025, AUTO_MERGE_MIN = 3, AUTO_MERGE_OFF = 0.1;
@@ -1781,8 +1781,8 @@ function respot() {
   if (map && PREFS.pins) layerToggles();
 }
 function mergeSpot(from, into) { saving(function () { mergeSpotNow(from, into); }); }
-// Merges you made, from spot key to spot key ('id:' + Google place ID), from My Edits (and any older
-// ones still in PREFS). They apply whether My Edits are switched on or off.
+// Merges you made, from spot key to spot key ('id:' + Google place ID), from Your edits (and any older
+// ones still in PREFS). They apply whether Your edits are switched on or off.
 function spotMergeMap() {
   var m = {};
   if (typeof mrList === 'function') mrList('place_merges').forEach(function (r) { if (r.id && r.enabled !== false && r.from && r.into) m['id:' + r.from] = 'id:' + r.into; });
@@ -1879,7 +1879,7 @@ function spotsOf(vs) {
 }
 // A spot's name: the one Takeout gave it, Home, or the town it's in.
 function spotName(s, k) {
-  // Your own name from My Edits wins.
+  // Your own name from Your edits wins.
   var mr = mrActive('places').length && mrPlaceName(s);
   if (mr) return mr;
   if (s.name) return s.name;
@@ -1891,7 +1891,7 @@ function spotName(s, k) {
   // Just outside a place you named, it is the town's spot, not the named place's.
   var town = placeLabel(s.p), q = D.places[s.p];
   if (q && mrPlaceName(q) === town) { var c = nearestCity(s.lat, s.lng); if (c) town = c.name; }
-  return k != null ? 'Spot ' + (k + 1) : 'Spot in ' + town;
+  return k != null ? 'Place ' + (k + 1) : 'Place in ' + town;
 }
 // Time spent there by weekday and hour, local time, as minutes per cell.
 function presence(vs) {
@@ -1931,7 +1931,7 @@ var placeLast = null;
 function scopeSeg(nAll, nF) {
   var f = PREFS.placeScope === 'filters';
   return '<div class="seg full" role="group" aria-label="Visits counted" id="placeScope" style="margin-top:12px">' +
-    '<button type="button" data-pscope="all" aria-pressed="' + !f + '">All history · ' + fmt(nAll) + '</button>' +
+    '<button type="button" data-pscope="all" aria-pressed="' + !f + '">All time · ' + fmt(nAll) + '</button>' +
     '<button type="button" data-pscope="filters" aria-pressed="' + f + '">These filters · ' + fmt(nF) + '</button></div>';
 }
 // The top of a place page: Edit (or Name) this place on a spot, Show on the map, and ⋯ with Google
@@ -1942,7 +1942,7 @@ function placeActs(o, lat, lng, pid) {
   if (o.town != null) more.push(moreItem('data-ptown="' + o.town + '"', 'pin', 'All of ' + esc(placeLabel(o.town))));
   if (o.spot && mvCanNew(o.spot)) more.push(moreItem('data-mv-new="' + esc(o.spot) + '"', 'pin', 'This place moved…'));
   if (o.spot) more.push(moreItem('data-drift-spot="' + esc(o.spot) + '"', 'WALKING', 'Check walks here…'));
-  return '<div class="trip-edit">' + (o.spot ? '<button type="button" class="btn primary" data-mr-place="' + esc(o.spot) + '">' + icon('edit') + (mrSpotRule(o.spot) ? 'Edit this place' : 'Name this place') + '</button>' : '') +
+  return '<div class="trip-edit">' + (o.spot ? '<button type="button" class="btn primary" data-mr-place="' + esc(o.spot) + '">' + icon('edit') + (mrSpotRule(o.spot) ? 'Edit this place…' : 'Name this place…') + '</button>' : '') +
     '<button type="button" class="btn' + (o.spot ? '' : ' primary') + '" data-pmap="' + (o.ll ? o.ll.join(',') : lat + ',' + lng) + '">' + icon('fit') + 'Show on the map</button>' + moreMenu(more, 'More for this place') + '</div>';
 }
 function placePage(o, keepScroll) {
@@ -1951,12 +1951,12 @@ function placePage(o, keepScroll) {
   var inSel = {}, j;
   for (j = 0; j < selV.length; j++) inSel[selV[j]] = 1;
   var inF = o.vs.filter(function (v) { return inSel[v]; }), scoped = PREFS.placeScope === 'filters';
-  var seg = scopeSeg(o.vs.length, inF.length), scopeTxt = scoped ? esc(filterText()) : 'all your history';
+  var seg = scopeSeg(o.vs.length, inF.length), scopeTxt = scoped ? esc(filterText()) : 'all time';
   if (scoped && !inF.length) {
     var s0 = spotsOf(o.vs)[0], c0 = countryAt(s0.lat, s0.lng);
     showPlaceHtml('<div class="trip-head">' + lookBadge(o.look || mrLook(null, o.home)) + '<div><h3>' + esc(o.title) + '</h3><p>' +
       esc(o.sub ? o.sub + ' · ' : '') + (flag(c0) ? flag(c0) + ' ' : '') + esc(ccName(c0)) + '</p></div></div>' + placeActs(o, s0.lat, s0.lng, s0.pid) + seg +
-      '<p class="empty" style="margin-top:14px">No visits here in ' + scopeTxt + '. Change the filters or choose All history.</p>', keepScroll);
+      '<p class="empty" style="margin-top:14px">No visits here in ' + scopeTxt + '. Change the filters or choose All time.</p>', keepScroll);
     return;
   }
   var vs = scoped ? inF : o.vs, n = vs.length, h = 0, fv = vs[0], lv = vs[0], durs = [];
@@ -1986,10 +1986,10 @@ function placePage(o, keepScroll) {
       ['Time there', hoursLabel(h).replace(/ \d+ min$/, '')], ['Average stay', hoursLabel(h / n)],
       ['Typical stay', duration(durs[Math.floor((n - 1) / 2)])], ['Longest stay', duration(durs[n - 1])],
       ['First visit', niceDate(D.vday[fv]) + ', ' + clock(D.vs[fv], D.voff[fv])], ['Last visit', niceDate(D.vday[lv]) + ', ' + clock(D.vs[lv], D.voff[lv])]
-    ].concat(o.spots ? [['Spots', fmt(spots.length)]] : []).map(function (x) { return '<div><dt>' + x[0] + '</dt><dd>' + x[1] + '</dd></div>'; }).join('') + '</dl>' +
-    '<h4 class="place-h">When you\'re there</h4><p class="fine">Most often on ' + DOW_LONG[bd] + 's, arriving around ' + fmtHour(bh) + '.</p>' + presenceGrid(presence(vs));
-  if (o.spots) html += '<h4 class="place-h">Spots here</h4><p class="fine">' + (withIds ? 'Grouped by the place Google matched each stay to, so two spots on one street stay apart.' : 'Grouped by distance (' + distShort(300) + '). Load your Timeline file again to group them by the place Google matched each stay to.') +
-    ' Tap one for its own page. Google Maps shows what it is; only that spot is sent to Google, and only when you tap.</p>' +
+    ].concat(o.spots ? [['Places', fmt(spots.length)]] : []).map(function (x) { return '<div><dt>' + x[0] + '</dt><dd>' + x[1] + '</dd></div>'; }).join('') + '</dl>' +
+    '<h4 class="place-h">When you’re there</h4><p class="fine">Most often on ' + DOW_LONG[bd] + 's, arriving around ' + fmtHour(bh) + '.</p>' + presenceGrid(presence(vs));
+  if (o.spots) html += '<h4 class="place-h">Places here</h4><p class="fine">' + (withIds ? 'Grouped by the place Google matched each stay to, so two places on one street stay apart.' : 'Grouped by distance (' + distShort(300) + '). Load your Google Timeline file again to group them by the place Google matched each stay to.') +
+    ' Tap one for its own page. Google Maps shows what it is; only that place is sent to Google, and only when you tap.</p>' +
     '<div class="list-rows">' + spots.slice(0, 15).map(function (s, k) {
       return '<div class="spot-row"><button type="button" class="hit-row" data-spot="' + esc(s.key) + '">' + lookBadge(spotLook(s), true) + '<span class="t"><b>' + esc(spotName(s, k)) + '</b><small>' + fmt(s.n) + ' visit' + (s.n > 1 ? 's' : '') + ' · last ' + niceDate(D.vday[s.lv]) + '</small></span>' +
         '<span class="r num">' + hoursLabel(s.h).replace(/ \d+ min$/, '') + '</span></button>' +
@@ -2025,7 +2025,7 @@ function openPlace(p) {
 // (Google's IDs only: spots without one have no lasting key to remember the merge by).
 function mergeHtml(key) {
   var parts = spotParts(key), me = spotsOf(spotStays(key))[0], html = '';
-  if (parts.length > 1) html += '<h4 class="place-h">Merged spot</h4><p class="fine">' + fmt(parts.length) + ' Google place IDs are counted as this one place' +
+  if (parts.length > 1) html += '<h4 class="place-h">Merged place</h4><p class="fine">' + fmt(parts.length) + ' Google place IDs are counted as this one place' +
     (parts.some(function (x) { return x.auto; }) ? ' (some because Google gave the place a new ID: they are within ' + distShort(25) + ' and your visits moved from one to the other)' : '') + '.</p>' +
     (parts.some(function (x) { return x.manual; }) || Object.keys(PREFS.spotMerge || {}).some(function (k) { return PREFS.spotMerge[k] === key; }) ? '<button type="button" class="btn quiet" data-punmerge="' + esc(key) + '">Undo the merges you made</button>' : '');
   if (key.slice(0, 3) !== 'id:' || !me) return html;
@@ -2039,10 +2039,10 @@ function mergeHtml(key) {
   }
   near.sort(function (a, b) { return a.d - b.d; });
   if (!near.length) return html;
-  return html + '<h4 class="place-h">Same place as…</h4><p class="fine">If one of these spots nearby is really this place under another Google ID, tap <b>Merge</b> next to it: its visits join this place. The merge is saved on this device and can be undone.</p>' +
+  return html + '<h4 class="place-h">Same place as…</h4><p class="fine">If one of these places nearby is really this place under another Google ID, tap <b>Merge</b> next to it: its visits join this place. The merge is saved on this device and can be undone.</p>' +
     '<div class="list-rows">' + near.slice(0, 5).map(function (x) {
       var s2 = spotsOf(spotStays(x.k))[0];
-      return '<div class="spot-row"><button type="button" class="hit-row" data-spot="' + esc(x.k) + '">' + lookBadge(spotLook(s2), true) + '<span class="t"><b>' + esc(spotName(s2)) + '</b><small>' + fmt(Math.round(x.d * 1000)) + ' m away · ' + fmt(s2.n) + ' visit' + (s2.n > 1 ? 's' : '') + ' · last ' + niceDate(D.vday[s2.lv]) + '</small></span></button>' +
+      return '<div class="spot-row"><button type="button" class="hit-row" data-spot="' + esc(x.k) + '">' + lookBadge(spotLook(s2), true) + '<span class="t"><b>' + esc(spotName(s2)) + '</b><small>' + distShort(Math.round(x.d * 1000)) + ' away · ' + fmt(s2.n) + ' visit' + (s2.n > 1 ? 's' : '') + ' · last ' + niceDate(D.vday[s2.lv]) + '</small></span></button>' +
         '<span class="spot-acts"><a class="btn quiet" href="' + esc(mapsUrl(s2.lat, s2.lng, s2.pid)) + '" target="_blank" rel="noopener noreferrer">' + icon('pin') + 'Google Maps</a><button type="button" class="btn merge-btn" data-pmerge="' + esc(x.k) + '" data-pinto="' + esc(key) + '" aria-label="Merge ' + esc(spotName(s2)) + ' into this place">' + icon('layers') + 'Merge</button></span></div>';
     }).join('') + '</div>';
 }

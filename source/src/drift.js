@@ -1,7 +1,7 @@
 // ---------- walks that may be stays (GPS drifts here) ----------
 // Indoors, a phone keeps guessing where it is (Wi-Fi, cell towers, a weak GPS fix), and each guess
 // lands somewhere nearby. Timeline then records short, slow "walks" that start and end where you sat,
-// or keeps the time you sat still at one end of a real walk. A My Edits place with drift
+// or keeps the time you sat still at one end of a real walk. An edits place with drift
 // ({ "radius_m": 300 }, or true for its own radius) turns those walks into what they were:
 // - a walk that never leaves the circle and is slow (under DRIFT_SLOW on average) or short (up to
 //   DRIFT_SHORT) becomes part of the stay before or after it (D.drift[i] 1: it leaves every list,
@@ -16,7 +16,7 @@
 // the walks you said were real. drift.only: a place made only for this, which names no stays.
 // Applied in mrCorrectSteps after the corrections (driftApply), on D's copies; D.base keeps the
 // trips and stays as loaded, and driftReset puts them back before the rules run again.
-// Trip cleanup lists places where such walks keep happening (driftSuggest), and the review
+// Trip clean-up lists places where such walks keep happening (driftSuggest), and the review
 // (driftStart) shows one place's walks on the map with a radius slider and tick boxes.
 var DRIFT_GAP = 15 * 60000, DRIFT_TOUCH = 2 * 60000, DRIFT_IDLE = 10 * 60000, DRIFT_SHORT = 5 * 60000;
 var DRIFT_SLOW = 3, DRIFT_WALK = 5;   // km/h: slower than this on average; walking pace for the moving bits
@@ -202,7 +202,7 @@ function driftTripHtml(i) {
   if (x.head >= 30000) bits.push(duration(x.head) + ' standing still at the start');
   if (x.tail >= 30000) bits.push(duration(x.tail) + ' standing still at the end');
   return '<div class="mr-chg"><b>Cut back:</b> ' + bits.join(' and ') + ' joined your stay <span class="fine">(was ' + clock(x.s0, D.off[i]) + '–' + clock(x.e0, D.off[i]) + ', ' + dist(x.km0) + ')</span>' +
-    '<div class="fine">' + infoMore('From <i>' + esc(r ? driftName(r) : x.rule) + '</i>, where GPS drifts.', 'Indoors your phone kept guessing where it was, so Timeline kept this walk going while you stood still. Only the part where you moved is a walk now. Not this trip makes it whole again.', 'About cut back walks') + '</div></div>';
+    '<div class="fine">' + infoMore('From <i>' + esc(r ? driftName(r) : x.rule) + '</i>, where GPS drifts.', 'Indoors your phone kept guessing where it was, so Google Timeline kept this walk going while you stood still. Only the part where you moved is a walk now. Not this trip makes it whole again.', 'About cut back walks') + '</div></div>';
 }
 function driftRowText(r) {
   if (!r.drift) return '';
@@ -213,13 +213,13 @@ function driftPlaceHtml(r) {
   if (!r || !r.drift) return '';
   var id = infoId(), st = MR && MR.on && MR_DRIFT[r.id];
   return '<label class="toggle-row"><span class="lbl">GPS drifts here' + infoBtn(id, 'About GPS drifts here') + '</span><input type="checkbox" class="switch" id="mrPDrift" checked></label>' +
-    infoBox(id, 'Walks within ' + distShort(driftRad(r)) + ' that were really time spent here become part of your stays. Switch it off to make them walks again.') +
+    infoBox(id, 'Walks within ' + distShort(driftRad(r)) + ' that were really time spent here become part of your stays. Turn it off to make them walks again.') +
     '<p class="fine">' + (st ? fmt(st.stay + st.cut) + ' walk' + (st.stay + st.cut === 1 ? '' : 's') + ' made stays' + (st.cut ? ' (' + fmt(st.cut) + ' cut back)' : '') : 'No walks changed right now') +
     (Array.isArray(r.except) && r.except.length ? ' · ' + fmt(r.except.length) + ' kept as walks' : '') + '.</p>' +
     '<button type="button" class="btn" id="mrPDriftRev">' + icon('WALKING') + 'Review walks</button>';
 }
 
-// ---------- places to check (Trip cleanup) ----------
+// ---------- places to check (Trip clean-up) ----------
 // Stays that walks keep starting or ending at while slow, staying close, or standing still at that
 // end. The spots with the most of them are measured as a circle of DRIFT_RAD, and those with
 // DRIFT_MIN or more walks and DRIFT_MIN_MS or more time to change are offered, most time first. Places that already have drift
@@ -268,18 +268,18 @@ function driftSuggest() {
 }
 function driftWalks(n) { return fmt(n) + ' walk' + (n === 1 ? '' : 's'); }
 function driftHours(ms) { return hoursLabel(ms / 36e5).replace(/ \d+ min$/, ''); }
-// The Menu's Trip cleanup row: places to check, once they are known.
+// The Menu's Trip clean-up row: places to check, once they are known.
 function driftMenuText() {
   var s = D && D.driftSug && D.driftSug.d === D.base ? D.driftSug.list.length : 0;
   return s ? s + ' place' + (s === 1 ? '' : 's') + ' to check' : '';
 }
-// The section in Trip cleanup. Looking for places takes a moment, so it runs only when the sheet
+// The section in Trip clean-up. Looking for places takes a moment, so it runs only when the sheet
 // opens (look), and then after each change while it is open.
 var DRIFT_LOOK = 0;
 function driftSettings(look) {
   var box = $('driftList'), note = $('driftNote');
   if (!box) return;
-  if (!D) { box.innerHTML = ''; note.textContent = 'Load your Timeline file to look for them.'; return; }
+  if (!D) { box.innerHTML = ''; note.textContent = 'Load your Google Timeline file to look for them.'; return; }
   if (look === true || openId === 'cleanupSheet') {
     var known = D.driftSug && D.driftSug.d === D.base;
     if (!known) { box.innerHTML = ''; note.textContent = 'Looking for places…'; }
@@ -297,12 +297,12 @@ function driftList() {
   }).concat(done.map(function (r) {
     var st = MR && MR.on && MR_DRIFT[r.id], n = st ? st.stay + st.cut : 0;
     return '<li><button type="button" class="drift-row" data-drift-rule="' + esc(r.id) + '">' + lookBadge({ ic: 'home', bg: 'var(--map-grey)' }, true) +
-      '<span class="file-txt"><b>' + esc(driftName(r)) + '</b><small>' + (r.enabled === false || !MR.on ? 'Switched off' : driftWalks(n) + ' made stays') + '</small></span><span class="tag-done">Done</span>' + icon('right', 'mr-chev') + '</button></li>';
+      '<span class="file-txt"><b>' + esc(driftName(r)) + '</b><small>' + (r.enabled === false || !MR.on ? 'Off' : driftWalks(n) + ' made stays') + '</small></span><span class="tag-done">Done</span>' + icon('right', 'mr-chev') + '</button></li>';
   }));
   box.innerHTML = rows.join('');
   box.hidden = !rows.length;
   note.textContent = !sug ? '' : !sug.length && !done.length ? 'No places where walks look like stays.' : sug.length ? '' : 'No more places to check.';
-  if (MR && !MR.on && done.length) note.textContent = 'My Edits are switched off, so these places don\'t change any walks.';
+  if (MR && !MR.on && done.length) note.textContent = 'Your edits are off, so these places don’t change any walks.';
 }
 $('driftList').addEventListener('click', function (ev) {
   var b = ev.target.closest('[data-drift-sug],[data-drift-rule]');
@@ -330,7 +330,7 @@ $('tripBody').addEventListener('click', function (ev) {
 // drift and its except (the walks you unticked), behind the Saving… pill.
 var DR = null;
 function driftStart(o) {
-  if (!D) { toast('Load your Timeline file first'); return; }
+  if (!D) { toast('Load your Google Timeline file first'); return; }
   closeSheets(true);
   if ($('mrDlg').open) $('mrDlg').close();
   if (PREFS.proj !== 'merc') setProj('merc');
@@ -380,10 +380,10 @@ function driftBars() {
     bot.id = 'drBot'; bot.className = 'sel-bar dr-bar';
     bot.innerHTML = '<div class="dr-head"><label class="dr-rad"><span>Radius</span><input type="range" id="drRad" min="' + DRIFT_RAD_MIN + '" max="' + DRIFT_RAD_MAX + '" step="25" aria-label="Radius"><b class="num" id="drRadTxt"></b></label>' +
       '<div class="dr-sum"><span id="drSum"></span>' + infoBtn(id, 'About walks that may be stays', 'sm') + '<button type="button" class="link-btn" id="drAll"></button></div>' +
-      infoBox(id, 'Each walk here starts or ends at a stay inside the circle. Ticked walks that never leave the circle become part of that stay. Walks marked <i>Cut back</i> stood still at one end: only those still minutes join the stay, and the part where you moved stays a walk. Untick the walks that were real. Saving keeps this as a My Edits place with <i>GPS drifts here</i>, so walks loaded later are handled the same way.') + '</div>' +
+      infoBox(id, 'Each walk here starts or ends at a stay inside the circle. Ticked walks that never leave the circle become part of that stay. Walks marked <i>Cut back</i> stood still at one end: only those still minutes join the stay, and the part where you moved stays a walk. Untick the walks that were real. Saving keeps this as a place in your edits with <i>GPS drifts here</i>, so walks loaded later are handled the same way.') + '</div>' +
       '<div class="dr-list" id="drList"></div>' +
       '<div class="dr-legend fine"><span><i class="dr-k on"></i>Becomes a stay</span><span><i class="dr-k off"></i>Stays a walk</span><span><i class="dr-k c"></i>Radius</span></div>' +
-      '<div class="dr-acts"><button type="button" class="btn quiet" id="drRemove" hidden>Remove</button><button type="button" class="btn primary" id="drSave"></button></div>';
+      '<div class="dr-acts"><button type="button" class="btn quiet" id="drRemove" hidden>Delete</button><button type="button" class="btn primary" id="drSave"></button></div>';
     document.body.appendChild(bot);
     fillIcons(bot);
     var rad = $('drRad'), tm = 0;
@@ -529,9 +529,9 @@ function driftSave() {
   } else { delete r.drift; delete r.except; }
   driftEnd();
   saving(function () {
-    mrChange(on.length ? 'GPS drifts here: ' + name + ' (' + driftWalks(on.length) + ' made stays)' : 'GPS drifts here removed: ' + name);
+    mrChange(on.length ? 'GPS drifts here: ' + name + ' (' + driftWalks(on.length) + ' made stays)' : 'GPS drifts here deleted: ' + name);
     if (D.driftSug) D.driftSug = null;
-    toast(on.length ? driftWalks(on.length) + ' near ' + name + ' are now part of your stays. Change it in Menu › Trip cleanup.' : 'The walks near ' + name + ' are walks again.');
+    toast(on.length ? driftWalks(on.length) + ' near ' + name + ' are now part of your stays. Change it in Menu › Trip clean-up.' : 'The walks near ' + name + ' are walks again.');
   });
 }
 function driftRemove() {
@@ -539,12 +539,12 @@ function driftRemove() {
   if (!r) return;
   mrAsk({
     title: 'Make these walks walks again?',
-    text: 'The walks near <b>' + esc(name) + '</b> stop being part of your stays.' + (r.drift && r.drift.only ? ' The place goes from My Edits.' : ' The place keeps its name.'),
-    buttons: [['Remove', 'danger', function () {
+    text: 'The walks near <b>' + esc(name) + '</b> stop being part of your stays.' + (r.drift && r.drift.only ? ' The place goes from your edits.' : ' The place keeps its name.'),
+    buttons: [['Delete', 'danger', function () {
       if (r.drift && r.drift.only) MR.doc.places = mrList('places').filter(function (x) { return x !== r; });
       else { delete r.drift; delete r.except; }
       driftEnd();
-      mrChange('GPS drifts here removed: ' + name);
+      mrChange('GPS drifts here deleted: ' + name);
       D.driftSug = null;
       toast('The walks near ' + name + ' are walks again.');
     }], ['Cancel', 'quiet', null]]
@@ -738,7 +738,7 @@ function stayPickSave() {
   if (p.mr) c.then.stay.place = p.mr;
   stayPickEnd();
   working('Making it a stay…', function () { mrChange('Trip on ' + mrWhere(i) + ' made a stay at ' + name); });
-  toast('Made a stay at ' + name + '. Undo it in My Edits › Corrections.');
+  toast('Made a stay at ' + name + '. Undo it in Menu › Your edits › Trip edits.');
 }
 function stayPickEnd() {
   if (!STP) return;

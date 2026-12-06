@@ -1,5 +1,5 @@
 // BT•DT parser: turns Google Timeline exports into a flat list of trips
-// {start, end, day, mode, km, est} with their GPS trails, plus the places stayed.
+// {start, end, day, mode, km, est} with their GPS tracks, plus the places stayed.
 // Runs inside a Web Worker (or on the main thread as a fallback).
 // Supported: on-device Timeline.json (Android), iPhone Timeline export,
 // Takeout Semantic Location History monthly files, Takeout Records.json, Dawarich exports,
@@ -92,7 +92,7 @@ function dayOf(t) {
 
 // Trip collector. est: 0 = distance from Timeline, 1 = from the GPS path,
 // 2 = straight line between start and end (an underestimate on the ground).
-// Each trip's GPS trail is kept as lat/lng pairs in one flat list (pathPts),
+// Each trip's GPS track is kept as lat/lng pairs in one flat list (pathPts),
 // with pathOff[i]..pathOff[i+1] marking trip i's slice, and pathT holding each
 // point's time in seconds after the trip started.
 // Places stayed (visits) are kept alongside: start, end, position, kind (1 home, 2 work),
@@ -128,7 +128,7 @@ Collector.prototype.add = function (mode, st, et, dist, est, a, b, pts, ptsT) {
   var cap = MAX_KMH[mode], hours = et ? (et.ms - st.ms) / 36e5 : 0;
   // A distance measured along a full GPS recording (Strava) is kept as it is.
   if (cap && hours > 0 && dist / hours > cap && !this.gps) {
-    // Too fast for this mode: trust the GPS trail if there is one, else the straight line, never more than Timeline said.
+    // Too fast for this mode: trust the GPS track if there is one, else the straight line, never more than Timeline said.
     var ln = km(a, b), trail = pts && pts.length ? pathKm([a].concat(pts, [b]).filter(Boolean)) : 0;
     var alt = trail > ln && trail / hours <= cap ? trail : ln, altEst = alt === trail && trail > ln ? 1 : 2;
     // A flight whose distance matches its ends just has a broken duration: keep it.
@@ -929,7 +929,7 @@ var BY_SPEED = 1, BY_PROFILE = 2, BY_HISTORY = 3, BY_CORRIDOR = 4, BY_STATION = 
 //    (your commute by train, typed by Timeline on other days);
 // 5. a car guess between two stays named like railway stations is a train, and so is one with a
 //    station at one end and a train-like speed (steadyFast).
-// Strava activities and guessed flights are left as they are. My Edits corrections count in step 3
+// Strava activities and guessed flights are left as they are. Your edits corrections count in step 3
 // too, on the main thread (mrLearn).
 // only (optional): retype just the trips marked in it, leaving the others' guesses as they are (the
 // legs of a trip split where Timeline merged two, see splitTrips).
@@ -1354,7 +1354,7 @@ function parseSemantic(o, c) {
 // with the same transport mode form a trip, and a long fast jump between
 // two points (no data while in the air) counts as a flight.
 // Every usable point is also kept in a compact track (time, position, phone), which
-// later gives the trips from Timeline exports their full GPS trail (see withTrack).
+// later gives the trips from Timeline exports their full GPS track (see withTrack).
 function RecordTrips(c) { this.c = c; this.prev = null; this.cur = null; this.tt = []; this.tll = []; this.tdev = []; }
 RecordTrips.prototype.point = function (ll, t, mode, dev) {
   if (!ll || !t) return;
@@ -1576,7 +1576,7 @@ function finish(c, src) {
     vgoog: c.vgoog.some(isFinite) ? Float32Array.from(c.vgoog) : null
   };
 }
-var NOT_TIMELINE = "This file doesn't look like location data BT•DT can read. Pick Timeline.json from your phone, Records.json or Semantic Location History from Google Takeout, a Dawarich or Strava export, or GPX, KML, GeoJSON, TCX or FIT files.";
+var NOT_TIMELINE = "This file doesn’t look like location data that can be loaded. Pick Timeline.json from your phone, Records.json or Semantic Location History from Google Takeout, a Dawarich or Strava export, or GPX, KML, GeoJSON, TCX or FIT files.";
 function parseTimeline(o) {
   var c = new Collector(), src;
   if (Array.isArray(o)) { src = SRC.ios; parseIos(o, c); }
@@ -2337,7 +2337,7 @@ function parseDawarichZip(file, all, onProgress) {
 // time and are left out.
 var NO_POINTS = 'No timed GPS points were found in this file.';
 var NO_TIMES = 'This file has routes but no times, so there is nothing to place on your timeline (planned routes and courses have no times).';
-var NOT_FIT = "This isn't a FIT file.";
+var NOT_FIT = "This isn’t a FIT file.";
 var LOG_HOURS = 16, LOG_GAP_MS = 90 * 60000, LOG_STAY_MS = 90 * 60000;
 // The app or device that wrote a file, from its creator, for the trip details and the filters.
 var APPS = [['Strava', /strava/i], ['Komoot', /komoot/i], ['Suunto', /suunto/i], ['Polar', /polar/i], ['Wahoo', /wahoo|elemnt/i],

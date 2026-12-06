@@ -2,12 +2,12 @@
 // Select trips (Views and layers, or the button under the zoom buttons): you draw an area on the map,
 // a free shape (lasso) or a rectangle, and every trip the map shows (so, the filters) that passes
 // through it is picked. Drawing again adds more; a tap on a trip, or its box in the list, drops it or
-// adds it. Change type… and Set gear… save one correction listing them all (a bulk edit, My Edits
+// adds it. Change transport… and Set gear… save one correction listing them all (a bulk edit, Your edits
 // "corrections" with trip: { trips: [{ start, mode }, …] }); each trip's details can detach it.
 // ⋯ › Export trips downloads the picked trips, as JSON or CSV (the same files as Menu › Your data).
 var SEL = null, SEL_TAP_PX = 6;
 function selStart(preset) {
-  if (!D) { toast('Load your Timeline file first'); return; }
+  if (!D) { toast('Load your Google Timeline file first'); return; }
   closeSheets(true);
   if (PREFS.proj !== 'merc') setProj('merc');
   setTab('map');
@@ -55,7 +55,7 @@ function selBars() {
     bot.innerHTML = '<div class="sel-list" id="selList" hidden></div><div class="sel-row"><button type="button" class="sel-sum" id="selSum" aria-expanded="false" aria-controls="selList"></button>' +
       '<button type="button" class="btn quiet" data-a="clear">Clear</button>' +
       moreMenu([moreItem('data-a="json"', 'download', 'Export trips (JSON)'), moreItem('data-a="csv"', 'download', 'Export trips (CSV)')], 'More for these trips', null, 'up') +
-      '<button type="button" class="btn" data-a="gear">Set gear…</button><button type="button" class="btn primary" data-a="type">Change type…</button></div>';
+      '<button type="button" class="btn" data-a="gear">Set gear…</button><button type="button" class="btn primary" data-a="type">Change transport…</button></div>';
     bot.addEventListener('click', function (ev) {
       if (!SEL) return;
       var b = ev.target.closest('button');
@@ -199,7 +199,7 @@ function selInside(shape) {
   }
   return out;
 }
-// Change type…: one correction listing every picked trip. Unclassified last, for trips that look wrong.
+// Change transport…: one correction listing every picked trip. Unclassified last, for trips that look wrong.
 var SEL_TYPES = ['TRAIN', 'BUS', 'CAR', 'TRAM', 'SUBWAY', 'FERRY', 'CYCLING', 'WALKING', 'RUNNING', 'MOTORCYCLE', 'TAXI', 'FLYING', 'VEHICLE', 'UNKNOWN'];
 function selTypeDialog() {
   if (!SEL || !SEL.picked.length) return;
@@ -212,11 +212,11 @@ function selTypeDialog() {
   mrAsk({
     title: 'Change ' + tripsText(n),
     text: (Object.keys(now).length === 1 ? (n > 1 ? 'All are ' : 'It is ') : 'Now ') + nowTxt + ', ' + dist(kmT) + ' in all, ' + (d0 === d1 ? niceDate(d0) : niceDate(d0) + ' to ' + niceDate(d1)) + '.',
-    extra: '<div class="sel-types" role="radiogroup" aria-label="New type">' + types.map(function (m) {
+    extra: '<div class="sel-types" role="radiogroup" aria-label="New transport">' + types.map(function (m) {
       return '<button type="button" role="radio" data-m="' + m + '" aria-checked="' + (m === pick) + '">' + badge(m, true) + '<span>' + esc(LABEL[m] || m) + '</span></button>';
     }).join('') + '</div><label class="field"><span>Name</span><input type="text" id="selName" placeholder="Bulk edit"></label>',
     buttons: [['Make ' + tripsText(n) + ' ' + esc(LABEL[pick] || pick), 'primary', function () { selSave(); }], ['Back to map', 'quiet', null]],
-    note: 'Saved in My Edits as one correction listing these trips, marked Edited. Each trip\'s details can detach it.',
+    note: 'Saved in your edits as one trip edit listing these trips, marked Edited. Not this trip in a trip’s details leaves it out.',
     after: function () {
       SEL.type = pick;
       function name() { return 'Bulk edit: ' + tripsText(n) + ' to ' + (LABEL[SEL.type] || SEL.type).toLowerCase(); }
@@ -245,19 +245,19 @@ function selSave() {
   busy('Changing ' + tripsText(n) + ' to ' + (LABEL[type] || type).toLowerCase() + '…');
   setTimeout(function () {
     try { mrChange(name); } finally { busy(''); }
-    toast(tripsText(n) + ' now ' + (LABEL[type] || type).toLowerCase() + '. Undo it in My Edits, or detach a trip in its details.');
+    toast(tripsText(n) + ' now ' + (LABEL[type] || type).toLowerCase() + '. Undo it in Menu › Your edits, or use Not this trip in a trip’s details.');
   }, 60);
 }
 // Set gear…: the gear goes on the picked trips of its type (gear is for one type), in one bulk edit.
 // Recorded gear (Strava and other activity files) stays, as with any bulk edit. New gear joins your
-// gear list in My Edits (not a default).
+// gear list in your edits (not a default).
 function selGearDialog() {
   if (!SEL || !SEL.picked.length) return;
   var n = SEL.picked.length, types = {};
   SEL.picked.forEach(function (i) { var m = MODES[D.mode[i]]; types[m] = (types[m] || 0) + 1; });
   var ms = Object.keys(types).filter(function (m) { return MR_GEAR_KINDS[m]; }).sort(function (a, b) { return types[b] - types[a]; });
   if (!ms.length) { toast('Gear is for rides, runs, walks, car, motorbike, boat and snow trips. None of these are.'); return; }
-  // Gear of those types: on your trips already, and in your list in My Edits.
+  // Gear of those types: on your trips already, and in your list in your edits.
   var opts = [], seen = {};
   ms.forEach(function (m) {
     gearOrder().forEach(function (g) { var x = GEAR[g]; if (x.mode === m && !seen[m + '|' + x.name]) { seen[m + '|' + x.name] = 1; opts.push({ v: 'g:' + g, name: x.name, mode: m, kind: x.kind }); } });
@@ -270,10 +270,10 @@ function selGearDialog() {
     text: ms.map(function (m) { return fmt(types[m]) + ' ' + esc((LABEL[m] || m).toLowerCase()); }).join(', ') + (Object.keys(types).length > ms.length ? ', and others that have no gear' : '') + '.',
     extra: '<div class="mr-form"><label class="field"><span>Gear</span><select id="selG">' + opts.map(function (o) { return '<option value="' + esc(o.v) + '">' + esc(lab(o)) + '</option>'; }).join('') + '<option value="new">New gear…</option></select></label>' +
       '<div id="selGNew" class="mr-form" hidden><div class="grid2"><label class="field"><span>Name</span><input type="text" id="selGName" maxlength="60"></label>' +
-      '<label class="field"><span>Type</span><select id="selGMode">' + ms.map(function (m) { return '<option value="' + m + '">' + esc(LABEL[m] || m) + '</option>'; }).join('') + '</select></label></div>' +
+      '<label class="field"><span>Transport</span><select id="selGMode">' + ms.map(function (m) { return '<option value="' + m + '">' + esc(LABEL[m] || m) + '</option>'; }).join('') + '</select></label></div>' +
       '<label class="field"><span>Kind</span><select id="selGKind"></select></label></div>' +
       '<p class="fine" id="selGCount"></p><label class="field"><span>Name of the edit</span><input type="text" id="selName"></label></div>',
-    info: 'Saved in My Edits as one correction listing these trips, marked Edited; each trip’s details can detach it. Gear goes only on trips of its own type. Gear recorded by Strava or another activity file is kept.',
+    info: 'Saved in your edits as one trip edit listing these trips, marked Edited. Not this trip in a trip’s details leaves it out. Gear goes only on trips of its own transport. Gear recorded by Strava or another activity file is kept.',
     buttons: [['Set gear', 'primary', function () { selGearSave(); }], ['Back to map', 'quiet', null]],
     after: function () {
       function pick() {
@@ -325,7 +325,7 @@ function selGearSave() {
   busy('Setting ' + name + ' on ' + tripsText(trips.length) + '…');
   setTimeout(function () {
     try { mrChange(label); } finally { busy(''); }
-    toast(name + ' set on ' + tripsText(trips.length) + '. Undo it in My Edits, or detach a trip in its details.');
+    toast(name + ' set on ' + tripsText(trips.length) + '. Undo it in Menu › Your edits, or use Not this trip in a trip’s details.');
   }, 60);
 }
 // Export trips: the picked trips, oldest to newest, in the files Menu › Your data writes for the filters.

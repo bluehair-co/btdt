@@ -8,10 +8,10 @@
 //   changing a lot at a stop); trips with only unsure cuts are offered (D.offer) with a Split button.
 // - Only suggest ('ask'): every trip is offered, none is split until you say so.
 // - Off: nothing is split or offered.
-// Keep as one trip, Split and Split trip by hand are kept in My Edits splits (so they travel and sync
+// Keep as one trip, Split and Split trip by hand are kept in your edits splits (so they travel and sync
 // with the rest of your rules): { id, trip: { start, mode }, keep: true | split: true, at: [cut times] }.
 // Older copies in PREFS (splitKeep, splitYes, splitAt) move there the next time the trips are set up.
-// A trip a My Edits correction points at is only offered, as you have already looked at it.
+// A trip an edits correction points at is only offered, as you have already looked at it.
 // Splitting happens on D only: what is saved stays as loaded, so turning it off brings the trips back.
 var SPLIT_MODES = { VEHICLE: 1, UNKNOWN: 1, TRAIN: 1, TRAM: 1, SUBWAY: 1, BUS: 1 };
 var SPLIT_TRIP = ['start', 'end', 'day', 'mode', 'km', 'est', 'off', 'orig', 'from', 'to', 'srcs', 'sport', 'stype', 'smeta', 'gby', 'gconf', 'repl', 'dup', 'pathPts', 'pathT', 'pathOff'];
@@ -19,7 +19,7 @@ function splitSetting() { return PREFS.split === 'ask' || PREFS.split === 'off' 
 function splitKey(ms) { return String(Math.round(ms / 1000)); }
 function splitHas(list, key) { return Array.isArray(list) && list.indexOf(key) >= 0; }
 
-// Start times (ms) of trips My Edits corrections point at.
+// Start times (ms) of trips Your edits corrections point at.
 function splitFixed() {
   var out = [];
   if (typeof mrActive === 'function') mrActive('corrections').forEach(function (c) {
@@ -52,7 +52,7 @@ function splitPackType(pts, avg, near) {
 // Split by hand (PREFS.splitAt): { trip key: [times in seconds since 1970 to cut at] }, kept whatever
 // the setting. A cut is made at the GPS point nearest its time, and named after a station within
 // 300 m when the packs have one.
-// Splits apply whether My Edits are switched on or off, as they always have.
+// Splits apply whether Your edits are switched on or off, as they always have.
 function mrSplitRules() { return typeof mrList === 'function' ? mrList('splits').filter(function (r) { return r.id && r.enabled !== false && r.trip && r.trip.start; }) : []; }
 // Your choices for the trips in R, by trip key: { keep: [keys], yes: [keys], at: { key: [seconds] } }.
 function splitChoices(R) {
@@ -65,14 +65,14 @@ function splitChoices(R) {
     if (r.split) o.yes.push(key);
     if (Array.isArray(r.at)) r.at.forEach(function (s) { var t = Date.parse(s); if (isFinite(t)) (o.at[key] || (o.at[key] = [])).push(Math.round(t / 1000)); });
   });
-  // Any not moved to My Edits yet (their trip wasn't loaded).
+  // Any not moved to Your edits yet (their trip wasn't loaded).
   (PREFS.splitKeep || []).forEach(function (k) { o.keep.push(k); });
   (PREFS.splitYes || []).forEach(function (k) { o.yes.push(k); });
   var h = PREFS.splitAt || {};
   for (var k in h) if (Array.isArray(h[k])) o.at[k] = (o.at[k] || []).concat(h[k]);
   return o;
 }
-// Choices kept in PREFS by older versions: into My Edits, for the trips that are loaded.
+// Choices kept in PREFS by older versions: into Your edits, for the trips that are loaded.
 function splitMigrate(R) {
   var p = PREFS, keys = {}, k, i, moved = 0;
   (p.splitKeep || []).forEach(function (x) { keys[x] = 1; });
@@ -99,9 +99,9 @@ function splitMigrate(R) {
   ['splitKeep', 'splitYes'].forEach(function (x) { if (p[x] && !p[x].length) delete p[x]; });
   if (p.splitAt && !Object.keys(p.splitAt).length) delete p.splitAt;
   savePrefs();
-  mrNote('Trip splits and merged places moved into My Edits');
+  mrNote('Trip splits and merged places moved into your edits');
 }
-// The My Edits split for a trip (by its start as loaded, its type and UTC offset), changed by patch:
+// The edits split for a trip (by its start as loaded, its type and UTC offset), changed by patch:
 // keep, split or at (cut times in seconds, added to those it has). Keep drops the others; null clears it.
 function splitRulePatch(ms, mode, off, patch) {
   mrEnsure();
@@ -286,9 +286,9 @@ function legOf(i) { return D && D.leg ? D.leg[i] : null; }
 function offerOf(i) { return D && D.offer ? D.offer[i] : null; }
 function splitTag(i) {
   var l = legOf(i);
-  if (l) return '<span class="guess inf" title="Split from one Timeline trip">Leg ' + (l.k + 1) + '/' + l.n + '</span>';
+  if (l) return '<span class="guess inf" title="Split from one Google Timeline trip">Leg ' + (l.k + 1) + '/' + l.n + '</span>';
   var f = offerOf(i);
-  return f && !f.kept && splitSetting() !== 'off' ? '<span class="guess" title="Looks like ' + (f.plan.length + 1) + ' trips Timeline merged">Split?</span>' : '';
+  return f && !f.kept && splitSetting() !== 'off' ? '<span class="guess" title="Looks like ' + (f.plan.length + 1) + ' trips Google Timeline merged">Split?</span>' : '';
 }
 function splitStopText(s) {
   var mins = Math.round(s.ms / 60000), where = s.name ? 'at ' + esc(s.name) : s.at ? 'in ' + esc(nearestCity(s.at[0], s.at[1]) ? nearestCity(s.at[0], s.at[1]).name : 'the same place') : '';
@@ -307,15 +307,15 @@ function splitBlock(i) {
       if (L.stop) rows += '<div class="split-stop fine">' + icon('pin') + splitStopText(L.stop) + '</div>';
     }
     var w = l.was;
-    return '<div class="split-box"><div class="sb-head"><b>' + (l.n === 1 ? 'Split' : l.n + ' legs of one Timeline trip') + '</b></div>' +
-      '<p class="fine">' + infoMore('Timeline kept this as one ' + esc((LABEL[w.mode] || w.mode).toLowerCase()) + ' trip of ' + dist(w.km) + ', ' + clock(w.start, D.off[i]) + '–' + clock(w.end, D.off[i]) + '.', (l.hand >= l.n - 1 ? 'You split it into legs' : l.hand ? 'Its GPS points show ' + (l.n - 1 - l.hand === 1 ? 'a stop or a change of speed' : 'stops or changes of speed') + ', and you split it further, into legs' : 'Its GPS points show ' + (l.n === 2 ? 'a stop or a change of speed' : 'stops or changes of speed') + ', so BT•DT splits it into legs') + ', each with its own type and line. The distance is shared by the legs, so totals stay the same.') + '</p>' +
+    return '<div class="split-box"><div class="sb-head"><b>' + (l.n === 1 ? 'Split' : l.n + ' legs of one Google Timeline trip') + '</b></div>' +
+      '<p class="fine">' + infoMore('Google Timeline kept this as one ' + esc((LABEL[w.mode] || w.mode).toLowerCase()) + ' trip of ' + dist(w.km) + ', ' + clock(w.start, D.off[i]) + '–' + clock(w.end, D.off[i]) + '.', (l.hand >= l.n - 1 ? 'You split it into legs' : l.hand ? 'Its GPS points show ' + (l.n - 1 - l.hand === 1 ? 'a stop or a change of speed' : 'stops or changes of speed') + ', and you split it further, into legs' : 'Its GPS points show ' + (l.n === 2 ? 'a stop or a change of speed' : 'stops or changes of speed') + ', so it’s split into legs') + ', each with its own transport and line. The distance is shared by the legs, so totals stay the same.') + '</p>' +
       '<div class="list-rows split-legs">' + rows + '</div>' +
       '<div class="sb-acts"><button type="button" class="btn" data-split-act="keep" data-key="' + l.key + '" data-ms="' + w.start + '">' + icon('undo') + 'Keep as one trip</button></div></div>';
   }
   if (f && splitSetting() !== 'off') {
     var p = f.plan, s = p.map(function (c) { return (c.kind === 'speed' ? 'the speed changing from about ' + speed(c.vin) + ' to ' + speed(c.vout) : 'a stop ' + (c.st ? 'at ' + esc(packStopName(c.st)) : 'of a few minutes') + ' between ' + speed(c.vin) + ' and ' + speed(c.vout)); });
     return '<div class="split-box offer"><div class="sb-head"><b>' + (f.kept ? 'Kept as one trip' : 'Looks like ' + (p.length + 1) + ' trips') + '</b></div>' +
-      '<p class="fine">' + infoMore((f.kept ? 'You chose to keep this as one trip. ' : '') + 'Timeline may have merged ' + (p.length === 1 ? 'two trips' : 'several trips') + ' here.', 'Its GPS points show ' + s.join(', then ') + '.' + (packCodes().length ? '' : ' A station pack in Settings would show where the stops were.')) + '</p>' +
+      '<p class="fine">' + infoMore((f.kept ? 'You chose to keep this as one trip. ' : '') + 'Google Timeline may have merged ' + (p.length === 1 ? 'two trips' : 'several trips') + ' here.', 'Its GPS points show ' + s.join(', then ') + '.' + (packCodes().length ? '' : ' A station pack (Menu › Trip clean-up) would show where the stops were.')) + '</p>' +
       '<div class="sb-acts"><button type="button" class="btn" data-split-act="split" data-key="' + f.key + '" data-ms="' + D.start[i] + '">' + icon('split') + 'Split into ' + (p.length + 1) + ' trips</button></div></div>';
   }
   return '';
@@ -353,7 +353,7 @@ function renderSplitSettings() {
   if (!D) { note.textContent = ''; return; }
   var n = D.splitN || 0, o = 0;
   if (D.offer) D.offer.forEach(function (f) { if (f && !f.kept) o++; });
-  note.textContent = (s === 'off' ? 'Trips are shown as Timeline recorded them.' :
+  note.textContent = (s === 'off' ? 'Trips are shown as Google Timeline recorded them.' :
     (n ? fmt(n) + ' trip' + (n === 1 ? ' is' : 's are') + ' split into legs' : 'No trips are split') + (o ? ', and ' + fmt(o) + ' more look merged.' : '.'));
 }
 $('tripSplitSeg').addEventListener('click', function (ev) {
@@ -361,7 +361,7 @@ $('tripSplitSeg').addEventListener('click', function (ev) {
   if (!b || b.dataset.s === splitSetting()) return;
   PREFS.split = b.dataset.s; savePrefs(); mrSettingsSave();
   setPressed('#tripSplitSeg button', function (x) { return x === b; });
-  working(b.dataset.s === 'off' ? 'Showing trips as Timeline recorded them…' : 'Splitting trips again…', function () {
+  working(b.dataset.s === 'off' ? 'Showing trips as Google Timeline recorded them…' : 'Splitting trips again…', function () {
     refreshData();
     renderSplitSettings();
   });
@@ -409,7 +409,7 @@ function splitHandDraw() {
       .bindTooltip(clock(SPL.t[k] * 1000, D.off[SPL.i]), { permanent: true, direction: 'top', offset: [0, -9], className: 'snap-tip' }).addTo(SPL.layer);
   });
   var n = cuts.length;
-  promptText('splitBar', n ? 'Split into ' + (n + 1) + ' trips' : 'Split trip', n ? 'Tap the path again for another leg' : 'Tap its path where a leg ends');
+  promptText('splitBar', n ? 'Split into ' + (n + 1) + ' trips' : 'Split trip', n ? 'Tap the line again for another leg' : 'Tap its line where a leg ends');
   $('splitBar').querySelector('[data-a="undo"]').disabled = !n;
   $('splitBar').querySelector('[data-a="save"]').disabled = !n;
 }
@@ -421,7 +421,7 @@ function splitHandTap(pt) {
     var c = map.latLngToContainerPoint(SPL.pts[k]), d = Math.hypot(c.x - pt.x, c.y - pt.y);
     if (d < bd) { bd = d; best = k; }
   }
-  if (best < 0) { toast('Tap on the trip\'s path'); return true; }
+  if (best < 0) { toast('Tap on the trip’s line'); return true; }
   var at = SPL.cuts.indexOf(best);
   if (at >= 0) SPL.cuts.splice(at, 1); else SPL.cuts.push(best);
   splitHandDraw();

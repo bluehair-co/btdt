@@ -1,5 +1,5 @@
-// ---------- My Edits in Google Drive ----------
-// Keep your rules › In Google Drive (Menu › My Edits) keeps the My Edits document in one file, BTDT-Edits.json (btdt.myrules.json before),
+// ---------- Your edits in Google Drive ----------
+// Keep your rules › In Google Drive (Menu › Your edits) keeps the edits document in one file, BTDT-Edits.json,
 // in the user's own Drive, so a laptop and a phone use the same rules. Off until turned on, and nothing
 // is fetched before that. Only the rules file goes to Drive, never location data.
 // - Sign-in: Google Identity Services, token flow in the browser (no server, no client secret), only
@@ -13,7 +13,7 @@
 //   deleted; changed on both sides, the document saved last wins (counted, and said in a toast).
 var DRIVE_CLIENT = '598451119921-pnn3e50l7g0vqburnssvjnkjl9hruuc8.apps.googleusercontent.com';
 var DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
-var DRIVE_NAME = 'BTDT-Edits.json', DRIVE_OLD_NAME = 'btdt.myrules.json';
+var DRIVE_NAME = 'BTDT-Edits.json';
 var DRIVE_API = 'https://www.googleapis.com';
 var DRIVE = { on: false, file: null, version: null, at: 0, err: '', state: 'off', token: null, exp: 0, gis: null, client: null, pushT: 0, running: null, again: false, applying: false };
 (function () {
@@ -32,7 +32,7 @@ function driveKeep() {
   } catch (e) { /* storage unavailable */ }
 }
 // The rules as both sides had them at the last sync.
-function driveBase() { try { return JSON.parse(localStorage.getItem('btdt.driveBase') || 'null'); } catch (e) { return null; } }
+function driveBase() { try { return mrUpgrade(JSON.parse(localStorage.getItem('btdt.driveBase') || 'null')); } catch (e) { return null; } }
 function driveSetBase(doc) { try { if (doc) localStorage.setItem('btdt.driveBase', JSON.stringify(doc)); else localStorage.removeItem('btdt.driveBase'); } catch (e) { /* too big or unavailable */ } }
 
 // ---------- signing in ----------
@@ -43,7 +43,7 @@ function driveGis() {
     var s = document.createElement('script');
     s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
     s.onload = function () { resolve(); };
-    s.onerror = function () { DRIVE.gis = null; reject(new Error('Google sign-in could not load. Are you online?')); };
+    s.onerror = function () { DRIVE.gis = null; reject(new Error('Google sign-in couldn’t load. Check your internet connection and try again.')); };
     document.head.appendChild(s);
   });
   return DRIVE.gis;
@@ -57,8 +57,8 @@ function driveToken(ask) {
       var c = google.accounts.oauth2.initTokenClient({
         client_id: DRIVE_CLIENT, scope: DRIVE_SCOPE,
         callback: function (r) {
-          if (!r || r.error || !r.access_token) { reject(new Error(r && r.error === 'access_denied' ? 'Google Drive access was not allowed.' : 'Google sign-in did not finish.')); return; }
-          if (google.accounts.oauth2.hasGrantedAllScopes && !google.accounts.oauth2.hasGrantedAllScopes(r, DRIVE_SCOPE)) { reject(new Error('Tick the box that lets BT•DT see the files it makes in your Drive.')); return; }
+          if (!r || r.error || !r.access_token) { reject(new Error(r && r.error === 'access_denied' ? 'Google Drive access wasn’t allowed.' : 'Google sign-in didn’t finish.')); return; }
+          if (google.accounts.oauth2.hasGrantedAllScopes && !google.accounts.oauth2.hasGrantedAllScopes(r, DRIVE_SCOPE)) { reject(new Error('Tick the Google Drive box on Google’s sign-in screen.')); return; }
           DRIVE.token = r.access_token; DRIVE.exp = Date.now() + (+r.expires_in || 3600) * 1000; driveKeep();
           resolve(DRIVE.token);
         },
@@ -76,7 +76,7 @@ function driveFetch(path, opt) {
   opt.headers = Object.assign({ Authorization: 'Bearer ' + DRIVE.token }, opt.headers || {});
   return fetch(DRIVE_API + path, opt).then(function (res) {
     if (res.status === 401) { DRIVE.token = null; DRIVE.exp = 0; driveKeep(); throw Object.assign(new Error('Sign in to sync'), { signin: true }); }
-    if (res.status === 404) throw Object.assign(new Error('The My Edits file is no longer in your Drive.'), { gone: true });
+    if (res.status === 404) throw Object.assign(new Error('The edits file is no longer in your Drive.'), { gone: true });
     if (!res.ok) throw new Error('Google Drive answered ' + res.status + '.');
     return res;
   });
@@ -85,20 +85,10 @@ function driveQuery(name) {
   var q = encodeURIComponent("name = '" + name + "' and trashed = false");
   return driveFetch('/drive/v3/files?q=' + q + '&spaces=drive&orderBy=modifiedTime%20desc&fields=files(id,version)').then(function (r) { return r.json(); }).then(function (j) { return j.files && j.files[0] || null; });
 }
-// The rules file: BTDT-Edits.json, or the btdt.myrules.json of before. An old one is renamed to the new
-// name (it keeps its id, so the next save goes there too).
-function driveFind() {
-  return driveQuery(DRIVE_NAME).then(function (f) {
-    if (f) return f;
-    return driveQuery(DRIVE_OLD_NAME).then(function (o) {
-      if (!o) return null;
-      return driveFetch('/drive/v3/files/' + o.id + '?fields=id,version', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: DRIVE_NAME }) })
-        .then(function (r) { return r.json(); }).then(function (j) { return { id: j.id || o.id, version: j.version || o.version }; }, function () { return o; });
-    });
-  });
-}
+// The edits file in Drive: BTDT-Edits.json.
+function driveFind() { return driveQuery(DRIVE_NAME); }
 function driveMeta(id) { return driveFetch('/drive/v3/files/' + id + '?fields=id,version,trashed').then(function (r) { return r.json(); }); }
-function driveRead(id) { return driveFetch('/drive/v3/files/' + id + '?alt=media').then(function (r) { return r.text(); }).then(function (t) { return t.trim() ? JSON.parse(t) : {}; }); }
+function driveRead(id) { return driveFetch('/drive/v3/files/' + id + '?alt=media').then(function (r) { return r.text(); }).then(function (t) { return t.trim() ? mrUpgrade(JSON.parse(t)) : {}; }); }
 function driveCreate(doc) {
   var b = 'btdt' + Math.random().toString(36).slice(2);
   var body = '--' + b + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + JSON.stringify({ name: DRIVE_NAME, mimeType: 'application/json' }) +
@@ -117,7 +107,7 @@ function driveStable(x) {
   return JSON.stringify(x === undefined ? null : x);
 }
 function driveSame(a, b) { return driveStable(a) === driveStable(b); }
-// local, remote, base: My Edits documents (base may be null: never synced, both count as new).
+// local, remote, base: Your edits documents (base may be null: never synced, both count as new).
 // { doc, conflicts }. A list of rules with ids is merged rule by rule; anything else as a whole.
 function driveMerge(local, remote, base) {
   local = local || {}; remote = remote || {}; base = base || {};
@@ -200,9 +190,9 @@ function driveSync(ask) {
   }).then(function () {
     DRIVE.at = Date.now(); DRIVE.err = ''; DRIVE.state = 'ok'; driveKeep();
     if (conflicts) toast(conflicts + ' edit' + (conflicts === 1 ? ' was' : 's were') + ' changed on two devices: the one saved last was kept.');
-    else if (pill) toast(changed ? 'My Edits updated from Google Drive.' : 'My Edits are in sync with Google Drive.');
+    else if (pill) toast(changed ? 'Edits updated from Google Drive' : 'Edits in sync with Google Drive');
   }, function (e) {
-    DRIVE.state = e && e.signin ? 'signin' : 'err'; DRIVE.err = e && e.message || 'Could not sync.';
+    DRIVE.state = e && e.signin ? 'signin' : 'err'; DRIVE.err = e && e.message || 'Couldn’t sync';
     driveKeep();
     if (pill) toast(DRIVE.err);
   }).then(function () {
@@ -235,7 +225,7 @@ function driveBusy(on) {
   else if (WORKING.n && !--WORKING.n) setTimeout(function () { if (!WORKING.n) workingShow(false); }, Math.max(0, WORKING_MIN - (performance.now() - WORKING.at)));
 }
 
-// ---------- the switch and its line (in the My Edits card) ----------
+// ---------- the switch and its line (in the edits card) ----------
 function driveRow() {
   if (DEMO) return '';
   var on = DRIVE.on;
@@ -247,8 +237,8 @@ function driveRow() {
   return '<div class="sec mr-drive"><div class="mr-drive-head"><h3>Keep your edits</h3>' + infoBtn('driveInfo', 'About where your edits are kept') + '</div>' +
     '<div class="seg full" id="driveWhere" role="group" aria-label="Keep your edits">' +
     '<button type="button" data-w="local" aria-pressed="' + !on + '">On this device</button><button type="button" data-w="drive" aria-pressed="' + on + '">In Google Drive</button></div>' +
-    '<p class="fine mr-drive-what">' + (on ? 'Only the edits shown below are saved separately. Your location history always stays on this device.' : 'Saved on this browser only. Export to keep a copy.') + '</p>' +
-    infoBox('driveInfo', '<b>On this device</b> keeps your edits in this browser only; use Export to keep a copy or move them. <b>In Google Drive</b> keeps them in one file in your own Google Drive, so your phone and computer use the same edits: choose it on each device and sign in with the same Google account. BT•DT asks only for the files it makes itself, so it can’t see the rest of your Drive. Each change you make is saved there a moment later; edits from your other devices come in when you open the app or tap Sync. If the same edit was changed on two devices, the one saved last is kept. Google’s sign-in lasts an hour; after that, tap Sync. Going back to On this device stops syncing and leaves the file in your Drive.') +
+    '<p class="fine mr-drive-what">' + (on ? 'Only the edits shown below are saved separately. Your trips always stay on this device.' : 'Saved on this browser only. Export to keep a copy.') + '</p>' +
+    infoBox('driveInfo', '<b>On this device</b> keeps your edits in this browser only; use Export to keep a copy or move them. <b>In Google Drive</b> keeps them in one file in your own Google Drive, so your phone and computer use the same edits: choose it on each device and sign in with the same Google account. Only the files made here can be opened, never the rest of your Drive. Each change you make is saved there a moment later; edits from your other devices come in when you open the app or tap Sync. If the same edit was changed on two devices, the one saved last is kept. Google’s sign-in lasts an hour; after that, tap Sync. Going back to On this device stops syncing and leaves the file in your Drive.') +
     // On this device, the card above already says where the rules are and offers Export.
     (on ? '<div class="mr-drive-st"><small id="driveTxt">' + t + '</small><button type="button" class="btn" id="driveSyncBtn"' + (DRIVE.state === 'sync' ? ' disabled' : '') + '>Sync</button></div>' : '<small id="driveTxt" hidden>' + t + '</small>') + '</div>';
 }
@@ -274,10 +264,10 @@ function driveWire() {
 }
 function driveShow() {
   if (DRIVE.on && DRIVE.state === 'signin' && !DEMO)
-    promptBar('driveBar', { icon: 'sync', title: 'Sync My Edits with Google Drive', text: 'Only your edits, never your location history.', acts: [['Sync', 'primary', 'sync']], close: 'Not now',
+    promptBar('driveBar', { icon: 'sync', title: 'Sync your edits with Google Drive', text: 'Only your edits, never your trips.', acts: [['Sync', 'primary', 'sync']], close: 'Not now',
       on: function (a) { if (!a) return; $('driveBar').hidden = true; if (a === 'sync') driveSync(true); } });
   else if ($('driveBar')) $('driveBar').hidden = true;
-  if ($('mrCard')) renderMyRules();
+  if ($('mrCard')) renderEdits();
 }
 // When the app opens: sync if a token is still held, else offer the bar with Sync.
 function driveStart() {

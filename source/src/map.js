@@ -3,11 +3,11 @@ var map = null, pinLayer = null, speedLayer = null, sqLayer = null, pathLayer = 
 var hits = [], lines = [], groupLines = [], many = false, mapBounds = [], fitKey = null, hovered = [];
 var visibleB = 0;   // trips sel[0 .. visibleB-1] are drawn; the time slider lowers it
 var HIT_PX = coarse ? 12 : 7, LINE_W = 2.5, LINE_OP = 0.55;
-var PATH_NOTE = 'Lines follow the GPS trail Timeline recorded for each trip. Trips without a trail are drawn straight from start to end, and flights follow the shortest path over the globe. Tap a line for the trip.';
+var PATH_NOTE = 'Lines follow the GPS track Google Timeline recorded for each trip. Trips without a trail are drawn straight from start to end, and flights follow the shortest line over the globe. Tap a line for the trip.';
 
 // One-finger zoom on touch screens, as in Google Maps: tap, then tap again and keep the
 // finger down, and drag down to zoom in or up to zoom out, around the spot tapped. A plain
-// double tap still zooms in one step. On every Leaflet map (map, Timeline, My Edits maps).
+// double tap still zooms in one step. On every Leaflet map (map, Timeline, Your edits maps).
 if (window.L && L.Map) {
   L.Map.mergeOptions({ tapDragZoom: true });
   L.Map.TapDragZoom = L.Handler.extend({
@@ -111,7 +111,7 @@ if (window.L && L.Map) {
 function tripPath(i) {
   var a = [D.from[2 * i], D.from[2 * i + 1]], b = [D.to[2 * i], D.to[2 * i + 1]];
   if (modeOf(i) === 'FLYING' && isFinite(a[0]) && isFinite(b[0])) return greatCircle(a, b);
-  // Drawn along a My Edits routine's line (see mrApplySnaps).
+  // Drawn along an edits routine's line (see mrApplySnaps).
   if (D.snap && D.snap[i]) return D.snap[i].pts.slice();
   var o0 = D.pathOff[i], o1 = D.pathOff[i + 1], pts = [];
   for (var j = o0; j < o1; j++) pts.push([D.pathPts[2 * j], D.pathPts[2 * j + 1]]);
@@ -233,7 +233,7 @@ function addTiles(m, fade) {
 }
 function initMap() {
   if (map) return true;
-  if (!window.L) { $('map').innerHTML = '<p class="empty" style="padding-top:40vh">The map library couldn\'t load. Check your internet connection and reload.</p>'; return false; }
+  if (!window.L) { $('map').innerHTML = '<p class="empty" style="padding-top:40vh">The map couldn’t load. Check your internet connection and try again.</p>'; return false; }
   map = L.map('map', { preferCanvas: true, worldCopyJump: true, minZoom: 2, zoomControl: !coarse }).setView([50, 8], 4);
   if (map.zoomControl) map.zoomControl.setPosition('topleft');
   addTiles(map);
@@ -698,7 +698,7 @@ function buildPins() {
   var spots = spotsOf(inSel).sort(function (a, b) { return D.spotN[b.key] - D.spotN[a.key]; }).slice(0, PIN_MAX);
   pinSpots = spots.map(function (s) {
     var n = D.spotN[s.key], z = Math.round(Math.min(34, 20 + 4 * Math.log10(n)));
-    // A place you named in My Edits is teal, so named and unnamed pins tell apart. Your current home,
+    // A place you named in your edits is teal, so named and unnamed pins tell apart. Your current home,
     // work and school have the sunrise colour (like the home BT•DT finds), past ones are teal, each
     // with its own icon.
     var r = mrRuleOf(s), life = r && MR_LIFE[r.role] ? r.role : '', cur = s.home || mrIsCurrent(r);
@@ -993,7 +993,7 @@ function highlight(i) {
     if (i != null && PREFS.proj === 'merc') {
       var pts = tripPath(i), c = groupOf(modeOf(i)).v;
       if (pts.length) {
-        // A trip drawn along a My Edits line: its own GPS points, dashed and faded, under it.
+        // A trip drawn along an edits line: its own GPS points, dashed and faded, under it.
         if (D.snap && D.snap[i]) { var own = mrTripPts(i); if (own.length > 1) L.polyline(own, { renderer: renderer, color: cssVar(c), weight: 2, opacity: 0.5, dashArray: '4 6', interactive: false }).addTo(hlLayer); }
         L.polyline(pts, { renderer: renderer, color: cssVar('--panel'), weight: 9, opacity: 0.9, interactive: false }).addTo(hlLayer);
         // With heart rate paths on, an activity that recorded it is coloured by zone, as its chart is.
@@ -1019,7 +1019,7 @@ function tripRows(i) {
   var m = modeOf(i), k = D.km[i], ms = D.end[i] - D.start[i], off = D.off[i], e = D.est[i];
   var line = haversine([D.from[2 * i], D.from[2 * i + 1]], [D.to[2 * i], D.to[2 * i + 1]]), nGps = D.pathOff[i + 1] - D.pathOff[i];
   var t0 = localTime(D.start[i], zoneAt(D.from[2 * i], D.from[2 * i + 1]), off), t1 = localTime(D.end[i], zoneAt(D.to[2 * i], D.to[2 * i + 1]), off);
-  var src = D.snap && D.snap[i] ? (D.snap[i].snap ? 'along a map snap\'s line' : D.snap[i].track ? 'along the railway of your station packs' : D.snap[i].road ? 'along the roads of your road pack' : 'along your routine\'s line') : e & 16 ? (actApp(i) ? 'from ' + esc(actApp(i)) : 'from the activity file') : isSim(i) ? 'simulated' : e & 8 || e & JUMPS && (e & 3) === 0 && D.orig[i] > 0 ? 'corrected' : (e & 3) === 1 ? 'along the GPS trail' : (e & 3) === 2 ? 'straight line' : 'from Timeline';
+  var src = D.snap && D.snap[i] ? (D.snap[i].snap ? 'along a map snap’s line' : D.snap[i].track ? 'along the railway of your station packs' : D.snap[i].road ? 'along the roads of your road pack' : 'along your routine’s line') : e & 16 ? (actApp(i) ? 'from ' + esc(actApp(i)) : 'from the activity file') : isSim(i) ? 'simulated' : e & 8 || e & JUMPS && (e & 3) === 0 && D.orig[i] > 0 ? 'corrected' : (e & 3) === 1 ? 'along the GPS track' : (e & 3) === 2 ? 'straight line' : 'from Google Timeline';
   var rows = [
     ['From', placeOf(i, false)], ['To', placeOf(i, true)],
     ['Start', t0.time + ' <span class="fine">' + t0.label + '</span>'],
@@ -1034,23 +1034,23 @@ function tripRows(i) {
     ['GPS points', m === 'FLYING' ? 'None in the air' : fmt(nGps)]
   ].filter(Boolean);
   var notes = [];
-  if (e & 16) notes.push(D.repl[i] ? 'Recorded ' + esc(actFrom(i)) + '. It replaces ' + (D.repl[i] === 1 ? 'the less precise trip' : D.repl[i] + ' less precise trips') + ' Timeline recorded at the same time.' : 'Recorded ' + esc(actFrom(i)) + '. Timeline has no trip at this time.');
-  if (isDup(i) && D.dup[i] === 2) notes.push('This sits right next to a recorded activity of the same kind: Timeline still saw you moving where the activity was cut short at its start or end, or it has the same journey a few minutes off. It shows here because Timeline is the only source chosen; with ' + esc(actsLabel(D.stravaStats)) + ' included, only the activity is drawn.');
-  else if (isDup(i)) notes.push('A recorded activity covers this trip too. It shows here because Timeline is the only source chosen; with ' + esc(actsLabel(D.stravaStats)) + ' included, the activity takes its place.');
-  if (isSim(i)) notes.push('Simulated from a file you loaded, not recorded by Timeline. It replaces any exported trip at the same time.');
-  if (e & PATH_TRIP) notes.push('Timeline kept GPS points here but no trip, so BT•DT made this trip from them.');
-  if (e & 4 && e & 16) notes.push((D.stype && D.stype[i] ? (actApp(i) ? esc(actApp(i)) + ' calls' : 'Its file calls') + ' this activity “' + esc(D.stype[i]) + '”, which BT•DT doesn\'t match to a transport type yet' : (actApp(i) ? esc(actApp(i)) + ' gives' : 'Its file gives') + ' this activity no type') + ', so it is counted as ' + (LABEL[m] || m).toLowerCase() + ' from its average speed.');
-  else if (e & 4) notes.push('Timeline gave this trip no transport type, or one that didn\'t fit its speed, so the type is guessed ' + guessHow(i) + '.');
-  if (e & RECORDS_GPS) notes.push('The line follows the GPS points from Records.json' + ((e & 3) === 1 ? ', and the distance is measured along them' + (D.orig[i] > 0 && Math.abs(D.orig[i] - k) > 0.05 * k ? ' (Timeline said ' + dist(D.orig[i]) + ').' : '.') : '.'));
-  else if (D.orig[i] > 0 && D.orig[i] < k && (e & 3) === 1 && !(e & 8)) notes.push('Timeline recorded ' + dist(D.orig[i]) + ' for this trip, no more than the straight line between its ends, so BT•DT measures the distance along the GPS trail instead.');
-  else if (D.orig[i] > 0 && (!(e & JUMPS) || e & 8)) notes.push('Timeline recorded ' + dist(D.orig[i]) + ' for this trip, which is impossible at its speed, so BT•DT uses the ' + ((e & 3) === 1 ? 'GPS trail' : 'straight line') + ' instead.');
-  if (e & JUMPS) notes.push('Some GPS points here were bad (a fix that jumped impossibly far for a ' + (LABEL[m] || m).toLowerCase() + ' trip, an end at a stale position away from the stay next to it, or time parked counted as part of the trip), so the line, times and distance leave them out' + (D.orig[i] > k && !(e & (RECORDS_GPS | 8)) ? ' (Timeline recorded ' + dist(D.orig[i]) + ', counting them).' : '.'));
+  if (e & 16) notes.push(D.repl[i] ? 'Recorded ' + esc(actFrom(i)) + '. It replaces ' + (D.repl[i] === 1 ? 'the less precise trip' : D.repl[i] + ' less precise trips') + ' Google Timeline recorded at the same time.' : 'Recorded ' + esc(actFrom(i)) + '. Google Timeline has no trip at this time.');
+  if (isDup(i) && D.dup[i] === 2) notes.push('This sits right next to a recorded activity of the same kind: Google Timeline still saw you moving where the activity was cut short at its start or end, or it has the same trip a few minutes off. It shows here because Google Timeline is the only source chosen; with ' + esc(actsLabel(D.stravaStats)) + ' included, only the activity is drawn.');
+  else if (isDup(i)) notes.push('A recorded activity covers this trip too. It shows here because Google Timeline is the only source chosen; with ' + esc(actsLabel(D.stravaStats)) + ' included, the activity takes its place.');
+  if (isSim(i)) notes.push('Simulated from a file you loaded, not recorded by Google Timeline. It replaces any exported trip at the same time.');
+  if (e & PATH_TRIP) notes.push('Google Timeline kept GPS points here but no trip, so this trip was made from them.');
+  if (e & 4 && e & 16) notes.push((D.stype && D.stype[i] ? (actApp(i) ? esc(actApp(i)) + ' calls' : 'Its file calls') + ' this activity “' + esc(D.stype[i]) + '”, which isn’t matched to a transport yet' : (actApp(i) ? esc(actApp(i)) + ' gives' : 'Its file gives') + ' this activity no transport') + ', so it is counted as ' + (LABEL[m] || m).toLowerCase() + ' from its average speed.');
+  else if (e & 4) notes.push('Google Timeline gave this trip no transport, or one that didn’t fit its speed, so the transport is guessed ' + guessHow(i) + '.');
+  if (e & RECORDS_GPS) notes.push('The line follows the GPS points from Records.json' + ((e & 3) === 1 ? ', and the distance is measured along them' + (D.orig[i] > 0 && Math.abs(D.orig[i] - k) > 0.05 * k ? ' (Google Timeline said ' + dist(D.orig[i]) + ').' : '.') : '.'));
+  else if (D.orig[i] > 0 && D.orig[i] < k && (e & 3) === 1 && !(e & 8)) notes.push('Google Timeline recorded ' + dist(D.orig[i]) + ' for this trip, no more than the straight line between its ends, so the distance is measured along the GPS track instead.');
+  else if (D.orig[i] > 0 && (!(e & JUMPS) || e & 8)) notes.push('Google Timeline recorded ' + dist(D.orig[i]) + ' for this trip, which is impossible at its speed, so the ' + ((e & 3) === 1 ? 'GPS track' : 'straight line') + ' is used instead.');
+  if (e & JUMPS) notes.push('Some GPS points here were bad (a point that jumped impossibly far for a ' + (LABEL[m] || m).toLowerCase() + ' trip, an end at a stale position away from the stay next to it, or time parked counted as part of the trip), so the line, times and distance leave them out' + (D.orig[i] > k && !(e & (RECORDS_GPS | 8)) ? ' (Google Timeline recorded ' + dist(D.orig[i]) + ', counting them).' : '.'));
   var nd = D.netDrop && D.netDrop[i];
-  if (nd) notes.push(fmt(nd.n) + ' of its GPS points ' + (nd.n === 1 ? 'looked like a cell-tower or Wi-Fi fix' : 'looked like cell-tower or Wi-Fi fixes') + ': the phone had no GPS and put itself where a tower or router is (a spot your other trips land on too, or one far off the route and straight back). The line, distance and heatmap leave ' + (nd.n === 1 ? 'it' : 'them') + ' out' + (Math.abs(nd.km - D.km[i]) >= 0.01 ? ' (' + dist(nd.km) + ' with ' + (nd.n === 1 ? 'it' : 'them') + ')' : '') + '. Turn it off in Menu › Trip cleanup.');
+  if (nd) notes.push(fmt(nd.n) + ' of its GPS points ' + (nd.n === 1 ? 'looked like it came from a cell tower or Wi-Fi router' : 'looked like they came from a cell tower or Wi-Fi router') + ': the phone had no GPS and put itself where a tower or router is (a place your other trips land on too, or one far off the route and straight back). The line, distance and heatmap leave ' + (nd.n === 1 ? 'it' : 'them') + ' out' + (Math.abs(nd.km - D.km[i]) >= 0.01 ? ' (' + dist(nd.km) + ' with ' + (nd.n === 1 ? 'it' : 'them') + ')' : '') + '. Turn it off in Menu › Trip clean-up.');
   var sd = D.spotDrop && D.spotDrop[i];
-  if (sd) notes.push(fmt(sd.n) + ' of its GPS points ' + (sd.n === 1 ? 'is' : 'are') + ' at a bad GPS spot you marked, “' + esc(sd.name) + '” in My Edits, so the line, distance and heatmap leave ' + (sd.n === 1 ? 'it' : 'them') + ' out.');
+  if (sd) notes.push(fmt(sd.n) + ' of its GPS points ' + (sd.n === 1 ? 'is' : 'are') + ' in a bad GPS area you marked, “' + esc(sd.name) + '” in your edits, so the line, distance and heatmap leave ' + (sd.n === 1 ? 'it' : 'them') + ' out.');
   if (m === 'FLYING') notes.push('The cities are the nearest airports to where the flight started and ended.');
-  else if (nGps < 3 && !(e & 16) && !isSim(i)) notes.push('Timeline kept few or no GPS points for this trip, so its line joins the start and end.');
+  else if (nGps < 3 && !(e & 16) && !isSim(i)) notes.push('Google Timeline kept few or no GPS points for this trip, so its line joins the start and end.');
   return { t0: t0, rows: rows, notes: notes };
 }
 function hrAvgMax(h) {
@@ -1290,7 +1290,7 @@ function openTrip(i, fromList) {
   $('tripBack').hidden = !fromList;
   $('tripBody').innerHTML = (tab !== 'map' ? '<div class="trip-map" id="tripMap" role="img" aria-label="Map of this trip"></div>' : '') + tripHead(i).replace(/<\/div>$/, '<span class="trip-acts">' + mrEditMenu(i) + mrEditTop(i) + '</span></div>') + tripDesc(i) + '<div id="tripChartSlot">' + (chartPanelTrip == null ? tripChart(i, 'sheet', 340, 150) : '') + '</div>' + hrZonesBlock(i) +
     '<dl class="kv" style="margin-top:12px">' + r.rows.map(function (x) { return '<div><dt>' + x[0] + '</dt><dd>' + x[1] + '</dd></div>'; }).join('') + '</dl>' +
-    (r.notes.length ? '<p class="fine" style="margin-top:10px">' + infoMore('How BT•DT read this trip', r.notes.join(' '), 'How BT•DT read this trip') + '</p>' : '') + splitBlock(i) + mrTripBlock(i) +
+    (r.notes.length ? '<p class="fine" style="margin-top:10px">' + infoMore('How this trip was read', r.notes.join(' '), 'How this trip was read') + '</p>' : '') + splitBlock(i) + mrTripBlock(i) +
     '<div id="rawWrap" hidden><div style="display:flex;gap:8px;margin:12px 0 8px"><button type="button" class="btn" data-act="copy" data-i="' + i + '">Copy</button>' +
     '<button type="button" class="btn" data-act="save" data-i="' + i + '">Download</button></div><pre class="raw" id="rawPre"></pre></div>';
   $('tripSheetTitle').textContent = 'Trip';
@@ -1306,15 +1306,15 @@ function openTrip(i, fromList) {
 // How a guessed type was found (R.gby, see retypeGuessed and mrLearn), for the trip details.
 function guessHow(i) {
   var l = D.learn && D.learn[i], c = D.conf && D.conf[i];
-  var how = l ? 'from your other trips between these places at this speed, counting the types you fixed or checked yourself (it was ' + esc((LABEL[l.was] || l.was).toLowerCase()) + ' from its speed)'
+  var how = l ? 'from your other trips between these places at this speed, counting the transport you fixed or checked yourself (it was ' + esc((LABEL[l.was] || l.was).toLowerCase()) + ' from its speed)'
     : ['from its average speed', 'from its average speed', 'from its speed along the way (its fastest and slowest stretches, not just the average)',
       'from your other trips between these places at this speed', 'from your labelled trips along the same line', 'from railway stations at its ends', 'from its speed, too fast for a car', 'from the railway, tram or metro lines it follows (station pack)'][D.gby ? D.gby[i] : 0] || 'from its speed';
   return how + (c ? ' (' + c + '% sure)' : '');
 }
-var EST_FLAGS = [[1, 'distance along the GPS trail'], [2, 'distance as a straight line'], [4, 'type guessed from speed'], [8, 'distance corrected'],
+var EST_FLAGS = [[1, 'distance along the GPS track'], [2, 'distance as a straight line'], [4, 'transport guessed from speed'], [8, 'distance corrected'],
   [16, 'recorded activity'], [32, 'line from Records.json'], [64, 'made from GPS points without a trip'],
   [JUMPS, 'bad GPS points left out']];
-// What My Edits filled in, in Raw data and the exports.
+// What Your edits filled in, in Raw data and the exports.
 function mrRaw(i) {
   var g = D.mrGear && D.mrGear[i], m = D.mrMode && D.mrMode[i], n = D.mrName && D.mrName[i], o = [];
   if (m) o.push({ field: 'mode', value: MODES[D.mode[i]], was: m.was, rule: m.rule, inferred: !!m.inf });
@@ -1329,8 +1329,8 @@ function mrRaw(i) {
   return o.length ? o : null;
 }
 function mrFlags(i) {
-  return (D.mrGear && D.mrGear[i] && !D.mrGear[i].cor ? ['gear from My Edits'] : []).concat(D.mrMode && D.mrMode[i] && D.mrMode[i].inf ? ['type from a My Edits routine'] : [])
-    .concat(D.snap && D.snap[i] ? [D.snap[i].snap ? 'line from a My Edits map snap' : D.snap[i].track ? 'line along the tracks of a station pack' : D.snap[i].road ? 'line along the roads of a road pack' : 'line from a My Edits routine'] : []).concat(mrEdited(i) ? ['edited in My Edits'] : []);
+  return (D.mrGear && D.mrGear[i] && !D.mrGear[i].cor ? ['gear from your edits'] : []).concat(D.mrMode && D.mrMode[i] && D.mrMode[i].inf ? ['transport from a routine'] : [])
+    .concat(D.snap && D.snap[i] ? [D.snap[i].snap ? 'line from a map snap' : D.snap[i].track ? 'line along the railway of a station pack' : D.snap[i].road ? 'line along the roads of a road pack' : 'line from a routine'] : []).concat(mrEdited(i) ? ['edited by you'] : []);
 }
 function rawTrip(i) {
   function iso(ms) { return new Date(ms).toISOString(); }
@@ -1342,11 +1342,11 @@ function rawTrip(i) {
     start: iso(D.start[i]), end: iso(D.end[i]), utcOffsetMin: D.off[i] === NO_OFF ? null : D.off[i], localDay: isoDay(D.day[i]),
     km: +D.km[i].toFixed(3), fileKm: D.orig[i] > 0 ? +D.orig[i].toFixed(3) : null,
     flags: EST_FLAGS.filter(function (f) { return e & f[0]; }).map(function (f) { return f[1]; }).concat(mrFlags(i)),
-    gear: D.gear[i] ? GEAR[D.gear[i]].name : null, myRules: mrRaw(i),
+    gear: D.gear[i] ? GEAR[D.gear[i]].name : null, edits: mrRaw(i),
     from: ll(D.from, i), to: ll(D.to, i)
   };
   // A leg of a trip Timeline merged (split.js): which leg, the trip it came from and the stop after it.
-  if (legOf(i)) { o.flags.push('split from one Timeline trip'); o.split = splitRaw(i); }
+  if (legOf(i)) { o.flags.push('split from one Google Timeline trip'); o.split = splitRaw(i); }
   if (e & 16) {
     // The Timeline trips at the same time, including the ones this activity replaced.
     var sm = D.smeta && D.smeta[i];
@@ -1408,7 +1408,7 @@ function exportFilters() {
   }
   if (F.countries.size !== M.countries.length) o.countries = M.countries.filter(function (c) { return F.countries.has(c); }).map(function (c) { return ccName(D.ccList[c]); });
   if (F.guess !== 'all') o.guessedType = F.guess === 'no' ? 'left out' : F.guess === 'check' ? 'only trips to check' : 'only these';
-  if (F.src !== 'all') o.source = F.src === 'strava' ? actsLabel(D.stravaStats) : 'Timeline';
+  if (F.src !== 'all') o.source = F.src === 'strava' ? actsLabel(D.stravaStats) : 'Google Timeline';
   if (F.gear.size !== gearIds().length) o.gear = gearIds().filter(function (g) { return F.gear.has(g); }).map(gearName);
   return o;
 }
@@ -2385,13 +2385,13 @@ function heatPoints() {
       for (k = 0; k < sel.length; k++) { i = sel[k]; lat.push(D.to[2 * i]); lng.push(D.to[2 * i + 1]); w.push(1); }
       note = 'This file has no stays, so the heatmap shows where your trips ended.';
     }
-    if (PREFS.heatBy === 'paths') note += ' Stays have no paths, so this uses time spent.';
+    if (PREFS.heatBy === 'paths') note += ' Stays have no lines, so this uses time spent.';
   } else {
     for (k = 0; k < sel.length; k++) {
       i = sel[k];
       var o0 = D.pathOff[i], o1 = D.pathOff[i + 1];
       if (D.snap && D.snap[i] && modeOf(i) !== 'FLYING') {
-        // Along its My Edits line.
+        // Along its Your edits line.
         var sp = D.snap[i];
         for (j = 0; j < sp.pts.length; j++) {
           lat.push(sp.pts[j][0]); lng.push(sp.pts[j][1]); trip.push(k); link.push(j > 0 ? 1 : 0);
@@ -2423,7 +2423,7 @@ function heatPoints() {
     }
     note = by === 'points' ? 'Where you travelled, with every GPS point counting once, so places with dense trails stand out.'
       : by === 'paths' ? 'Where you travelled, by how many trips went along each route.'
-      : 'Where you travelled, by the time spent moving along each GPS trail.';
+      : 'Where you travelled, by the time spent moving along each GPS track.';
     note += by === 'paths' ? ' Flights follow the shortest route over the globe.' : ' Flights count only where they took off and landed.';
   }
   var n = lat.length, X = new Float64Array(n), Y = new Float64Array(n), W = Float32Array.from(w), r = Math.PI / 180;
@@ -2643,7 +2643,7 @@ function needD3(cb) {
     s.onerror = function () {
       d3Loading = null;
       $('proj').querySelector('canvas').hidden = true;
-      $('proj').insertAdjacentHTML('beforeend', '<p class="empty" style="padding-top:40vh">The globe view needs an internet connection the first time. Check it and reload.</p>');
+      $('proj').insertAdjacentHTML('beforeend', '<p class="empty" style="padding-top:40vh">The globe couldn’t load. Check your internet connection and try again.</p>');
     };
     document.head.appendChild(s);
   }

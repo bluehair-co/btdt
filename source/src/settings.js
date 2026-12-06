@@ -3,7 +3,7 @@ function renderSettings() {
   setPressed('#unitSeg button', function (b) { return b.dataset.u === PREFS.unitF; });
   setPressed('#themeSeg button', function (b) { return b.dataset.t === PREFS.theme; });
   renderDateTimeSettings();
-  $('unitNote').textContent = 'Automatic uses ' + (LOCALE_FMT.unit === 'mi' ? 'miles' : 'kilometres') + ', from this device\'s region.';
+  $('unitNote').textContent = 'Automatic uses ' + (LOCALE_FMT.unit === 'mi' ? 'miles' : 'kilometres') + ', from this device’s region.';
   buildFactors(); renderDefCar(); fillDists();
   renderHrSettings();
   renderImports();
@@ -16,12 +16,12 @@ function renderSettings() {
   $('homeEdit').hidden = true;
   if (!D || DEMO) { $('homeNote').textContent = ''; return; }
   var h = findHome();
-  $('homeNote').textContent = h >= 0 ? 'Home is ' + describeHome(h) + ', judging by ' + D.homeHow + '. BT•DT labels it Home in lists.' : 'BT•DT couldn\'t tell where home is from this data.';
+  $('homeNote').textContent = h >= 0 ? 'Home is ' + describeHome(h) + ', judging by ' + D.homeHow + '. It’s shown as Home in lists.' : 'Couldn’t tell where home is from this data.';
   $('homeEdit').hidden = h < 0;
 }
 // The Menu's rows: what each page holds right now.
 function renderMenu() {
-  $('menuSub-mrSheet').textContent = !MR ? 'Add what only you know: gear, places, routines' : mrCount(MR.doc) + (MR.on ? '' : ' · switched off');
+  $('menuSub-mrSheet').textContent = !MR ? 'Add what only you know: gear, places, routines' : mrCount(MR.doc) + (MR.on ? '' : ' · off');
   var packs = typeof packCodes === 'function' ? packCodes().length : 0, split = splitSetting();
   $('menuSub-cleanupSheet').textContent = [split === 'auto' ? 'Merged trips split' : split === 'ask' ? 'Merged trips suggested' : 'Merged trips kept whole',
     packs ? packs + ' station pack' + (packs === 1 ? '' : 's') : 'No station packs'].concat(typeof driftMenuText === 'function' ? driftMenuText() : []).filter(Boolean).join(' · ');
@@ -44,7 +44,7 @@ function netSettings() {
 }
 $('netFix').addEventListener('change', function () {
   var on = this.checked;
-  working(on ? 'Leaving out cell-tower fixes…' : 'Bringing cell-tower fixes back…', function () {
+  working(on ? 'Ignoring cell-tower points…' : 'Bringing cell-tower points back…', function () {
     PREFS.netFix = on; savePrefs(); mrSettingsSave();
     mrReapply();
     netSettings();
@@ -75,14 +75,14 @@ function renderImports() {
   fillIcons(list);
   $('filesHead').textContent = files.length ? 'Loaded files (' + files.length + ')' : 'Loaded files';
   $('fileList').closest('.sec').hidden = !files.length;
-  renderMyRules();
+  renderEdits();
   if (!D) { $('dataSummary').textContent = 'No data loaded yet.'; $('forgetBtn').hidden = true; $('menuSub-importsSheet').textContent = 'No data loaded'; return; }
   $('forgetBtn').hidden = !!DEMO;
   var span = niceDate(M.minD) + ' – ' + niceDate(M.maxD);
   $('menuSub-importsSheet').textContent = (DEMO ? 'Demo data' : files.length + ' file' + (files.length === 1 ? '' : 's')) + ' · ' + span;
   if (DEMO) {
     $('dataSummary').textContent = 'This is the demo: ' + tripsText(tripTotal()) + ' and ' + fmt(D.vs.length) + ' stays, ' + span +
-      ', all made up. Nothing is saved. Import your own files to replace it.';
+      ', all made up. Nothing is saved. Load your own files to replace it.';
     return;
   }
   $('dataSummary').textContent = tripsText(tripTotal()) + (D.vs.length ? ' and ' + fmt(D.vs.length) + ' stays' : '') + ', ' + span + '. Saved on this device only.' +
@@ -131,7 +131,7 @@ function renderDateTimeSettings() {
   $('timeFmt').innerHTML = dtOpts('timeF', [['auto', 'Automatic'], ['24', '24-hour'], ['12', '12-hour']], tSample);
   $('dateFmt').value = PREFS.dateF; $('timeFmt').value = PREFS.timeF;
   var lang = (navigator.languages && navigator.languages[0]) || navigator.language;
-  $('dtNote').textContent = 'Automatic follows this device' + (lang ? ' (' + lang + ')' : '') + '. Used for every date and time in BT•DT; dates you type in filters follow your browser.';
+  $('dtNote').textContent = 'Automatic follows this device' + (lang ? ' (' + lang + ')' : '') + '. Used for every date and time; dates you type in filters follow your browser.';
 }
 function dateTimeChanged() {
   savePrefs(); renderSettings();
@@ -186,10 +186,10 @@ function buildFactors() {
   el.appendChild(note);
 }
 function co2Changed() { if (D) { dirty.insights = true; if (tab === 'insights') renderTab(); } }
-// The default car (My Edits gear, see mrDefaultCarDialog): what it is, and Set default… or Change….
+// The default car (Your edits gear, see mrDefaultCarDialog): what it is, and Set default… or Change….
 function renderDefCar() {
   var r = mrDefaultCar(), on = r && MR && MR.on;
-  $('defCarTxt').innerHTML = r ? '<b>' + esc(r.name || 'My car') + '</b><small>' + esc([MR_KINDS[r.kind] || 'Car', r.model].filter(Boolean).join(' · ')) + (on ? '' : ' · My Edits are off') + '</small>'
+  $('defCarTxt').innerHTML = r ? '<b>' + esc(r.name || 'My car') + '</b><small>' + esc([MR_KINDS[r.kind] || 'Car', r.model].filter(Boolean).join(' · ')) + (on ? '' : ' · off') + '</small>'
     : '<small>Not set up. Car trips without gear count as a ' + (CAR[A.car] != null && A.car !== 'petrol' ? esc(MR_KINDS[A.car].toLowerCase()) : 'petrol car') + '.</small>';
   // The button sets the default, or changes the one there is; the car's name shows which one it is.
   $('defCarBtn').textContent = r ? 'Change…' : 'Set default…';

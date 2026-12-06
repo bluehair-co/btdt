@@ -4,7 +4,7 @@ BT•DT (Been There · Done That) is a browser app (installable PWA) that reads 
 
 - Live app: https://bluehair-co.github.io/btdt/ (GitHub Pages, `main` branch, repository root)
 - Repository: `bluehair-co/btdt` (it was called `timeliner` before; GitHub redirects the old name)
-- User-facing overview: `README.md`. How the data is read and cleaned, in depth: `source/README.md`. MyRules format: `docs/myrules.md`.
+- User-facing overview: `README.md`. How the data is read and cleaned, in depth: `source/README.md`. Edits file format: `docs/edits.md`.
 - Design and UX rules: `docs/design-rules.md`. Read it before any UI change.
 - How the project got here: `docs/history.md`.
 - Rollback points: the `v1.0` branch holds the app as it was before the UX overhaul of 20–21 Nov 2026 (PRs #222–#225), and the `v1.9` branch the app as it was before the v2.0 style overhaul. To roll back, restore `main`'s published files from that branch in a PR; only do this when David asks.
@@ -14,14 +14,15 @@ BT•DT (Been There · Done That) is a browser app (installable PWA) that reads 
 ## Standing rules from David
 
 1. **Merge your own PRs.** Once a PR is ready and tested, merge it into `main` yourself without asking. (Exception: when David says "don't merge yet" or "show me a mockup first" for a piece of work, wait for his go.)
-2. **Credits.** Any new feature that uses a technology, library, data source or asset that needs attribution gets a line in *About → Credits & license* (`source/src/app.html`, `<ul class="about-credits">`) **in the same PR**, and in the third-party list at the end of `README.md`.
+2. **Credits.** Any new feature that uses a technology, library, data source or asset that needs attribution gets a line in *About → Credits & licence* (`source/src/app.html`, `<ul class="about-credits">`) **in the same PR**, and in the third-party list at the end of `README.md`.
 3. **Long explanations go behind an (i) button**, never as running text in a card, panel, section or dialog. Use `infoHead`, `infoBtn`/`infoBox` and `infoMore` from `core.js`. See `docs/design-rules.md`.
 4. **Every action that saves or works shows the "Working on it…" pill, at once.** A tap that saves (a button like *Cycling is right*, a dialog's *Save* or *Delete*, *Keep as one trip*, a switch) must never look like nothing happened while the trips are worked out again. Use `saving(fn)` (pill reads "Saving…") or `working(text, fn)` from `core.js`; `mrAsk` dialogs do it for their primary and danger buttons. Downloads show a progress bar; exports and imports show the loader.
 5. **Mockups first when asked.** For layout or visual changes David often asks for a mockup; then build only after he picks one.
-6. **Keep the app generic.** Nothing about one person is built in. Personal facts (gear, home, commutes, places Google moved) belong in the user's My Edits file, never in code. Never commit David's own location data, My Edits file or emails.
+6. **Keep the app generic.** Nothing about one person is built in. Personal facts (gear, home, commutes, places Google moved) belong in the user's edits file, never in code. Never commit David's own location data, edits file or emails.
 7. **Privacy.** Files are read on the device and never uploaded. Anything the app fetches (tiles, packs, OpenStreetMap lookups) must be on request, send the minimum, and be described in About → *How it works*.
 8. **Visuals only for big changes.** To save time and tokens, simple changes (a fix, a tweak, a small feature) are built, tested headless and merged without screenshots or mockups for David; say in a line what changed. Share screenshots or make mockups only for changes to the look and feel or complex new features, or when David asks.
 9. **Local settings everywhere.** Every date, time and unit label the user sees follows *Menu › Preferences* (which defaults to the device's region): distances, speeds and per-distance figures in km or miles, short distances in m or ft, date order, 12/24-hour time. That covers form fields and their labels, info texts, notes and examples, not just results. Never write `km`, `m`, `km/h` or a date format into UI text: use `dist()`, `distShort()`, `speed()`, `distUnit()`, `distField()`/`distSave()` for inputs (stored values stay in km), `data-dist-km` for distances in `app.html`, and the date/time helpers in `core.js`. Test new UI in both kilometres and miles.
+10. **Copy follows the copy rules.** Every word the user sees (labels, buttons, menus, messages, (i) texts, empty states, errors) follows *Copy* and the *Glossary* in `docs/design-rules.md`: the app speaks to *you* and never names itself, British English, one name per thing. Check new or changed text against them before every PR, and when a feature needs a new term, add it to the glossary in the same PR.
 
 ## Layout of the repository
 
@@ -37,7 +38,7 @@ source/
   demo/               demo data generators (make_demo.py, make_activities.py, halfbike routes)
   icons/, landing/    source art and scripts for app icons and the landing picture layers
   README.md           data handling in depth (read the relevant section before touching the parser)
-docs/                 myrules.md (format spec), myrules-example.json, screenshots/, design-rules.md, history.md
+docs/                 edits.md (format spec), edits-example.json, screenshots/, design-rules.md, history.md
 .github/workflows/station-packs.yml   builds station and road packs into the `packs` branch
 ```
 
@@ -55,23 +56,23 @@ Everything is plain ES5-style JavaScript with globals, concatenated by `build.py
 | `map.js` | Leaflet map, paths, heatmap, speed and heart-rate paths, explorer squares, countries, regular-place pins, playback (sun/night, speed pill), beacons, zoom to all, one-finger zoom. |
 | `insights.js` | Insights cards: summary, how you travel, weekly rhythm, over time, top routes/places, records, countries over time, CO₂, scores (Magellan/Marco Polo, Armstrong, Musk, Voyager, Merckx), heart rate, gear. |
 | `timeline.js` | The virtualised trip list: one printed card per day, trips and stays of 15 min or more (a stay past midnight shows on each day it touches), their icons joined by a line; and the search (`tlMatch`): one filter (`F.q`) with a box in Filters and one above the list. |
-| `rules.js` | **My Edits**: loading/saving the rules document (`MR`), applying gear periods, places, routines (type, gear, line snapping, both-ways, radius per end), corrections (type, title, gear, hide, Unclassified, ignored GPS points, bulk edits), `unless` exceptions, the rules sheet with tabs, *Group with similar trips*, *Clean up rules*. |
-| `moved.js` | Places Google moved: MyRules `moves`, *This place moved…*, *Use Google's location*. |
-| `packs.js` | Station packs: download, IndexedDB `btdt-packs`, station lookup, routing network across installed packs, *Snap train trips to the tracks*; saved routes (`routesLoad`/`routesSave`: train and car lines kept between visits, by pack and `tripSig`). |
-| `snaps.js` | Map snaps (two stations, one line, saved in MyRules `snaps`). |
+| `rules.js` | **Your edits**: loading/saving the edits file (`MR`, kept in IndexedDB as `edits`; `mrUpgrade` turns a pre-Dec-2026 `myrules` document into 1.0), applying gear periods, places, routines (type, gear, line snapping, both-ways, radius per end), corrections (type, title, gear, hide, Unclassified, ignored GPS points, bulk edits), `unless` exceptions, the rules sheet with tabs, *Group with similar trips*, *Clean up rules*. |
+| `moved.js` | Places Google moved: edits `moves`, *This place moved…*, *Use Google's location*. |
+| `packs.js` | Station packs: download, IndexedDB `btdt-packs`, station lookup, routing network across installed packs, *Snap train trips to the railway*; saved routes (`routesLoad`/`routesSave`: train and car lines kept between visits, by pack and `tripSig`). |
+| `snaps.js` | Map snaps (two stations, one line, saved in edits `snaps`). |
 | `roads.js` | Road packs and *Snap car trips to roads* (IndexedDB `btdt-roads`). |
 | `split.js` | Trips Timeline merged: automatic/suggested splits, *Keep as one trip*, *Split trip* by hand. |
-| `select.js` | *Select trips* on the map (lasso/rectangle, touch too), bulk *Change type…* and *Set gear…*, and ⋯ › *Export trips* for the picked trips. |
+| `select.js` | *Select trips* on the map (lasso/rectangle, touch too), bulk *Change transport…* and *Set gear…*, and ⋯ › *Export trips* for the picked trips. |
 | `ignore.js` | *Ignore GPS points* of one trip. |
-| `drift.js` | Places with drift (walks that are really stays), and *This was a stay…*: one walk made a stay at a place picked on the map (MyRules correction `then.stay`, added to the stays by `mrStayInject` while the trips are set up). |
-| `drive.js` | *Keep your rules: On this device / In Google Drive* (My Edits card): Google Identity Services token flow (`drive.file` scope, client ID in `DRIVE_CLIENT`), one `btdt.myrules.json` in the user's Drive, rule-by-rule merge against the last synced copy (`driveMerge`), sync on open and after each `mrSave`. |
-| `settings.js` | The *Menu* (the three-line button) and its pages: *Your data*, *Trip cleanup* (merged trips, cell-tower fixes, packs, snapping) and *Preferences* (units, theme, date/time format, CO₂ factors, heart rate). |
+| `drift.js` | Places with drift (walks that are really stays), and *This was a stay…*: one walk made a stay at a place picked on the map (edits correction `then.stay`, added to the stays by `mrStayInject` while the trips are set up). |
+| `drive.js` | *Keep your edits: On this device / In Google Drive* (*Your edits* card): Google Identity Services token flow (`drive.file` scope, client ID in `DRIVE_CLIENT`), one `BTDT-Edits.json` in the user's Drive, rule-by-rule merge against the last synced copy (`driveMerge`), sync on open and after each `mrSave`. |
+| `settings.js` | The *Menu* (the three-line button) and its pages: *Your data*, *Trip clean-up* (merged trips, cell-tower fixes, packs, snapping) and *Preferences* (units, theme, date/time format, CO₂ factors, heart rate). |
 
 ## Data formats
 
 - **Inputs:** see `source/README.md` (one section per format, with the cleaning steps). Old Takeout and new on-device Timeline files can be loaded together; Records.json fills gaps under Timeline. A Timeline-format file with `"simulated": true` at the top holds trips rebuilt from bookings and wins where it clashes with the export.
 - **Internal:** parsed trips and stays are column arrays (`start`, `end`, `mode`, `km`, `from`, `to`, `pathOff` + flat points, `off` = UTC offset in minutes, `vs/ve/vll` for stays, flags as bits such as `GUESSED`, `FIXED`, `JUMPS`). Saved in IndexedDB, never uploaded.
-- **MyRules (`*.myrules.json`, v0.2):** sections `places`, `moves`, `gear`, `routines`, `snaps`, `corrections`, plus one `settings` object (split mode, cell-tower fixes, max heart rate, CO₂ factors: applied on load and Drive sync, written back when changed; see `mrSettingsNow`/`mrSettingsApply`). Every rule has `id`, optional `name`, `when` (from/to/days/times), `enabled`, `except` (trip refs), `unless` (conditions), `note`. Trips are referenced by local start time with UTC offset and mode, never by index. Spec: `docs/myrules.md`; JSON Schema: `schema/myrules-0.2.json` (keep `source/static/schema/` in sync). Rules apply fully or not at all: a routine sets type, line and gear together. Values a rule fills in are tagged *Rule applied* (or *Map snap*), user fixes *Edited*, and both can be undone per trip or per rule. Unknown keys round-trip on export.
+- **Edits file (`BTDT-Edits.json`, `"edits": "1.0"`):** sections `places`, `moves`, `gear`, `routines`, `snaps`, `corrections`, plus one `settings` object (split mode, cell-tower fixes, max heart rate, CO₂ factors: applied on load and Drive sync, written back when changed; see `mrSettingsNow`/`mrSettingsApply`). Every rule has `id`, optional `name`, `when` (from/to/days/times), `enabled`, `except` (trip refs), `unless` (conditions), `note`. Trips are referenced by local start time with UTC offset and mode, never by index. Spec: `docs/edits.md`; JSON Schema: `schema/edits-1.0.json` (keep `source/static/schema/` in sync). Rules apply fully or not at all: a routine sets type, line and gear together. Values a rule fills in are tagged *Bulk edit* (or *Map snap*), user fixes *Edited*, and both can be undone per trip or per rule. Unknown keys round-trip on export.
 - **Export:** *Export trips* in *Menu › Your data* writes the filtered trips as JSON (same shape as a trip's *{ } Raw data*, with GPS points) or CSV. *Select trips on the map* › ⋯ › *Export trips* writes the same files for just the picked trips.
 
 ## Station and road packs
@@ -88,7 +89,7 @@ Everything is plain ES5-style JavaScript with globals, concatenated by `build.py
 2. Bump `VERSION` in `source/static/sw.js` (`btdt-vNNN`) whenever a deployed file changes, so installed copies update.
 3. `python3 source/build.py` writes `source/dist/` (gitignored).
 4. Copy the built files to the repository root: `cp -r source/dist/* .` (at least `index.html` and `sw.js`, plus whatever changed in `static/`).
-5. Update docs in the same PR: `README.md` for user-visible features, `source/README.md` for data handling, `docs/myrules.md` + schema for MyRules changes, About → *How it works* if something new is fetched.
+5. Update docs in the same PR: `README.md` for user-visible features, `source/README.md` for data handling, `docs/edits.md` + schema for changes to the edits file, About → *How it works* if something new is fetched.
 6. Branch, commit, open a PR against `main`, test (below), merge. GitHub Pages publishes `main` within a minute or two.
 
 There is no `package.json` and no bundler. Don't add one.
@@ -113,4 +114,4 @@ There is no unit-test suite; each change is tested by running the built `index.h
 
 ## Writing style (UI text and replies)
 
-Plain, friendly English in full sentences. Name things the way the UI names them (*Trip info*, *Group with similar trips*, *Station packs*), in italics in docs. No jargon in the UI (say "GPS points", not "fixes", in labels). British spelling in the app (kilometres, colour), and units follow Settings.
+UI text follows *Copy* and the *Glossary* in `docs/design-rules.md` (standing rule 10). In docs and replies: plain, friendly English in full sentences; name things the way the UI names them (*Trip info*, *Group with similar trips*, *Station packs*), in italics in docs.
