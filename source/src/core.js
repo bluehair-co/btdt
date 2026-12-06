@@ -1101,7 +1101,30 @@ function inkTitle(el) {
   if (el.closest('#insightsPage .card')) { el.dataset.t = t; el.dataset.ink = INK_PURPLE.test(t) || el.id === 'farTitle' ? 'purple' : 'green'; }
   var head = el.closest('.sheet-head, .about-head');
   if (head) { head.style.setProperty('--dr', ((wordHash(t, 'd') * 2 - 1) * .35).toFixed(2) + 'deg'); head.style.setProperty('--dx', ((wordHash(t, 'x') * 2 - 1) * 2).toFixed(1) + 'px'); }
+  el._tw = 110 + Math.round(wordHash(t, 'w') * 15);
+  requestAnimationFrame(function () { fitTitle(el); });
 }
+// A printed title stays on one line: when its words don't fit, the type gets narrower (the width
+// axis, down to 75%), then a little smaller (down to 80%). Hidden titles are fitted when they show
+// (fitTitles on a tab change, a sheet opening and a resize).
+function fitTitle(el) {
+  if (!el._tw || !el.isConnected) return;
+  el.style.removeProperty('font-size');
+  el.style.setProperty('--tw', el._tw + '%');
+  if (!el.clientWidth) { el._fitLater = true; return; }
+  el._fitLater = false;
+  var lh = parseFloat(getComputedStyle(el).lineHeight) || 20;
+  var wraps = function () { return el.scrollHeight > lh * 1.5 || el.scrollWidth > el.clientWidth + 1; };
+  for (var w = el._tw; wraps() && w > 75; w -= 5) el.style.setProperty('--tw', Math.max(75, w - 5) + '%');
+  if (!wraps()) return;
+  var fs = parseFloat(getComputedStyle(el).fontSize);
+  for (var f = 0.95; wraps() && f >= 0.8; f -= 0.05) el.style.fontSize = (fs * f).toFixed(1) + 'px';
+}
+function fitTitles() { requestAnimationFrame(function () { document.querySelectorAll(TITLE_SEL).forEach(fitTitle); }); }
+function fitSoon() { clearTimeout(fitTitles.t); fitTitles.t = setTimeout(fitTitles, 150); }
+window.addEventListener('resize', fitSoon);
+// A tap can open a sheet, a dialog or a tab with titles not fitted yet (hidden ones measure 0).
+document.addEventListener('click', function () { setTimeout(function () { document.querySelectorAll(TITLE_SEL).forEach(function (el) { if (el._fitLater) fitTitle(el); }); }, 320); }, true);
 function paperWatch() {
   document.querySelectorAll(PAPER_SEL).forEach(paperCheck);
   document.querySelectorAll(TITLE_SEL).forEach(inkTitle);
