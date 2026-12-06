@@ -938,7 +938,7 @@ function flag(cc, round) {
 // ---------- chips ----------
 // The one chip (styles under "Chip" in app.css). label: its HTML, already escaped; o (all optional):
 // pressed (true, false or 'mixed': a toggle, which ends in a ring or a yellow check; leave it out
-// for a chip that isn't a toggle), lead (a leading mark: chipDot(colour) or flag(cc, true)),
+// for a chip that isn't a toggle), lead (a leading mark: chipDot(colour), chipIcon(name) or flag(cc, true)),
 // n (a count), sub (the smaller chip), cls (more classes), attrs (more attributes, as a string), tag ('span' for a
 // chip that only shows something).
 function chipBtn(label, o) {
@@ -950,6 +950,8 @@ function chipBtn(label, o) {
 }
 // A chip's leading colour dot, the size of its check.
 function chipDot(color) { return '<i class="sw" style="background:' + color + '"></i>'; }
+// A chip's leading icon, the same size (All countries: the globe).
+function chipIcon(name) { return '<i class="chip-ic">' + icon(name) + '</i>'; }
 
 // ---------- airports and towns ----------
 var AP = null;
