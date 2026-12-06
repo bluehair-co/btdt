@@ -269,9 +269,9 @@ function driftSuggest() {
 function driftWalks(n) { return fmt(n) + ' walk' + (n === 1 ? '' : 's'); }
 function driftHours(ms) { return hoursLabel(ms / 36e5).replace(/ \d+ min$/, ''); }
 // The Menu's Trip clean-up row: places to check, once they are known.
-function driftMenuText() {
-  var s = D && D.driftSug && D.driftSug.d === D.base ? D.driftSug.list.length : 0;
-  return s ? s + ' place' + (s === 1 ? '' : 's') + ' to check' : '';
+// How many places with walks that may be stays are waiting for a look (for the Menu's status).
+function driftMenuCount() {
+  return D && D.driftSug && D.driftSug.d === D.base ? D.driftSug.list.length : 0;
 }
 // The section in Trip clean-up. Looking for places takes a moment, so it runs only when the sheet
 // opens (look), and then after each change while it is open.

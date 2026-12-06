@@ -19,14 +19,16 @@ function renderSettings() {
   $('homeNote').textContent = h >= 0 ? 'Home is ' + describeHome(h) + ', judging by ' + D.homeHow + '. It’s shown as Home in lists.' : 'Couldn’t tell where home is from this data.';
   $('homeEdit').hidden = h < 0;
 }
-// The Menu's rows: what each page holds right now.
+// The Menu's rows: each says what its page holds (fixed text in app.html), and shows a short status
+// on the right only when something isn't the default or needs you: your edits turned off or not
+// syncing, trips and places to check. Defaults show nothing.
+function menuStat(id, txt) { var e = $('menuStat-' + id); if (!e) return; e.textContent = txt || ''; e.hidden = !txt; }
 function renderMenu() {
-  $('menuSub-mrSheet').textContent = !MR ? 'Add what only you know: gear, places, routines' : mrCount(MR.doc) + (MR.on ? '' : ' · off');
-  var packs = typeof packCodes === 'function' ? packCodes().length : 0, split = splitSetting();
-  $('menuSub-cleanupSheet').textContent = [split === 'auto' ? 'Merged trips split' : split === 'ask' ? 'Merged trips suggested' : 'Merged trips kept whole',
-    packs ? packs + ' station pack' + (packs === 1 ? '' : 's') : 'No station packs', M && M.nCheck ? fmt(M.nCheck) + ' to check' : ''].concat(typeof driftMenuText === 'function' ? driftMenuText() : []).filter(Boolean).join(' · ');
-  var u = PREFS.unitF === 'km' ? 'Kilometres' : PREFS.unitF === 'mi' ? 'Miles' : LOCALE_FMT.unit === 'mi' ? 'Miles' : 'Kilometres';
-  $('menuSub-prefsSheet').textContent = u + ' · ' + niceDate(todayDay()) + ' · ' + (PREFS.theme === 'dark' ? 'Dark' : PREFS.theme === 'light' ? 'Light' : 'System') + ' theme';
+  menuStat('importsSheet', !D ? 'No data' : '');
+  menuStat('mrSheet', MR && !MR.on ? 'Off' : typeof DRIVE !== 'undefined' && DRIVE.on && (DRIVE.state === 'err' || DRIVE.state === 'signin') ? 'Not syncing' : '');
+  var chk = (M && M.nCheck || 0) + (typeof driftMenuCount === 'function' ? driftMenuCount() : 0);
+  menuStat('cleanupSheet', chk ? fmt(chk) + ' to check' : '');
+  menuStat('prefsSheet', '');
 }
 $('homeEdit').addEventListener('click', function () { var h = findHome(); if (h >= 0) openPlace(h); });
 // Leave out cell-tower fixes (see mrApplyDrops): the switch, and how many points and trips it takes.
@@ -76,10 +78,9 @@ function renderImports() {
   $('filesHead').textContent = files.length ? 'Loaded files (' + files.length + ')' : 'Loaded files';
   $('fileList').closest('.sec').hidden = !files.length;
   renderEdits();
-  if (!D) { $('dataSummary').textContent = 'No data loaded yet.'; $('forgetBtn').hidden = true; $('menuSub-importsSheet').textContent = 'No data loaded'; return; }
+  if (!D) { $('dataSummary').textContent = 'No data loaded yet.'; $('forgetBtn').hidden = true; renderMenu(); return; }
   $('forgetBtn').hidden = !!DEMO;
   var span = niceDate(M.minD) + ' – ' + niceDate(M.maxD);
-  $('menuSub-importsSheet').textContent = (DEMO ? 'Demo data' : files.length + ' file' + (files.length === 1 ? '' : 's')) + ' · ' + span;
   if (DEMO) {
     $('dataSummary').textContent = 'This is the demo: ' + tripsText(tripTotal()) + ' and ' + fmt(D.vs.length) + ' stays, ' + span +
       ', all made up. Nothing is saved. Load your own files to replace it.';
