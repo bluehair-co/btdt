@@ -2696,10 +2696,6 @@ body.play-mode .playbar { transition: bottom .6s var(--ease-bounce), left 0s lin
     <button type="button" class="data-row" data-menu="cleanupSheet"><span data-icon="bolt"></span><span class="data-row-txt"><b>Trip clean-up</b><small id="menuSub-cleanupSheet"></small></span><span data-icon="right"></span></button>
     <button type="button" class="data-row" data-menu="prefsSheet"><span data-icon="gear"></span><span class="data-row-txt"><b>Preferences</b><small id="menuSub-prefsSheet"></small></span><span data-icon="right"></span></button>
     <button type="button" class="data-row" id="settingsAbout" aria-haspopup="dialog" aria-controls="about"><span data-icon="info"></span><span class="data-row-txt"><b>About BT•DT</b><small>How it works, getting your files, credits</small></span><span data-icon="right"></span></button>
-    <div class="sec">
-      <h3>Theme</h3>
-      <div class="seg" role="group" aria-label="Theme" id="themeSeg"><button type="button" data-t="system" aria-pressed="true"><span data-icon="themeSystem"></span>System</button><button type="button" data-t="light" aria-pressed="false"><span data-icon="sun"></span>Light</button><button type="button" data-t="dark" aria-pressed="false"><span data-icon="night"></span>Dark</button></div>
-    </div>
   </div>
 </aside>
 
@@ -2707,6 +2703,10 @@ body.play-mode .playbar { transition: bottom .6s var(--ease-bounce), left 0s lin
 <aside class="sheet right" id="prefsSheet" aria-label="Preferences" role="dialog">
   <div class="sheet-head"><div class="head-back"><button type="button" class="icon-btn" data-back aria-label="Back to the menu"><span data-icon="left"></span></button><h2>Preferences</h2></div><div class="acts"><button type="button" class="icon-btn" data-close aria-label="Close"><span data-icon="close"></span></button></div></div>
   <div class="sheet-body">
+    <div class="sec">
+      <h3>Theme</h3>
+      <div class="seg" role="group" aria-label="Theme" id="themeSeg"><button type="button" data-t="system" aria-pressed="true"><span data-icon="themeSystem"></span>System</button><button type="button" data-t="light" aria-pressed="false"><span data-icon="sun"></span>Light</button><button type="button" data-t="dark" aria-pressed="false"><span data-icon="night"></span>Dark</button></div>
+    </div>
     <div class="sec">
       <h3>Units</h3>
       <div class="seg" role="group" aria-label="Distance units" id="unitSeg"><button type="button" data-u="auto" aria-pressed="true">Automatic</button><button type="button" data-u="km" aria-pressed="false">Kilometres</button><button type="button" data-u="mi" aria-pressed="false">Miles</button></div>
