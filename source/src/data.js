@@ -624,6 +624,8 @@ function buildFilterUI() {
     var cc = D.ccList[k];
     return chipHtml('countries', k, esc(ccName(cc)), null, { lead: flag(cc, true) });
   }).join('');
+  // Countries as a tree, like Transport: All countries (on by default), with each country under it.
+  $('ccAll').outerHTML = '<span id="ccAll">' + chipHtml('ccall', 0, 'All countries', M.countries.length, { lead: chipIcon('earth') }) + '</span>';
   $('ccSearch').hidden = M.countries.length < 12;
   $('guessWrap').hidden = !M.anyGuess && !M.nCheck;
   mrCheckUI();
@@ -664,10 +666,12 @@ function groupState(key) {
 function setPressed(sel_, fn) {
   document.querySelectorAll(sel_).forEach(function (b) { b.setAttribute('aria-pressed', fn(b) ? 'true' : 'false'); });
 }
+// All countries: on, off, or partly on.
+function ccAllState() { var n = F.countries.size; return n === M.countries.length ? 'true' : n ? 'mixed' : 'false'; }
 function syncFilterUI() {
   document.querySelectorAll('#filtersSheet .chip[data-f]').forEach(function (b) {
     var f = b.dataset.f, v = b.dataset.v;
-    b.setAttribute('aria-pressed', f === 'group' ? groupState(v) : f === 'modes' ? modeState(v) : F[f].has(+v) ? 'true' : 'false');
+    b.setAttribute('aria-pressed', f === 'group' ? groupState(v) : f === 'modes' ? modeState(v) : f === 'ccall' ? ccAllState() : F[f].has(+v) ? 'true' : 'false');
   });
   setPressed('#guessSeg button', function (b) { return b.dataset.g === F.guess; });
   mrCheckUI();
@@ -743,6 +747,8 @@ $('filtersSheet').addEventListener('click', function (ev) {
       var on = groupState(v) === 'true';
       groupModes(v).forEach(function (m) { setMode(m, !on); });
     } else if (f === 'modes') setMode(v, modeState(v) !== 'true');
+    // All countries: fully on turns them all off; off or partly on turns them all on.
+    else if (f === 'ccall') F.countries = new Set(ccAllState() === 'true' ? [] : M.countries);
     else if (f === 'gear') toggleGear(+v);
     else {
       var val = +v, s = F[f];
@@ -761,10 +767,6 @@ $('filtersSheet').addEventListener('click', function (ev) {
     if (F.dm === 'one') F.unit = 'day';
     if (F.dm === 'one' && M.navDays.length && M.navDays.indexOf(F.one) < 0) F.one = M.navDays[M.navDays.length - 1];
     if (F.dm === 'week') { var wk = lastWeek(); F.from = wk[0]; F.to = wk[1]; }
-  } else if (b.dataset.g === 'check') {
-    // The trips to check, from all your data: the period opens up to all time.
-    if (F.guess === 'check') F.guess = 'all';
-    else { F.guess = 'check'; F.dm = 'all'; allCalendar(); }
   } else if (b.dataset.g) F.guess = b.dataset.g;
   else if (b.dataset.src) F.src = b.dataset.src;
   else if (b.id === 'dowWeekdays') F.dows = new Set([1, 2, 3, 4, 5]);

@@ -215,7 +215,11 @@ svg.stroke { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: 
   --chip-part: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cline x1='4.5' y1='8' x2='11.5' y2='8' stroke='%23121C52' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E"); }
 .chip.sub { --chip-dot: 16px; }
 .chip[aria-pressed], .chip.on-chip { padding-right: 5px; }
-.chip:has(> .sw:first-child), .chip:has(> .flag-r:first-child) { padding-left: 5px; }
+.chip:has(> .sw:first-child), .chip:has(> .flag-r:first-child), .chip:has(> .chip-ic:first-child) { padding-left: 5px; }
+.chip .chip-ic { width: var(--chip-dot); height: var(--chip-dot); flex: none; display: grid; place-items: center; color: var(--fg); }
+.chip .chip-ic svg { width: 100%; height: 100%; }
+.cc-kids { flex-direction: column; flex-wrap: nowrap; }
+.cc-kids #ccSearch { max-width: 280px; }
 .chip[aria-pressed]::after { content: ""; flex: none; width: var(--chip-dot); height: var(--chip-dot); border-radius: 50%; box-sizing: border-box; border: 1.5px solid var(--muted); opacity: .6; }
 .chip[aria-pressed="true"], .chip[aria-pressed="mixed"] { color: var(--fg); }
 .chip[aria-pressed="true"]::after, .chip[aria-pressed="mixed"]::after { border: 0; opacity: 1; background: var(--chip-ck) center / 70% no-repeat, var(--chip-on-bg); box-shadow: .9px 1.4px 0 var(--offset); }
@@ -976,7 +980,7 @@ svg text { font-family: var(--font-body); font-size: var(--fs-2xs); fill: var(--
 @media (pointer: coarse) {
   .chip { padding: var(--sp-4) 13px; font-size: var(--fs-md); }
   .chip[aria-pressed], .chip.on-chip { padding-right: 7px; }
-  .chip:has(> .sw:first-child), .chip:has(> .flag-r:first-child) { padding-left: 7px; }
+  .chip:has(> .sw:first-child), .chip:has(> .flag-r:first-child), .chip:has(> .chip-ic:first-child) { padding-left: 7px; }
   .seg button { padding: 9px var(--sp-6); }
   .quick button { padding: 7px var(--sp-5); font-size: var(--fs-sm); }
 }
@@ -2508,14 +2512,20 @@ body.play-mode .playbar { transition: bottom .6s var(--ease-bounce), left 0s lin
         <div class="seg" role="group" aria-label="Trips with guessed transport or a bulk edit" id="guessSeg">
           <button type="button" data-g="all" aria-pressed="true">Include</button><button type="button" data-g="no" aria-pressed="false">Leave out</button><button type="button" data-g="only" aria-pressed="false">Only these</button>
         </div>
-        <button type="button" class="btn check-btn" id="checkBtn" data-g="check" aria-pressed="false" hidden></button>
       </div>
     </div>
     <div class="sec">
       <div class="sec-head"><div class="info-head"><h3>Countries</h3><button type="button" class="icon-btn info-btn" aria-expanded="false" aria-controls="ccInfo" aria-label="About countries" title="About countries"><span data-icon="info"></span></button></div><div class="quick"><button type="button" data-q="countries" data-all="1">All</button><button type="button" data-q="countries" data-all="0">None</button></div></div>
       <p class="fine info-box" id="ccInfo" hidden>A trip counts when it starts or ends in a selected country.</p>
-      <input type="search" id="ccSearch" placeholder="Search countries" hidden>
-      <div class="chips" id="countries"></div>
+      <div class="mode-tree">
+        <div class="mt-group">
+          <div class="mt-row"><button type="button" class="mt-caret" data-mt="cc" aria-expanded="false" aria-controls="mt-cc" aria-label="Show the countries"><span data-icon="right"></span></button><span id="ccAll"></span></div>
+          <div class="mt-kids cc-kids" id="mt-cc" hidden>
+            <input type="search" id="ccSearch" placeholder="Search countries" hidden>
+            <div class="chips" id="countries"></div>
+          </div>
+        </div>
+      </div>
     </div>
     <div class="sec" id="srcWrap" hidden>
       <h3>Source</h3>
@@ -2709,6 +2719,12 @@ body.play-mode .playbar { transition: bottom .6s var(--ease-bounce), left 0s lin
 <aside class="sheet right" id="cleanupSheet" aria-label="Trip clean-up" role="dialog">
   <div class="sheet-head"><div class="head-back"><button type="button" class="icon-btn" data-back aria-label="Back to the menu"><span data-icon="left"></span></button><h2>Trip clean-up</h2></div><div class="acts"><button type="button" class="icon-btn" data-close aria-label="Close"><span data-icon="close"></span></button></div></div>
   <div class="sheet-body">
+    <div class="sec" id="checkSec" hidden>
+      <div class="info-head"><h3>Transport to check</h3><button type="button" class="icon-btn info-btn" aria-expanded="false" aria-controls="checkInfo" aria-label="About transport to check" title="About transport to check"><span data-icon="info"></span></button></div>
+      <p class="fine info-box" id="checkInfo" hidden>Trips whose guessed transport doesn’t match how you usually travel between the same places, or their speed. Showing them opens the Timeline with only these trips, from all time; fix one from its pencil, or clear <i>Trips to check</i> in Filters to see everything again.</p>
+      <p class="fine" id="checkNote"></p>
+      <button type="button" class="btn check-btn" id="checkBtn" aria-pressed="false"></button>
+    </div>
     <div class="sec" id="splitSec">
       <div class="info-head"><h3>Trips Google Timeline merged</h3><button type="button" class="icon-btn info-btn" aria-expanded="false" aria-controls="splitInfo" aria-label="About splitting trips" title="About splitting trips"><span data-icon="info"></span></button></div>
       <p class="fine info-box" id="splitInfo" hidden>Google Timeline sometimes keeps a train ride, the wait at the station and the tram after it as one trip. Such trips can be split into their legs, each with its own transport and line. Automatic splits where the GPS points are clear: a stop at a station, or a stop between very different speeds. Only suggest marks such trips Split? in their details.</p>
@@ -6492,7 +6508,7 @@ function flag(cc, round) {
 // ---------- chips ----------
 // The one chip (styles under "Chip" in app.css). label: its HTML, already escaped; o (all optional):
 // pressed (true, false or 'mixed': a toggle, which ends in a ring or a yellow check; leave it out
-// for a chip that isn't a toggle), lead (a leading mark: chipDot(colour) or flag(cc, true)),
+// for a chip that isn't a toggle), lead (a leading mark: chipDot(colour), chipIcon(name) or flag(cc, true)),
 // n (a count), sub (the smaller chip), cls (more classes), attrs (more attributes, as a string), tag ('span' for a
 // chip that only shows something).
 function chipBtn(label, o) {
@@ -6504,6 +6520,8 @@ function chipBtn(label, o) {
 }
 // A chip's leading colour dot, the size of its check.
 function chipDot(color) { return '<i class="sw" style="background:' + color + '"></i>'; }
+// A chip's leading icon, the same size (All countries: the globe).
+function chipIcon(name) { return '<i class="chip-ic">' + icon(name) + '</i>'; }
 
 // ---------- airports and towns ----------
 var AP = null;
@@ -7300,6 +7318,8 @@ function buildFilterUI() {
     var cc = D.ccList[k];
     return chipHtml('countries', k, esc(ccName(cc)), null, { lead: flag(cc, true) });
   }).join('');
+  // Countries as a tree, like Transport: All countries (on by default), with each country under it.
+  $('ccAll').outerHTML = '<span id="ccAll">' + chipHtml('ccall', 0, 'All countries', M.countries.length, { lead: chipIcon('earth') }) + '</span>';
   $('ccSearch').hidden = M.countries.length < 12;
   $('guessWrap').hidden = !M.anyGuess && !M.nCheck;
   mrCheckUI();
@@ -7340,10 +7360,12 @@ function groupState(key) {
 function setPressed(sel_, fn) {
   document.querySelectorAll(sel_).forEach(function (b) { b.setAttribute('aria-pressed', fn(b) ? 'true' : 'false'); });
 }
+// All countries: on, off, or partly on.
+function ccAllState() { var n = F.countries.size; return n === M.countries.length ? 'true' : n ? 'mixed' : 'false'; }
 function syncFilterUI() {
   document.querySelectorAll('#filtersSheet .chip[data-f]').forEach(function (b) {
     var f = b.dataset.f, v = b.dataset.v;
-    b.setAttribute('aria-pressed', f === 'group' ? groupState(v) : f === 'modes' ? modeState(v) : F[f].has(+v) ? 'true' : 'false');
+    b.setAttribute('aria-pressed', f === 'group' ? groupState(v) : f === 'modes' ? modeState(v) : f === 'ccall' ? ccAllState() : F[f].has(+v) ? 'true' : 'false');
   });
   setPressed('#guessSeg button', function (b) { return b.dataset.g === F.guess; });
   mrCheckUI();
@@ -7419,6 +7441,8 @@ $('filtersSheet').addEventListener('click', function (ev) {
       var on = groupState(v) === 'true';
       groupModes(v).forEach(function (m) { setMode(m, !on); });
     } else if (f === 'modes') setMode(v, modeState(v) !== 'true');
+    // All countries: fully on turns them all off; off or partly on turns them all on.
+    else if (f === 'ccall') F.countries = new Set(ccAllState() === 'true' ? [] : M.countries);
     else if (f === 'gear') toggleGear(+v);
     else {
       var val = +v, s = F[f];
@@ -7437,10 +7461,6 @@ $('filtersSheet').addEventListener('click', function (ev) {
     if (F.dm === 'one') F.unit = 'day';
     if (F.dm === 'one' && M.navDays.length && M.navDays.indexOf(F.one) < 0) F.one = M.navDays[M.navDays.length - 1];
     if (F.dm === 'week') { var wk = lastWeek(); F.from = wk[0]; F.to = wk[1]; }
-  } else if (b.dataset.g === 'check') {
-    // The trips to check, from all your data: the period opens up to all time.
-    if (F.guess === 'check') F.guess = 'all';
-    else { F.guess = 'check'; F.dm = 'all'; allCalendar(); }
   } else if (b.dataset.g) F.guess = b.dataset.g;
   else if (b.dataset.src) F.src = b.dataset.src;
   else if (b.id === 'dowWeekdays') F.dows = new Set([1, 2, 3, 4, 5]);
@@ -14182,14 +14202,22 @@ function mrAltMode(i, m, avg, v) {
   if (g === 'TRAIN') return 'CAR';
   return 'CAR';
 }
-// The Check button in the filters: how many trips are worth a look, and showing only those.
+// Transport to check, in Menu › Trip clean-up: how many trips are worth a look, and a button that
+// shows only those on the Timeline (the filter Trips to check, from all time).
 function mrCheckUI() {
-  var b = $('checkBtn'), c = M && M.nCheck || 0;
+  var b = $('checkBtn'), c = M && M.nCheck || 0, on = F && F.guess === 'check';
   if (!b) return;
-  b.hidden = !c;
-  b.setAttribute('aria-pressed', F && F.guess === 'check' ? 'true' : 'false');
-  b.innerHTML = icon('info') + (F && F.guess === 'check' ? 'Showing the ' : 'Check ') + fmt(c) + ' trip' + (c === 1 ? '' : 's') + ' whose transport may be wrong';
+  $('checkSec').hidden = !c;
+  $('checkNote').textContent = fmt(c) + ' trip' + (c === 1 ? '' : 's') + ' whose transport may be wrong.';
+  b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  b.innerHTML = icon(on ? 'close' : 'filter') + (on ? 'Show all trips again' : 'Show ' + (c === 1 ? 'it' : 'them') + ' on the Timeline');
 }
+$('checkBtn').addEventListener('click', function () {
+  if (F.guess === 'check') F.guess = 'all';
+  else { F.guess = 'check'; F.dm = 'all'; allCalendar(); closeSheets(true); setTab('timeline'); }
+  syncFilterUI();
+  changed();
+});
 function mrCheckCount() {
   for (var i = 0, c = 0; D && D.chk && i < D.chk.length; i++) if (D.chk[i] >= 0) c++;
   return c;
@@ -20803,7 +20831,7 @@ function renderMenu() {
   $('menuSub-mrSheet').textContent = !MR ? 'Add what only you know: gear, places, routines' : mrCount(MR.doc) + (MR.on ? '' : ' · off');
   var packs = typeof packCodes === 'function' ? packCodes().length : 0, split = splitSetting();
   $('menuSub-cleanupSheet').textContent = [split === 'auto' ? 'Merged trips split' : split === 'ask' ? 'Merged trips suggested' : 'Merged trips kept whole',
-    packs ? packs + ' station pack' + (packs === 1 ? '' : 's') : 'No station packs'].concat(typeof driftMenuText === 'function' ? driftMenuText() : []).filter(Boolean).join(' · ');
+    packs ? packs + ' station pack' + (packs === 1 ? '' : 's') : 'No station packs', M && M.nCheck ? fmt(M.nCheck) + ' to check' : ''].concat(typeof driftMenuText === 'function' ? driftMenuText() : []).filter(Boolean).join(' · ');
   var u = PREFS.unitF === 'km' ? 'Kilometres' : PREFS.unitF === 'mi' ? 'Miles' : LOCALE_FMT.unit === 'mi' ? 'Miles' : 'Kilometres';
   $('menuSub-prefsSheet').textContent = u + ' · ' + niceDate(todayDay()) + ' · ' + (PREFS.theme === 'dark' ? 'Dark' : PREFS.theme === 'light' ? 'Light' : 'System') + ' theme';
 }

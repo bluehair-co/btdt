@@ -667,14 +667,22 @@ function mrAltMode(i, m, avg, v) {
   if (g === 'TRAIN') return 'CAR';
   return 'CAR';
 }
-// The Check button in the filters: how many trips are worth a look, and showing only those.
+// Transport to check, in Menu › Trip clean-up: how many trips are worth a look, and a button that
+// shows only those on the Timeline (the filter Trips to check, from all time).
 function mrCheckUI() {
-  var b = $('checkBtn'), c = M && M.nCheck || 0;
+  var b = $('checkBtn'), c = M && M.nCheck || 0, on = F && F.guess === 'check';
   if (!b) return;
-  b.hidden = !c;
-  b.setAttribute('aria-pressed', F && F.guess === 'check' ? 'true' : 'false');
-  b.innerHTML = icon('info') + (F && F.guess === 'check' ? 'Showing the ' : 'Check ') + fmt(c) + ' trip' + (c === 1 ? '' : 's') + ' whose transport may be wrong';
+  $('checkSec').hidden = !c;
+  $('checkNote').textContent = fmt(c) + ' trip' + (c === 1 ? '' : 's') + ' whose transport may be wrong.';
+  b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  b.innerHTML = icon(on ? 'close' : 'filter') + (on ? 'Show all trips again' : 'Show ' + (c === 1 ? 'it' : 'them') + ' on the Timeline');
 }
+$('checkBtn').addEventListener('click', function () {
+  if (F.guess === 'check') F.guess = 'all';
+  else { F.guess = 'check'; F.dm = 'all'; allCalendar(); closeSheets(true); setTab('timeline'); }
+  syncFilterUI();
+  changed();
+});
 function mrCheckCount() {
   for (var i = 0, c = 0; D && D.chk && i < D.chk.length; i++) if (D.chk[i] >= 0) c++;
   return c;

@@ -477,14 +477,20 @@
         <div class="seg" role="group" aria-label="Trips with guessed transport or a bulk edit" id="guessSeg">
           <button type="button" data-g="all" aria-pressed="true">Include</button><button type="button" data-g="no" aria-pressed="false">Leave out</button><button type="button" data-g="only" aria-pressed="false">Only these</button>
         </div>
-        <button type="button" class="btn check-btn" id="checkBtn" data-g="check" aria-pressed="false" hidden></button>
       </div>
     </div>
     <div class="sec">
       <div class="sec-head"><div class="info-head"><h3>Countries</h3><button type="button" class="icon-btn info-btn" aria-expanded="false" aria-controls="ccInfo" aria-label="About countries" title="About countries"><span data-icon="info"></span></button></div><div class="quick"><button type="button" data-q="countries" data-all="1">All</button><button type="button" data-q="countries" data-all="0">None</button></div></div>
       <p class="fine info-box" id="ccInfo" hidden>A trip counts when it starts or ends in a selected country.</p>
-      <input type="search" id="ccSearch" placeholder="Search countries" hidden>
-      <div class="chips" id="countries"></div>
+      <div class="mode-tree">
+        <div class="mt-group">
+          <div class="mt-row"><button type="button" class="mt-caret" data-mt="cc" aria-expanded="false" aria-controls="mt-cc" aria-label="Show the countries"><span data-icon="right"></span></button><span id="ccAll"></span></div>
+          <div class="mt-kids cc-kids" id="mt-cc" hidden>
+            <input type="search" id="ccSearch" placeholder="Search countries" hidden>
+            <div class="chips" id="countries"></div>
+          </div>
+        </div>
+      </div>
     </div>
     <div class="sec" id="srcWrap" hidden>
       <h3>Source</h3>
@@ -678,6 +684,12 @@
 <aside class="sheet right" id="cleanupSheet" aria-label="Trip clean-up" role="dialog">
   <div class="sheet-head"><div class="head-back"><button type="button" class="icon-btn" data-back aria-label="Back to the menu"><span data-icon="left"></span></button><h2>Trip clean-up</h2></div><div class="acts"><button type="button" class="icon-btn" data-close aria-label="Close"><span data-icon="close"></span></button></div></div>
   <div class="sheet-body">
+    <div class="sec" id="checkSec" hidden>
+      <div class="info-head"><h3>Transport to check</h3><button type="button" class="icon-btn info-btn" aria-expanded="false" aria-controls="checkInfo" aria-label="About transport to check" title="About transport to check"><span data-icon="info"></span></button></div>
+      <p class="fine info-box" id="checkInfo" hidden>Trips whose guessed transport doesn’t match how you usually travel between the same places, or their speed. Showing them opens the Timeline with only these trips, from all time; fix one from its pencil, or clear <i>Trips to check</i> in Filters to see everything again.</p>
+      <p class="fine" id="checkNote"></p>
+      <button type="button" class="btn check-btn" id="checkBtn" aria-pressed="false"></button>
+    </div>
     <div class="sec" id="splitSec">
       <div class="info-head"><h3>Trips Google Timeline merged</h3><button type="button" class="icon-btn info-btn" aria-expanded="false" aria-controls="splitInfo" aria-label="About splitting trips" title="About splitting trips"><span data-icon="info"></span></button></div>
       <p class="fine info-box" id="splitInfo" hidden>Google Timeline sometimes keeps a train ride, the wait at the station and the tram after it as one trip. Such trips can be split into their legs, each with its own transport and line. Automatic splits where the GPS points are clear: a stop at a station, or a stop between very different speeds. Only suggest marks such trips Split? in their details.</p>
