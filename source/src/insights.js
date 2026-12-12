@@ -1655,7 +1655,7 @@ function mapsUrl(lat, lng, pid) {
   return 'https://www.google.com/maps/search/?api=1&query=' + lat.toFixed(6) + '%2C' + lng.toFixed(6) + (pid ? '&query_place_id=' + encodeURIComponent(pid) : '');
 }
 function mapsLink(lat, lng, pid, text) {
-  return '<a class="btn" href="' + esc(mapsUrl(lat, lng, pid)) + '" target="_blank" rel="noopener noreferrer">' + icon('pin') + (text || 'Open in Google Maps') + '</a>';
+  return btn(text || 'Open in Google Maps', { icon: 'pin', href: mapsUrl(lat, lng, pid) });
 }
 function placeStays(lbl) {
   var out = [];
@@ -1944,8 +1944,8 @@ function placeActs(o, lat, lng, pid) {
   if (o.town != null) more.push(moreItem('data-ptown="' + o.town + '"', 'pin', 'All of ' + esc(placeLabel(o.town))));
   if (o.spot && mvCanNew(o.spot)) more.push(moreItem('data-mv-new="' + esc(o.spot) + '"', 'pin', 'This place moved…'));
   if (o.spot) more.push(moreItem('data-drift-spot="' + esc(o.spot) + '"', 'WALKING', 'Check walks here…'));
-  return '<div class="trip-edit">' + (o.spot ? '<button type="button" class="btn primary" data-mr-place="' + esc(o.spot) + '">' + icon('edit') + (mrSpotRule(o.spot) ? 'Edit this place…' : 'Name this place…') + '</button>' : '') +
-    '<button type="button" class="btn' + (o.spot ? '' : ' primary') + '" data-pmap="' + (o.ll ? o.ll.join(',') : lat + ',' + lng) + '">' + icon('fit') + 'Show on the map</button>' + moreMenu(more, 'More for this place') + '</div>';
+  return '<div class="trip-edit">' + (o.spot ? btn((icon('edit') + (mrSpotRule(o.spot) ? 'Edit this place…' : 'Name this place…')), { kind: 'primary', attrs: 'data-mr-place="' + esc(o.spot) + '"' }) : '') +
+    btn('Show on the map', { kind: o.spot ? '' : 'primary', icon: 'fit', attrs: { 'data-pmap': o.ll ? o.ll.join(',') : lat + ',' + lng } }) + moreMenu(more, 'More for this place') + '</div>';
 }
 function placePage(o, keepScroll) {
   placeLast = o;
@@ -1995,12 +1995,12 @@ function placePage(o, keepScroll) {
     '<div class="list-rows">' + spots.slice(0, 15).map(function (s, k) {
       return '<div class="spot-row"><button type="button" class="hit-row" data-spot="' + esc(s.key) + '">' + lookBadge(spotLook(s), true) + '<span class="t"><b>' + esc(spotName(s, k)) + '</b><small>' + fmt(s.n) + ' visit' + (s.n > 1 ? 's' : '') + ' · last ' + niceDate(D.vday[s.lv]) + '</small></span>' +
         '<span class="r num">' + hoursLabel(s.h).replace(/ \d+ min$/, '') + '</span></button>' +
-        '<span class="spot-acts"><button type="button" class="btn quiet" data-pmap="' + s.lat + ',' + s.lng + '">Map</button>' +
-        '<a class="btn quiet" href="' + esc(mapsUrl(s.lat, s.lng, s.pid)) + '" target="_blank" rel="noopener noreferrer">Google Maps</a></span></div>';
+        '<span class="spot-acts">' + btn('Map', { kind: 'quiet', attrs: 'data-pmap="' + s.lat + ',' + s.lng + '"' }) +
+        btn('Google Maps', { kind: 'quiet', href: mapsUrl(s.lat, s.lng, s.pid) }) + '</span></div>';
     }).join('') + '</div>' + (spots.length > 15 ? '<p class="fine">Showing the 15 where you spent most time.</p>' : '');
   if (o.spot) html += mrSpotHtml(o.spot) + mvSpotHtml(o.spot) + mergeHtml(o.spot);
   html += '<h4 class="place-h">Visits</h4><div class="list-rows" id="placeVisits">' + placeVisits.slice(0, 20).map(visitRow).join('') + '</div>' +
-    (n > 20 ? '<button type="button" class="btn quiet" data-pall>Show all ' + fmt(n) + ' visits</button>' : '');
+    (n > 20 ? btn('Show all ' + fmt(n) + ' visits', { kind: 'quiet', attrs: 'data-pall' }) : '');
   showPlaceHtml(html, keepScroll);
 }
 function showPlaceHtml(html, keepScroll) {
@@ -2029,7 +2029,7 @@ function mergeHtml(key) {
   var parts = spotParts(key), me = spotsOf(spotStays(key))[0], html = '';
   if (parts.length > 1) html += '<h4 class="place-h">Merged place</h4><p class="fine">' + fmt(parts.length) + ' Google place IDs are counted as this one place' +
     (parts.some(function (x) { return x.auto; }) ? ' (some because Google gave the place a new ID: they are within ' + distShort(25) + ' and your visits moved from one to the other)' : '') + '.</p>' +
-    (parts.some(function (x) { return x.manual; }) || Object.keys(PREFS.spotMerge || {}).some(function (k) { return PREFS.spotMerge[k] === key; }) ? '<button type="button" class="btn quiet" data-punmerge="' + esc(key) + '">Undo the merges you made</button>' : '');
+    (parts.some(function (x) { return x.manual; }) || Object.keys(PREFS.spotMerge || {}).some(function (k) { return PREFS.spotMerge[k] === key; }) ? btn('Undo the merges you made', { kind: 'quiet', attrs: 'data-punmerge="' + esc(key) + '"' }) : '');
   if (key.slice(0, 3) !== 'id:' || !me) return html;
   var near = [], seen = {};
   for (var v = 0; v < D.vs.length; v++) {
@@ -2045,7 +2045,7 @@ function mergeHtml(key) {
     '<div class="list-rows">' + near.slice(0, 5).map(function (x) {
       var s2 = spotsOf(spotStays(x.k))[0];
       return '<div class="spot-row"><button type="button" class="hit-row" data-spot="' + esc(x.k) + '">' + lookBadge(spotLook(s2), true) + '<span class="t"><b>' + esc(spotName(s2)) + '</b><small>' + distShort(Math.round(x.d * 1000)) + ' away · ' + fmt(s2.n) + ' visit' + (s2.n > 1 ? 's' : '') + ' · last ' + niceDate(D.vday[s2.lv]) + '</small></span></button>' +
-        '<span class="spot-acts"><a class="btn quiet" href="' + esc(mapsUrl(s2.lat, s2.lng, s2.pid)) + '" target="_blank" rel="noopener noreferrer">' + icon('pin') + 'Google Maps</a><button type="button" class="btn merge-btn" data-pmerge="' + esc(x.k) + '" data-pinto="' + esc(key) + '" aria-label="Merge ' + esc(spotName(s2)) + ' into this place">' + icon('layers') + 'Merge</button></span></div>';
+        '<span class="spot-acts">' + btn('Google Maps', { kind: 'quiet', icon: 'pin', href: mapsUrl(s2.lat, s2.lng, s2.pid) }) + btn('Merge', { cls: 'merge-btn', icon: 'layers', attrs: 'data-pmerge="' + esc(x.k) + '" data-pinto="' + esc(key) + '" aria-label="Merge ' + esc(spotName(s2)) + ' into this place"' }) + '</span></div>';
     }).join('') + '</div>';
 }
 function openSpot(key) {

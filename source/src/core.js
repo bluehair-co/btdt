@@ -250,7 +250,7 @@ var INFO_N = 0;
 function moreMenu(items, label, ic, cls) {
   if (!items.length) return '';
   label = label || 'More';
-  return '<span class="more-wrap' + (cls ? ' ' + cls : '') + '"><button type="button" class="btn more-btn" aria-haspopup="menu" aria-expanded="false" aria-label="' + label + '" title="' + label + '">' + icon(ic || 'more') + '</button>' +
+  return '<span class="more-wrap' + (cls ? ' ' + cls : '') + '">' + btn(icon(ic || 'more'), { cls: 'more-btn', attrs: 'aria-haspopup="menu" aria-expanded="false" aria-label="' + label + '" title="' + label + '"' }) +
     '<span class="more-menu" role="menu" hidden>' + items.join('') + '</span></span>';
 }
 function moreItem(attrs, ic, text) { return '<button type="button" role="menuitem" ' + attrs + '>' + (ic ? icon(ic) : '') + '<span>' + text + '</span></button>'; }
@@ -511,7 +511,7 @@ function periodEnd(d, u) {
 }
 function periodLabel(d, u) {
   var a = dayToDate(periodStart(d, u)), z = dayToDate(periodEnd(d, u));
-  if (u === 'year') return '' + a.getUTCFullYear();
+  if (u === 'year') return a.getUTCFullYear();
   if (u === 'month') return MONTHS_LONG[a.getUTCMonth()] + ' ' + a.getUTCFullYear();
   if (u === 'week') {
     return fmtRange(periodStart(d, u), periodEnd(d, u));
@@ -560,7 +560,7 @@ function promptBar(id, o) {
     el.className = 'prompt' + (o.mode ? ' prompt-mode' : '') + (o.cls ? ' ' + o.cls : '');
     el.innerHTML = '<div class="prompt-t">' + (o.spin ? SPIN_HTML : o.icon ? icon(o.icon) : '') +
       '<span class="prompt-words"><b class="prompt-title"></b><span class="prompt-sub"></span></span></div>' +
-      '<div class="prompt-acts">' + (o.extra || '') + (o.acts || []).map(function (a) { return '<button type="button" class="btn' + (a[1] ? ' ' + a[1] : '') + '" data-a="' + a[2] + '">' + a[0] + '</button>'; }).join('') +
+      '<div class="prompt-acts">' + (o.extra || '') + (o.acts || []).map(function (a) { return btn(a[0], { cls: a[1], attrs: { 'data-a': a[2] } }); }).join('') +
       (o.close ? '<button type="button" class="icon-btn prompt-x" data-a="close" aria-label="' + esc(o.close) + '">' + icon('close') + '</button>' : '') + '</div>';
     el.addEventListener('click', function (ev) {
       var b = ev.target.closest('button');

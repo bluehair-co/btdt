@@ -216,7 +216,7 @@ function driftPlaceHtml(r) {
     infoBox(id, 'Walks within ' + distShort(driftRad(r)) + ' that were really time spent here become part of your stays. Turn it off to make them walks again.') +
     '<p class="fine">' + (st ? fmt(st.stay + st.cut) + ' walk' + (st.stay + st.cut === 1 ? '' : 's') + ' made stays' + (st.cut ? ' (' + fmt(st.cut) + ' cut back)' : '') : 'No walks changed right now') +
     (Array.isArray(r.except) && r.except.length ? ' · ' + fmt(r.except.length) + ' kept as walks' : '') + '.</p>' +
-    '<button type="button" class="btn" id="mrPDriftRev">' + icon('WALKING') + 'Review walks</button>';
+    btn('Review walks', { icon: 'WALKING', attrs: 'id="mrPDriftRev"' });
 }
 
 // ---------- places to check (Trip clean-up) ----------
@@ -383,7 +383,7 @@ function driftBars() {
       infoBox(id, 'Each walk here starts or ends at a stay inside the circle. Ticked walks that never leave the circle become part of that stay. Walks marked <i>Cut back</i> stood still at one end: only those still minutes join the stay, and the part where you moved stays a walk. Untick the walks that were real. Saving keeps this as a place in your edits with <i>GPS drifts here</i>, so walks loaded later are handled the same way.') + '</div>' +
       '<div class="dr-list" id="drList"></div>' +
       '<div class="dr-legend fine"><span><i class="dr-k on"></i>Becomes a stay</span><span><i class="dr-k off"></i>Stays a walk</span><span><i class="dr-k c"></i>Radius</span></div>' +
-      '<div class="dr-acts"><button type="button" class="btn quiet" id="drRemove" hidden>Delete</button><button type="button" class="btn primary" id="drSave"></button></div>';
+      '<div class="dr-acts">' + btn('Delete', { kind: 'quiet', attrs: 'id="drRemove" hidden' }) + btn('', { kind: 'primary', attrs: 'id="drSave"' }) + '</div>';
     document.body.appendChild(bot);
     fillIcons(bot);
     var rad = $('drRad'), tm = 0;
@@ -708,7 +708,7 @@ function stayPickBars() {
       on: function (a) { if (a === 'cancel' && STP) { var i = STP.i; stayPickEnd(); openTrip(i); } } });
     var bot = document.createElement('div');
     bot.id = 'stpBot'; bot.className = 'sel-bar';
-    bot.innerHTML = '<div class="sel-row"><div class="sel-sum ign-sum" id="stpSum"></div><button type="button" class="btn primary" data-a="save">Make it a stay</button></div>';
+    bot.innerHTML = '<div class="sel-row"><div class="sel-sum ign-sum" id="stpSum"></div>' + btn('Make it a stay', { kind: 'primary', attrs: 'data-a="save"' }) + '</div>';
     bot.addEventListener('click', function (ev) {
       var b = ev.target.closest('button');
       if (b && b.dataset.a === 'save') stayPickSave();

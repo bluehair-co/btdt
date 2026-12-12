@@ -1373,7 +1373,7 @@ function mrBeforeLosing(what, go) {
   mrAsk({
     title: 'Save your edits first?',
     text: 'Your edits have <b>' + many + '</b> that are only on this device. ' + (what === 'Remove' ? 'Removing your data deletes them too.' : 'Replacing your edits deletes them.'),
-    extra: '<button type="button" class="btn quiet" id="mrSeeChanges" aria-expanded="false">See the ' + many + '</button><ul class="mr-changes" id="mrChangeList" hidden>' +
+    extra: btn('See the ' + many, { kind: 'quiet', attrs: 'id="mrSeeChanges" aria-expanded="false"' }) + '<ul class="mr-changes" id="mrChangeList" hidden>' +
       MR.changes.slice().reverse().map(function (c) { return '<li>' + esc(c.text) + ' <span class="fine">' + niceDate(Math.floor((c.t - new Date(c.t).getTimezoneOffset() * 60000) / 864e5)) + '</span></li>'; }).join('') + '</ul>',
     buttons: [
       [icon('upload') + 'Export edits', 'primary', function () { mrExport(); mrConfirm(what, 0, go); }],
@@ -1423,7 +1423,7 @@ function renderEdits() {
     '<p class="fine" style="margin:8px 0 0">' + (!MR.on ? 'Off: everything shows as your files have it.' : D ? 'Gear filled in on ' + tripsText(nGear) + (nEd ? ', ' + tripsText(nEd) + ' edited' : '') + '.' + (MR_AMB ? ' ' + tripsText(MR_AMB) + ' fit two gear periods equally, so got none.' : '') + ' Recorded data is never overwritten.' : 'Applied once you load your location files.') + '</p></div>' +
     driveRow();
   // Export sits at the bottom of the panel, under all the edits.
-  $('mrFoot').innerHTML = (DEMO ? '' : '<div class="mr-export-row"><button type="button" class="btn mr-export" id="mrSheetExport">' + icon('upload') + 'Export' + (unsaved ? '<i class="mr-dot"></i>' : '') + '</button>' +
+  $('mrFoot').innerHTML = (DEMO ? '' : '<div class="mr-export-row">' + btn('Export' + (unsaved ? '<i class="mr-dot"></i>' : ''), { cls: 'mr-export', icon: 'upload', attrs: 'id="mrSheetExport"' }) +
       '<span class="fine mr-unsaved">' + (DRIVE.on && DRIVE.at ? '' : unsaved ? unsaved + ' change' + (unsaved === 1 ? '' : 's') + ' not exported' : '') + '</span></div>');
   driveWire();
   $('mrOn').addEventListener('change', function () { var on = this.checked; working(on ? 'Applying your edits…' : 'Turning your edits off…', function () { MR.on = on; mrSave(); mrReapply(); }); });
@@ -1464,7 +1464,7 @@ function mrUnlessTags(r) {
 }
 function mrRenderRules() {
   var h = '';
-  var newGear = '<button type="button" class="btn mr-add" data-mr-newgear>New gear…</button>';
+  var newGear = btn('New gear…', { cls: 'mr-add', attrs: 'data-mr-newgear' });
   if (!MR) { $('mrBody').innerHTML = '<p class="fine">No edits yet.</p><div class="sec" data-mr-tab="gear"><div class="sec-head"><h3>Gear</h3>' + newGear + '</div></div>'; return; }
   // Switched off, no rule changes anything: say so where the rules are, with the switch at hand.
   // Off: the counts, left-out trips and lines the rules would have.
@@ -1827,8 +1827,8 @@ function mrTripBlock(i) {
   if (nm) h += '<div class="mr-chg"><b>Title:</b> ' + esc(nm.name) + (recName(i) ? ' <span class="fine">(was “' + esc(recName(i)) + '”)</span>' : '') + src(nm.rule, 'name') + '</div>';
   if (g && g.def) h += '<div class="mr-chg"><b>Gear:</b> ' + esc(GEAR[g.gear].name) + ' <span class="fine">(guessed)</span><div class="fine">' +
     infoMore('Your default car, until you say it was.', 'Car trips without gear get your default car as a guess, and its CO₂ is counted with it. Confirm this trip, or every trip in a period at once (that saves a gear period). To pick another car, use Change gear in Trip info.', 'About the default car') + '</div>' +
-    '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"><button type="button" class="btn primary" data-mr-act="gearok" data-t="' + i + '">' + esc(GEAR[g.gear].name) + ' is right</button>' +
-    '<button type="button" class="btn" data-mr-act="gearperiod" data-t="' + i + '">Confirm for a period…</button></div></div>';
+    '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">' + btn(esc(GEAR[g.gear].name) + ' is right', { kind: 'primary', attrs: 'data-mr-act="gearok" data-t="' + i + '"' }) +
+    btn('Confirm for a period…', { attrs: 'data-mr-act="gearperiod" data-t="' + i + '"' }) + '</div></div>';
   else if (g) h += '<div class="mr-chg"><b>Gear:</b> ' + esc(GEAR[g.gear].name) + src(g.rule, g.cor ? 'gear' : '') + '</div>';
   var dr = D.mrDrop && D.mrDrop[i];
   if (dr) h += '<div class="mr-chg"><b>GPS points ignored:</b> ' + fmt(dr.n) + ' of ' + fmt(dr.of) + (Math.abs(dr.km - D.km[i]) >= 0.01 ? ' <span class="fine">(' + dist(dr.km) + ' with them)</span>' : '') + src(dr.rule, 'ignore_points') + '</div>';
@@ -1888,18 +1888,18 @@ function mrTripBlock(i) {
   var btns = '';
   // Remove edit: every correction that changed this trip lets go of it (mrRemoveEdits).
   var eds = mrTripEdits(i);
-  if (eds.length) btns += '<button type="button" class="btn" data-mr-act="remove" data-t="' + i + '">' + icon('undo') + (eds.length > 1 ? 'Delete edits' : 'Delete edit') + '</button>';
+  if (eds.length) btns += btn((icon('undo') + (eds.length > 1 ? 'Delete edits' : 'Delete edit')), { attrs: 'data-mr-act="remove" data-t="' + i + '"' });
   // Not this trip: out of the routine (its type, gear and line), else out of the gear period.
   var dx = D.driftInfo && D.driftInfo[i];
-  if (dx) btns += '<button type="button" class="btn" data-mr-act="not" data-r="' + esc(dx.rule) + '" data-t="' + i + '">Not this trip</button>';
-  if (rr || g && !g.cor) btns += '<button type="button" class="btn" data-mr-act="not" data-r="' + esc(rr ? rr.id : g.rule) + '" data-t="' + i + '">Not this trip' + (rr ? '' : '') + '</button>';
+  if (dx) btns += btn('Not this trip', { attrs: 'data-mr-act="not" data-r="' + esc(dx.rule) + '" data-t="' + i + '"' });
+  if (rr || g && !g.cor) btns += btn('Not this trip' + (rr ? '' : ''), { attrs: 'data-mr-act="not" data-r="' + esc(rr ? rr.id : g.rule) + '" data-t="' + i + '"' });
   // Group with similar trips is in ⋯ in the trip's header (mrEditTop).
-  if (ms && ms.why === 'fit' && ms.can && mr) btns += '<button type="button" class="btn primary" data-mr-act="include" data-r="' + esc(mr.id) + '" data-t="' + i + '">Add to routine</button>';
-  if (rr || mr) btns += '<button type="button" class="btn" data-mr-act="rule" data-r="' + esc((rr || mr).id) + '" data-t="' + i + '">Edit routine</button>';
-  if (msr && sn) btns += '<button type="button" class="btn" data-mr-act="snaprule" data-r="' + esc(msr.id) + '" data-t="' + i + '">Open map snap</button>';
+  if (ms && ms.why === 'fit' && ms.can && mr) btns += btn('Add to routine', { kind: 'primary', attrs: 'data-mr-act="include" data-r="' + esc(mr.id) + '" data-t="' + i + '"' });
+  if (rr || mr) btns += btn('Edit routine', { attrs: 'data-mr-act="rule" data-r="' + esc((rr || mr).id) + '" data-t="' + i + '"' });
+  if (msr && sn) btns += btn('Open map snap', { attrs: 'data-mr-act="snaprule" data-r="' + esc(msr.id) + '" data-t="' + i + '"' });
   // A trip of your own as the line: one in the routine, or one left out for want of a line or for going another way.
   var lr = rr || ms && (ms.why === 'noline' || ms.why === 'fit') && mr, lln = lr && D.mrLine[lr.id];
-  if (lr && lr.then && lr.then.snap && mrLearned(lr.then.snap) && !(lln && lln.from === i) && D.pathOff[i + 1] - D.pathOff[i] >= 5) btns += '<button type="button" class="btn" data-mr-act="line" data-r="' + esc(lr.id) + '" data-t="' + i + '">Use this trip’s line</button>';
+  if (lr && lr.then && lr.then.snap && mrLearned(lr.then.snap) && !(lln && lln.from === i) && D.pathOff[i + 1] - D.pathOff[i] >= 5) btns += btn('Use this trip’s line', { attrs: 'data-mr-act="line" data-r="' + esc(lr.id) + '" data-t="' + i + '"' });
   if (!h && !btns) return mrCheckBlock(i);
   return mrCheckBlock(i) + '<div class="mr-trip">' + (h ? '<h4 class="place-h">From your edits</h4>' + h : '') + (btns ? '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">' + btns + '</div>' : '') + '</div>';
 }
@@ -1942,9 +1942,9 @@ function mrCheckBlock(i) {
   else why = 'Guessed: ' + lab(m) + ', but not for sure. It may have been ' + lab(alt) + '.';
   return '<div class="mr-check"><h4 class="place-h">Is this the right transport?</h4><p class="fine">' + infoMore(why, 'Your answer is saved in your edits and used for trips like it.') + '</p>' +
     '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">' +
-    '<button type="button" class="btn primary" data-mr-act="type" data-m="' + m + '" data-t="' + i + '">' + esc(LABEL[m] || m) + ' is right</button>' +
-    '<button type="button" class="btn" data-mr-act="type" data-m="' + alt + '" data-t="' + i + '">It was ' + lab(alt) + '</button>' +
-    '<button type="button" class="btn" data-mr-act="edit" data-t="' + i + '">Something else</button></div></div>';
+    btn(esc(LABEL[m] || m) + ' is right', { kind: 'primary', attrs: 'data-mr-act="type" data-m="' + m + '" data-t="' + i + '"' }) +
+    btn('It was ' + lab(alt), { attrs: 'data-mr-act="type" data-m="' + alt + '" data-t="' + i + '"' }) +
+    btn('Something else', { attrs: 'data-mr-act="edit" data-t="' + i + '"' }) + '</div></div>';
 }
 // One tap from the check: sets the type (or, when it is the one your files had, marks it checked)
 // in the correction for this trip.
@@ -2118,7 +2118,7 @@ function mrGearField(i) {
   var m = MODES[D.mode[i]], g = D.mrGear && D.mrGear[i], has = D.gear[i], rec = has && !g;
   if (!MR_GEAR_MODES[m]) return '';
   return '<div class="field"><span>Gear</span><div class="mr-rad-row"><span>' + (has ? '<b>' + esc(gearName(has)) + '</b>' + (rec ? ' <small class="fine">recorded by your activity</small>' : '') : '<span class="fine">None</span>') + '</span>' +
-    (rec ? '' : '<button type="button" class="btn" id="mrEGear">' + icon('gear') + (has ? 'Change gear…' : 'Set gear…') + '</button>') + '</div></div>';
+    (rec ? '' : btn((icon('gear') + (has ? 'Change gear…' : 'Set gear…')), { attrs: 'id="mrEGear"' })) + '</div></div>';
 }
 function mrSaveEdit(i) {
   var type = $('mrEType').value, name = $('mrEName').value.trim();
@@ -2560,12 +2560,12 @@ function mrPlaceDialog(key) {
     title: r ? 'Edit this place' : 'Name this place',
     text: 'Stays within the radius take this name, in every list and on the map.',
     extra: '<div class="mr-form"><label class="field"><span>Name</span><input type="text" id="mrPName" value="' + esc(nm) + '" placeholder="e.g. Climbing gym"></label>' +
-      '<div class="g-name"><button type="button" class="btn quiet" id="mrPOsm">' + icon('search') + 'Get the name from OpenStreetMap</button><div id="mrPGOut" class="g-out" aria-live="polite"></div></div>' +
+      '<div class="g-name">' + btn('Get the name from OpenStreetMap', { kind: 'quiet', icon: 'search', attrs: 'id="mrPOsm"' }) + '<div id="mrPGOut" class="g-out" aria-live="polite"></div></div>' +
       '<label class="field"><span>What it is</span><select id="mrPRole">' + MR_ROLES.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === role ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></label>' +
       '<div id="mrPLife"' + (MR_LIFE[role] ? '' : ' hidden') + '><label class="mr-opt"><input type="radio" name="mrPNow" value="now"' + (past ? '' : ' checked') + '><span><b>Current</b><small class="fine">Its pin gets the sunrise colour.</small></span></label>' +
       '<label class="mr-opt"><input type="radio" name="mrPNow" value="past"' + (past ? ' checked' : '') + '><span><b>Past</b><span class="mr-dates">Until <input type="date" id="mrPTo" value="' + esc(until) + '" aria-label="Until"></span></span></label></div>' +
       '<div class="field"><span>Counts as this place within</span><div class="mr-rad-row"><span><b id="mrPRadTxt"></b> <small class="fine" id="mrPCount"></small></span>' +
-      '<button type="button" class="btn" id="mrPRadBtn">' + icon('pin') + 'Define radius</button></div><input type="hidden" id="mrPRad" value="' + rad + '"></div>' +
+      btn('Define radius', { icon: 'pin', attrs: 'id="mrPRadBtn"' }) + '</div><input type="hidden" id="mrPRad" value="' + rad + '"></div>' +
       switchRow('Hide from pins, heatmap and places', { id: 'mrPHide', checked: r && r.hide }) + driftPlaceHtml(r) + '</div>',
     buttons: [['Save', 'primary', function () { mrSavePlace(key, r, c); }]].concat(r ? [['Delete the name', 'danger', function () {
       var vs = spotStays(key);
@@ -2822,8 +2822,8 @@ function mrGhostHtml() {
   return '<div class="mr-ghost"><div class="mr-ghost-map" id="mrGhostMap"></div>' +
     '<div class="mr-pick" id="mrPick" hidden><button type="button" class="icon-btn" id="mrPickPrev" aria-label="Previous way">' + icon('left') + '</button>' +
     '<span class="mr-pick-t" id="mrPickTxt" aria-live="polite"></span><button type="button" class="icon-btn" id="mrPickNext" aria-label="Next way">' + icon('right') + '</button></div>' +
-    '<button type="button" class="btn quiet mr-pick-rec" id="mrPickRec" hidden>Back to the recommended line</button>' +
-    '<div class="mr-osm" id="mrOsm" hidden><button type="button" class="btn" id="mrOsmBtn">' + icon('map') + 'Use the line from OpenStreetMap</button>' +
+    btn('Back to the recommended line', { kind: 'quiet', cls: 'mr-pick-rec', attrs: 'id="mrPickRec" hidden' }) +
+    '<div class="mr-osm" id="mrOsm" hidden>' + btn('Use the line from OpenStreetMap', { icon: 'map', attrs: 'id="mrOsmBtn"' }) +
     '<select id="mrOsmSel" aria-label="OpenStreetMap line" hidden></select><small class="fine" id="mrOsmTxt"></small></div>' +
     '<label class="field mr-match" id="mrMatchRow" hidden><span>Follows the line for at least <b class="num" id="mrMatchV"></b></span>' +
     '<input type="range" id="mrMatch" min="10" max="100" step="5" value="' + MR_MATCH + '"></label>' +
@@ -3195,7 +3195,7 @@ function mrRenderHere(L) {
     var what = lk.gear ? 'Gear on <b class="num">' + fmt(n) + '</b> of the ' + fmt(shown[r.mode] || n) + ' ' + esc((LABEL[r.mode] || r.mode || '').toLowerCase()) + ' trips shown' : 'Matched <b class="num">' + fmt(n) + '</b> of the trips shown';
     return '<div class="mr-rule mr-here">' + badgeHtml(lk.color, lk.ic, true) +
       '<span class="file-txt"><b>' + esc(r.name || r.id) + '</b><small>' + lk.kind + ' · ' + mrWhenText(r.when) + '<br>' + what + '</small></span>' +
-      '<button type="button" class="btn" data-mr-off="' + esc(r.id) + '">Not for these trips</button></div>';
+      btn('Not for these trips', { attrs: 'data-mr-off="' + esc(r.id) + '"' }) + '</div>';
   }).join('');
 }
 function mrOpenHere() { mrRenderHere(); openSheet('mrHereSheet'); }

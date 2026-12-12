@@ -152,16 +152,16 @@ function mvSpotHtml(key) {
   if (auto.length) {
     var phone = D.base.vll, d = km(mvGoogle(auto[0]), [phone[2 * auto[0]], phone[2 * auto[0] + 1]]);
     if (keep && on) h += '<p class="fine">' + infoMore('Shown at Google’s location for this place, as you chose.', 'During ' + mvStays(auto.length) + ' here (' + mvSpan(auto) + ') your phone was ' + dist(d) + ' away.') + '</p>' +
-      '<div class="mv-acts"><button type="button" class="btn" data-mv-unkeep="' + esc(keep.id) + '" data-key="' + esc(key) + '">' + icon('pin') + 'Use your phone’s location</button></div>';
+      '<div class="mv-acts">' + btn('Use your phone’s location', { icon: 'pin', attrs: 'data-mv-unkeep="' + esc(keep.id) + '" data-key="' + esc(key) + '"' }) + '</div>';
     else h += '<p class="fine">' + infoMore('Google now puts this place ' + dist(d) + ' from where your phone was.', 'That was during ' + mvStays(auto.length) + ' here (' + mvSpan(auto) + '). It most likely moved and kept its Google place ID, so those stays and the trips to and from them are shown where your phone was.') + '</p>' +
-      '<div class="mv-acts"><button type="button" class="btn quiet" data-mv-keep="' + esc(key) + '">Use Google’s location</button></div>';
+      '<div class="mv-acts">' + btn('Use Google’s location', { kind: 'quiet', attrs: 'data-mv-keep="' + esc(key) + '"' }) + '</div>';
   }
   R.filter(function (r) { return !r.keep; }).forEach(function (r) {
     var n = vs.filter(function (v) { return D.mvStay && D.mvStay[v] && D.mvStay[v].rule === r.id; }).length;
     var g = mvGoogle(vs[0]), d = Array.isArray(r.at) ? km(g, r.at) : 0;
     h += '<p class="fine">You said this place was ' + dist(d) + ' from Google’s location ' + mvWhen(r.when) +
       (on && r.enabled !== false ? ': ' + mvStays(n) + ' here are shown there.' : r.enabled === false ? ' (off).' : ', but your edits are off.') + '</p>' +
-      '<div class="mv-acts"><button type="button" class="btn" data-mv-edit="' + esc(r.id) + '" data-key="' + esc(key) + '">' + icon('edit') + 'Edit where it was</button></div>';
+      '<div class="mv-acts">' + btn('Edit where it was', { icon: 'edit', attrs: 'data-mv-edit="' + esc(r.id) + '" data-key="' + esc(key) + '"' }) + '</div>';
   });
   // Nothing to say: This place moved… is in the page's ⋯ menu (placeActs, mvCanNew).
   return h ? '<h4 class="place-h">Where it was</h4>' + h : '';

@@ -550,7 +550,7 @@ function emptyCard() {
   else { h = 'No trips here.'; b = 'Your files have no trips to show.'; btns = []; }
   return '<div class="empty-card"><svg width="150" height="52" viewBox="0 0 150 52" aria-hidden="true"><path class="ec-route" d="M16 34 C 40 6, 66 50, 92 24 S 118 18, 126 22"/><circle class="ec-start" cx="16" cy="34" r="11"/><circle class="ec-dot" cx="16" cy="34" r="3.200"/><circle class="ec-end" cx="132" cy="22" r="11"/></svg>' +
     '<h2>' + h + '</h2><p>' + b + '</p>' +
-    (btns.length ? '<div class="empty-btns">' + btns.map(function (x) { return '<button type="button" class="btn' + x[2] + '" data-empty="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' : '') + '</div>';
+    (btns.length ? '<div class="empty-btns">' + btns.map(function (x) { return btn(x[1], { cls: x[2].trim(), attrs: { 'data-empty': x[0] } }); }).join('') + '</div>' : '') + '</div>';
 }
 // The map's slip: shown over the dimmed map while no trip passes the filters.
 function syncEmpty() {
