@@ -1679,7 +1679,6 @@ body.play-mode .playbar { bottom: calc(16px + var(--safe-b)) !important; }
 :where(.play-date, .play-close)::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; border: 1.5px solid var(--edge);
   transform: translate(var(--pox, 0px), var(--poy, 0px)) rotate(var(--por, 0deg)); }
 
-
 /* ---------- v2.0 loading screen: stamps ----------
    No spinner: stamps land one after another on the paper, each with its own shape, ink and icon,
    at new random places every round, then the page clears and they start again (busy() in core.js). */
@@ -1711,7 +1710,6 @@ body.play-mode .playbar { bottom: calc(16px + var(--safe-b)) !important; }
 @media (prefers-reduced-motion: reduce) { .ld-stamp { animation: none; opacity: 1; } }
 .ld-label { margin-top: var(--sp-4); }
 
-
 /* ---------- The spinner (one for the whole app) ----------
    A spin pill: a slip of paper in the middle of the screen, printed like every panel but with a
    yellow block under it, holding the spinner (a faint ink ring with a yellow arc and the arc's blue
@@ -1735,7 +1733,6 @@ body.play-mode .playbar { bottom: calc(16px + var(--safe-b)) !important; }
 .spin-bar[hidden] { display: none; }
 .spin-bar i { display: block; height: 100%; width: 0; background: var(--fg); transition: width .2s; }
 
-
 /* ---------- Either side of the dock: zoom to all and the ⋮ menu ----------
    Two small round buttons centred on the dock. Zoom to all slides in from the left on a phone (from
    below on a desktop) only while some trips are out of view. */
@@ -1757,7 +1754,6 @@ body:has(#playBar:not([hidden])) #mapPage .fab { bottom: calc(var(--dock-gap) + 
 /* A badge's icon always takes the badge's ink, wherever the badge sits (lists set their own icon fill). */
 .mode-badge > .ic, .file-list .mode-badge > .ic, .data-row .mode-badge > .ic { fill: currentColor; }
 .file-list .mode-badge.sm > .ic { width: 18px; height: 18px; }
-
 
 /* ---------- v2.1 type: Archivo ----------
    Labels: narrow capitals. Figures and data: a little narrow, digits all the same width. */
@@ -2018,3 +2014,29 @@ body.play-mode .playbar { transition: bottom .6s var(--ease-bounce), left 0s lin
   /* A segmented control clips its buttons, so they grow instead. */
   .seg button { min-height: 44px; }
 }
+
+/* Utilities: small one-job classes in place of styles typed into the markup or the code.
+   They come last and use !important so they win, as the inline styles they replace did. */
+.u-flex { display: flex !important; }
+.u-inline { display: inline !important; }
+.u-stack { display: grid !important; gap: var(--sp-5) !important; }
+.u-gap-0 { gap: 0 !important; }
+.u-mt-2 { margin-top: var(--sp-2) !important; }
+.u-mt-3 { margin-top: var(--sp-3) !important; }
+.u-mt-4 { margin-top: var(--sp-4) !important; }
+.u-mt-5 { margin-top: var(--sp-5) !important; }
+.u-mt-6 { margin-top: var(--sp-6) !important; }
+.u-mt-7 { margin-top: var(--sp-7) !important; }
+.u-mb-2 { margin-bottom: var(--sp-2) !important; }
+.u-mb-4 { margin-bottom: var(--sp-4) !important; }
+.u-pl-9 { padding-left: var(--sp-9) !important; }
+.u-t-label { font-size: var(--fs-label) !important; }
+.u-w-full { width: 100% !important; }
+.u-w-5em { width: 5em !important; }
+.u-w-num { width: 90px !important; }
+.u-no-tap { pointer-events: none !important; }
+.u-page-fail { padding-top: 40vh !important; }
+/* A row of buttons side by side, wrapping when there is no room. */
+.btn-row { display: flex; flex-wrap: wrap; gap: var(--sp-4); }
+.map-legend i.lg-cc { opacity: .5; height: 10px; }
+#heatOpts { display: flex; flex-direction: column; gap: var(--sp-6); padding: var(--sp-2) 0 var(--sp-6); }

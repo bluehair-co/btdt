@@ -600,7 +600,7 @@ function buildFilterUI() {
     var h = M.sports.filter(function (k) { return SPORTS[k][2] === m; }).map(function (k) { return chipHtml('sports', k, esc(SPORTS[k][1]), M.sportN[k], { sub: true }); }).join('');
     var gs = M.gearMode[MODE_IDX[m]];
     if (gs) h += '<div class="gear-chips" aria-label="' + esc(LABEL[m] || m) + ' gear"><span class="gear-lbl">Gear</span>' + gs.map(function (g) {
-      return chipHtml('gear', g, '<span style="display:flex">' + icon(gearIcon(g)) + '</span>' + esc(M.gear[g].name), M.gear[g].n, { sub: true });
+      return chipHtml('gear', g, '<span class="u-flex">' + icon(gearIcon(g)) + '</span>' + esc(M.gear[g].name), M.gear[g].n, { sub: true });
     }).join('') + chipHtml('gear', NO_GEAR + MODE_IDX[m], 'No gear', gearlessN(m), { sub: true }) + '</div>';
     return h;
   }

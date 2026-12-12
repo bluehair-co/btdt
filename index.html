@@ -1727,7 +1727,6 @@ body.play-mode .playbar { bottom: calc(16px + var(--safe-b)) !important; }
 :where(.play-date, .play-close)::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; border: 1.5px solid var(--edge);
   transform: translate(var(--pox, 0px), var(--poy, 0px)) rotate(var(--por, 0deg)); }
 
-
 /* ---------- v2.0 loading screen: stamps ----------
    No spinner: stamps land one after another on the paper, each with its own shape, ink and icon,
    at new random places every round, then the page clears and they start again (busy() in core.js). */
@@ -1759,7 +1758,6 @@ body.play-mode .playbar { bottom: calc(16px + var(--safe-b)) !important; }
 @media (prefers-reduced-motion: reduce) { .ld-stamp { animation: none; opacity: 1; } }
 .ld-label { margin-top: var(--sp-4); }
 
-
 /* ---------- The spinner (one for the whole app) ----------
    A spin pill: a slip of paper in the middle of the screen, printed like every panel but with a
    yellow block under it, holding the spinner (a faint ink ring with a yellow arc and the arc's blue
@@ -1783,7 +1781,6 @@ body.play-mode .playbar { bottom: calc(16px + var(--safe-b)) !important; }
 .spin-bar[hidden] { display: none; }
 .spin-bar i { display: block; height: 100%; width: 0; background: var(--fg); transition: width .2s; }
 
-
 /* ---------- Either side of the dock: zoom to all and the ⋮ menu ----------
    Two small round buttons centred on the dock. Zoom to all slides in from the left on a phone (from
    below on a desktop) only while some trips are out of view. */
@@ -1805,7 +1802,6 @@ body:has(#playBar:not([hidden])) #mapPage .fab { bottom: calc(var(--dock-gap) + 
 /* A badge's icon always takes the badge's ink, wherever the badge sits (lists set their own icon fill). */
 .mode-badge > .ic, .file-list .mode-badge > .ic, .data-row .mode-badge > .ic { fill: currentColor; }
 .file-list .mode-badge.sm > .ic { width: 18px; height: 18px; }
-
 
 /* ---------- v2.1 type: Archivo ----------
    Labels: narrow capitals. Figures and data: a little narrow, digits all the same width. */
@@ -2066,6 +2062,32 @@ body.play-mode .playbar { transition: bottom .6s var(--ease-bounce), left 0s lin
   /* A segmented control clips its buttons, so they grow instead. */
   .seg button { min-height: 44px; }
 }
+
+/* Utilities: small one-job classes in place of styles typed into the markup or the code.
+   They come last and use !important so they win, as the inline styles they replace did. */
+.u-flex { display: flex !important; }
+.u-inline { display: inline !important; }
+.u-stack { display: grid !important; gap: var(--sp-5) !important; }
+.u-gap-0 { gap: 0 !important; }
+.u-mt-2 { margin-top: var(--sp-2) !important; }
+.u-mt-3 { margin-top: var(--sp-3) !important; }
+.u-mt-4 { margin-top: var(--sp-4) !important; }
+.u-mt-5 { margin-top: var(--sp-5) !important; }
+.u-mt-6 { margin-top: var(--sp-6) !important; }
+.u-mt-7 { margin-top: var(--sp-7) !important; }
+.u-mb-2 { margin-bottom: var(--sp-2) !important; }
+.u-mb-4 { margin-bottom: var(--sp-4) !important; }
+.u-pl-9 { padding-left: var(--sp-9) !important; }
+.u-t-label { font-size: var(--fs-label) !important; }
+.u-w-full { width: 100% !important; }
+.u-w-5em { width: 5em !important; }
+.u-w-num { width: 90px !important; }
+.u-no-tap { pointer-events: none !important; }
+.u-page-fail { padding-top: 40vh !important; }
+/* A row of buttons side by side, wrapping when there is no room. */
+.btn-row { display: flex; flex-wrap: wrap; gap: var(--sp-4); }
+.map-legend i.lg-cc { opacity: .5; height: 10px; }
+#heatOpts { display: flex; flex-direction: column; gap: var(--sp-6); padding: var(--sp-2) 0 var(--sp-6); }
 </style>
 </head>
 <body>
@@ -2386,7 +2408,7 @@ body.play-mode .playbar { transition: bottom .6s var(--ease-bounce), left 0s lin
         <section class="card wide" data-span="3">
           <div class="card-head"><h2 id="timeTitle">Over time</h2>
             <div class="seg" role="group" aria-label="Measure" id="timeSeg"><button type="button" data-m="km" aria-pressed="true">Distance</button><button type="button" data-m="h" aria-pressed="false">Time</button><button type="button" data-m="n" aria-pressed="false">Trips</button><button type="button" data-m="co2" aria-pressed="false">CO₂</button></div>
-            <div class="legend" id="timeLegend" style="width:100%"></div>
+            <div class="legend u-w-full" id="timeLegend"></div>
           </div>
           <div class="chart" id="timeChart"></div>
           <div class="time-units"><div class="seg" role="group" aria-label="Group by" id="timeUnitSeg"><button type="button" data-u="year" aria-pressed="true">Years</button><button type="button" data-u="month" aria-pressed="false">Months</button><button type="button" data-u="week" aria-pressed="false">Weeks</button><button type="button" data-u="day" aria-pressed="false" hidden>Days</button></div></div>
@@ -2410,7 +2432,7 @@ body.play-mode .playbar { transition: bottom .6s var(--ease-bounce), left 0s lin
         <section class="card" id="sqCard" data-span="1" hidden>
           <div class="card-head"><div class="card-title"><h2>Explorer squares</h2><button type="button" class="icon-btn info-btn" aria-expanded="false" aria-label="About this card" title="About this card"><span data-icon="info"></span></button></div><span class="fine info-text">The map cut into squares of about <span data-dist-km="1.5">1.5 km</span> (zoom 14 map tiles). A square counts once any trip on the ground passed through it. The biggest cluster is the largest connected block of squares whose four neighbours you have all visited; the max square is the biggest all-visited square. Turn on Explorer squares in ⋮ › Map layers to see them.</span></div>
           <div class="stats" id="sqStats"></div>
-          <div class="bars" id="sqYears" style="margin-top:14px"></div>
+          <div class="bars u-mt-7" id="sqYears"></div>
         </section>
         </div>
         <div class="ins-group" data-ig="countries">
@@ -2439,7 +2461,7 @@ body.play-mode .playbar { transition: bottom .6s var(--ease-bounce), left 0s lin
             <span class="fine info-text" id="hrNote">From the activities in the filters that recorded heart rate. Fitness: your heart rate each month while going at about the same speed (within 8% of it), leaving out each activity’s first 5 minutes while your heart rate settles. The same speed at a lower heart rate means you got fitter; heat, hills, wind and tiredness push it up too, so look at the trend over several months. Zones are shares of your maximum heart rate, which you can set in Menu › Preferences.</span></div>
           <div class="list-rows" id="wkList" hidden></div>
           <div class="hr-cols" id="hrView">
-            <div><h3 class="hr-sub" id="hrFitTitle">Fitness</h3><div class="chart" id="hrFitChart"></div><p class="fine" id="hrFitNote" style="margin:6px 0 0"></p></div>
+            <div><h3 class="hr-sub" id="hrFitTitle">Fitness</h3><div class="chart" id="hrFitChart"></div><p class="fine u-mt-3" id="hrFitNote"></p></div>
             <div><h3 class="hr-sub">Time in each zone</h3><div id="hrZoneTotals"></div></div>
           </div>
         </section>
@@ -2589,15 +2611,15 @@ body.play-mode .playbar { transition: bottom .6s var(--ease-bounce), left 0s lin
       <div class="seg full" role="group" aria-label="Colour lines by" id="linesSeg"><button type="button" data-lines="paths" aria-pressed="true">Transport</button><button type="button" data-lines="speed" aria-pressed="false">Speed</button><button type="button" data-lines="hr" aria-pressed="false">Heart rate</button><button type="button" data-lines="off" aria-pressed="false">Off</button></div>
       <input type="checkbox" id="layPaths" hidden><input type="checkbox" id="laySpeed" hidden><input type="checkbox" id="layHr" hidden>
     </div>
-    <div class="sec" style="gap:0">
-      <h3 style="margin-bottom:4px">Legend</h3>
+    <div class="sec u-gap-0">
+      <h3 class="u-mb-2">Legend</h3>
       <label class="toggle-row"><span class="lbl">Show the legend</span><input type="checkbox" class="switch" id="layLegend"></label>
     </div>
-    <div class="sec" style="gap:0">
-      <h3 style="margin-bottom:4px">Heatmap</h3>
+    <div class="sec u-gap-0">
+      <h3 class="u-mb-2">Heatmap</h3>
       <label class="toggle-row"><span class="lbl">Show the heatmap<button type="button" class="icon-btn info-btn" aria-expanded="false" aria-controls="heatNote" aria-label="About the heatmap" title="About the heatmap"><span data-icon="info"></span></button></span><input type="checkbox" class="switch" id="layHeat"></label>
       <p class="fine info-box" id="heatNote" hidden></p>
-      <div id="heatOpts" hidden style="display:flex;flex-direction:column;gap:12px;padding:4px 0 12px">
+      <div id="heatOpts" hidden>
         <div class="seg full" role="group" aria-label="Heatmap shows" id="heatSrc">
           <button type="button" data-src="moves" aria-pressed="true">Trips</button><button type="button" data-src="stays" aria-pressed="false">Stays</button>
         </div>
@@ -2608,8 +2630,8 @@ body.play-mode .playbar { transition: bottom .6s var(--ease-bounce), left 0s lin
         <div class="slider-row"><label for="heatGain">Intensity</label><input type="range" id="heatGain" min="0" max="100" step="1" value="50"></div>
       </div>
     </div>
-    <div class="sec" style="gap:0">
-      <h3 style="margin-bottom:4px">On top</h3>
+    <div class="sec u-gap-0">
+      <h3 class="u-mb-2">On top</h3>
       <label class="toggle-row"><span class="lbl">Regular places<button type="button" class="icon-btn info-btn" aria-expanded="false" aria-controls="pinNote" aria-label="About regular places" title="About regular places"><span data-icon="info"></span></button></span><input type="checkbox" class="switch" id="layPins"></label>
       <p class="fine info-box" id="pinNote" hidden>A pin on each place you stayed at in these filters and have been to at least 3 times; when the filters cover a week or less, every place you stayed at gets one. Home, and the work and school you marked as current, are orange; past ones and the other places you named are teal. Tap one for how often and when you go, how long you stay and every visit, or to name it. Pins show on the Mercator view.</p>
       <label class="toggle-row"><span class="lbl">Countries visited</span><input type="checkbox" class="switch" id="layCC"></label>
@@ -2627,7 +2649,7 @@ body.play-mode .playbar { transition: bottom .6s var(--ease-bounce), left 0s lin
       <h3 id="filesHead">Loaded files</h3>
       <p class="fine" id="dataSummary"></p>
       <ul class="file-list" id="fileList" aria-labelledby="filesHead"></ul>
-      <div style="display:flex;flex-wrap:wrap;gap:8px">
+      <div class="btn-row">
         <label class="btn" for="fileIn"><span data-icon="upload"></span>Add files</label>
         <button type="button" class="btn danger" id="forgetBtn">Remove from this device</button>
       </div>
@@ -2641,7 +2663,7 @@ body.play-mode .playbar { transition: bottom .6s var(--ease-bounce), left 0s lin
       <div class="info-head"><h3>Export</h3><button type="button" class="icon-btn info-btn" aria-expanded="false" aria-controls="exportInfo" aria-label="About the export" title="About the export"><span data-icon="info"></span></button></div>
       <p class="fine info-box" id="exportInfo" hidden>The JSON has each trip as in its Raw data, GPS points included; the CSV has a row per trip. The time slider only plays the trips back, so it doesn’t narrow the export.</p>
       <p class="fine" id="exportText"></p>
-      <div style="display:flex;flex-wrap:wrap;gap:8px">
+      <div class="btn-row">
         <button type="button" class="btn" id="exportJson">{ } Trips (JSON)</button>
         <button type="button" class="btn" id="exportCsv">Trips (CSV)</button>
         <button type="button" class="btn" id="mrExportData" hidden>Edits file</button>
@@ -2739,14 +2761,14 @@ body.play-mode .playbar { transition: bottom .6s var(--ease-bounce), left 0s lin
     <div class="sec" id="hrSec" hidden>
       <div class="info-head"><h3>Heart rate</h3><button type="button" class="icon-btn info-btn" aria-expanded="false" aria-controls="maxHrNote" aria-label="About heart rate zones" title="About heart rate zones"><span data-icon="info"></span></button></div>
       <p class="fine info-box" id="maxHrNote" hidden></p>
-      <div class="slider-row"><label for="maxHr">Maximum heart rate (bpm)</label><input type="number" id="maxHr" min="100" max="230" step="1" inputmode="numeric" style="width:90px"></div>
+      <div class="slider-row"><label for="maxHr">Maximum heart rate (bpm)</label><input type="number" id="maxHr" min="100" max="230" step="1" inputmode="numeric" class="u-w-num"></div>
     </div>
     <div class="sec">
       <div class="sec-head"><h3>CO₂ estimates</h3><div class="quick"><button type="button" id="resetFactors">Reset</button></div></div>
       <div class="field"><span>Default car</span><div class="def-car"><span class="def-car-t" id="defCarTxt"></span><button type="button" class="btn" id="defCarBtn">Set up…</button></div></div>
       <div class="field"><label for="occ">People sharing the car, on average</label><input type="number" id="occ" min="1" max="8" step="0.1" value="1"></div>
       <label class="toggle-row"><span class="lbl">Count extra warming from flights at altitude</span><input type="checkbox" class="switch" id="rf" checked></label>
-      <details class="help"><summary id="factorsSum">Grams of CO₂e per km</summary><div class="factors" id="factors" style="margin-top:8px"></div></details>
+      <details class="help"><summary id="factorsSum">Grams of CO₂e per km</summary><div class="factors u-mt-4" id="factors"></div></details>
     </div>
   </div>
 </aside>
@@ -7410,7 +7432,7 @@ function buildFilterUI() {
     var h = M.sports.filter(function (k) { return SPORTS[k][2] === m; }).map(function (k) { return chipHtml('sports', k, esc(SPORTS[k][1]), M.sportN[k], { sub: true }); }).join('');
     var gs = M.gearMode[MODE_IDX[m]];
     if (gs) h += '<div class="gear-chips" aria-label="' + esc(LABEL[m] || m) + ' gear"><span class="gear-lbl">Gear</span>' + gs.map(function (g) {
-      return chipHtml('gear', g, '<span style="display:flex">' + icon(gearIcon(g)) + '</span>' + esc(M.gear[g].name), M.gear[g].n, { sub: true });
+      return chipHtml('gear', g, '<span class="u-flex">' + icon(gearIcon(g)) + '</span>' + esc(M.gear[g].name), M.gear[g].n, { sub: true });
     }).join('') + chipHtml('gear', NO_GEAR + MODE_IDX[m], 'No gear', gearlessN(m), { sub: true }) + '</div>';
     return h;
   }
@@ -8648,7 +8670,7 @@ function addTiles(m, fade) {
 }
 function initMap() {
   if (map) return true;
-  if (!window.L) { $('map').innerHTML = '<p class="empty" style="padding-top:40vh">The map couldn’t load. Check your internet connection and try again.</p>'; return false; }
+  if (!window.L) { $('map').innerHTML = '<p class="empty u-page-fail">The map couldn’t load. Check your internet connection and try again.</p>'; return false; }
   map = L.map('map', { preferCanvas: true, worldCopyJump: true, minZoom: 2, zoomControl: !coarse }).setView([50, 8], 4);
   if (map.zoomControl) map.zoomControl.setPosition('topleft');
   addTiles(map);
@@ -9710,9 +9732,9 @@ function openTrip(i, fromList) {
   var r = tripRows(i);
   $('tripBack').hidden = !fromList;
   $('tripBody').innerHTML = (tab !== 'map' ? '<div class="trip-map" id="tripMap" role="img" aria-label="Map of this trip"></div>' : '') + tripHead(i).replace(/<\/div>$/, '<span class="trip-acts">' + mrEditMenu(i) + mrEditTop(i) + '</span></div>') + tripDesc(i) + '<div id="tripChartSlot">' + (chartPanelTrip == null ? tripChart(i, 'sheet', 340, 150) : '') + '</div>' + hrZonesBlock(i) +
-    '<dl class="kv" style="margin-top:12px">' + r.rows.map(function (x) { return '<div><dt>' + x[0] + '</dt><dd>' + x[1] + '</dd></div>'; }).join('') + '</dl>' +
-    (r.notes.length ? '<p class="fine" style="margin-top:10px">' + infoMore('How this trip was read', r.notes.join(' '), 'How this trip was read') + '</p>' : '') + splitBlock(i) + mrTripBlock(i) +
-    '<div id="rawWrap" hidden><div style="display:flex;gap:8px;margin:12px 0 8px">' + btn('Copy', { attrs: 'data-act="copy" data-i="' + i + '"' }) +
+    '<dl class="kv u-mt-6">' + r.rows.map(function (x) { return '<div><dt>' + x[0] + '</dt><dd>' + x[1] + '</dd></div>'; }).join('') + '</dl>' +
+    (r.notes.length ? '<p class="fine u-mt-5">' + infoMore('How this trip was read', r.notes.join(' '), 'How this trip was read') + '</p>' : '') + splitBlock(i) + mrTripBlock(i) +
+    '<div id="rawWrap" hidden><div class="btn-row u-mt-6 u-mb-4">' + btn('Copy', { attrs: 'data-act="copy" data-i="' + i + '"' }) +
     btn('Download', { attrs: 'data-act="save" data-i="' + i + '"' }) + '</div><pre class="raw" id="rawPre"></pre></div>';
   $('tripSheetTitle').textContent = 'Trip';
   openSheet('tripSheet');
@@ -10707,8 +10729,8 @@ function legend() {
   h += PREFS.paths ? GROUPS.filter(function (g) { return seen[g.key]; }).map(function (g) { return '<span><i style="background:' + g.color + '"></i>' + g.label + '</span>'; }).join('') : '';
   if (PREFS.heat) h += '<span>' + heatLabel() + ' <i class="heat-scale" style="background:linear-gradient(90deg,' + heatStops().join(',') + ')"></i></span>';
   if (PREFS.cc) {
-    h += '<span><i class="lg-area" style="background:var(--cc-visit);opacity:.5;height:10px"></i>Countries visited</span>';
-    if (visitedCountries().some(function (c) { return c.layover; })) h += '<span><i class="lg-area" style="background:var(--cc-air);opacity:.5;height:10px"></i>Only a layover at the airport</span>';
+    h += '<span><i class="lg-area lg-cc" style="background:var(--cc-visit)"></i>Countries visited</span>';
+    if (visitedCountries().some(function (c) { return c.layover; })) h += '<span><i class="lg-area lg-cc" style="background:var(--cc-air)"></i>Only a layover at the airport</span>';
   }
   $('mapLegend').innerHTML = h;
   $('mapLegend').hidden = PREFS.legend === false || !h || !sel.length && !selV.length;
@@ -11064,7 +11086,7 @@ function needD3(cb) {
     s.onerror = function () {
       d3Loading = null;
       $('proj').querySelector('canvas').hidden = true;
-      $('proj').insertAdjacentHTML('beforeend', '<p class="empty" style="padding-top:40vh">The globe couldn’t load. Check your internet connection and try again.</p>');
+      $('proj').insertAdjacentHTML('beforeend', '<p class="empty u-page-fail">The globe couldn’t load. Check your internet connection and try again.</p>');
     };
     document.head.appendChild(s);
   }
@@ -12064,7 +12086,7 @@ function timeTip(ev) {
   if (!r) { hideTip(); return; }
   var T = timeData, k = +r.dataset.k, b = T.buckets[k] || {}, total = 0;
   var rows = T.G.map(function (g) { total += b[g.key] || 0; return '<div class="row"><span><i style="background:' + g.color + '"></i>' + g.label + '</span><span class="num">' + T.mt.show(b[g.key] || 0) + '</span></div>'; }).join('');
-  showTip(ev, '<b>' + bucketName(k, T.unit) + '</b>' + (T.G.length > 1 ? rows : '') + '<div class="row" style="margin-top:4px"><span>Total</span><span class="num">' + T.mt.show(total) + '</span></div>');
+  showTip(ev, '<b>' + bucketName(k, T.unit) + '</b>' + (T.G.length > 1 ? rows : '') + '<div class="row u-mt-2"><span>Total</span><span class="num">' + T.mt.show(total) + '</span></div>');
 }
 $('timeChart').addEventListener('mousemove', timeTip);
 $('timeChart').addEventListener('mouseleave', function () { hideTip(); $('timeChart').querySelectorAll('rect[data-k]').forEach(function (x) { x.setAttribute('fill', 'transparent'); }); });
@@ -12242,8 +12264,8 @@ function renderSquares() {
     stat('Biggest cluster', fmt(E.cluster.size), '', 'squares with all four neighbours visited') +
     stat('Max square', E.max + '×' + E.max, '', fmt(E.max * E.max) + ' squares, all visited');
   var ys = Object.keys(years).map(Number).sort(), mx = Math.max.apply(null, ys.map(function (y) { return years[y]; }));
-  $('sqYears').innerHTML = ys.length > 1 ? '<p class="fine" style="margin:0">New squares each year</p>' + ys.map(function (y) {
-    return '<div class="bar-row"><span class="num" style="font-size:12px">' + y + '</span><div><div class="track"><i style="width:' + (years[y] / mx * 100).toFixed(1) + '%;background:var(--accent)"></i></div></div><div class="val">+' + fmt(years[y]) + '</div></div>';
+  $('sqYears').innerHTML = ys.length > 1 ? '<p class="fine">New squares each year</p>' + ys.map(function (y) {
+    return '<div class="bar-row"><span class="num u-t-label">' + y + '</span><div><div class="track"><i style="width:' + (years[y] / mx * 100).toFixed(1) + '%;background:var(--accent)"></i></div></div><div class="val">+' + fmt(years[y]) + '</div></div>';
   }).join('') : '';
 }
 // Each bike, pair of shoes and other gear (car, boat, skis…) in the trips shown: distance, activities and when it was used.
@@ -12397,11 +12419,11 @@ function renderHeart() {
   // Time in each zone over every activity with heart rate.
   var zt = hrData.zt, tot = zt.reduce(function (a, b) { return a + b; }, 0) || 1;
   $('hrZoneTotals').innerHTML = '<div class="hz-bar" role="img" aria-label="Time in each heart rate zone">' + zt.map(function (t, z) { return t ? '<i style="width:' + (t / tot * 100).toFixed(2) + '%;background:' + HR_COLORS[z] + '"></i>' : ''; }).join('') + '</div>' +
-    '<div class="hz-rows" style="margin-top:10px">' + HR_ZONES.map(function (Z, z) {
+    '<div class="hz-rows u-mt-5">' + HR_ZONES.map(function (Z, z) {
       return '<div class="hz-row' + (zt[z] ? '' : ' none') + '"><i style="background:' + HR_COLORS[z] + '"></i><span class="hz-n">' + Z.n + ' ' + Z.name + '</span><span class="fine">' + hrZoneRange(z) + ' bpm</span>' +
         '<span class="num">' + (zt[z] ? hoursLabel(zt[z] / 3600).replace(/ \d+ min$/, '') : '–') + '</span><span class="num hz-p">' + Math.round(zt[z] / tot * 100) + '%</span></div>';
     }).join('') + '</div>' +
-    '<p class="fine" style="margin:10px 0 0">' + fmt(hrData.n) + ' activit' + (hrData.n === 1 ? 'y' : 'ies') + ' with heart rate, ' + hoursLabel(tot / 3600).replace(/ \d+ min$/, '') + ' in all. Maximum heart rate ' + hrMax() + ' bpm' + (PREFS.maxHr >= 100 ? ', as set in Menu › Preferences.' : ', the highest they reached; set your own in Menu › Preferences.') + '</p>';
+    '<p class="fine u-mt-5">' + fmt(hrData.n) + ' activit' + (hrData.n === 1 ? 'y' : 'ies') + ' with heart rate, ' + hoursLabel(tot / 3600).replace(/ \d+ min$/, '') + ' in all. Maximum heart rate ' + hrMax() + ' bpm' + (PREFS.maxHr >= 100 ? ', as set in Menu › Preferences.' : ', the highest they reached; set your own in Menu › Preferences.') + '</p>';
 }
 function drawHrFit() {
   var host = $('hrFitChart'), G = hrData && hrData.groups, g = G && G.filter(function (x) { return x.key === PREFS.hrSport; })[0];
@@ -12900,12 +12922,12 @@ function cctlSay(r, p) {
   if (run.guess) {
     var g = run.guess;
     $('cctlInfo').innerHTML = 'Probably there · ' + cctlRange(run.d0, run.d1) +
-      ' · no records between ' + niceDate(g.from) + ' in ' + flag(g.a) + ' ' + esc(ccName(g.a)) + ' and ' + niceDate(g.to) + ' in ' + flag(g.b) + ' ' + esc(ccName(g.b)) + ' <span class="fine" style="display:inline">(not in the day counts)</span>';
+      ' · no records between ' + niceDate(g.from) + ' in ' + flag(g.a) + ' ' + esc(ccName(g.a)) + ' and ' + niceDate(g.to) + ' in ' + flag(g.b) + ' ' + esc(ccName(g.b)) + ' <span class="fine u-inline">(not in the day counts)</span>';
     return;
   }
   $('cctlInfo').innerHTML = cctlRange(run.d0, run.d1) +
     (others.length ? ' · also ' + others.map(function (x) { return flag(x) + ' ' + esc(ccName(x)); }).join(', ') + ' that day' : ' · ' + fmt(n) + ' day' + (n > 1 ? 's' : '')) +
-    ' <span class="fine" style="display:inline">(' + fmt(c.n) + ' in total)</span>';
+    ' <span class="fine u-inline">(' + fmt(c.n) + ' in total)</span>';
 }
 function cctlPinClick(ev) {
   var b = ev.target.closest('button[data-s]');
@@ -13313,7 +13335,7 @@ function placePage(o, keepScroll) {
     var s0 = spotsOf(o.vs)[0], c0 = countryAt(s0.lat, s0.lng);
     showPlaceHtml('<div class="trip-head">' + lookBadge(o.look || mrLook(null, o.home)) + '<div><h3>' + esc(o.title) + '</h3><p>' +
       esc(o.sub ? o.sub + ' · ' : '') + (flag(c0) ? flag(c0) + ' ' : '') + esc(ccName(c0)) + '</p></div></div>' + placeActs(o, s0.lat, s0.lng, s0.pid) + seg +
-      '<p class="empty" style="margin-top:14px">No visits here in ' + scopeTxt + '. Change the filters or choose All time.</p>', keepScroll);
+      '<p class="empty u-mt-7">No visits here in ' + scopeTxt + '. Change the filters or choose All time.</p>', keepScroll);
     return;
   }
   var vs = scoped ? inF : o.vs, n = vs.length, h = 0, fv = vs[0], lv = vs[0], durs = [];
@@ -13338,7 +13360,7 @@ function placePage(o, keepScroll) {
   placeVisits = vs.slice().sort(function (a, b) { return D.vs[b] - D.vs[a]; });
   var html = '<div class="trip-head">' + lookBadge(o.look || mrLook(null, o.home)) + '<div><h3>' + esc(o.title) + '</h3><p>' +
     esc(o.sub ? o.sub + ' · ' : '') + (flag(cc) ? flag(cc) + ' ' : '') + esc(ccName(cc)) + ' · ' + scopeTxt + '</p></div></div>' + placeActs(o, top.lat, top.lng, top.pid) + seg +
-    '<dl class="kv" style="margin-top:12px">' + [
+    '<dl class="kv u-mt-6">' + [
       ['Visits', fmt(n)], ['How often', oftenTxt],
       ['Time there', hoursLabel(h).replace(/ \d+ min$/, '')], ['Average stay', hoursLabel(h / n)],
       ['Typical stay', duration(durs[Math.floor((n - 1) / 2)])], ['Longest stay', duration(durs[n - 1])],
@@ -15109,7 +15131,7 @@ function renderEdits() {
   // The card: the edits, on or off. Where they're kept, and Export, sit under it.
   el.innerHTML = '<div class="mr-card"><div class="mr-card-head"><span class="mr-ic">' + icon('edit') + '</span><span class="file-txt"><b>' + esc(MR.name) + ' ' + infoBtn('mrIntro', 'About your edits') + '</b><small>' + mrCount(MR.doc) + '</small></span>' +
     '<input type="checkbox" class="switch" id="mrOn" aria-label="Apply your edits"' + (MR.on ? ' checked' : '') + '></div>' + intro +
-    '<p class="fine" style="margin:8px 0 0">' + (!MR.on ? 'Off: everything shows as your files have it.' : D ? 'Gear filled in on ' + tripsText(nGear) + (nEd ? ', ' + tripsText(nEd) + ' edited' : '') + '.' + (MR_AMB ? ' ' + tripsText(MR_AMB) + ' fit two gear periods equally, so got none.' : '') + ' Recorded data is never overwritten.' : 'Applied once you load your location files.') + '</p></div>' +
+    '<p class="fine u-mt-4">' + (!MR.on ? 'Off: everything shows as your files have it.' : D ? 'Gear filled in on ' + tripsText(nGear) + (nEd ? ', ' + tripsText(nEd) + ' edited' : '') + '.' + (MR_AMB ? ' ' + tripsText(MR_AMB) + ' fit two gear periods equally, so got none.' : '') + ' Recorded data is never overwritten.' : 'Applied once you load your location files.') + '</p></div>' +
     driveRow();
   // Export sits at the bottom of the panel, under all the edits.
   $('mrFoot').innerHTML = (DEMO ? '' : '<div class="mr-export-row">' + btn('Export' + (unsaved ? '<i class="mr-dot"></i>' : ''), { cls: 'mr-export', icon: 'upload', attrs: 'id="mrSheetExport"' }) +
@@ -15516,7 +15538,7 @@ function mrTripBlock(i) {
   if (nm) h += '<div class="mr-chg"><b>Title:</b> ' + esc(nm.name) + (recName(i) ? ' <span class="fine">(was “' + esc(recName(i)) + '”)</span>' : '') + src(nm.rule, 'name') + '</div>';
   if (g && g.def) h += '<div class="mr-chg"><b>Gear:</b> ' + esc(GEAR[g.gear].name) + ' <span class="fine">(guessed)</span><div class="fine">' +
     infoMore('Your default car, until you say it was.', 'Car trips without gear get your default car as a guess, and its CO₂ is counted with it. Confirm this trip, or every trip in a period at once (that saves a gear period). To pick another car, use Change gear in Trip info.', 'About the default car') + '</div>' +
-    '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">' + btn(esc(GEAR[g.gear].name) + ' is right', { kind: 'primary', attrs: 'data-mr-act="gearok" data-t="' + i + '"' }) +
+    '<div class="btn-row u-mt-4">' + btn(esc(GEAR[g.gear].name) + ' is right', { kind: 'primary', attrs: 'data-mr-act="gearok" data-t="' + i + '"' }) +
     btn('Confirm for a period…', { attrs: 'data-mr-act="gearperiod" data-t="' + i + '"' }) + '</div></div>';
   else if (g) h += '<div class="mr-chg"><b>Gear:</b> ' + esc(GEAR[g.gear].name) + src(g.rule, g.cor ? 'gear' : '') + '</div>';
   var dr = D.mrDrop && D.mrDrop[i];
@@ -15590,7 +15612,7 @@ function mrTripBlock(i) {
   var lr = rr || ms && (ms.why === 'noline' || ms.why === 'fit') && mr, lln = lr && D.mrLine[lr.id];
   if (lr && lr.then && lr.then.snap && mrLearned(lr.then.snap) && !(lln && lln.from === i) && D.pathOff[i + 1] - D.pathOff[i] >= 5) btns += btn('Use this trip’s line', { attrs: 'data-mr-act="line" data-r="' + esc(lr.id) + '" data-t="' + i + '"' });
   if (!h && !btns) return mrCheckBlock(i);
-  return mrCheckBlock(i) + '<div class="mr-trip">' + (h ? '<h4 class="place-h">From your edits</h4>' + h : '') + (btns ? '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">' + btns + '</div>' : '') + '</div>';
+  return mrCheckBlock(i) + '<div class="mr-trip">' + (h ? '<h4 class="place-h">From your edits</h4>' + h : '') + (btns ? '<div class="btn-row u-mt-4">' + btns + '</div>' : '') + '</div>';
 }
 // ⋯ beside the pencil in the trip's header: Group with similar trips, Show this day on the map,
 // Open in Timeline and Raw data.
@@ -15630,7 +15652,7 @@ function mrCheckBlock(i) {
   else if (w.kind === 'history') why = 'Your files say ' + lab(m) + ', but ' + fmt(w.n) + ' of your trips between these places at a like speed were mostly by ' + lab(alt) + '.';
   else why = 'Guessed: ' + lab(m) + ', but not for sure. It may have been ' + lab(alt) + '.';
   return '<div class="mr-check"><h4 class="place-h">Is this the right transport?</h4><p class="fine">' + infoMore(why, 'Your answer is saved in your edits and used for trips like it.') + '</p>' +
-    '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">' +
+    '<div class="btn-row u-mt-4">' +
     btn(esc(LABEL[m] || m) + ' is right', { kind: 'primary', attrs: 'data-mr-act="type" data-m="' + m + '" data-t="' + i + '"' }) +
     btn('It was ' + lab(alt), { attrs: 'data-mr-act="type" data-m="' + alt + '" data-t="' + i + '"' }) +
     btn('Something else', { attrs: 'data-mr-act="edit" data-t="' + i + '"' }) + '</div></div>';
@@ -15698,7 +15720,7 @@ function mrRemoveEdits(i) {
   }).join('');
   mrAsk({
     title: eds.length > 1 ? 'Delete the edits on this trip?' : 'Delete the edit on this trip?',
-    text: esc(tripRoute(i)) + ' · ' + mrWhere(i) + '<ul class="fine" style="margin:8px 0 0;padding-left:18px">' + lines + '</ul>',
+    text: esc(tripRoute(i)) + ' · ' + mrWhere(i) + '<ul class="fine u-mt-4 u-pl-9">' + lines + '</ul>',
     buttons: [['Delete', 'danger', function () {
       eds.forEach(function (c) {
         if (c.trip.start) MR.doc.corrections = mrList('corrections').filter(function (x) { return x !== c; });
@@ -15867,7 +15889,7 @@ function mrGearDialog(i) {
       // The period's details show once this option is picked.
       '<span class="mr-opt-more" id="mrPeriodMore" hidden><span class="mr-dates"><input type="date" id="mrFrom" aria-label="From"> to <input type="date" id="mrTo" aria-label="To (empty: until now)"></span>' +
       mrCcRow({ how: 'all', list: [] }) +
-      '<span class="mr-dates">Only trips under <input type="number" id="mrMax" min="0" step="any" style="width:5em" aria-label="Maximum distance in ' + distUnit() + '"> ' + distUnit() + ' (optional)</span>' +
+      '<span class="mr-dates">Only trips under <input type="number" id="mrMax" min="0" step="any" class="u-w-5em" aria-label="Maximum distance in ' + distUnit() + '"> ' + distUnit() + ' (optional)</span>' +
       '<small class="fine" id="mrCountTxt"></small><small class="fine">Gear recorded by Strava or another activity file is never replaced by a period.</small></span></span></label></div>',
     buttons: [['Save bulk edit', 'primary', function () { mrSaveGear(i); }], ['Cancel', 'quiet', null]],
     after: function () {
@@ -16901,7 +16923,7 @@ function mrTurnOffHere(id) {
   if (!x) return;
   var r = x.r, n = x.trips.length, fc = mrFilterCond(), lk = mrRuleLook(r), name = r.name || r.id;
   var noun = lk.gear && r.mode === 'CYCLING' ? 'rides' : 'trips', what = n === 1 ? noun.replace(/s$/, '') : noun;
-  var chips = fc.words.map(function (w) { return chipBtn(esc(w), { tag: 'span', pressed: true, attrs: 'style="pointer-events:none"' }); }).join(' ');
+  var chips = fc.words.map(function (w) { return chipBtn(esc(w), { tag: 'span', pressed: true, cls: 'u-no-tap' }); }).join(' ');
   var extra = '<div class="mr-form">' + (fc.cond ? '<p class="fine mr-here-f">Your filters: ' + chips + '</p>' +
     '<label class="mr-opt"><input type="radio" name="mrOffHow" value="cond" checked><span><b>' + (noun === 'rides' ? 'Rides' : 'Trips') + ' like these: ' + esc(mrUnlessText(fc.cond)) + '</b><small class="fine">Saved on the bulk edit as “not on ' + esc(mrUnlessText(fc.cond)) + '”. ' + (noun === 'rides' ? 'Rides' : 'Trips') + ' loaded later follow it too.</small></span></label>' : '') +
     '<label class="mr-opt"><input type="radio" name="mrOffHow" value="trips"' + (fc.cond ? '' : ' checked') + '><span><b>Just ' + (n === 1 ? 'this ' : 'these ') + fmt(n) + ' ' + what + '</b><small class="fine">Saved as the bulk edit’s exceptions, one per ' + what.replace(/s$/, '') + '. Nothing else changes.</small></span></label></div>';
@@ -16937,7 +16959,7 @@ function mrDefaultCarDialog() {
     title: r ? 'Default car' : 'Set your default car',
     text: 'Car trips without gear get this car as a guess.',
     info: 'They are tagged Default car until you confirm them, one trip or a whole period at once, and their CO₂ follows what the car runs on. Cars you add with Set gear on a trip count for their own trips. The default car is saved in your edits.',
-    extra: '<div class="mr-dates" style="display:grid;gap:10px">' +
+    extra: '<div class="mr-dates u-stack">' +
       '<label class="field"><span>Name</span><input type="text" id="mrDcName" maxlength="60" placeholder="e.g. Family car" value="' + esc(r ? r.name || '' : '') + '"></label>' +
       '<label class="field"><span>Make and model (optional)</span><input type="text" id="mrDcModel" maxlength="80" placeholder="e.g. Volvo XC40" value="' + esc(r && r.model || '') + '"></label>' +
       '<label class="field"><span>Runs on</span><select id="mrDcKind">' + MR_CAR_FUELS.map(function (k) { return '<option value="' + k + '"' + (k === kind ? ' selected' : '') + '>' + esc(MR_KINDS[k]) + '</option>'; }).join('') + '</select></label></div>',

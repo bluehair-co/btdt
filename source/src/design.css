@@ -45,3 +45,4 @@ body.ds-body .flag { background-image: url(../flags.png); }
   .ds-type { grid-template-columns: 1fr auto; }
   .ds-type .num { text-align: right; }
 }
+.ds-paper + .ds-row { margin-top: var(--sp-9); }

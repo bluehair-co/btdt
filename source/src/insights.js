@@ -709,7 +709,7 @@ function timeTip(ev) {
   if (!r) { hideTip(); return; }
   var T = timeData, k = +r.dataset.k, b = T.buckets[k] || {}, total = 0;
   var rows = T.G.map(function (g) { total += b[g.key] || 0; return '<div class="row"><span><i style="background:' + g.color + '"></i>' + g.label + '</span><span class="num">' + T.mt.show(b[g.key] || 0) + '</span></div>'; }).join('');
-  showTip(ev, '<b>' + bucketName(k, T.unit) + '</b>' + (T.G.length > 1 ? rows : '') + '<div class="row" style="margin-top:4px"><span>Total</span><span class="num">' + T.mt.show(total) + '</span></div>');
+  showTip(ev, '<b>' + bucketName(k, T.unit) + '</b>' + (T.G.length > 1 ? rows : '') + '<div class="row u-mt-2"><span>Total</span><span class="num">' + T.mt.show(total) + '</span></div>');
 }
 $('timeChart').addEventListener('mousemove', timeTip);
 $('timeChart').addEventListener('mouseleave', function () { hideTip(); $('timeChart').querySelectorAll('rect[data-k]').forEach(function (x) { x.setAttribute('fill', 'transparent'); }); });
@@ -887,8 +887,8 @@ function renderSquares() {
     stat('Biggest cluster', fmt(E.cluster.size), '', 'squares with all four neighbours visited') +
     stat('Max square', E.max + '×' + E.max, '', fmt(E.max * E.max) + ' squares, all visited');
   var ys = Object.keys(years).map(Number).sort(), mx = Math.max.apply(null, ys.map(function (y) { return years[y]; }));
-  $('sqYears').innerHTML = ys.length > 1 ? '<p class="fine" style="margin:0">New squares each year</p>' + ys.map(function (y) {
-    return '<div class="bar-row"><span class="num" style="font-size:12px">' + y + '</span><div><div class="track"><i style="width:' + (years[y] / mx * 100).toFixed(1) + '%;background:var(--accent)"></i></div></div><div class="val">+' + fmt(years[y]) + '</div></div>';
+  $('sqYears').innerHTML = ys.length > 1 ? '<p class="fine">New squares each year</p>' + ys.map(function (y) {
+    return '<div class="bar-row"><span class="num u-t-label">' + y + '</span><div><div class="track"><i style="width:' + (years[y] / mx * 100).toFixed(1) + '%;background:var(--accent)"></i></div></div><div class="val">+' + fmt(years[y]) + '</div></div>';
   }).join('') : '';
 }
 // Each bike, pair of shoes and other gear (car, boat, skis…) in the trips shown: distance, activities and when it was used.
@@ -1042,11 +1042,11 @@ function renderHeart() {
   // Time in each zone over every activity with heart rate.
   var zt = hrData.zt, tot = zt.reduce(function (a, b) { return a + b; }, 0) || 1;
   $('hrZoneTotals').innerHTML = '<div class="hz-bar" role="img" aria-label="Time in each heart rate zone">' + zt.map(function (t, z) { return t ? '<i style="width:' + (t / tot * 100).toFixed(2) + '%;background:' + HR_COLORS[z] + '"></i>' : ''; }).join('') + '</div>' +
-    '<div class="hz-rows" style="margin-top:10px">' + HR_ZONES.map(function (Z, z) {
+    '<div class="hz-rows u-mt-5">' + HR_ZONES.map(function (Z, z) {
       return '<div class="hz-row' + (zt[z] ? '' : ' none') + '"><i style="background:' + HR_COLORS[z] + '"></i><span class="hz-n">' + Z.n + ' ' + Z.name + '</span><span class="fine">' + hrZoneRange(z) + ' bpm</span>' +
         '<span class="num">' + (zt[z] ? hoursLabel(zt[z] / 3600).replace(/ \d+ min$/, '') : '–') + '</span><span class="num hz-p">' + Math.round(zt[z] / tot * 100) + '%</span></div>';
     }).join('') + '</div>' +
-    '<p class="fine" style="margin:10px 0 0">' + fmt(hrData.n) + ' activit' + (hrData.n === 1 ? 'y' : 'ies') + ' with heart rate, ' + hoursLabel(tot / 3600).replace(/ \d+ min$/, '') + ' in all. Maximum heart rate ' + hrMax() + ' bpm' + (PREFS.maxHr >= 100 ? ', as set in Menu › Preferences.' : ', the highest they reached; set your own in Menu › Preferences.') + '</p>';
+    '<p class="fine u-mt-5">' + fmt(hrData.n) + ' activit' + (hrData.n === 1 ? 'y' : 'ies') + ' with heart rate, ' + hoursLabel(tot / 3600).replace(/ \d+ min$/, '') + ' in all. Maximum heart rate ' + hrMax() + ' bpm' + (PREFS.maxHr >= 100 ? ', as set in Menu › Preferences.' : ', the highest they reached; set your own in Menu › Preferences.') + '</p>';
 }
 function drawHrFit() {
   var host = $('hrFitChart'), G = hrData && hrData.groups, g = G && G.filter(function (x) { return x.key === PREFS.hrSport; })[0];
@@ -1545,12 +1545,12 @@ function cctlSay(r, p) {
   if (run.guess) {
     var g = run.guess;
     $('cctlInfo').innerHTML = 'Probably there · ' + cctlRange(run.d0, run.d1) +
-      ' · no records between ' + niceDate(g.from) + ' in ' + flag(g.a) + ' ' + esc(ccName(g.a)) + ' and ' + niceDate(g.to) + ' in ' + flag(g.b) + ' ' + esc(ccName(g.b)) + ' <span class="fine" style="display:inline">(not in the day counts)</span>';
+      ' · no records between ' + niceDate(g.from) + ' in ' + flag(g.a) + ' ' + esc(ccName(g.a)) + ' and ' + niceDate(g.to) + ' in ' + flag(g.b) + ' ' + esc(ccName(g.b)) + ' <span class="fine u-inline">(not in the day counts)</span>';
     return;
   }
   $('cctlInfo').innerHTML = cctlRange(run.d0, run.d1) +
     (others.length ? ' · also ' + others.map(function (x) { return flag(x) + ' ' + esc(ccName(x)); }).join(', ') + ' that day' : ' · ' + fmt(n) + ' day' + (n > 1 ? 's' : '')) +
-    ' <span class="fine" style="display:inline">(' + fmt(c.n) + ' in total)</span>';
+    ' <span class="fine u-inline">(' + fmt(c.n) + ' in total)</span>';
 }
 function cctlPinClick(ev) {
   var b = ev.target.closest('button[data-s]');
@@ -1958,7 +1958,7 @@ function placePage(o, keepScroll) {
     var s0 = spotsOf(o.vs)[0], c0 = countryAt(s0.lat, s0.lng);
     showPlaceHtml('<div class="trip-head">' + lookBadge(o.look || mrLook(null, o.home)) + '<div><h3>' + esc(o.title) + '</h3><p>' +
       esc(o.sub ? o.sub + ' · ' : '') + (flag(c0) ? flag(c0) + ' ' : '') + esc(ccName(c0)) + '</p></div></div>' + placeActs(o, s0.lat, s0.lng, s0.pid) + seg +
-      '<p class="empty" style="margin-top:14px">No visits here in ' + scopeTxt + '. Change the filters or choose All time.</p>', keepScroll);
+      '<p class="empty u-mt-7">No visits here in ' + scopeTxt + '. Change the filters or choose All time.</p>', keepScroll);
     return;
   }
   var vs = scoped ? inF : o.vs, n = vs.length, h = 0, fv = vs[0], lv = vs[0], durs = [];
@@ -1983,7 +1983,7 @@ function placePage(o, keepScroll) {
   placeVisits = vs.slice().sort(function (a, b) { return D.vs[b] - D.vs[a]; });
   var html = '<div class="trip-head">' + lookBadge(o.look || mrLook(null, o.home)) + '<div><h3>' + esc(o.title) + '</h3><p>' +
     esc(o.sub ? o.sub + ' · ' : '') + (flag(cc) ? flag(cc) + ' ' : '') + esc(ccName(cc)) + ' · ' + scopeTxt + '</p></div></div>' + placeActs(o, top.lat, top.lng, top.pid) + seg +
-    '<dl class="kv" style="margin-top:12px">' + [
+    '<dl class="kv u-mt-6">' + [
       ['Visits', fmt(n)], ['How often', oftenTxt],
       ['Time there', hoursLabel(h).replace(/ \d+ min$/, '')], ['Average stay', hoursLabel(h / n)],
       ['Typical stay', duration(durs[Math.floor((n - 1) / 2)])], ['Longest stay', duration(durs[n - 1])],

@@ -315,7 +315,7 @@
         <section class="card wide" data-span="3">
           <div class="card-head"><h2 id="timeTitle">Over time</h2>
             <div class="seg" role="group" aria-label="Measure" id="timeSeg"><button type="button" data-m="km" aria-pressed="true">Distance</button><button type="button" data-m="h" aria-pressed="false">Time</button><button type="button" data-m="n" aria-pressed="false">Trips</button><button type="button" data-m="co2" aria-pressed="false">CO₂</button></div>
-            <div class="legend" id="timeLegend" style="width:100%"></div>
+            <div class="legend u-w-full" id="timeLegend"></div>
           </div>
           <div class="chart" id="timeChart"></div>
           <div class="time-units"><div class="seg" role="group" aria-label="Group by" id="timeUnitSeg"><button type="button" data-u="year" aria-pressed="true">Years</button><button type="button" data-u="month" aria-pressed="false">Months</button><button type="button" data-u="week" aria-pressed="false">Weeks</button><button type="button" data-u="day" aria-pressed="false" hidden>Days</button></div></div>
@@ -339,7 +339,7 @@
         <section class="card" id="sqCard" data-span="1" hidden>
           <div class="card-head"><div class="card-title"><h2>Explorer squares</h2><button type="button" class="icon-btn info-btn" aria-expanded="false" aria-label="About this card" title="About this card"><span data-icon="info"></span></button></div><span class="fine info-text">The map cut into squares of about <span data-dist-km="1.5">1.5 km</span> (zoom 14 map tiles). A square counts once any trip on the ground passed through it. The biggest cluster is the largest connected block of squares whose four neighbours you have all visited; the max square is the biggest all-visited square. Turn on Explorer squares in ⋮ › Map layers to see them.</span></div>
           <div class="stats" id="sqStats"></div>
-          <div class="bars" id="sqYears" style="margin-top:14px"></div>
+          <div class="bars u-mt-7" id="sqYears"></div>
         </section>
         </div>
         <div class="ins-group" data-ig="countries">
@@ -368,7 +368,7 @@
             <span class="fine info-text" id="hrNote">From the activities in the filters that recorded heart rate. Fitness: your heart rate each month while going at about the same speed (within 8% of it), leaving out each activity’s first 5 minutes while your heart rate settles. The same speed at a lower heart rate means you got fitter; heat, hills, wind and tiredness push it up too, so look at the trend over several months. Zones are shares of your maximum heart rate, which you can set in Menu › Preferences.</span></div>
           <div class="list-rows" id="wkList" hidden></div>
           <div class="hr-cols" id="hrView">
-            <div><h3 class="hr-sub" id="hrFitTitle">Fitness</h3><div class="chart" id="hrFitChart"></div><p class="fine" id="hrFitNote" style="margin:6px 0 0"></p></div>
+            <div><h3 class="hr-sub" id="hrFitTitle">Fitness</h3><div class="chart" id="hrFitChart"></div><p class="fine u-mt-3" id="hrFitNote"></p></div>
             <div><h3 class="hr-sub">Time in each zone</h3><div id="hrZoneTotals"></div></div>
           </div>
         </section>
@@ -518,15 +518,15 @@
       <div class="seg full" role="group" aria-label="Colour lines by" id="linesSeg"><button type="button" data-lines="paths" aria-pressed="true">Transport</button><button type="button" data-lines="speed" aria-pressed="false">Speed</button><button type="button" data-lines="hr" aria-pressed="false">Heart rate</button><button type="button" data-lines="off" aria-pressed="false">Off</button></div>
       <input type="checkbox" id="layPaths" hidden><input type="checkbox" id="laySpeed" hidden><input type="checkbox" id="layHr" hidden>
     </div>
-    <div class="sec" style="gap:0">
-      <h3 style="margin-bottom:4px">Legend</h3>
+    <div class="sec u-gap-0">
+      <h3 class="u-mb-2">Legend</h3>
       <label class="toggle-row"><span class="lbl">Show the legend</span><input type="checkbox" class="switch" id="layLegend"></label>
     </div>
-    <div class="sec" style="gap:0">
-      <h3 style="margin-bottom:4px">Heatmap</h3>
+    <div class="sec u-gap-0">
+      <h3 class="u-mb-2">Heatmap</h3>
       <label class="toggle-row"><span class="lbl">Show the heatmap<button type="button" class="icon-btn info-btn" aria-expanded="false" aria-controls="heatNote" aria-label="About the heatmap" title="About the heatmap"><span data-icon="info"></span></button></span><input type="checkbox" class="switch" id="layHeat"></label>
       <p class="fine info-box" id="heatNote" hidden></p>
-      <div id="heatOpts" hidden style="display:flex;flex-direction:column;gap:12px;padding:4px 0 12px">
+      <div id="heatOpts" hidden>
         <div class="seg full" role="group" aria-label="Heatmap shows" id="heatSrc">
           <button type="button" data-src="moves" aria-pressed="true">Trips</button><button type="button" data-src="stays" aria-pressed="false">Stays</button>
         </div>
@@ -537,8 +537,8 @@
         <div class="slider-row"><label for="heatGain">Intensity</label><input type="range" id="heatGain" min="0" max="100" step="1" value="50"></div>
       </div>
     </div>
-    <div class="sec" style="gap:0">
-      <h3 style="margin-bottom:4px">On top</h3>
+    <div class="sec u-gap-0">
+      <h3 class="u-mb-2">On top</h3>
       <label class="toggle-row"><span class="lbl">Regular places<button type="button" class="icon-btn info-btn" aria-expanded="false" aria-controls="pinNote" aria-label="About regular places" title="About regular places"><span data-icon="info"></span></button></span><input type="checkbox" class="switch" id="layPins"></label>
       <p class="fine info-box" id="pinNote" hidden>A pin on each place you stayed at in these filters and have been to at least 3 times; when the filters cover a week or less, every place you stayed at gets one. Home, and the work and school you marked as current, are orange; past ones and the other places you named are teal. Tap one for how often and when you go, how long you stay and every visit, or to name it. Pins show on the Mercator view.</p>
       <label class="toggle-row"><span class="lbl">Countries visited</span><input type="checkbox" class="switch" id="layCC"></label>
@@ -556,7 +556,7 @@
       <h3 id="filesHead">Loaded files</h3>
       <p class="fine" id="dataSummary"></p>
       <ul class="file-list" id="fileList" aria-labelledby="filesHead"></ul>
-      <div style="display:flex;flex-wrap:wrap;gap:8px">
+      <div class="btn-row">
         <label class="btn" for="fileIn"><span data-icon="upload"></span>Add files</label>
         <button type="button" class="btn danger" id="forgetBtn">Remove from this device</button>
       </div>
@@ -570,7 +570,7 @@
       <div class="info-head"><h3>Export</h3><button type="button" class="icon-btn info-btn" aria-expanded="false" aria-controls="exportInfo" aria-label="About the export" title="About the export"><span data-icon="info"></span></button></div>
       <p class="fine info-box" id="exportInfo" hidden>The JSON has each trip as in its Raw data, GPS points included; the CSV has a row per trip. The time slider only plays the trips back, so it doesn’t narrow the export.</p>
       <p class="fine" id="exportText"></p>
-      <div style="display:flex;flex-wrap:wrap;gap:8px">
+      <div class="btn-row">
         <button type="button" class="btn" id="exportJson">{ } Trips (JSON)</button>
         <button type="button" class="btn" id="exportCsv">Trips (CSV)</button>
         <button type="button" class="btn" id="mrExportData" hidden>Edits file</button>
@@ -668,14 +668,14 @@
     <div class="sec" id="hrSec" hidden>
       <div class="info-head"><h3>Heart rate</h3><button type="button" class="icon-btn info-btn" aria-expanded="false" aria-controls="maxHrNote" aria-label="About heart rate zones" title="About heart rate zones"><span data-icon="info"></span></button></div>
       <p class="fine info-box" id="maxHrNote" hidden></p>
-      <div class="slider-row"><label for="maxHr">Maximum heart rate (bpm)</label><input type="number" id="maxHr" min="100" max="230" step="1" inputmode="numeric" style="width:90px"></div>
+      <div class="slider-row"><label for="maxHr">Maximum heart rate (bpm)</label><input type="number" id="maxHr" min="100" max="230" step="1" inputmode="numeric" class="u-w-num"></div>
     </div>
     <div class="sec">
       <div class="sec-head"><h3>CO₂ estimates</h3><div class="quick"><button type="button" id="resetFactors">Reset</button></div></div>
       <div class="field"><span>Default car</span><div class="def-car"><span class="def-car-t" id="defCarTxt"></span><button type="button" class="btn" id="defCarBtn">Set up…</button></div></div>
       <div class="field"><label for="occ">People sharing the car, on average</label><input type="number" id="occ" min="1" max="8" step="0.1" value="1"></div>
       <label class="toggle-row"><span class="lbl">Count extra warming from flights at altitude</span><input type="checkbox" class="switch" id="rf" checked></label>
-      <details class="help"><summary id="factorsSum">Grams of CO₂e per km</summary><div class="factors" id="factors" style="margin-top:8px"></div></details>
+      <details class="help"><summary id="factorsSum">Grams of CO₂e per km</summary><div class="factors u-mt-4" id="factors"></div></details>
     </div>
   </div>
 </aside>
