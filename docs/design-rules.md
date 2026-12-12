@@ -31,7 +31,7 @@ Every place in the app answers one question, and a new feature goes where its qu
 
 | Pattern | Rule |
 |---|---|
-| Components | Build a piece with its function, never by hand: `btn()`, `iconBtn()`, `seg()`, `switchRow()` (`components.js`), `chipBtn()`, `badgeHtml()`, `infoBtn()`/`infoBox()`/`infoHead()`/`infoMore()`, `moreMenu()`, `promptBar()`, `spinPill()`/`working()` (`core.js`), `mrAsk()` (dialogs), `emptyCard()`. A piece that has no function yet gets one before it is used a second time. |
+| Components | See them all, live, on the reference page (`/btdt/design/`, built from the same code). Build a piece with its function, never by hand: `btn()`, `iconBtn()`, `seg()`, `switchRow()` (`components.js`), `chipBtn()`, `badgeHtml()`, `infoBtn()`/`infoBox()`/`infoHead()`/`infoMore()`, `moreMenu()`, `promptBar()`, `spinPill()`/`working()` (`core.js`), `mrAsk()` (dialogs), `emptyCard()`. A piece that has no function yet gets one before it is used a second time. |
 | Sheet header | ‹ back when drilled in · title · (i) · at most one action · ✕ |
 | Buttons | One filled button per sheet or dialog, at most one outline button, the rest in ⋯ (`moreMenu`) |
 | Switch rows | Label · (i) · switch, with a status line underneath that stays in view |
