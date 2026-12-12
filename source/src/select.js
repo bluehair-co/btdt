@@ -43,7 +43,7 @@ function selBars() {
   var top = $('selTop');
   if (!top) {
     top = promptBar('selTop', { mode: true, icon: 'select', title: 'Select trips',
-      extra: '<div class="seg" role="group" aria-label="Shape"><button type="button" data-shape="lasso">Lasso</button><button type="button" data-shape="rect">Rectangle</button></div>',
+      extra: seg({ label: 'Shape', key: 'shape', items: [{ v: 'lasso', label: 'Lasso' }, { v: 'rect', label: 'Rectangle' }] }),
       acts: [['Cancel', 'quiet', 'cancel']],
       on: function (a, b) {
         if (!b || !SEL) return;

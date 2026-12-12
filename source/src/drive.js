@@ -235,8 +235,7 @@ function driveRow() {
     : DRIVE.state === 'err' ? esc(DRIVE.err)
     : DRIVE.at ? 'Synced at ' + clock(DRIVE.at, null, Date.now() - DRIVE.at > 20 * 3600000) + '.' : 'Connecting…';
   return '<div class="sec mr-drive"><div class="mr-drive-head"><h3>Keep your edits</h3>' + infoBtn('driveInfo', 'About where your edits are kept') + '</div>' +
-    '<div class="seg full" id="driveWhere" role="group" aria-label="Keep your edits">' +
-    '<button type="button" data-w="local" aria-pressed="' + !on + '">On this device</button><button type="button" data-w="drive" aria-pressed="' + on + '">In Google Drive</button></div>' +
+    seg({ id: 'driveWhere', cls: 'full', label: 'Keep your edits', key: 'w', items: [{ v: 'local', label: 'On this device', pressed: !on }, { v: 'drive', label: 'In Google Drive', pressed: on }] }) +
     '<p class="fine mr-drive-what">' + (on ? 'Only the edits shown below are saved separately. Your trips always stay on this device.' : 'Saved on this browser only. Export to keep a copy.') + '</p>' +
     infoBox('driveInfo', '<b>On this device</b> keeps your edits in this browser only; use Export to keep a copy or move them. <b>In Google Drive</b> keeps them in one file in your own Google Drive, so your phone and computer use the same edits: choose it on each device and sign in with the same Google account. Only the files made here can be opened, never the rest of your Drive. Each change you make is saved there a moment later; edits from your other devices come in when you open the app or tap Sync. If the same edit was changed on two devices, the one saved last is kept. Google’s sign-in lasts an hour; after that, tap Sync. Going back to On this device stops syncing and leaves the file in your Drive.') +
     // On this device, the card above already says where the rules are and offers Export.

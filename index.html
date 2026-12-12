@@ -204,17 +204,19 @@ button { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .fine { font-size: var(--fs-note); color: var(--muted); margin: 0; }
+.fine.sub { display: block; }  /* the line under a switch row's label (switchRow) */
 .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 .empty { color: var(--muted); padding: var(--sp-12) var(--sp-4); text-align: center; margin: 0; }
 svg.ic { width: 20px; height: 20px; fill: currentColor; flex: none; display: block; }
 svg.stroke { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ---------- buttons, chips, segments ---------- */
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-3); font-size: var(--fs-body); font-weight: 500; padding: 9px var(--sp-7); border-radius: var(--r-button); border: 1px solid var(--line); background: var(--panel); color: var(--fg); cursor: pointer; }
-.btn:hover { border-color: var(--accent); }
-.btn.primary { background: var(--accent); color: var(--accent-fg); border-color: transparent; }
+/* Button (btn() in components.js): outline by default; .primary filled, .quiet bare, .danger in red. */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-3); font-size: var(--fs-body); font-weight: 600; padding: 9px var(--sp-7); border-radius: var(--r-button); border: 2px solid var(--fg); background: var(--panel); color: var(--fg); cursor: pointer; }
+.btn:hover { border-color: var(--fg); }
+.btn.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
 .btn.quiet { border-color: transparent; background: transparent; color: var(--accent); padding: var(--sp-3) var(--sp-4); }
-.btn.danger { color: var(--danger); }
+.btn.danger { color: var(--danger); border-color: var(--danger); }
 .icon-btn { width: 40px; height: 40px; padding: 0; border-radius: var(--r-button); border: 0; background: transparent; color: var(--fg); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
 .icon-btn:hover { background: var(--grid); }
 .btn[disabled] { opacity: .45; cursor: default; }
@@ -1446,10 +1448,6 @@ details.when-more > .sec:last-child { border-bottom: 0; }
 .sheet { border: 2px solid var(--edge); border-bottom: 0; }
 #map .leaflet-control-zoom { box-shadow: var(--shadow); }
 /* Controls: outlined in ink, selected in the yellow ink */
-.btn { border-width: 2px; border-color: var(--fg); font-weight: 600; }
-.btn.primary { border-color: var(--accent); }
-.btn.quiet { border-color: transparent; }
-.btn.danger { border-color: var(--danger); }
 .chip { border-width: 2px; border-color: var(--fg); }
 /* Segmented controls: no box, dotted rules between the options; the chosen one is stamped in the
    yellow ink, a little off and askew, pressed unevenly like a stamp running dry (SVG filters inkDry0–5
@@ -1878,7 +1876,6 @@ select:focus, select:focus-visible { background: var(--chev) no-repeat right 12p
 .tl-search-clear:hover, .tools-menu button:hover, .tools-menu button:focus-visible, .more-menu > button:hover, .more-menu > a:hover,
 .split-menu button:hover, .about-close:hover, .about-maker:hover, .welcome-panel .demo-open:hover, #map .leaflet-control-zoom a:hover,
 .record:hover, .data-row:hover, .chip:hover, .btn:not(.primary):not(:disabled):hover, .mr-edit:hover { background: var(--hover); }
-.btn:hover { border-color: var(--fg); }
 .data-row:hover { border-color: var(--fg); }
 .tools-menu button:disabled:hover { background: none; }
 .seg button:not([aria-pressed="true"]):not([disabled]):hover::before { content: ""; position: absolute; inset: 3px 2px 1px 4px; z-index: -1; background: var(--hover); border-radius: 2px; transform: rotate(-1.2deg) translate(1.5px, 1px); }
@@ -6753,6 +6750,61 @@ function paperWatch() {
   }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden', 'class', 'open'] });
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', paperWatch); else paperWatch();
+
+/* ---------- Components ----------
+   The app's building blocks, each written once. Build these pieces with the functions here, never by
+   hand, so they all look and behave the same. Each returns HTML. The other components (chipBtn,
+   chipDot, badgeHtml, infoBtn/infoBox/infoHead/infoMore, moreMenu, promptBar, spinPill, working)
+   are in core.js; mrAsk (dialogs) is in rules.js and emptyCard in data.js. The reference page shows
+   them all; docs/design-rules.md says when to use each. */
+
+// Attributes from an object: { 'data-m': 'km', hidden: true } -> ' data-m="km" hidden'. A string is used as it is.
+function cAttrs(a) {
+  if (!a) return '';
+  if (typeof a === 'string') return a.charAt(0) === ' ' ? a : ' ' + a;
+  return Object.keys(a).map(function (k) {
+    var v = a[k];
+    if (v === false || v == null) return '';
+    return v === true ? ' ' + k : ' ' + k + '="' + esc(v) + '"';
+  }).join('');
+}
+
+/* Button. o: { kind: 'primary' | 'quiet' | 'danger', icon, id, cls, attrs, disabled, hidden }.
+   One filled (primary) button per sheet or dialog, at most one outline button beside it. */
+function btn(label, o) {
+  o = o || {};
+  return '<button type="button" class="btn' + (o.kind ? ' ' + o.kind : '') + (o.cls ? ' ' + o.cls : '') + '"' +
+    (o.id ? ' id="' + o.id + '"' : '') + cAttrs(o.attrs) + (o.disabled ? ' disabled' : '') + (o.hidden ? ' hidden' : '') + '>' +
+    (o.icon ? icon(o.icon) : '') + label + '</button>';
+}
+
+/* Round icon button: an icon and a label for screen readers and the tooltip. o: { id, cls, attrs }. */
+function iconBtn(name, label, o) {
+  o = o || {};
+  return '<button type="button" class="icon-btn' + (o.cls ? ' ' + o.cls : '') + '"' + (o.id ? ' id="' + o.id + '"' : '') +
+    ' aria-label="' + esc(label) + '" title="' + esc(label) + '"' + cAttrs(o.attrs) + '>' + icon(name) + '</button>';
+}
+
+/* Segmented control: a choice of one. o: { label (for screen readers), key (the data- attribute each
+   option carries), items: [{ v, label, icon, pressed }], id, cls ('full' to fill the width), attrs }.
+   Leave pressed out of every item to set it later. */
+function seg(o) {
+  return '<div class="seg' + (o.cls ? ' ' + o.cls : '') + '"' + (o.id ? ' id="' + o.id + '"' : '') + ' role="group" aria-label="' + esc(o.label) + '"' + cAttrs(o.attrs) + '>' +
+    o.items.map(function (it) {
+      return '<button type="button" data-' + o.key + '="' + esc(it.v) + '"' + (it.pressed != null ? ' aria-pressed="' + !!it.pressed + '"' : '') + cAttrs(it.attrs) + '>' +
+        (it.icon || '') + it.label + '</button>';
+    }).join('') + '</div>';
+}
+
+/* Switch row: label · (i) · switch, with an optional line under the label. o: { id, checked, info: [id, label],
+   sub (HTML, the line under the label), after (HTML right after the label), attrs (for the switch), cls }.
+   label is HTML: escape anything that comes from the user's data. */
+function switchRow(label, o) {
+  o = o || {};
+  return '<label class="toggle-row' + (o.cls ? ' ' + o.cls : '') + '"><span class="lbl">' + label + (o.after || '') +
+    (o.info ? infoBtn(o.info[0], o.info[1]) : '') + (o.sub ? '<small class="fine sub">' + o.sub + '</small>' : '') + '</span>' +
+    '<input type="checkbox" class="switch"' + (o.id ? ' id="' + o.id + '"' : '') + cAttrs(o.attrs) + (o.checked ? ' checked' : '') + '></label>';
+}
 
 // ---------- state ----------
 var D = null;   // all trips and stays (typed arrays), with Strava laid over Google Timeline
@@ -13234,9 +13286,8 @@ var placeVisits = [];
 var placeLast = null;
 function scopeSeg(nAll, nF) {
   var f = PREFS.placeScope === 'filters';
-  return '<div class="seg full" role="group" aria-label="Visits counted" id="placeScope" style="margin-top:12px">' +
-    '<button type="button" data-pscope="all" aria-pressed="' + !f + '">All time · ' + fmt(nAll) + '</button>' +
-    '<button type="button" data-pscope="filters" aria-pressed="' + f + '">These filters · ' + fmt(nF) + '</button></div>';
+  return seg({ id: 'placeScope', cls: 'full', label: 'Visits counted', key: 'pscope', attrs: { style: 'margin-top:12px' },
+    items: [{ v: 'all', label: 'All time · ' + fmt(nAll), pressed: !f }, { v: 'filters', label: 'These filters · ' + fmt(nF), pressed: f }] });
 }
 // The top of a place page: Edit (or Name) this place on a spot, Show on the map, and ⋯ with Google
 // Maps, the whole town and This place moved….
@@ -15139,7 +15190,7 @@ function mrRenderRules() {
   // Corrections by date (newest first) or by type (then newest first), with a heading per type.
   var csort = PREFS.corSort === 'type' ? 'type' : 'date', cgrp = null;
   cor = cor.slice().sort(function (a, b) { return csort === 'type' && mrCorGroup(a).localeCompare(mrCorGroup(b)) || mrCorTime(b) - mrCorTime(a); });
-  if (cor.length) h += '<div class="sec" data-mr-tab="corrections"><div class="sec-head"><h3>Trip edits</h3>' + (cor.length > 1 ? '<div class="seg mr-sort" role="group" aria-label="Sort corrections"><button type="button" data-cor-sort="date" aria-pressed="' + (csort === 'date') + '">By date</button><button type="button" data-cor-sort="type" aria-pressed="' + (csort === 'type') + '">By type</button></div>' : '') + '</div>' + cor.map(function (c) {
+  if (cor.length) h += '<div class="sec" data-mr-tab="corrections"><div class="sec-head"><h3>Trip edits</h3>' + (cor.length > 1 ? seg({ cls: 'mr-sort', label: 'Sort corrections', key: 'cor-sort', items: [{ v: 'date', label: 'By date', pressed: csort === 'date' }, { v: 'type', label: 'By type', pressed: csort === 'type' }] }) : '') + '</div>' + cor.map(function (c) {
     var gh = '';
     if (csort === 'type' && mrCorGroup(c) !== cgrp) { cgrp = mrCorGroup(c); gh = '<h4 class="place-h mr-grp">' + esc(cgrp) + '</h4>'; }
     var t = c.trip || {}, th = c.then || {}, g = th.gear, gr = g && String(g).charAt(0) === '@' ? mrById(g) : null, bits = [];
@@ -15341,8 +15392,7 @@ function mrCleanAsk() {
   var groups = MR_CLEAN_GROUPS.filter(function (g) { return plan.n[g[0]]; });
   var extra = '<div class="mr-clean">' + groups.map(function (g) {
     var items = plan.items.filter(function (x) { return x.kind === g[0]; });
-    return '<div class="mr-clean-g"><label class="toggle-row"><span class="lbl"><b>' + esc(g[1]) + '</b> <span class="num">' + fmt(items.length) + '</span><small class="fine" style="display:block">' + esc(g[2]) + '</small></span>' +
-      '<input type="checkbox" class="switch" data-clean="' + g[0] + '" checked></label>' +
+    return '<div class="mr-clean-g">' + switchRow('<b>' + esc(g[1]) + '</b> <span class="num">' + fmt(items.length) + '</span>', { sub: esc(g[2]), attrs: { 'data-clean': g[0] }, checked: true }) +
       '<details><summary class="fine">See ' + (items.length === 1 ? 'it' : 'them') + '</summary><ul class="mr-changes">' + items.map(function (x) { return '<li>' + esc(x.text) + '</li>'; }).join('') + '</ul></details></div>';
   }).join('') + '</div>';
   mrAsk({
@@ -15958,8 +16008,8 @@ function mrCcCodes(extra) {
 function mrCcRow(st) {
   var on = {}; st.list.forEach(function (c) { on[c] = 1; });
   var codes = mrCcCodes(st.list);
-  return '<div class="field"><span>Countries</span><div class="seg full" id="mrCcHow" role="group" aria-label="Countries">' +
-    [['all', 'Everywhere'], ['only', 'Only in'], ['not', 'Not in']].map(function (o) { return '<button type="button" data-how="' + o[0] + '" aria-pressed="' + (st.how === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>' +
+  return '<div class="field"><span>Countries</span>' +
+    seg({ id: 'mrCcHow', cls: 'full', label: 'Countries', key: 'how', items: [['all', 'Everywhere'], ['only', 'Only in'], ['not', 'Not in']].map(function (o) { return { v: o[0], label: o[1], pressed: st.how === o[0] }; }) }) +
     '<span class="chips mr-cc" id="mrCc"' + (st.how === 'all' ? ' hidden' : '') + '>' + (codes.length ? codes.map(function (c) {
       return chipBtn(esc(ccName(c)), { sub: true, attrs: 'data-cc="' + c + '"', pressed: !!on[c], lead: flag(c, true) });
     }).join('') : '<small class="fine">Load your location files to pick countries.</small>') + '</span>' +
@@ -16087,11 +16137,11 @@ function mrRoutineDialog(r, isNew) {
         return '<label class="field mr-match"><span>' + (e === 'from' ? 'Starts within <b class="num" id="mrREndFromV">' : 'Ends within <b class="num" id="mrREndToV">') + dist(v / 1000) + '</b> of its ' + (e === 'from' ? 'start' : 'end') + '</span>' +
           '<input type="range" id="mrREnd' + E + '" min="100" max="3000" step="50" value="' + v + '"></label>';
       }).join('') +
-      '<label class="toggle-row"><span class="lbl">Both ways<small class="fine" style="display:block">Also the trips back.</small></span><input type="checkbox" class="switch" id="mrRBoth"' + (r.both_ways ? ' checked' : '') + '></label>' +
+      switchRow('Both ways', { id: 'mrRBoth', sub: 'Also the trips back.', checked: r.both_ways }) +
       '<div class="field" id="mrWBackRow"' + (r.both_ways ? '' : ' hidden') + '><span>Back between</span><span class="mr-dates"><input type="time" id="mrWB0" value="' + esc(rt[0] || '') + '" aria-label="Earliest return"> and <input type="time" id="mrWB1" value="' + esc(rt[1] || '') + '" aria-label="Latest return"><small class="fine">Empty: the same times as there.</small></span></div>' +
-      '<label class="toggle-row"><span class="lbl">Always' + infoBtn('mrRForceInfo', 'About Always') + '</span><input type="checkbox" class="switch" id="mrRForce"' + (r.force ? ' checked' : '') + '></label>' +
+      switchRow('Always', { id: 'mrRForce', info: ['mrRForceInfo', 'About Always'], checked: r.force }) +
       infoBox('mrRForceInfo', 'Replace the transport your files have, not only a missing, generic (Vehicle) or guessed one. Without it, trips your files give another transport stay out of the routine.') +
-      '<label class="toggle-row"><span class="lbl">Draw them along one line<small class="fine" style="display:block">Trips that don’t follow it closely enough stay out of the routine.</small></span><input type="checkbox" class="switch" id="mrRSnap"' + (t.snap ? ' checked' : '') + '></label>' + mrGhostHtml() + '</div>',
+      switchRow('Draw them along one line', { id: 'mrRSnap', sub: 'Trips that don’t follow it closely enough stay out of the routine.', checked: t.snap }) + mrGhostHtml() + '</div>',
     buttons: [[isNew ? 'Save as routine' : 'Save', 'primary', function () {
       var d = mrGhostSnap(form(true));
       if (!d) return;
@@ -16203,7 +16253,7 @@ function mrPlaceDialog(key) {
       '<label class="mr-opt"><input type="radio" name="mrPNow" value="past"' + (past ? ' checked' : '') + '><span><b>Past</b><span class="mr-dates">Until <input type="date" id="mrPTo" value="' + esc(until) + '" aria-label="Until"></span></span></label></div>' +
       '<div class="field"><span>Counts as this place within</span><div class="mr-rad-row"><span><b id="mrPRadTxt"></b> <small class="fine" id="mrPCount"></small></span>' +
       '<button type="button" class="btn" id="mrPRadBtn">' + icon('pin') + 'Define radius</button></div><input type="hidden" id="mrPRad" value="' + rad + '"></div>' +
-      '<label class="toggle-row"><span class="lbl">Hide from pins, heatmap and places</span><input type="checkbox" class="switch" id="mrPHide"' + (r && r.hide ? ' checked' : '') + '></label>' + driftPlaceHtml(r) + '</div>',
+      switchRow('Hide from pins, heatmap and places', { id: 'mrPHide', checked: r && r.hide }) + driftPlaceHtml(r) + '</div>',
     buttons: [['Save', 'primary', function () { mrSavePlace(key, r, c); }]].concat(r ? [['Delete the name', 'danger', function () {
       var vs = spotStays(key);
       placeLast = null;
@@ -17839,7 +17889,7 @@ function packOffer() {
     });
     var rks = Object.keys(rc).sort(function (a, b) { return rc[b] - rc[a]; }).slice(0, 12);
     if (!ccs.length && !rks.length) return;
-    function row(v, label, n, bytes, on) { return '<label class="toggle-row"><span class="lbl">' + label + ' <span class="fine">' + tripsText(n) + ' · ' + packSize(bytes) + '</span></span><input type="checkbox" class="switch" value="' + v + '"' + (on ? ' checked' : '') + '></label>'; }
+    function row(v, label, n, bytes, on) { return switchRow(label, { after: ' <span class="fine">' + tripsText(n) + ' · ' + packSize(bytes) + '</span>', attrs: { value: v }, checked: on }); }
     function part(icon, title, rows) { return '<div class="cp-part"><div class="info-head pack-head"><span data-icon="' + icon + '"></span><h3>' + title + '</h3></div>' + rows + '</div>'; }
     var both = ccs.length && rks.length;
     $('packOfferList').innerHTML =
@@ -18181,7 +18231,7 @@ function snapPanel() {
     title: r ? 'Edit map snap' : 'New map snap',
     text: 'Your trips between <b>' + esc(SN.a.name) + '</b> and <b>' + esc(SN.b.name) + '</b>, both ways, drawn along one line of your station packs. Solid trips follow it closely enough and take it; dashed ones keep their own line.',
     extra: '<div class="mr-form">' +
-      (modes.length ? '<div class="seg full" role="group" aria-label="Type" id="snapMode">' + modes.map(function (m) { return '<button type="button" data-m="' + m + '" aria-pressed="' + (m === SN.mode) + '">' + icon(m) + esc(LABEL[m] || m) + '</button>'; }).join('') + '</div>' +
+      (modes.length ? seg({ id: 'snapMode', cls: 'full', label: 'Type', key: 'm', items: modes.map(function (m) { return { v: m, label: esc(LABEL[m] || m), icon: icon(m), pressed: m === SN.mode }; }) }) +
         '<label class="field"><span>Way</span><select id="snapWay"></select></label>' :
         '<p class="fine mr-warn">Your station packs have no railway, tram or metro line between these two. Pick other ends.</p>') +
       '<label class="field"><span>Name</span><input type="text" id="snapName" value="' + esc(name) + '" placeholder="' + esc(snapDefaultName()) + '"></label>' +
@@ -18189,7 +18239,7 @@ function snapPanel() {
       '<label class="field mr-match"><span>Within <b class="num" id="snapRaV"></b> of ' + esc(SN.a.name) + '</span><input type="range" id="snapRa" min="100" max="2000" step="50" value="' + SN.ra + '"></label>' +
       '<label class="field mr-match"><span>Within <b class="num" id="snapRbV"></b> of ' + esc(SN.b.name) + '</span><input type="range" id="snapRb" min="100" max="2000" step="50" value="' + SN.rb + '"></label>' +
       '<label class="field mr-match"><span>Follow the line for at least <b class="num" id="snapMatchV"></b></span><input type="range" id="snapMatch" min="10" max="100" step="5" value="' + SN.match + '"></label>' +
-      '<label class="toggle-row"><span class="lbl">Other transport too' + infoBtn('snapOtherInfo', 'About other transport') + '</span><input type="checkbox" class="switch" id="snapOther"' + (SN.other ? ' checked' : '') + '></label>' +
+      switchRow('Other transport too', { id: 'snapOther', info: ['snapOtherInfo', 'About other transport'], checked: SN.other }) +
       infoBox('snapOtherInfo', 'Also trips your files give another transport (a bus, a car), which then become ' + esc((LABEL[SN.mode] || 'this transport').toLowerCase()) + '. Without it, only trips of this transport, with no transport, Vehicle or a guessed one.') +
       '<small class="fine" id="snapTxt" aria-live="polite"></small>' +
       '<button type="button" class="btn quiet" id="snapRepick">' + icon('pin') + 'Pick other ends</button></div>',
@@ -19340,7 +19390,7 @@ function selBars() {
   var top = $('selTop');
   if (!top) {
     top = promptBar('selTop', { mode: true, icon: 'select', title: 'Select trips',
-      extra: '<div class="seg" role="group" aria-label="Shape"><button type="button" data-shape="lasso">Lasso</button><button type="button" data-shape="rect">Rectangle</button></div>',
+      extra: seg({ label: 'Shape', key: 'shape', items: [{ v: 'lasso', label: 'Lasso' }, { v: 'rect', label: 'Rectangle' }] }),
       acts: [['Cancel', 'quiet', 'cancel']],
       on: function (a, b) {
         if (!b || !SEL) return;
@@ -19697,7 +19747,7 @@ function ignBars() {
   var top = $('ignTop');
   if (!top) {
     top = promptBar('ignTop', { mode: true, icon: 'pinOff', title: 'Ignore GPS points',
-      extra: '<div class="seg" role="group" aria-label="Shape"><button type="button" data-shape="lasso">Lasso</button><button type="button" data-shape="rect">Rectangle</button></div>',
+      extra: seg({ label: 'Shape', key: 'shape', items: [{ v: 'lasso', label: 'Lasso' }, { v: 'rect', label: 'Rectangle' }] }),
       acts: [['Cancel', 'quiet', 'cancel']],
       on: function (a, b) {
         if (!b || !IGN) return;
@@ -20083,7 +20133,7 @@ function driftRowText(r) {
 function driftPlaceHtml(r) {
   if (!r || !r.drift) return '';
   var id = infoId(), st = MR && MR.on && MR_DRIFT[r.id];
-  return '<label class="toggle-row"><span class="lbl">GPS drifts here' + infoBtn(id, 'About GPS drifts here') + '</span><input type="checkbox" class="switch" id="mrPDrift" checked></label>' +
+  return switchRow('GPS drifts here', { id: 'mrPDrift', checked: true, info: [id, 'About GPS drifts here'] }) +
     infoBox(id, 'Walks within ' + distShort(driftRad(r)) + ' that were really time spent here become part of your stays. Turn it off to make them walks again.') +
     '<p class="fine">' + (st ? fmt(st.stay + st.cut) + ' walk' + (st.stay + st.cut === 1 ? '' : 's') + ' made stays' + (st.cut ? ' (' + fmt(st.cut) + ' cut back)' : '') : 'No walks changed right now') +
     (Array.isArray(r.except) && r.except.length ? ' · ' + fmt(r.except.length) + ' kept as walks' : '') + '.</p>' +
@@ -20866,8 +20916,7 @@ function driveRow() {
     : DRIVE.state === 'err' ? esc(DRIVE.err)
     : DRIVE.at ? 'Synced at ' + clock(DRIVE.at, null, Date.now() - DRIVE.at > 20 * 3600000) + '.' : 'Connecting…';
   return '<div class="sec mr-drive"><div class="mr-drive-head"><h3>Keep your edits</h3>' + infoBtn('driveInfo', 'About where your edits are kept') + '</div>' +
-    '<div class="seg full" id="driveWhere" role="group" aria-label="Keep your edits">' +
-    '<button type="button" data-w="local" aria-pressed="' + !on + '">On this device</button><button type="button" data-w="drive" aria-pressed="' + on + '">In Google Drive</button></div>' +
+    seg({ id: 'driveWhere', cls: 'full', label: 'Keep your edits', key: 'w', items: [{ v: 'local', label: 'On this device', pressed: !on }, { v: 'drive', label: 'In Google Drive', pressed: on }] }) +
     '<p class="fine mr-drive-what">' + (on ? 'Only the edits shown below are saved separately. Your trips always stay on this device.' : 'Saved on this browser only. Export to keep a copy.') + '</p>' +
     infoBox('driveInfo', '<b>On this device</b> keeps your edits in this browser only; use Export to keep a copy or move them. <b>In Google Drive</b> keeps them in one file in your own Google Drive, so your phone and computer use the same edits: choose it on each device and sign in with the same Google account. Only the files made here can be opened, never the rest of your Drive. Each change you make is saved there a moment later; edits from your other devices come in when you open the app or tap Sync. If the same edit was changed on two devices, the one saved last is kept. Google’s sign-in lasts an hour; after that, tap Sync. Going back to On this device stops syncing and leaves the file in your Drive.') +
     // On this device, the card above already says where the rules are and offers Export.

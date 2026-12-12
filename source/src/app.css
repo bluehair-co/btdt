@@ -156,17 +156,19 @@ button { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .fine { font-size: var(--fs-note); color: var(--muted); margin: 0; }
+.fine.sub { display: block; }  /* the line under a switch row's label (switchRow) */
 .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 .empty { color: var(--muted); padding: var(--sp-12) var(--sp-4); text-align: center; margin: 0; }
 svg.ic { width: 20px; height: 20px; fill: currentColor; flex: none; display: block; }
 svg.stroke { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ---------- buttons, chips, segments ---------- */
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-3); font-size: var(--fs-body); font-weight: 500; padding: 9px var(--sp-7); border-radius: var(--r-button); border: 1px solid var(--line); background: var(--panel); color: var(--fg); cursor: pointer; }
-.btn:hover { border-color: var(--accent); }
-.btn.primary { background: var(--accent); color: var(--accent-fg); border-color: transparent; }
+/* Button (btn() in components.js): outline by default; .primary filled, .quiet bare, .danger in red. */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-3); font-size: var(--fs-body); font-weight: 600; padding: 9px var(--sp-7); border-radius: var(--r-button); border: 2px solid var(--fg); background: var(--panel); color: var(--fg); cursor: pointer; }
+.btn:hover { border-color: var(--fg); }
+.btn.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
 .btn.quiet { border-color: transparent; background: transparent; color: var(--accent); padding: var(--sp-3) var(--sp-4); }
-.btn.danger { color: var(--danger); }
+.btn.danger { color: var(--danger); border-color: var(--danger); }
 .icon-btn { width: 40px; height: 40px; padding: 0; border-radius: var(--r-button); border: 0; background: transparent; color: var(--fg); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
 .icon-btn:hover { background: var(--grid); }
 .btn[disabled] { opacity: .45; cursor: default; }
@@ -1398,10 +1400,6 @@ details.when-more > .sec:last-child { border-bottom: 0; }
 .sheet { border: 2px solid var(--edge); border-bottom: 0; }
 #map .leaflet-control-zoom { box-shadow: var(--shadow); }
 /* Controls: outlined in ink, selected in the yellow ink */
-.btn { border-width: 2px; border-color: var(--fg); font-weight: 600; }
-.btn.primary { border-color: var(--accent); }
-.btn.quiet { border-color: transparent; }
-.btn.danger { border-color: var(--danger); }
 .chip { border-width: 2px; border-color: var(--fg); }
 /* Segmented controls: no box, dotted rules between the options; the chosen one is stamped in the
    yellow ink, a little off and askew, pressed unevenly like a stamp running dry (SVG filters inkDry0–5
@@ -1830,7 +1828,6 @@ select:focus, select:focus-visible { background: var(--chev) no-repeat right 12p
 .tl-search-clear:hover, .tools-menu button:hover, .tools-menu button:focus-visible, .more-menu > button:hover, .more-menu > a:hover,
 .split-menu button:hover, .about-close:hover, .about-maker:hover, .welcome-panel .demo-open:hover, #map .leaflet-control-zoom a:hover,
 .record:hover, .data-row:hover, .chip:hover, .btn:not(.primary):not(:disabled):hover, .mr-edit:hover { background: var(--hover); }
-.btn:hover { border-color: var(--fg); }
 .data-row:hover { border-color: var(--fg); }
 .tools-menu button:disabled:hover { background: none; }
 .seg button:not([aria-pressed="true"]):not([disabled]):hover::before { content: ""; position: absolute; inset: 3px 2px 1px 4px; z-index: -1; background: var(--hover); border-radius: 2px; transform: rotate(-1.2deg) translate(1.5px, 1px); }

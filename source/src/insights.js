@@ -1933,9 +1933,8 @@ var placeVisits = [];
 var placeLast = null;
 function scopeSeg(nAll, nF) {
   var f = PREFS.placeScope === 'filters';
-  return '<div class="seg full" role="group" aria-label="Visits counted" id="placeScope" style="margin-top:12px">' +
-    '<button type="button" data-pscope="all" aria-pressed="' + !f + '">All time · ' + fmt(nAll) + '</button>' +
-    '<button type="button" data-pscope="filters" aria-pressed="' + f + '">These filters · ' + fmt(nF) + '</button></div>';
+  return seg({ id: 'placeScope', cls: 'full', label: 'Visits counted', key: 'pscope', attrs: { style: 'margin-top:12px' },
+    items: [{ v: 'all', label: 'All time · ' + fmt(nAll), pressed: !f }, { v: 'filters', label: 'These filters · ' + fmt(nF), pressed: f }] });
 }
 // The top of a place page: Edit (or Name) this place on a spot, Show on the map, and ⋯ with Google
 // Maps, the whole town and This place moved….
