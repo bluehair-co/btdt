@@ -1,0 +1,47 @@
+/* ---------- The design system reference page (design/index.html) ----------
+   Only the page's own layout. Everything it shows uses the app's styles above, unchanged. */
+body.ds-body { overflow: auto; height: auto; padding: var(--sp-12) var(--sp-8) calc(var(--sp-16) + var(--safe-b)); }
+body.ds-body .flag { background-image: url(../flags.png); }
+#ds { max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--sp-16); }
+.ds-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--sp-8); }
+.ds-head h1 { margin: 0 0 var(--sp-2); font-family: var(--font-display); font-stretch: 125%; font-weight: 900; font-size: clamp(28px, 6vw, 44px); line-height: 1.05; }
+.ds-head .seg { min-width: 220px; }
+.ds-nav { display: flex; flex-wrap: wrap; gap: var(--sp-4) var(--sp-8); font-weight: 600; }
+.ds-nav a { color: var(--fg); }
+.ds-sec { position: relative; padding: var(--sp-12) var(--sp-10); }
+.ds-sec h2 { margin: 0 0 var(--sp-3); font-family: var(--font-display); font-stretch: 125%; font-weight: 800; font-size: var(--fs-title); }
+.ds-lead { margin: 0 0 var(--sp-10); color: var(--muted); max-width: 70ch; }
+.ds-gh { margin: var(--sp-10) 0 var(--sp-5); font-size: var(--fs-label); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.ds-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: var(--sp-6) var(--sp-8); }
+.ds-sw { display: grid; grid-template-columns: 40px 1fr; column-gap: var(--sp-5); align-items: center; }
+.ds-sw i { grid-row: span 3; width: 40px; height: 40px; border-radius: var(--r-paper); border: 1.5px solid var(--edge); align-self: start; }
+.ds-sw b, .ds-type b, .ds-space b, .ds-corner b { font-size: var(--fs-small); font-weight: 600; overflow-wrap: anywhere; }
+.ds-sw .num, .ds-type .num, .ds-space .num, .ds-corner .num { font-size: var(--fs-note); color: var(--muted); overflow-wrap: anywhere; }
+.ds-type { display: grid; grid-template-columns: minmax(0, 1fr) 140px 64px; gap: var(--sp-2) var(--sp-6); align-items: baseline; padding: var(--sp-4) 0; border-bottom: 1px dotted var(--line); }
+.ds-type small { grid-column: 1 / -1; }
+.ds-spaces { display: grid; gap: var(--sp-3); }
+.ds-space { display: grid; grid-template-columns: 100px 90px 1fr; gap: var(--sp-6); align-items: center; }
+.ds-space i { grid-column: 3; grid-row: 1; height: 12px; background: var(--pink); }
+.ds-corners { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--sp-8); }
+.ds-corner { display: flex; flex-direction: column; gap: var(--sp-1); }
+.ds-corner i { width: 72px; height: 52px; border: 2px solid var(--fg); background: var(--grid); margin-bottom: var(--sp-3); }
+.ds-comp { padding: var(--sp-10) 0; border-top: 1px dotted var(--line); }
+.ds-comp:first-of-type { border-top: 0; padding-top: 0; }
+.ds-comp-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-3) var(--sp-6); }
+.ds-comp-h h3 { margin: 0; font-size: var(--fs-heading); }
+.ds-comp-h code, .ds-body code { font-size: var(--fs-note); color: var(--muted); }
+.ds-comp > .fine { margin: var(--sp-2) 0 var(--sp-6); max-width: 70ch; }
+.ds-ex { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-5); }
+.ds-ex > .seg, .ds-ex > .info-box, .ds-stack { flex: 1 1 100%; max-width: 480px; }
+.ds-stack { display: grid; gap: var(--sp-2); }
+.ds-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-5); }
+.ds-paper { position: relative; max-width: 360px; padding: var(--sp-8); }
+@media (max-width: 600px) {
+  body.ds-body { padding: var(--sp-8) var(--sp-5); }
+  .ds-sec { padding: var(--sp-10) var(--sp-7); }
+  .ds-swatches { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ds-sw { grid-template-columns: 32px 1fr; }
+  .ds-sw i { width: 32px; height: 32px; }
+  .ds-type { grid-template-columns: 1fr auto; }
+  .ds-type .num { text-align: right; }
+}

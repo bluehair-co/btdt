@@ -119,6 +119,53 @@ def main():
         elif not (preview and name in ('sw.js', 'robots.txt', 'sitemap.xml')):
             shutil.copy(src, os.path.join(dist, name))
     print('Wrote %s/index.html (%d KB)' % (os.path.basename(dist), len(html.encode('utf-8')) // 1024))
+    if not preview:
+        design_page(dist)
+
+
+NOT_COLOUR = ('--fs-', '--sp-', '--r-', '--font-', '--space-unit', '--safe-', '--dock-', '--shadow')
+
+
+def tokens():
+    """The tokens of the first :root block of app.css, in order, with the group comment above them and
+    the note after them, for the reference page."""
+    css = read('app.css')
+    block = css[css.index(':root {') + 7:]
+    block = block[:block.index('\n}')]
+    out, group = [], ''
+    for line in block.split('\n'):
+        s = line.strip()
+        m = re.match(r'/\*\s*(.*?)(\*/|$)', s)
+        if m and not s.startswith('--'):
+            group = re.split(r'[.:(]', m.group(1))[0].strip() or group
+            continue
+        note = re.search(r'/\*\s*(.*?)\s*\*/', s)
+        names = re.findall(r'(--[\w-]+)\s*:', s.split('/*')[0])
+        for i, n in enumerate(names):
+            out.append({'name': n, 'group': group, 'kind': 'other' if n.startswith(NOT_COLOUR) else 'colour',
+                        'note': note.group(1) if note and i == len(names) - 1 else ''})
+    return out
+
+
+def design_page(dist):
+    """design/index.html: the living reference page, drawn by the app's own core.js and components.js."""
+    import json
+    m = re.search(r"VERSION = '([^']+)'", open(os.path.join(HERE, 'static', 'sw.js'), encoding='utf-8').read())
+    svg = re.findall(r'<svg width="0" height="0".*?</svg>', read('app.html'), re.S)
+    head = ('<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
+            '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
+            '<meta name="robots" content="noindex, nofollow">\n<title>BT•DT design system</title>\n'
+            '<link rel="icon" href="../favicon.svg" type="image/svg+xml">\n'
+            + HEAD[HEAD.index('<script>/* Light or dark'):HEAD.index('<meta name="mobile-web-app-capable"')] +
+            '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap">\n')
+    html = (head + '<style>\n' + read('app.css') + read('design.css') + '</style>\n</head>\n<body class="ds-body">\n' + '\n'.join(svg) +
+            '\n<main id="ds"></main>\n<script>\n(function () {\nvar TOKENS = ' + json.dumps(tokens(), ensure_ascii=False) +
+            ';\nvar DS_VERSION = ' + json.dumps(m.group(1) if m else '') + ';\n' + read('core.js') + '\n' + read('components.js') + '\n' +
+            read('design.js') + '\n})();\n</script>\n</body>\n</html>\n')
+    os.makedirs(os.path.join(dist, 'design'), exist_ok=True)
+    with open(os.path.join(dist, 'design', 'index.html'), 'w', encoding='utf-8') as f:
+        f.write(html)
+    print('Wrote %s/design/index.html (%d KB)' % (os.path.basename(dist), len(html.encode('utf-8')) // 1024))
 
 
 if __name__ == '__main__':
