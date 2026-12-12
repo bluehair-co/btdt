@@ -66,7 +66,8 @@
     example('Spin pill', "working(text, fn) · saving(fn) · spinPill(id, text, frac)", 'The one spinner. Every action that saves or works shows it at once; downloads add a progress bar.',
       btn('Show the spin pill', { attrs: { 'data-ds': 'pill' } })),
     example('Paper', 'class="paper"', 'Everything that floats over the app is a sheet of paper: a slight tilt, the pink block behind it and the ink outline, each a little off register, new each time it appears.',
-      '<div class="paper ds-paper"><b>A slip of paper</b><p class="fine">Give a panel the class paper and nothing else: no border, background or shadow of its own.</p></div>')
+      '<div class="paper ds-paper"><b>A slip of paper</b><p class="fine">Give a panel the class paper and nothing else: no border, background or shadow of its own.</p></div>' +
+      '<div class="ds-row">' + btn('Draw it again', { attrs: { 'data-ds': 'paper' } }) + '</div>')
   ];
 
   var themeSeg = seg({ id: 'dsTheme', label: 'Theme', key: 'th', items: [{ v: 'light', label: 'Light', icon: icon('sun') }, { v: 'dark', label: 'Dark', icon: icon('moon') }] });
@@ -99,6 +100,7 @@
     }
     if (b.closest('.seg') && b.closest('#dsTheme') === null) { b.parentNode.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); return; }
     if (b.classList.contains('chip') && b.hasAttribute('aria-pressed')) { b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); return; }
+    if (b.dataset.ds === 'paper') { page.querySelectorAll('.ds-paper').forEach(paperize); return; }
     if (b.dataset.ds === 'pill') { spinPill('dsPill', 'Working on it…', 0.4); setTimeout(function () { spinPill('dsPill', null); }, 2500); return; }
     if (b.dataset.ds === 'prompt') {
       promptBar('dsPrompt', { icon: 'pinOff', title: 'Ignore GPS points', text: 'Draw round the points to leave out.', acts: [['Cancel', 'quiet', 'cancel'], ['Save', 'primary', 'save']],

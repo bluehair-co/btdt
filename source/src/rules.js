@@ -1420,7 +1420,7 @@ function renderEdits() {
   // The card: the edits, on or off. Where they're kept, and Export, sit under it.
   el.innerHTML = '<div class="mr-card"><div class="mr-card-head"><span class="mr-ic">' + icon('edit') + '</span><span class="file-txt"><b>' + esc(MR.name) + ' ' + infoBtn('mrIntro', 'About your edits') + '</b><small>' + mrCount(MR.doc) + '</small></span>' +
     '<input type="checkbox" class="switch" id="mrOn" aria-label="Apply your edits"' + (MR.on ? ' checked' : '') + '></div>' + intro +
-    '<p class="fine" style="margin:8px 0 0">' + (!MR.on ? 'Off: everything shows as your files have it.' : D ? 'Gear filled in on ' + tripsText(nGear) + (nEd ? ', ' + tripsText(nEd) + ' edited' : '') + '.' + (MR_AMB ? ' ' + tripsText(MR_AMB) + ' fit two gear periods equally, so got none.' : '') + ' Recorded data is never overwritten.' : 'Applied once you load your location files.') + '</p></div>' +
+    '<p class="fine u-mt-4">' + (!MR.on ? 'Off: everything shows as your files have it.' : D ? 'Gear filled in on ' + tripsText(nGear) + (nEd ? ', ' + tripsText(nEd) + ' edited' : '') + '.' + (MR_AMB ? ' ' + tripsText(MR_AMB) + ' fit two gear periods equally, so got none.' : '') + ' Recorded data is never overwritten.' : 'Applied once you load your location files.') + '</p></div>' +
     driveRow();
   // Export sits at the bottom of the panel, under all the edits.
   $('mrFoot').innerHTML = (DEMO ? '' : '<div class="mr-export-row">' + btn('Export' + (unsaved ? '<i class="mr-dot"></i>' : ''), { cls: 'mr-export', icon: 'upload', attrs: 'id="mrSheetExport"' }) +
@@ -1827,7 +1827,7 @@ function mrTripBlock(i) {
   if (nm) h += '<div class="mr-chg"><b>Title:</b> ' + esc(nm.name) + (recName(i) ? ' <span class="fine">(was “' + esc(recName(i)) + '”)</span>' : '') + src(nm.rule, 'name') + '</div>';
   if (g && g.def) h += '<div class="mr-chg"><b>Gear:</b> ' + esc(GEAR[g.gear].name) + ' <span class="fine">(guessed)</span><div class="fine">' +
     infoMore('Your default car, until you say it was.', 'Car trips without gear get your default car as a guess, and its CO₂ is counted with it. Confirm this trip, or every trip in a period at once (that saves a gear period). To pick another car, use Change gear in Trip info.', 'About the default car') + '</div>' +
-    '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">' + btn(esc(GEAR[g.gear].name) + ' is right', { kind: 'primary', attrs: 'data-mr-act="gearok" data-t="' + i + '"' }) +
+    '<div class="btn-row u-mt-4">' + btn(esc(GEAR[g.gear].name) + ' is right', { kind: 'primary', attrs: 'data-mr-act="gearok" data-t="' + i + '"' }) +
     btn('Confirm for a period…', { attrs: 'data-mr-act="gearperiod" data-t="' + i + '"' }) + '</div></div>';
   else if (g) h += '<div class="mr-chg"><b>Gear:</b> ' + esc(GEAR[g.gear].name) + src(g.rule, g.cor ? 'gear' : '') + '</div>';
   var dr = D.mrDrop && D.mrDrop[i];
@@ -1901,7 +1901,7 @@ function mrTripBlock(i) {
   var lr = rr || ms && (ms.why === 'noline' || ms.why === 'fit') && mr, lln = lr && D.mrLine[lr.id];
   if (lr && lr.then && lr.then.snap && mrLearned(lr.then.snap) && !(lln && lln.from === i) && D.pathOff[i + 1] - D.pathOff[i] >= 5) btns += btn('Use this trip’s line', { attrs: 'data-mr-act="line" data-r="' + esc(lr.id) + '" data-t="' + i + '"' });
   if (!h && !btns) return mrCheckBlock(i);
-  return mrCheckBlock(i) + '<div class="mr-trip">' + (h ? '<h4 class="place-h">From your edits</h4>' + h : '') + (btns ? '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">' + btns + '</div>' : '') + '</div>';
+  return mrCheckBlock(i) + '<div class="mr-trip">' + (h ? '<h4 class="place-h">From your edits</h4>' + h : '') + (btns ? '<div class="btn-row u-mt-4">' + btns + '</div>' : '') + '</div>';
 }
 // ⋯ beside the pencil in the trip's header: Group with similar trips, Show this day on the map,
 // Open in Timeline and Raw data.
@@ -1941,7 +1941,7 @@ function mrCheckBlock(i) {
   else if (w.kind === 'history') why = 'Your files say ' + lab(m) + ', but ' + fmt(w.n) + ' of your trips between these places at a like speed were mostly by ' + lab(alt) + '.';
   else why = 'Guessed: ' + lab(m) + ', but not for sure. It may have been ' + lab(alt) + '.';
   return '<div class="mr-check"><h4 class="place-h">Is this the right transport?</h4><p class="fine">' + infoMore(why, 'Your answer is saved in your edits and used for trips like it.') + '</p>' +
-    '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">' +
+    '<div class="btn-row u-mt-4">' +
     btn(esc(LABEL[m] || m) + ' is right', { kind: 'primary', attrs: 'data-mr-act="type" data-m="' + m + '" data-t="' + i + '"' }) +
     btn('It was ' + lab(alt), { attrs: 'data-mr-act="type" data-m="' + alt + '" data-t="' + i + '"' }) +
     btn('Something else', { attrs: 'data-mr-act="edit" data-t="' + i + '"' }) + '</div></div>';
@@ -2009,7 +2009,7 @@ function mrRemoveEdits(i) {
   }).join('');
   mrAsk({
     title: eds.length > 1 ? 'Delete the edits on this trip?' : 'Delete the edit on this trip?',
-    text: esc(tripRoute(i)) + ' · ' + mrWhere(i) + '<ul class="fine" style="margin:8px 0 0;padding-left:18px">' + lines + '</ul>',
+    text: esc(tripRoute(i)) + ' · ' + mrWhere(i) + '<ul class="fine u-mt-4 u-pl-9">' + lines + '</ul>',
     buttons: [['Delete', 'danger', function () {
       eds.forEach(function (c) {
         if (c.trip.start) MR.doc.corrections = mrList('corrections').filter(function (x) { return x !== c; });
@@ -2178,7 +2178,7 @@ function mrGearDialog(i) {
       // The period's details show once this option is picked.
       '<span class="mr-opt-more" id="mrPeriodMore" hidden><span class="mr-dates"><input type="date" id="mrFrom" aria-label="From"> to <input type="date" id="mrTo" aria-label="To (empty: until now)"></span>' +
       mrCcRow({ how: 'all', list: [] }) +
-      '<span class="mr-dates">Only trips under <input type="number" id="mrMax" min="0" step="any" style="width:5em" aria-label="Maximum distance in ' + distUnit() + '"> ' + distUnit() + ' (optional)</span>' +
+      '<span class="mr-dates">Only trips under <input type="number" id="mrMax" min="0" step="any" class="u-w-5em" aria-label="Maximum distance in ' + distUnit() + '"> ' + distUnit() + ' (optional)</span>' +
       '<small class="fine" id="mrCountTxt"></small><small class="fine">Gear recorded by Strava or another activity file is never replaced by a period.</small></span></span></label></div>',
     buttons: [['Save bulk edit', 'primary', function () { mrSaveGear(i); }], ['Cancel', 'quiet', null]],
     after: function () {
@@ -3212,7 +3212,7 @@ function mrTurnOffHere(id) {
   if (!x) return;
   var r = x.r, n = x.trips.length, fc = mrFilterCond(), lk = mrRuleLook(r), name = r.name || r.id;
   var noun = lk.gear && r.mode === 'CYCLING' ? 'rides' : 'trips', what = n === 1 ? noun.replace(/s$/, '') : noun;
-  var chips = fc.words.map(function (w) { return chipBtn(esc(w), { tag: 'span', pressed: true, attrs: 'style="pointer-events:none"' }); }).join(' ');
+  var chips = fc.words.map(function (w) { return chipBtn(esc(w), { tag: 'span', pressed: true, cls: 'u-no-tap' }); }).join(' ');
   var extra = '<div class="mr-form">' + (fc.cond ? '<p class="fine mr-here-f">Your filters: ' + chips + '</p>' +
     '<label class="mr-opt"><input type="radio" name="mrOffHow" value="cond" checked><span><b>' + (noun === 'rides' ? 'Rides' : 'Trips') + ' like these: ' + esc(mrUnlessText(fc.cond)) + '</b><small class="fine">Saved on the bulk edit as “not on ' + esc(mrUnlessText(fc.cond)) + '”. ' + (noun === 'rides' ? 'Rides' : 'Trips') + ' loaded later follow it too.</small></span></label>' : '') +
     '<label class="mr-opt"><input type="radio" name="mrOffHow" value="trips"' + (fc.cond ? '' : ' checked') + '><span><b>Just ' + (n === 1 ? 'this ' : 'these ') + fmt(n) + ' ' + what + '</b><small class="fine">Saved as the bulk edit’s exceptions, one per ' + what.replace(/s$/, '') + '. Nothing else changes.</small></span></label></div>';
@@ -3248,7 +3248,7 @@ function mrDefaultCarDialog() {
     title: r ? 'Default car' : 'Set your default car',
     text: 'Car trips without gear get this car as a guess.',
     info: 'They are tagged Default car until you confirm them, one trip or a whole period at once, and their CO₂ follows what the car runs on. Cars you add with Set gear on a trip count for their own trips. The default car is saved in your edits.',
-    extra: '<div class="mr-dates" style="display:grid;gap:10px">' +
+    extra: '<div class="mr-dates u-stack">' +
       '<label class="field"><span>Name</span><input type="text" id="mrDcName" maxlength="60" placeholder="e.g. Family car" value="' + esc(r ? r.name || '' : '') + '"></label>' +
       '<label class="field"><span>Make and model (optional)</span><input type="text" id="mrDcModel" maxlength="80" placeholder="e.g. Volvo XC40" value="' + esc(r && r.model || '') + '"></label>' +
       '<label class="field"><span>Runs on</span><select id="mrDcKind">' + MR_CAR_FUELS.map(function (k) { return '<option value="' + k + '"' + (k === kind ? ' selected' : '') + '>' + esc(MR_KINDS[k]) + '</option>'; }).join('') + '</select></label></div>',

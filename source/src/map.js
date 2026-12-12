@@ -233,7 +233,7 @@ function addTiles(m, fade) {
 }
 function initMap() {
   if (map) return true;
-  if (!window.L) { $('map').innerHTML = '<p class="empty" style="padding-top:40vh">The map couldn’t load. Check your internet connection and try again.</p>'; return false; }
+  if (!window.L) { $('map').innerHTML = '<p class="empty u-page-fail">The map couldn’t load. Check your internet connection and try again.</p>'; return false; }
   map = L.map('map', { preferCanvas: true, worldCopyJump: true, minZoom: 2, zoomControl: !coarse }).setView([50, 8], 4);
   if (map.zoomControl) map.zoomControl.setPosition('topleft');
   addTiles(map);
@@ -1295,9 +1295,9 @@ function openTrip(i, fromList) {
   var r = tripRows(i);
   $('tripBack').hidden = !fromList;
   $('tripBody').innerHTML = (tab !== 'map' ? '<div class="trip-map" id="tripMap" role="img" aria-label="Map of this trip"></div>' : '') + tripHead(i).replace(/<\/div>$/, '<span class="trip-acts">' + mrEditMenu(i) + mrEditTop(i) + '</span></div>') + tripDesc(i) + '<div id="tripChartSlot">' + (chartPanelTrip == null ? tripChart(i, 'sheet', 340, 150) : '') + '</div>' + hrZonesBlock(i) +
-    '<dl class="kv" style="margin-top:12px">' + r.rows.map(function (x) { return '<div><dt>' + x[0] + '</dt><dd>' + x[1] + '</dd></div>'; }).join('') + '</dl>' +
-    (r.notes.length ? '<p class="fine" style="margin-top:10px">' + infoMore('How this trip was read', r.notes.join(' '), 'How this trip was read') + '</p>' : '') + splitBlock(i) + mrTripBlock(i) +
-    '<div id="rawWrap" hidden><div style="display:flex;gap:8px;margin:12px 0 8px">' + btn('Copy', { attrs: 'data-act="copy" data-i="' + i + '"' }) +
+    '<dl class="kv u-mt-6">' + r.rows.map(function (x) { return '<div><dt>' + x[0] + '</dt><dd>' + x[1] + '</dd></div>'; }).join('') + '</dl>' +
+    (r.notes.length ? '<p class="fine u-mt-5">' + infoMore('How this trip was read', r.notes.join(' '), 'How this trip was read') + '</p>' : '') + splitBlock(i) + mrTripBlock(i) +
+    '<div id="rawWrap" hidden><div class="btn-row u-mt-6 u-mb-4">' + btn('Copy', { attrs: 'data-act="copy" data-i="' + i + '"' }) +
     btn('Download', { attrs: 'data-act="save" data-i="' + i + '"' }) + '</div><pre class="raw" id="rawPre"></pre></div>';
   $('tripSheetTitle').textContent = 'Trip';
   openSheet('tripSheet');
@@ -2292,8 +2292,8 @@ function legend() {
   h += PREFS.paths ? GROUPS.filter(function (g) { return seen[g.key]; }).map(function (g) { return '<span><i style="background:' + g.color + '"></i>' + g.label + '</span>'; }).join('') : '';
   if (PREFS.heat) h += '<span>' + heatLabel() + ' <i class="heat-scale" style="background:linear-gradient(90deg,' + heatStops().join(',') + ')"></i></span>';
   if (PREFS.cc) {
-    h += '<span><i class="lg-area" style="background:var(--cc-visit);opacity:.5;height:10px"></i>Countries visited</span>';
-    if (visitedCountries().some(function (c) { return c.layover; })) h += '<span><i class="lg-area" style="background:var(--cc-air);opacity:.5;height:10px"></i>Only a layover at the airport</span>';
+    h += '<span><i class="lg-area lg-cc" style="background:var(--cc-visit)"></i>Countries visited</span>';
+    if (visitedCountries().some(function (c) { return c.layover; })) h += '<span><i class="lg-area lg-cc" style="background:var(--cc-air)"></i>Only a layover at the airport</span>';
   }
   $('mapLegend').innerHTML = h;
   $('mapLegend').hidden = PREFS.legend === false || !h || !sel.length && !selV.length;
@@ -2649,7 +2649,7 @@ function needD3(cb) {
     s.onerror = function () {
       d3Loading = null;
       $('proj').querySelector('canvas').hidden = true;
-      $('proj').insertAdjacentHTML('beforeend', '<p class="empty" style="padding-top:40vh">The globe couldn’t load. Check your internet connection and try again.</p>');
+      $('proj').insertAdjacentHTML('beforeend', '<p class="empty u-page-fail">The globe couldn’t load. Check your internet connection and try again.</p>');
     };
     document.head.appendChild(s);
   }
