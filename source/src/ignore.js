@@ -45,7 +45,7 @@ function ignBars() {
   var top = $('ignTop');
   if (!top) {
     top = promptBar('ignTop', { mode: true, icon: 'pinOff', title: 'Ignore GPS points',
-      extra: '<div class="seg" role="group" aria-label="Shape"><button type="button" data-shape="lasso">Lasso</button><button type="button" data-shape="rect">Rectangle</button></div>',
+      extra: seg({ label: 'Shape', key: 'shape', items: [{ v: 'lasso', label: 'Lasso' }, { v: 'rect', label: 'Rectangle' }] }),
       acts: [['Cancel', 'quiet', 'cancel']],
       on: function (a, b) {
         if (!b || !IGN) return;

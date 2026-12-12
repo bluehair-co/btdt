@@ -540,7 +540,7 @@ function packOffer() {
     });
     var rks = Object.keys(rc).sort(function (a, b) { return rc[b] - rc[a]; }).slice(0, 12);
     if (!ccs.length && !rks.length) return;
-    function row(v, label, n, bytes, on) { return '<label class="toggle-row"><span class="lbl">' + label + ' <span class="fine">' + tripsText(n) + ' · ' + packSize(bytes) + '</span></span><input type="checkbox" class="switch" value="' + v + '"' + (on ? ' checked' : '') + '></label>'; }
+    function row(v, label, n, bytes, on) { return switchRow(label, { after: ' <span class="fine">' + tripsText(n) + ' · ' + packSize(bytes) + '</span>', attrs: { value: v }, checked: on }); }
     function part(icon, title, rows) { return '<div class="cp-part"><div class="info-head pack-head"><span data-icon="' + icon + '"></span><h3>' + title + '</h3></div>' + rows + '</div>'; }
     var both = ccs.length && rks.length;
     $('packOfferList').innerHTML =

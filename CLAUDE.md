@@ -44,7 +44,7 @@ docs/                 edits.md (format spec), edits-example.json, screenshots/, 
 
 ### Source files (`source/src/`)
 
-Everything is plain ES5-style JavaScript with globals, concatenated by `build.py` into one IIFE inside `index.html` in this order: `core.js, data.js, map.js, insights.js, timeline.js, rules.js, moved.js, packs.js, snaps.js, roads.js, split.js, select.js, ignore.js, drift.js, drive.js, settings.js`. `parser.js` goes in its own `<script id="parser">` so it can also run in a Web Worker. Libraries: Leaflet 1.9.4 and D3 7.9.0 from cdnjs. Google's sign-in script (`accounts.google.com/gsi/client`) loads only when *Keep in Google Drive* is turned on.
+Everything is plain ES5-style JavaScript with globals, concatenated by `build.py` into one IIFE inside `index.html` in this order: `core.js, components.js, data.js, map.js, insights.js, timeline.js, rules.js, moved.js, packs.js, snaps.js, roads.js, split.js, select.js, ignore.js, drift.js, drive.js, settings.js`. `parser.js` goes in its own `<script id="parser">` so it can also run in a Web Worker. Libraries: Leaflet 1.9.4 and D3 7.9.0 from cdnjs. Google's sign-in script (`accounts.google.com/gsi/client`) loads only when *Keep in Google Drive* is turned on.
 
 | File | What it holds |
 |---|---|
@@ -52,6 +52,7 @@ Everything is plain ES5-style JavaScript with globals, concatenated by `build.py
 | `app.css` | All styles. Design tokens (colours, fonts, text sizes, spacing, corners) are CSS variables at the top, with the dark theme written once in `:root[data-theme="dark"]`. Use them, never raw values: see *Look* in `docs/design-rules.md`. |
 | `parser.js` | Reads every input format (Timeline.json on-device and iPhone, Takeout Records.json and Semantic Location History, Dawarich, Strava ZIP, GPX/KML/KMZ/GeoJSON/TCX/FIT) into flat typed arrays, then cleans them: GPS jumps (`cleanJumps`), stale ends (`cleanEnds`), stops, stays, cell-tower/Wi-Fi fixes (`netFixes`), places Google moved (`movedPlaces`), transport guessing (`guessMode`, `TripIndex` voting, speed profiles, corridors, stations), merged-trip splitting (`splitPlan`). |
 | `core.js` | Basics: `$`, dates, units, preferences (`PREFS`, saved in localStorage `btdt.prefs`), icons, the (i) helpers (`infoHead`, `infoBtn`, `infoBox`, `infoMore`), country lookup, the loader (`busy()`), the Working pill (`working()`), and `promptBar()`: every bar that floats over the app (see `docs/design-rules.md`). |
+| `components.js` | The building blocks, each written once: `btn()`, `iconBtn()`, `seg()` (segmented control), `switchRow()`. Build these pieces with them, never by hand (the other components are in `core.js`: `chipBtn`, `badgeHtml`, the (i) helpers, `moreMenu`, `promptBar`, `spinPill`/`working`). |
 | `data.js` | State (`D` trips/stays with Strava laid over, `RAW` as loaded, `M` facts, `F` filters, `sel`), loading and saving (IndexedDB), filters, imports, export (JSON/CSV), trip details. |
 | `map.js` | Leaflet map, paths, heatmap, speed and heart-rate paths, explorer squares, countries, regular-place pins, playback (sun/night, speed pill), beacons, zoom to all, one-finger zoom. |
 | `insights.js` | Insights cards: summary, how you travel, weekly rhythm, over time, top routes/places, records, countries over time, CO₂, scores (Magellan/Marco Polo, Armstrong, Musk, Voyager, Merckx), heart rate, gear. |

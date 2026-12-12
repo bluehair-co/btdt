@@ -1503,7 +1503,7 @@ function mrRenderRules() {
   // Corrections by date (newest first) or by type (then newest first), with a heading per type.
   var csort = PREFS.corSort === 'type' ? 'type' : 'date', cgrp = null;
   cor = cor.slice().sort(function (a, b) { return csort === 'type' && mrCorGroup(a).localeCompare(mrCorGroup(b)) || mrCorTime(b) - mrCorTime(a); });
-  if (cor.length) h += '<div class="sec" data-mr-tab="corrections"><div class="sec-head"><h3>Trip edits</h3>' + (cor.length > 1 ? '<div class="seg mr-sort" role="group" aria-label="Sort corrections"><button type="button" data-cor-sort="date" aria-pressed="' + (csort === 'date') + '">By date</button><button type="button" data-cor-sort="type" aria-pressed="' + (csort === 'type') + '">By type</button></div>' : '') + '</div>' + cor.map(function (c) {
+  if (cor.length) h += '<div class="sec" data-mr-tab="corrections"><div class="sec-head"><h3>Trip edits</h3>' + (cor.length > 1 ? seg({ cls: 'mr-sort', label: 'Sort corrections', key: 'cor-sort', items: [{ v: 'date', label: 'By date', pressed: csort === 'date' }, { v: 'type', label: 'By type', pressed: csort === 'type' }] }) : '') + '</div>' + cor.map(function (c) {
     var gh = '';
     if (csort === 'type' && mrCorGroup(c) !== cgrp) { cgrp = mrCorGroup(c); gh = '<h4 class="place-h mr-grp">' + esc(cgrp) + '</h4>'; }
     var t = c.trip || {}, th = c.then || {}, g = th.gear, gr = g && String(g).charAt(0) === '@' ? mrById(g) : null, bits = [];
@@ -1705,8 +1705,7 @@ function mrCleanAsk() {
   var groups = MR_CLEAN_GROUPS.filter(function (g) { return plan.n[g[0]]; });
   var extra = '<div class="mr-clean">' + groups.map(function (g) {
     var items = plan.items.filter(function (x) { return x.kind === g[0]; });
-    return '<div class="mr-clean-g"><label class="toggle-row"><span class="lbl"><b>' + esc(g[1]) + '</b> <span class="num">' + fmt(items.length) + '</span><small class="fine" style="display:block">' + esc(g[2]) + '</small></span>' +
-      '<input type="checkbox" class="switch" data-clean="' + g[0] + '" checked></label>' +
+    return '<div class="mr-clean-g">' + switchRow('<b>' + esc(g[1]) + '</b> <span class="num">' + fmt(items.length) + '</span>', { sub: esc(g[2]), attrs: { 'data-clean': g[0] }, checked: true }) +
       '<details><summary class="fine">See ' + (items.length === 1 ? 'it' : 'them') + '</summary><ul class="mr-changes">' + items.map(function (x) { return '<li>' + esc(x.text) + '</li>'; }).join('') + '</ul></details></div>';
   }).join('') + '</div>';
   mrAsk({
@@ -2322,8 +2321,8 @@ function mrCcCodes(extra) {
 function mrCcRow(st) {
   var on = {}; st.list.forEach(function (c) { on[c] = 1; });
   var codes = mrCcCodes(st.list);
-  return '<div class="field"><span>Countries</span><div class="seg full" id="mrCcHow" role="group" aria-label="Countries">' +
-    [['all', 'Everywhere'], ['only', 'Only in'], ['not', 'Not in']].map(function (o) { return '<button type="button" data-how="' + o[0] + '" aria-pressed="' + (st.how === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>' +
+  return '<div class="field"><span>Countries</span>' +
+    seg({ id: 'mrCcHow', cls: 'full', label: 'Countries', key: 'how', items: [['all', 'Everywhere'], ['only', 'Only in'], ['not', 'Not in']].map(function (o) { return { v: o[0], label: o[1], pressed: st.how === o[0] }; }) }) +
     '<span class="chips mr-cc" id="mrCc"' + (st.how === 'all' ? ' hidden' : '') + '>' + (codes.length ? codes.map(function (c) {
       return chipBtn(esc(ccName(c)), { sub: true, attrs: 'data-cc="' + c + '"', pressed: !!on[c], lead: flag(c, true) });
     }).join('') : '<small class="fine">Load your location files to pick countries.</small>') + '</span>' +
@@ -2451,11 +2450,11 @@ function mrRoutineDialog(r, isNew) {
         return '<label class="field mr-match"><span>' + (e === 'from' ? 'Starts within <b class="num" id="mrREndFromV">' : 'Ends within <b class="num" id="mrREndToV">') + dist(v / 1000) + '</b> of its ' + (e === 'from' ? 'start' : 'end') + '</span>' +
           '<input type="range" id="mrREnd' + E + '" min="100" max="3000" step="50" value="' + v + '"></label>';
       }).join('') +
-      '<label class="toggle-row"><span class="lbl">Both ways<small class="fine" style="display:block">Also the trips back.</small></span><input type="checkbox" class="switch" id="mrRBoth"' + (r.both_ways ? ' checked' : '') + '></label>' +
+      switchRow('Both ways', { id: 'mrRBoth', sub: 'Also the trips back.', checked: r.both_ways }) +
       '<div class="field" id="mrWBackRow"' + (r.both_ways ? '' : ' hidden') + '><span>Back between</span><span class="mr-dates"><input type="time" id="mrWB0" value="' + esc(rt[0] || '') + '" aria-label="Earliest return"> and <input type="time" id="mrWB1" value="' + esc(rt[1] || '') + '" aria-label="Latest return"><small class="fine">Empty: the same times as there.</small></span></div>' +
-      '<label class="toggle-row"><span class="lbl">Always' + infoBtn('mrRForceInfo', 'About Always') + '</span><input type="checkbox" class="switch" id="mrRForce"' + (r.force ? ' checked' : '') + '></label>' +
+      switchRow('Always', { id: 'mrRForce', info: ['mrRForceInfo', 'About Always'], checked: r.force }) +
       infoBox('mrRForceInfo', 'Replace the transport your files have, not only a missing, generic (Vehicle) or guessed one. Without it, trips your files give another transport stay out of the routine.') +
-      '<label class="toggle-row"><span class="lbl">Draw them along one line<small class="fine" style="display:block">Trips that don’t follow it closely enough stay out of the routine.</small></span><input type="checkbox" class="switch" id="mrRSnap"' + (t.snap ? ' checked' : '') + '></label>' + mrGhostHtml() + '</div>',
+      switchRow('Draw them along one line', { id: 'mrRSnap', sub: 'Trips that don’t follow it closely enough stay out of the routine.', checked: t.snap }) + mrGhostHtml() + '</div>',
     buttons: [[isNew ? 'Save as routine' : 'Save', 'primary', function () {
       var d = mrGhostSnap(form(true));
       if (!d) return;
@@ -2567,7 +2566,7 @@ function mrPlaceDialog(key) {
       '<label class="mr-opt"><input type="radio" name="mrPNow" value="past"' + (past ? ' checked' : '') + '><span><b>Past</b><span class="mr-dates">Until <input type="date" id="mrPTo" value="' + esc(until) + '" aria-label="Until"></span></span></label></div>' +
       '<div class="field"><span>Counts as this place within</span><div class="mr-rad-row"><span><b id="mrPRadTxt"></b> <small class="fine" id="mrPCount"></small></span>' +
       '<button type="button" class="btn" id="mrPRadBtn">' + icon('pin') + 'Define radius</button></div><input type="hidden" id="mrPRad" value="' + rad + '"></div>' +
-      '<label class="toggle-row"><span class="lbl">Hide from pins, heatmap and places</span><input type="checkbox" class="switch" id="mrPHide"' + (r && r.hide ? ' checked' : '') + '></label>' + driftPlaceHtml(r) + '</div>',
+      switchRow('Hide from pins, heatmap and places', { id: 'mrPHide', checked: r && r.hide }) + driftPlaceHtml(r) + '</div>',
     buttons: [['Save', 'primary', function () { mrSavePlace(key, r, c); }]].concat(r ? [['Delete the name', 'danger', function () {
       var vs = spotStays(key);
       placeLast = null;

@@ -212,7 +212,7 @@ function driftRowText(r) {
 function driftPlaceHtml(r) {
   if (!r || !r.drift) return '';
   var id = infoId(), st = MR && MR.on && MR_DRIFT[r.id];
-  return '<label class="toggle-row"><span class="lbl">GPS drifts here' + infoBtn(id, 'About GPS drifts here') + '</span><input type="checkbox" class="switch" id="mrPDrift" checked></label>' +
+  return switchRow('GPS drifts here', { id: 'mrPDrift', checked: true, info: [id, 'About GPS drifts here'] }) +
     infoBox(id, 'Walks within ' + distShort(driftRad(r)) + ' that were really time spent here become part of your stays. Turn it off to make them walks again.') +
     '<p class="fine">' + (st ? fmt(st.stay + st.cut) + ' walk' + (st.stay + st.cut === 1 ? '' : 's') + ' made stays' + (st.cut ? ' (' + fmt(st.cut) + ' cut back)' : '') : 'No walks changed right now') +
     (Array.isArray(r.except) && r.except.length ? ' · ' + fmt(r.except.length) + ' kept as walks' : '') + '.</p>' +
