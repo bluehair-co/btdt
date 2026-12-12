@@ -16,10 +16,12 @@ function cAttrs(a) {
   }).join('');
 }
 
-/* Button. o: { kind: 'primary' | 'quiet' | 'danger', icon, id, cls, attrs, disabled, hidden }.
+/* Button. o: { kind: 'primary' | 'quiet' | 'danger', icon, id, cls, attrs, disabled, hidden, href }.
+   With href it is a link that looks like a button and opens in a new tab (outside links only).
    One filled (primary) button per sheet or dialog, at most one outline button beside it. */
 function btn(label, o) {
   o = o || {};
+  if (o.href) return '<a class="btn' + (o.kind ? ' ' + o.kind : '') + (o.cls ? ' ' + o.cls : '') + '" href="' + esc(o.href) + '" target="_blank" rel="noopener noreferrer"' + cAttrs(o.attrs) + '>' + (o.icon ? icon(o.icon) : '') + label + '</a>';
   return '<button type="button" class="btn' + (o.kind ? ' ' + o.kind : '') + (o.cls ? ' ' + o.cls : '') + '"' +
     (o.id ? ' id="' + o.id + '"' : '') + cAttrs(o.attrs) + (o.disabled ? ' disabled' : '') + (o.hidden ? ' hidden' : '') + '>' +
     (o.icon ? icon(o.icon) : '') + label + '</button>';

@@ -53,9 +53,9 @@ function selBars() {
     var bot = document.createElement('div');
     bot.id = 'selBot'; bot.className = 'sel-bar';
     bot.innerHTML = '<div class="sel-list" id="selList" hidden></div><div class="sel-row"><button type="button" class="sel-sum" id="selSum" aria-expanded="false" aria-controls="selList"></button>' +
-      '<button type="button" class="btn quiet" data-a="clear">Clear</button>' +
+      btn('Clear', { kind: 'quiet', attrs: 'data-a="clear"' }) +
       moreMenu([moreItem('data-a="json"', 'download', 'Export trips (JSON)'), moreItem('data-a="csv"', 'download', 'Export trips (CSV)')], 'More for these trips', null, 'up') +
-      '<button type="button" class="btn" data-a="gear">Set gear…</button><button type="button" class="btn primary" data-a="type">Change transport…</button></div>';
+      btn('Set gear…', { attrs: 'data-a="gear"' }) + btn('Change transport…', { kind: 'primary', attrs: 'data-a="type"' }) + '</div>';
     bot.addEventListener('click', function (ev) {
       if (!SEL) return;
       var b = ev.target.closest('button');

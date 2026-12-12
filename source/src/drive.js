@@ -239,7 +239,7 @@ function driveRow() {
     '<p class="fine mr-drive-what">' + (on ? 'Only the edits shown below are saved separately. Your trips always stay on this device.' : 'Saved on this browser only. Export to keep a copy.') + '</p>' +
     infoBox('driveInfo', '<b>On this device</b> keeps your edits in this browser only; use Export to keep a copy or move them. <b>In Google Drive</b> keeps them in one file in your own Google Drive, so your phone and computer use the same edits: choose it on each device and sign in with the same Google account. Only the files made here can be opened, never the rest of your Drive. Each change you make is saved there a moment later; edits from your other devices come in when you open the app or tap Sync. If the same edit was changed on two devices, the one saved last is kept. Google’s sign-in lasts an hour; after that, tap Sync. Going back to On this device stops syncing and leaves the file in your Drive.') +
     // On this device, the card above already says where the rules are and offers Export.
-    (on ? '<div class="mr-drive-st"><small id="driveTxt">' + t + '</small><button type="button" class="btn" id="driveSyncBtn"' + (DRIVE.state === 'sync' ? ' disabled' : '') + '>Sync</button></div>' : '<small id="driveTxt" hidden>' + t + '</small>') + '</div>';
+    (on ? '<div class="mr-drive-st"><small id="driveTxt">' + t + '</small>' + btn('Sync', { attrs: 'id="driveSyncBtn"' + (DRIVE.state === 'sync' ? ' disabled' : '') }) + '</div>' : '<small id="driveTxt" hidden>' + t + '</small>') + '</div>';
 }
 function driveWire() {
   var seg = $('driveWhere');

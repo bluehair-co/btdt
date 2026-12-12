@@ -55,7 +55,7 @@ function ignBars() {
     var bot = document.createElement('div');
     bot.id = 'ignBot'; bot.className = 'sel-bar';
     bot.innerHTML = '<div class="sel-row"><div class="sel-sum ign-sum" id="ignSum"></div>' +
-      '<button type="button" class="btn quiet" data-a="undo">Undo</button><button type="button" class="btn primary" data-a="save">Save</button></div>';
+      btn('Undo', { kind: 'quiet', attrs: 'data-a="undo"' }) + btn('Save', { kind: 'primary', attrs: 'data-a="save"' }) + '</div>';
     bot.addEventListener('click', function (ev) {
       var b = ev.target.closest('button[data-a]');
       if (!b || !IGN) return;

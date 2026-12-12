@@ -310,13 +310,13 @@ function splitBlock(i) {
     return '<div class="split-box"><div class="sb-head"><b>' + (l.n === 1 ? 'Split' : l.n + ' legs of one Google Timeline trip') + '</b></div>' +
       '<p class="fine">' + infoMore('Google Timeline kept this as one ' + esc((LABEL[w.mode] || w.mode).toLowerCase()) + ' trip of ' + dist(w.km) + ', ' + clock(w.start, D.off[i]) + '–' + clock(w.end, D.off[i]) + '.', (l.hand >= l.n - 1 ? 'You split it into legs' : l.hand ? 'Its GPS points show ' + (l.n - 1 - l.hand === 1 ? 'a stop or a change of speed' : 'stops or changes of speed') + ', and you split it further, into legs' : 'Its GPS points show ' + (l.n === 2 ? 'a stop or a change of speed' : 'stops or changes of speed') + ', so it’s split into legs') + ', each with its own transport and line. The distance is shared by the legs, so totals stay the same.') + '</p>' +
       '<div class="list-rows split-legs">' + rows + '</div>' +
-      '<div class="sb-acts"><button type="button" class="btn" data-split-act="keep" data-key="' + l.key + '" data-ms="' + w.start + '">' + icon('undo') + 'Keep as one trip</button></div></div>';
+      '<div class="sb-acts">' + btn('Keep as one trip', { icon: 'undo', attrs: 'data-split-act="keep" data-key="' + l.key + '" data-ms="' + w.start + '"' }) + '</div></div>';
   }
   if (f && splitSetting() !== 'off') {
     var p = f.plan, s = p.map(function (c) { return (c.kind === 'speed' ? 'the speed changing from about ' + speed(c.vin) + ' to ' + speed(c.vout) : 'a stop ' + (c.st ? 'at ' + esc(packStopName(c.st)) : 'of a few minutes') + ' between ' + speed(c.vin) + ' and ' + speed(c.vout)); });
     return '<div class="split-box offer"><div class="sb-head"><b>' + (f.kept ? 'Kept as one trip' : 'Looks like ' + (p.length + 1) + ' trips') + '</b></div>' +
       '<p class="fine">' + infoMore((f.kept ? 'You chose to keep this as one trip. ' : '') + 'Google Timeline may have merged ' + (p.length === 1 ? 'two trips' : 'several trips') + ' here.', 'Its GPS points show ' + s.join(', then ') + '.' + (packCodes().length ? '' : ' A station pack (Menu › Trip clean-up) would show where the stops were.')) + '</p>' +
-      '<div class="sb-acts"><button type="button" class="btn" data-split-act="split" data-key="' + f.key + '" data-ms="' + D.start[i] + '">' + icon('split') + 'Split into ' + (p.length + 1) + ' trips</button></div></div>';
+      '<div class="sb-acts">' + btn('Split into ' + (p.length + 1) + ' trips', { icon: 'split', attrs: 'data-split-act="split" data-key="' + f.key + '" data-ms="' + D.start[i] + '"' }) + '</div></div>';
   }
   return '';
 }

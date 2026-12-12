@@ -5856,7 +5856,7 @@ var INFO_N = 0;
 function moreMenu(items, label, ic, cls) {
   if (!items.length) return '';
   label = label || 'More';
-  return '<span class="more-wrap' + (cls ? ' ' + cls : '') + '"><button type="button" class="btn more-btn" aria-haspopup="menu" aria-expanded="false" aria-label="' + label + '" title="' + label + '">' + icon(ic || 'more') + '</button>' +
+  return '<span class="more-wrap' + (cls ? ' ' + cls : '') + '">' + btn(icon(ic || 'more'), { cls: 'more-btn', attrs: 'aria-haspopup="menu" aria-expanded="false" aria-label="' + label + '" title="' + label + '"' }) +
     '<span class="more-menu" role="menu" hidden>' + items.join('') + '</span></span>';
 }
 function moreItem(attrs, ic, text) { return '<button type="button" role="menuitem" ' + attrs + '>' + (ic ? icon(ic) : '') + '<span>' + text + '</span></button>'; }
@@ -6117,7 +6117,7 @@ function periodEnd(d, u) {
 }
 function periodLabel(d, u) {
   var a = dayToDate(periodStart(d, u)), z = dayToDate(periodEnd(d, u));
-  if (u === 'year') return '' + a.getUTCFullYear();
+  if (u === 'year') return a.getUTCFullYear();
   if (u === 'month') return MONTHS_LONG[a.getUTCMonth()] + ' ' + a.getUTCFullYear();
   if (u === 'week') {
     return fmtRange(periodStart(d, u), periodEnd(d, u));
@@ -6166,7 +6166,7 @@ function promptBar(id, o) {
     el.className = 'prompt' + (o.mode ? ' prompt-mode' : '') + (o.cls ? ' ' + o.cls : '');
     el.innerHTML = '<div class="prompt-t">' + (o.spin ? SPIN_HTML : o.icon ? icon(o.icon) : '') +
       '<span class="prompt-words"><b class="prompt-title"></b><span class="prompt-sub"></span></span></div>' +
-      '<div class="prompt-acts">' + (o.extra || '') + (o.acts || []).map(function (a) { return '<button type="button" class="btn' + (a[1] ? ' ' + a[1] : '') + '" data-a="' + a[2] + '">' + a[0] + '</button>'; }).join('') +
+      '<div class="prompt-acts">' + (o.extra || '') + (o.acts || []).map(function (a) { return btn(a[0], { cls: a[1], attrs: { 'data-a': a[2] } }); }).join('') +
       (o.close ? '<button type="button" class="icon-btn prompt-x" data-a="close" aria-label="' + esc(o.close) + '">' + icon('close') + '</button>' : '') + '</div>';
     el.addEventListener('click', function (ev) {
       var b = ev.target.closest('button');
@@ -6769,10 +6769,12 @@ function cAttrs(a) {
   }).join('');
 }
 
-/* Button. o: { kind: 'primary' | 'quiet' | 'danger', icon, id, cls, attrs, disabled, hidden }.
+/* Button. o: { kind: 'primary' | 'quiet' | 'danger', icon, id, cls, attrs, disabled, hidden, href }.
+   With href it is a link that looks like a button and opens in a new tab (outside links only).
    One filled (primary) button per sheet or dialog, at most one outline button beside it. */
 function btn(label, o) {
   o = o || {};
+  if (o.href) return '<a class="btn' + (o.kind ? ' ' + o.kind : '') + (o.cls ? ' ' + o.cls : '') + '" href="' + esc(o.href) + '" target="_blank" rel="noopener noreferrer"' + cAttrs(o.attrs) + '>' + (o.icon ? icon(o.icon) : '') + label + '</a>';
   return '<button type="button" class="btn' + (o.kind ? ' ' + o.kind : '') + (o.cls ? ' ' + o.cls : '') + '"' +
     (o.id ? ' id="' + o.id + '"' : '') + cAttrs(o.attrs) + (o.disabled ? ' disabled' : '') + (o.hidden ? ' hidden' : '') + '>' +
     (o.icon ? icon(o.icon) : '') + label + '</button>';
@@ -7358,7 +7360,7 @@ function emptyCard() {
   else { h = 'No trips here.'; b = 'Your files have no trips to show.'; btns = []; }
   return '<div class="empty-card"><svg width="150" height="52" viewBox="0 0 150 52" aria-hidden="true"><path class="ec-route" d="M16 34 C 40 6, 66 50, 92 24 S 118 18, 126 22"/><circle class="ec-start" cx="16" cy="34" r="11"/><circle class="ec-dot" cx="16" cy="34" r="3.200"/><circle class="ec-end" cx="132" cy="22" r="11"/></svg>' +
     '<h2>' + h + '</h2><p>' + b + '</p>' +
-    (btns.length ? '<div class="empty-btns">' + btns.map(function (x) { return '<button type="button" class="btn' + x[2] + '" data-empty="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' : '') + '</div>';
+    (btns.length ? '<div class="empty-btns">' + btns.map(function (x) { return btn(x[1], { cls: x[2].trim(), attrs: { 'data-empty': x[0] } }); }).join('') + '</div>' : '') + '</div>';
 }
 // The map's slip: shown over the dimmed map while no trip passes the filters.
 function syncEmpty() {
@@ -9710,8 +9712,8 @@ function openTrip(i, fromList) {
   $('tripBody').innerHTML = (tab !== 'map' ? '<div class="trip-map" id="tripMap" role="img" aria-label="Map of this trip"></div>' : '') + tripHead(i).replace(/<\/div>$/, '<span class="trip-acts">' + mrEditMenu(i) + mrEditTop(i) + '</span></div>') + tripDesc(i) + '<div id="tripChartSlot">' + (chartPanelTrip == null ? tripChart(i, 'sheet', 340, 150) : '') + '</div>' + hrZonesBlock(i) +
     '<dl class="kv" style="margin-top:12px">' + r.rows.map(function (x) { return '<div><dt>' + x[0] + '</dt><dd>' + x[1] + '</dd></div>'; }).join('') + '</dl>' +
     (r.notes.length ? '<p class="fine" style="margin-top:10px">' + infoMore('How this trip was read', r.notes.join(' '), 'How this trip was read') + '</p>' : '') + splitBlock(i) + mrTripBlock(i) +
-    '<div id="rawWrap" hidden><div style="display:flex;gap:8px;margin:12px 0 8px"><button type="button" class="btn" data-act="copy" data-i="' + i + '">Copy</button>' +
-    '<button type="button" class="btn" data-act="save" data-i="' + i + '">Download</button></div><pre class="raw" id="rawPre"></pre></div>';
+    '<div id="rawWrap" hidden><div style="display:flex;gap:8px;margin:12px 0 8px">' + btn('Copy', { attrs: 'data-act="copy" data-i="' + i + '"' }) +
+    btn('Download', { attrs: 'data-act="save" data-i="' + i + '"' }) + '</div><pre class="raw" id="rawPre"></pre></div>';
   $('tripSheetTitle').textContent = 'Trip';
   openSheet('tripSheet');
   $('tripBody').scrollTop = 0;
@@ -10028,7 +10030,7 @@ function renderCal() {
   }
   // Always six weeks, so the calendar keeps its size and its buttons stay put month to month.
   for (i = lead + m1 - m0 + 1; i < 42; i++) h += '<span class="cal-pad"></span>';
-  h += '</div><div class="cal-foot"><button type="button" class="btn" data-cal="today">Today</button></div>';
+  h += '</div><div class="cal-foot">' + btn('Today', { attrs: 'data-cal="today"' }) + '</div>';
   $('calPop').innerHTML = h;
 }
 function openCal(btn) {
@@ -13008,7 +13010,7 @@ function mapsUrl(lat, lng, pid) {
   return 'https://www.google.com/maps/search/?api=1&query=' + lat.toFixed(6) + '%2C' + lng.toFixed(6) + (pid ? '&query_place_id=' + encodeURIComponent(pid) : '');
 }
 function mapsLink(lat, lng, pid, text) {
-  return '<a class="btn" href="' + esc(mapsUrl(lat, lng, pid)) + '" target="_blank" rel="noopener noreferrer">' + icon('pin') + (text || 'Open in Google Maps') + '</a>';
+  return btn(text || 'Open in Google Maps', { icon: 'pin', href: mapsUrl(lat, lng, pid) });
 }
 function placeStays(lbl) {
   var out = [];
@@ -13297,8 +13299,8 @@ function placeActs(o, lat, lng, pid) {
   if (o.town != null) more.push(moreItem('data-ptown="' + o.town + '"', 'pin', 'All of ' + esc(placeLabel(o.town))));
   if (o.spot && mvCanNew(o.spot)) more.push(moreItem('data-mv-new="' + esc(o.spot) + '"', 'pin', 'This place moved…'));
   if (o.spot) more.push(moreItem('data-drift-spot="' + esc(o.spot) + '"', 'WALKING', 'Check walks here…'));
-  return '<div class="trip-edit">' + (o.spot ? '<button type="button" class="btn primary" data-mr-place="' + esc(o.spot) + '">' + icon('edit') + (mrSpotRule(o.spot) ? 'Edit this place…' : 'Name this place…') + '</button>' : '') +
-    '<button type="button" class="btn' + (o.spot ? '' : ' primary') + '" data-pmap="' + (o.ll ? o.ll.join(',') : lat + ',' + lng) + '">' + icon('fit') + 'Show on the map</button>' + moreMenu(more, 'More for this place') + '</div>';
+  return '<div class="trip-edit">' + (o.spot ? btn((icon('edit') + (mrSpotRule(o.spot) ? 'Edit this place…' : 'Name this place…')), { kind: 'primary', attrs: 'data-mr-place="' + esc(o.spot) + '"' }) : '') +
+    btn('Show on the map', { kind: o.spot ? '' : 'primary', icon: 'fit', attrs: { 'data-pmap': o.ll ? o.ll.join(',') : lat + ',' + lng } }) + moreMenu(more, 'More for this place') + '</div>';
 }
 function placePage(o, keepScroll) {
   placeLast = o;
@@ -13348,12 +13350,12 @@ function placePage(o, keepScroll) {
     '<div class="list-rows">' + spots.slice(0, 15).map(function (s, k) {
       return '<div class="spot-row"><button type="button" class="hit-row" data-spot="' + esc(s.key) + '">' + lookBadge(spotLook(s), true) + '<span class="t"><b>' + esc(spotName(s, k)) + '</b><small>' + fmt(s.n) + ' visit' + (s.n > 1 ? 's' : '') + ' · last ' + niceDate(D.vday[s.lv]) + '</small></span>' +
         '<span class="r num">' + hoursLabel(s.h).replace(/ \d+ min$/, '') + '</span></button>' +
-        '<span class="spot-acts"><button type="button" class="btn quiet" data-pmap="' + s.lat + ',' + s.lng + '">Map</button>' +
-        '<a class="btn quiet" href="' + esc(mapsUrl(s.lat, s.lng, s.pid)) + '" target="_blank" rel="noopener noreferrer">Google Maps</a></span></div>';
+        '<span class="spot-acts">' + btn('Map', { kind: 'quiet', attrs: 'data-pmap="' + s.lat + ',' + s.lng + '"' }) +
+        btn('Google Maps', { kind: 'quiet', href: mapsUrl(s.lat, s.lng, s.pid) }) + '</span></div>';
     }).join('') + '</div>' + (spots.length > 15 ? '<p class="fine">Showing the 15 where you spent most time.</p>' : '');
   if (o.spot) html += mrSpotHtml(o.spot) + mvSpotHtml(o.spot) + mergeHtml(o.spot);
   html += '<h4 class="place-h">Visits</h4><div class="list-rows" id="placeVisits">' + placeVisits.slice(0, 20).map(visitRow).join('') + '</div>' +
-    (n > 20 ? '<button type="button" class="btn quiet" data-pall>Show all ' + fmt(n) + ' visits</button>' : '');
+    (n > 20 ? btn('Show all ' + fmt(n) + ' visits', { kind: 'quiet', attrs: 'data-pall' }) : '');
   showPlaceHtml(html, keepScroll);
 }
 function showPlaceHtml(html, keepScroll) {
@@ -13382,7 +13384,7 @@ function mergeHtml(key) {
   var parts = spotParts(key), me = spotsOf(spotStays(key))[0], html = '';
   if (parts.length > 1) html += '<h4 class="place-h">Merged place</h4><p class="fine">' + fmt(parts.length) + ' Google place IDs are counted as this one place' +
     (parts.some(function (x) { return x.auto; }) ? ' (some because Google gave the place a new ID: they are within ' + distShort(25) + ' and your visits moved from one to the other)' : '') + '.</p>' +
-    (parts.some(function (x) { return x.manual; }) || Object.keys(PREFS.spotMerge || {}).some(function (k) { return PREFS.spotMerge[k] === key; }) ? '<button type="button" class="btn quiet" data-punmerge="' + esc(key) + '">Undo the merges you made</button>' : '');
+    (parts.some(function (x) { return x.manual; }) || Object.keys(PREFS.spotMerge || {}).some(function (k) { return PREFS.spotMerge[k] === key; }) ? btn('Undo the merges you made', { kind: 'quiet', attrs: 'data-punmerge="' + esc(key) + '"' }) : '');
   if (key.slice(0, 3) !== 'id:' || !me) return html;
   var near = [], seen = {};
   for (var v = 0; v < D.vs.length; v++) {
@@ -13398,7 +13400,7 @@ function mergeHtml(key) {
     '<div class="list-rows">' + near.slice(0, 5).map(function (x) {
       var s2 = spotsOf(spotStays(x.k))[0];
       return '<div class="spot-row"><button type="button" class="hit-row" data-spot="' + esc(x.k) + '">' + lookBadge(spotLook(s2), true) + '<span class="t"><b>' + esc(spotName(s2)) + '</b><small>' + distShort(Math.round(x.d * 1000)) + ' away · ' + fmt(s2.n) + ' visit' + (s2.n > 1 ? 's' : '') + ' · last ' + niceDate(D.vday[s2.lv]) + '</small></span></button>' +
-        '<span class="spot-acts"><a class="btn quiet" href="' + esc(mapsUrl(s2.lat, s2.lng, s2.pid)) + '" target="_blank" rel="noopener noreferrer">' + icon('pin') + 'Google Maps</a><button type="button" class="btn merge-btn" data-pmerge="' + esc(x.k) + '" data-pinto="' + esc(key) + '" aria-label="Merge ' + esc(spotName(s2)) + ' into this place">' + icon('layers') + 'Merge</button></span></div>';
+        '<span class="spot-acts">' + btn('Google Maps', { kind: 'quiet', icon: 'pin', href: mapsUrl(s2.lat, s2.lng, s2.pid) }) + btn('Merge', { cls: 'merge-btn', icon: 'layers', attrs: 'data-pmerge="' + esc(x.k) + '" data-pinto="' + esc(key) + '" aria-label="Merge ' + esc(spotName(s2)) + ' into this place"' }) + '</span></div>';
     }).join('') + '</div>';
 }
 function openSpot(key) {
@@ -15060,7 +15062,7 @@ function mrBeforeLosing(what, go) {
   mrAsk({
     title: 'Save your edits first?',
     text: 'Your edits have <b>' + many + '</b> that are only on this device. ' + (what === 'Remove' ? 'Removing your data deletes them too.' : 'Replacing your edits deletes them.'),
-    extra: '<button type="button" class="btn quiet" id="mrSeeChanges" aria-expanded="false">See the ' + many + '</button><ul class="mr-changes" id="mrChangeList" hidden>' +
+    extra: btn('See the ' + many, { kind: 'quiet', attrs: 'id="mrSeeChanges" aria-expanded="false"' }) + '<ul class="mr-changes" id="mrChangeList" hidden>' +
       MR.changes.slice().reverse().map(function (c) { return '<li>' + esc(c.text) + ' <span class="fine">' + niceDate(Math.floor((c.t - new Date(c.t).getTimezoneOffset() * 60000) / 864e5)) + '</span></li>'; }).join('') + '</ul>',
     buttons: [
       [icon('upload') + 'Export edits', 'primary', function () { mrExport(); mrConfirm(what, 0, go); }],
@@ -15110,7 +15112,7 @@ function renderEdits() {
     '<p class="fine" style="margin:8px 0 0">' + (!MR.on ? 'Off: everything shows as your files have it.' : D ? 'Gear filled in on ' + tripsText(nGear) + (nEd ? ', ' + tripsText(nEd) + ' edited' : '') + '.' + (MR_AMB ? ' ' + tripsText(MR_AMB) + ' fit two gear periods equally, so got none.' : '') + ' Recorded data is never overwritten.' : 'Applied once you load your location files.') + '</p></div>' +
     driveRow();
   // Export sits at the bottom of the panel, under all the edits.
-  $('mrFoot').innerHTML = (DEMO ? '' : '<div class="mr-export-row"><button type="button" class="btn mr-export" id="mrSheetExport">' + icon('upload') + 'Export' + (unsaved ? '<i class="mr-dot"></i>' : '') + '</button>' +
+  $('mrFoot').innerHTML = (DEMO ? '' : '<div class="mr-export-row">' + btn('Export' + (unsaved ? '<i class="mr-dot"></i>' : ''), { cls: 'mr-export', icon: 'upload', attrs: 'id="mrSheetExport"' }) +
       '<span class="fine mr-unsaved">' + (DRIVE.on && DRIVE.at ? '' : unsaved ? unsaved + ' change' + (unsaved === 1 ? '' : 's') + ' not exported' : '') + '</span></div>');
   driveWire();
   $('mrOn').addEventListener('change', function () { var on = this.checked; working(on ? 'Applying your edits…' : 'Turning your edits off…', function () { MR.on = on; mrSave(); mrReapply(); }); });
@@ -15151,7 +15153,7 @@ function mrUnlessTags(r) {
 }
 function mrRenderRules() {
   var h = '';
-  var newGear = '<button type="button" class="btn mr-add" data-mr-newgear>New gear…</button>';
+  var newGear = btn('New gear…', { cls: 'mr-add', attrs: 'data-mr-newgear' });
   if (!MR) { $('mrBody').innerHTML = '<p class="fine">No edits yet.</p><div class="sec" data-mr-tab="gear"><div class="sec-head"><h3>Gear</h3>' + newGear + '</div></div>'; return; }
   // Switched off, no rule changes anything: say so where the rules are, with the switch at hand.
   // Off: the counts, left-out trips and lines the rules would have.
@@ -15514,8 +15516,8 @@ function mrTripBlock(i) {
   if (nm) h += '<div class="mr-chg"><b>Title:</b> ' + esc(nm.name) + (recName(i) ? ' <span class="fine">(was “' + esc(recName(i)) + '”)</span>' : '') + src(nm.rule, 'name') + '</div>';
   if (g && g.def) h += '<div class="mr-chg"><b>Gear:</b> ' + esc(GEAR[g.gear].name) + ' <span class="fine">(guessed)</span><div class="fine">' +
     infoMore('Your default car, until you say it was.', 'Car trips without gear get your default car as a guess, and its CO₂ is counted with it. Confirm this trip, or every trip in a period at once (that saves a gear period). To pick another car, use Change gear in Trip info.', 'About the default car') + '</div>' +
-    '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"><button type="button" class="btn primary" data-mr-act="gearok" data-t="' + i + '">' + esc(GEAR[g.gear].name) + ' is right</button>' +
-    '<button type="button" class="btn" data-mr-act="gearperiod" data-t="' + i + '">Confirm for a period…</button></div></div>';
+    '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">' + btn(esc(GEAR[g.gear].name) + ' is right', { kind: 'primary', attrs: 'data-mr-act="gearok" data-t="' + i + '"' }) +
+    btn('Confirm for a period…', { attrs: 'data-mr-act="gearperiod" data-t="' + i + '"' }) + '</div></div>';
   else if (g) h += '<div class="mr-chg"><b>Gear:</b> ' + esc(GEAR[g.gear].name) + src(g.rule, g.cor ? 'gear' : '') + '</div>';
   var dr = D.mrDrop && D.mrDrop[i];
   if (dr) h += '<div class="mr-chg"><b>GPS points ignored:</b> ' + fmt(dr.n) + ' of ' + fmt(dr.of) + (Math.abs(dr.km - D.km[i]) >= 0.01 ? ' <span class="fine">(' + dist(dr.km) + ' with them)</span>' : '') + src(dr.rule, 'ignore_points') + '</div>';
@@ -15575,18 +15577,18 @@ function mrTripBlock(i) {
   var btns = '';
   // Remove edit: every correction that changed this trip lets go of it (mrRemoveEdits).
   var eds = mrTripEdits(i);
-  if (eds.length) btns += '<button type="button" class="btn" data-mr-act="remove" data-t="' + i + '">' + icon('undo') + (eds.length > 1 ? 'Delete edits' : 'Delete edit') + '</button>';
+  if (eds.length) btns += btn((icon('undo') + (eds.length > 1 ? 'Delete edits' : 'Delete edit')), { attrs: 'data-mr-act="remove" data-t="' + i + '"' });
   // Not this trip: out of the routine (its type, gear and line), else out of the gear period.
   var dx = D.driftInfo && D.driftInfo[i];
-  if (dx) btns += '<button type="button" class="btn" data-mr-act="not" data-r="' + esc(dx.rule) + '" data-t="' + i + '">Not this trip</button>';
-  if (rr || g && !g.cor) btns += '<button type="button" class="btn" data-mr-act="not" data-r="' + esc(rr ? rr.id : g.rule) + '" data-t="' + i + '">Not this trip' + (rr ? '' : '') + '</button>';
+  if (dx) btns += btn('Not this trip', { attrs: 'data-mr-act="not" data-r="' + esc(dx.rule) + '" data-t="' + i + '"' });
+  if (rr || g && !g.cor) btns += btn('Not this trip' + (rr ? '' : ''), { attrs: 'data-mr-act="not" data-r="' + esc(rr ? rr.id : g.rule) + '" data-t="' + i + '"' });
   // Group with similar trips is in ⋯ in the trip's header (mrEditTop).
-  if (ms && ms.why === 'fit' && ms.can && mr) btns += '<button type="button" class="btn primary" data-mr-act="include" data-r="' + esc(mr.id) + '" data-t="' + i + '">Add to routine</button>';
-  if (rr || mr) btns += '<button type="button" class="btn" data-mr-act="rule" data-r="' + esc((rr || mr).id) + '" data-t="' + i + '">Edit routine</button>';
-  if (msr && sn) btns += '<button type="button" class="btn" data-mr-act="snaprule" data-r="' + esc(msr.id) + '" data-t="' + i + '">Open map snap</button>';
+  if (ms && ms.why === 'fit' && ms.can && mr) btns += btn('Add to routine', { kind: 'primary', attrs: 'data-mr-act="include" data-r="' + esc(mr.id) + '" data-t="' + i + '"' });
+  if (rr || mr) btns += btn('Edit routine', { attrs: 'data-mr-act="rule" data-r="' + esc((rr || mr).id) + '" data-t="' + i + '"' });
+  if (msr && sn) btns += btn('Open map snap', { attrs: 'data-mr-act="snaprule" data-r="' + esc(msr.id) + '" data-t="' + i + '"' });
   // A trip of your own as the line: one in the routine, or one left out for want of a line or for going another way.
   var lr = rr || ms && (ms.why === 'noline' || ms.why === 'fit') && mr, lln = lr && D.mrLine[lr.id];
-  if (lr && lr.then && lr.then.snap && mrLearned(lr.then.snap) && !(lln && lln.from === i) && D.pathOff[i + 1] - D.pathOff[i] >= 5) btns += '<button type="button" class="btn" data-mr-act="line" data-r="' + esc(lr.id) + '" data-t="' + i + '">Use this trip’s line</button>';
+  if (lr && lr.then && lr.then.snap && mrLearned(lr.then.snap) && !(lln && lln.from === i) && D.pathOff[i + 1] - D.pathOff[i] >= 5) btns += btn('Use this trip’s line', { attrs: 'data-mr-act="line" data-r="' + esc(lr.id) + '" data-t="' + i + '"' });
   if (!h && !btns) return mrCheckBlock(i);
   return mrCheckBlock(i) + '<div class="mr-trip">' + (h ? '<h4 class="place-h">From your edits</h4>' + h : '') + (btns ? '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">' + btns + '</div>' : '') + '</div>';
 }
@@ -15629,9 +15631,9 @@ function mrCheckBlock(i) {
   else why = 'Guessed: ' + lab(m) + ', but not for sure. It may have been ' + lab(alt) + '.';
   return '<div class="mr-check"><h4 class="place-h">Is this the right transport?</h4><p class="fine">' + infoMore(why, 'Your answer is saved in your edits and used for trips like it.') + '</p>' +
     '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">' +
-    '<button type="button" class="btn primary" data-mr-act="type" data-m="' + m + '" data-t="' + i + '">' + esc(LABEL[m] || m) + ' is right</button>' +
-    '<button type="button" class="btn" data-mr-act="type" data-m="' + alt + '" data-t="' + i + '">It was ' + lab(alt) + '</button>' +
-    '<button type="button" class="btn" data-mr-act="edit" data-t="' + i + '">Something else</button></div></div>';
+    btn(esc(LABEL[m] || m) + ' is right', { kind: 'primary', attrs: 'data-mr-act="type" data-m="' + m + '" data-t="' + i + '"' }) +
+    btn('It was ' + lab(alt), { attrs: 'data-mr-act="type" data-m="' + alt + '" data-t="' + i + '"' }) +
+    btn('Something else', { attrs: 'data-mr-act="edit" data-t="' + i + '"' }) + '</div></div>';
 }
 // One tap from the check: sets the type (or, when it is the one your files had, marks it checked)
 // in the correction for this trip.
@@ -15805,7 +15807,7 @@ function mrGearField(i) {
   var m = MODES[D.mode[i]], g = D.mrGear && D.mrGear[i], has = D.gear[i], rec = has && !g;
   if (!MR_GEAR_MODES[m]) return '';
   return '<div class="field"><span>Gear</span><div class="mr-rad-row"><span>' + (has ? '<b>' + esc(gearName(has)) + '</b>' + (rec ? ' <small class="fine">recorded by your activity</small>' : '') : '<span class="fine">None</span>') + '</span>' +
-    (rec ? '' : '<button type="button" class="btn" id="mrEGear">' + icon('gear') + (has ? 'Change gear…' : 'Set gear…') + '</button>') + '</div></div>';
+    (rec ? '' : btn((icon('gear') + (has ? 'Change gear…' : 'Set gear…')), { attrs: 'id="mrEGear"' })) + '</div></div>';
 }
 function mrSaveEdit(i) {
   var type = $('mrEType').value, name = $('mrEName').value.trim();
@@ -16247,12 +16249,12 @@ function mrPlaceDialog(key) {
     title: r ? 'Edit this place' : 'Name this place',
     text: 'Stays within the radius take this name, in every list and on the map.',
     extra: '<div class="mr-form"><label class="field"><span>Name</span><input type="text" id="mrPName" value="' + esc(nm) + '" placeholder="e.g. Climbing gym"></label>' +
-      '<div class="g-name"><button type="button" class="btn quiet" id="mrPOsm">' + icon('search') + 'Get the name from OpenStreetMap</button><div id="mrPGOut" class="g-out" aria-live="polite"></div></div>' +
+      '<div class="g-name">' + btn('Get the name from OpenStreetMap', { kind: 'quiet', icon: 'search', attrs: 'id="mrPOsm"' }) + '<div id="mrPGOut" class="g-out" aria-live="polite"></div></div>' +
       '<label class="field"><span>What it is</span><select id="mrPRole">' + MR_ROLES.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === role ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></label>' +
       '<div id="mrPLife"' + (MR_LIFE[role] ? '' : ' hidden') + '><label class="mr-opt"><input type="radio" name="mrPNow" value="now"' + (past ? '' : ' checked') + '><span><b>Current</b><small class="fine">Its pin gets the sunrise colour.</small></span></label>' +
       '<label class="mr-opt"><input type="radio" name="mrPNow" value="past"' + (past ? ' checked' : '') + '><span><b>Past</b><span class="mr-dates">Until <input type="date" id="mrPTo" value="' + esc(until) + '" aria-label="Until"></span></span></label></div>' +
       '<div class="field"><span>Counts as this place within</span><div class="mr-rad-row"><span><b id="mrPRadTxt"></b> <small class="fine" id="mrPCount"></small></span>' +
-      '<button type="button" class="btn" id="mrPRadBtn">' + icon('pin') + 'Define radius</button></div><input type="hidden" id="mrPRad" value="' + rad + '"></div>' +
+      btn('Define radius', { icon: 'pin', attrs: 'id="mrPRadBtn"' }) + '</div><input type="hidden" id="mrPRad" value="' + rad + '"></div>' +
       switchRow('Hide from pins, heatmap and places', { id: 'mrPHide', checked: r && r.hide }) + driftPlaceHtml(r) + '</div>',
     buttons: [['Save', 'primary', function () { mrSavePlace(key, r, c); }]].concat(r ? [['Delete the name', 'danger', function () {
       var vs = spotStays(key);
@@ -16509,8 +16511,8 @@ function mrGhostHtml() {
   return '<div class="mr-ghost"><div class="mr-ghost-map" id="mrGhostMap"></div>' +
     '<div class="mr-pick" id="mrPick" hidden><button type="button" class="icon-btn" id="mrPickPrev" aria-label="Previous way">' + icon('left') + '</button>' +
     '<span class="mr-pick-t" id="mrPickTxt" aria-live="polite"></span><button type="button" class="icon-btn" id="mrPickNext" aria-label="Next way">' + icon('right') + '</button></div>' +
-    '<button type="button" class="btn quiet mr-pick-rec" id="mrPickRec" hidden>Back to the recommended line</button>' +
-    '<div class="mr-osm" id="mrOsm" hidden><button type="button" class="btn" id="mrOsmBtn">' + icon('map') + 'Use the line from OpenStreetMap</button>' +
+    btn('Back to the recommended line', { kind: 'quiet', cls: 'mr-pick-rec', attrs: 'id="mrPickRec" hidden' }) +
+    '<div class="mr-osm" id="mrOsm" hidden>' + btn('Use the line from OpenStreetMap', { icon: 'map', attrs: 'id="mrOsmBtn"' }) +
     '<select id="mrOsmSel" aria-label="OpenStreetMap line" hidden></select><small class="fine" id="mrOsmTxt"></small></div>' +
     '<label class="field mr-match" id="mrMatchRow" hidden><span>Follows the line for at least <b class="num" id="mrMatchV"></b></span>' +
     '<input type="range" id="mrMatch" min="10" max="100" step="5" value="' + MR_MATCH + '"></label>' +
@@ -16882,7 +16884,7 @@ function mrRenderHere(L) {
     var what = lk.gear ? 'Gear on <b class="num">' + fmt(n) + '</b> of the ' + fmt(shown[r.mode] || n) + ' ' + esc((LABEL[r.mode] || r.mode || '').toLowerCase()) + ' trips shown' : 'Matched <b class="num">' + fmt(n) + '</b> of the trips shown';
     return '<div class="mr-rule mr-here">' + badgeHtml(lk.color, lk.ic, true) +
       '<span class="file-txt"><b>' + esc(r.name || r.id) + '</b><small>' + lk.kind + ' · ' + mrWhenText(r.when) + '<br>' + what + '</small></span>' +
-      '<button type="button" class="btn" data-mr-off="' + esc(r.id) + '">Not for these trips</button></div>';
+      btn('Not for these trips', { attrs: 'data-mr-off="' + esc(r.id) + '"' }) + '</div>';
   }).join('');
 }
 function mrOpenHere() { mrRenderHere(); openSheet('mrHereSheet'); }
@@ -17231,16 +17233,16 @@ function mvSpotHtml(key) {
   if (auto.length) {
     var phone = D.base.vll, d = km(mvGoogle(auto[0]), [phone[2 * auto[0]], phone[2 * auto[0] + 1]]);
     if (keep && on) h += '<p class="fine">' + infoMore('Shown at Google’s location for this place, as you chose.', 'During ' + mvStays(auto.length) + ' here (' + mvSpan(auto) + ') your phone was ' + dist(d) + ' away.') + '</p>' +
-      '<div class="mv-acts"><button type="button" class="btn" data-mv-unkeep="' + esc(keep.id) + '" data-key="' + esc(key) + '">' + icon('pin') + 'Use your phone’s location</button></div>';
+      '<div class="mv-acts">' + btn('Use your phone’s location', { icon: 'pin', attrs: 'data-mv-unkeep="' + esc(keep.id) + '" data-key="' + esc(key) + '"' }) + '</div>';
     else h += '<p class="fine">' + infoMore('Google now puts this place ' + dist(d) + ' from where your phone was.', 'That was during ' + mvStays(auto.length) + ' here (' + mvSpan(auto) + '). It most likely moved and kept its Google place ID, so those stays and the trips to and from them are shown where your phone was.') + '</p>' +
-      '<div class="mv-acts"><button type="button" class="btn quiet" data-mv-keep="' + esc(key) + '">Use Google’s location</button></div>';
+      '<div class="mv-acts">' + btn('Use Google’s location', { kind: 'quiet', attrs: 'data-mv-keep="' + esc(key) + '"' }) + '</div>';
   }
   R.filter(function (r) { return !r.keep; }).forEach(function (r) {
     var n = vs.filter(function (v) { return D.mvStay && D.mvStay[v] && D.mvStay[v].rule === r.id; }).length;
     var g = mvGoogle(vs[0]), d = Array.isArray(r.at) ? km(g, r.at) : 0;
     h += '<p class="fine">You said this place was ' + dist(d) + ' from Google’s location ' + mvWhen(r.when) +
       (on && r.enabled !== false ? ': ' + mvStays(n) + ' here are shown there.' : r.enabled === false ? ' (off).' : ', but your edits are off.') + '</p>' +
-      '<div class="mv-acts"><button type="button" class="btn" data-mv-edit="' + esc(r.id) + '" data-key="' + esc(key) + '">' + icon('edit') + 'Edit where it was</button></div>';
+      '<div class="mv-acts">' + btn('Edit where it was', { icon: 'edit', attrs: 'data-mv-edit="' + esc(r.id) + '" data-key="' + esc(key) + '"' }) + '</div>';
   });
   // Nothing to say: This place moved… is in the page's ⋯ menu (placeActs, mvCanNew).
   return h ? '<h4 class="place-h">Where it was</h4>' + h : '';
@@ -18242,7 +18244,7 @@ function snapPanel() {
       switchRow('Other transport too', { id: 'snapOther', info: ['snapOtherInfo', 'About other transport'], checked: SN.other }) +
       infoBox('snapOtherInfo', 'Also trips your files give another transport (a bus, a car), which then become ' + esc((LABEL[SN.mode] || 'this transport').toLowerCase()) + '. Without it, only trips of this transport, with no transport, Vehicle or a guessed one.') +
       '<small class="fine" id="snapTxt" aria-live="polite"></small>' +
-      '<button type="button" class="btn quiet" id="snapRepick">' + icon('pin') + 'Pick other ends</button></div>',
+      btn('Pick other ends', { kind: 'quiet', icon: 'pin', attrs: 'id="snapRepick"' }) + '</div>',
     buttons: [[r ? 'Save' : 'Save map snap', 'primary', snapSave], ['Cancel', 'quiet', null]],
     after: function () {
       $('snapMap').hidden = MR_SIDE;
@@ -19192,13 +19194,13 @@ function splitBlock(i) {
     return '<div class="split-box"><div class="sb-head"><b>' + (l.n === 1 ? 'Split' : l.n + ' legs of one Google Timeline trip') + '</b></div>' +
       '<p class="fine">' + infoMore('Google Timeline kept this as one ' + esc((LABEL[w.mode] || w.mode).toLowerCase()) + ' trip of ' + dist(w.km) + ', ' + clock(w.start, D.off[i]) + '–' + clock(w.end, D.off[i]) + '.', (l.hand >= l.n - 1 ? 'You split it into legs' : l.hand ? 'Its GPS points show ' + (l.n - 1 - l.hand === 1 ? 'a stop or a change of speed' : 'stops or changes of speed') + ', and you split it further, into legs' : 'Its GPS points show ' + (l.n === 2 ? 'a stop or a change of speed' : 'stops or changes of speed') + ', so it’s split into legs') + ', each with its own transport and line. The distance is shared by the legs, so totals stay the same.') + '</p>' +
       '<div class="list-rows split-legs">' + rows + '</div>' +
-      '<div class="sb-acts"><button type="button" class="btn" data-split-act="keep" data-key="' + l.key + '" data-ms="' + w.start + '">' + icon('undo') + 'Keep as one trip</button></div></div>';
+      '<div class="sb-acts">' + btn('Keep as one trip', { icon: 'undo', attrs: 'data-split-act="keep" data-key="' + l.key + '" data-ms="' + w.start + '"' }) + '</div></div>';
   }
   if (f && splitSetting() !== 'off') {
     var p = f.plan, s = p.map(function (c) { return (c.kind === 'speed' ? 'the speed changing from about ' + speed(c.vin) + ' to ' + speed(c.vout) : 'a stop ' + (c.st ? 'at ' + esc(packStopName(c.st)) : 'of a few minutes') + ' between ' + speed(c.vin) + ' and ' + speed(c.vout)); });
     return '<div class="split-box offer"><div class="sb-head"><b>' + (f.kept ? 'Kept as one trip' : 'Looks like ' + (p.length + 1) + ' trips') + '</b></div>' +
       '<p class="fine">' + infoMore((f.kept ? 'You chose to keep this as one trip. ' : '') + 'Google Timeline may have merged ' + (p.length === 1 ? 'two trips' : 'several trips') + ' here.', 'Its GPS points show ' + s.join(', then ') + '.' + (packCodes().length ? '' : ' A station pack (Menu › Trip clean-up) would show where the stops were.')) + '</p>' +
-      '<div class="sb-acts"><button type="button" class="btn" data-split-act="split" data-key="' + f.key + '" data-ms="' + D.start[i] + '">' + icon('split') + 'Split into ' + (p.length + 1) + ' trips</button></div></div>';
+      '<div class="sb-acts">' + btn('Split into ' + (p.length + 1) + ' trips', { icon: 'split', attrs: 'data-split-act="split" data-key="' + f.key + '" data-ms="' + D.start[i] + '"' }) + '</div></div>';
   }
   return '';
 }
@@ -19400,9 +19402,9 @@ function selBars() {
     var bot = document.createElement('div');
     bot.id = 'selBot'; bot.className = 'sel-bar';
     bot.innerHTML = '<div class="sel-list" id="selList" hidden></div><div class="sel-row"><button type="button" class="sel-sum" id="selSum" aria-expanded="false" aria-controls="selList"></button>' +
-      '<button type="button" class="btn quiet" data-a="clear">Clear</button>' +
+      btn('Clear', { kind: 'quiet', attrs: 'data-a="clear"' }) +
       moreMenu([moreItem('data-a="json"', 'download', 'Export trips (JSON)'), moreItem('data-a="csv"', 'download', 'Export trips (CSV)')], 'More for these trips', null, 'up') +
-      '<button type="button" class="btn" data-a="gear">Set gear…</button><button type="button" class="btn primary" data-a="type">Change transport…</button></div>';
+      btn('Set gear…', { attrs: 'data-a="gear"' }) + btn('Change transport…', { kind: 'primary', attrs: 'data-a="type"' }) + '</div>';
     bot.addEventListener('click', function (ev) {
       if (!SEL) return;
       var b = ev.target.closest('button');
@@ -19757,7 +19759,7 @@ function ignBars() {
     var bot = document.createElement('div');
     bot.id = 'ignBot'; bot.className = 'sel-bar';
     bot.innerHTML = '<div class="sel-row"><div class="sel-sum ign-sum" id="ignSum"></div>' +
-      '<button type="button" class="btn quiet" data-a="undo">Undo</button><button type="button" class="btn primary" data-a="save">Save</button></div>';
+      btn('Undo', { kind: 'quiet', attrs: 'data-a="undo"' }) + btn('Save', { kind: 'primary', attrs: 'data-a="save"' }) + '</div>';
     bot.addEventListener('click', function (ev) {
       var b = ev.target.closest('button[data-a]');
       if (!b || !IGN) return;
@@ -20137,7 +20139,7 @@ function driftPlaceHtml(r) {
     infoBox(id, 'Walks within ' + distShort(driftRad(r)) + ' that were really time spent here become part of your stays. Turn it off to make them walks again.') +
     '<p class="fine">' + (st ? fmt(st.stay + st.cut) + ' walk' + (st.stay + st.cut === 1 ? '' : 's') + ' made stays' + (st.cut ? ' (' + fmt(st.cut) + ' cut back)' : '') : 'No walks changed right now') +
     (Array.isArray(r.except) && r.except.length ? ' · ' + fmt(r.except.length) + ' kept as walks' : '') + '.</p>' +
-    '<button type="button" class="btn" id="mrPDriftRev">' + icon('WALKING') + 'Review walks</button>';
+    btn('Review walks', { icon: 'WALKING', attrs: 'id="mrPDriftRev"' });
 }
 
 // ---------- places to check (Trip clean-up) ----------
@@ -20304,7 +20306,7 @@ function driftBars() {
       infoBox(id, 'Each walk here starts or ends at a stay inside the circle. Ticked walks that never leave the circle become part of that stay. Walks marked <i>Cut back</i> stood still at one end: only those still minutes join the stay, and the part where you moved stays a walk. Untick the walks that were real. Saving keeps this as a place in your edits with <i>GPS drifts here</i>, so walks loaded later are handled the same way.') + '</div>' +
       '<div class="dr-list" id="drList"></div>' +
       '<div class="dr-legend fine"><span><i class="dr-k on"></i>Becomes a stay</span><span><i class="dr-k off"></i>Stays a walk</span><span><i class="dr-k c"></i>Radius</span></div>' +
-      '<div class="dr-acts"><button type="button" class="btn quiet" id="drRemove" hidden>Delete</button><button type="button" class="btn primary" id="drSave"></button></div>';
+      '<div class="dr-acts">' + btn('Delete', { kind: 'quiet', attrs: 'id="drRemove" hidden' }) + btn('', { kind: 'primary', attrs: 'id="drSave"' }) + '</div>';
     document.body.appendChild(bot);
     fillIcons(bot);
     var rad = $('drRad'), tm = 0;
@@ -20629,7 +20631,7 @@ function stayPickBars() {
       on: function (a) { if (a === 'cancel' && STP) { var i = STP.i; stayPickEnd(); openTrip(i); } } });
     var bot = document.createElement('div');
     bot.id = 'stpBot'; bot.className = 'sel-bar';
-    bot.innerHTML = '<div class="sel-row"><div class="sel-sum ign-sum" id="stpSum"></div><button type="button" class="btn primary" data-a="save">Make it a stay</button></div>';
+    bot.innerHTML = '<div class="sel-row"><div class="sel-sum ign-sum" id="stpSum"></div>' + btn('Make it a stay', { kind: 'primary', attrs: 'data-a="save"' }) + '</div>';
     bot.addEventListener('click', function (ev) {
       var b = ev.target.closest('button');
       if (b && b.dataset.a === 'save') stayPickSave();
@@ -20920,7 +20922,7 @@ function driveRow() {
     '<p class="fine mr-drive-what">' + (on ? 'Only the edits shown below are saved separately. Your trips always stay on this device.' : 'Saved on this browser only. Export to keep a copy.') + '</p>' +
     infoBox('driveInfo', '<b>On this device</b> keeps your edits in this browser only; use Export to keep a copy or move them. <b>In Google Drive</b> keeps them in one file in your own Google Drive, so your phone and computer use the same edits: choose it on each device and sign in with the same Google account. Only the files made here can be opened, never the rest of your Drive. Each change you make is saved there a moment later; edits from your other devices come in when you open the app or tap Sync. If the same edit was changed on two devices, the one saved last is kept. Google’s sign-in lasts an hour; after that, tap Sync. Going back to On this device stops syncing and leaves the file in your Drive.') +
     // On this device, the card above already says where the rules are and offers Export.
-    (on ? '<div class="mr-drive-st"><small id="driveTxt">' + t + '</small><button type="button" class="btn" id="driveSyncBtn"' + (DRIVE.state === 'sync' ? ' disabled' : '') + '>Sync</button></div>' : '<small id="driveTxt" hidden>' + t + '</small>') + '</div>';
+    (on ? '<div class="mr-drive-st"><small id="driveTxt">' + t + '</small>' + btn('Sync', { attrs: 'id="driveSyncBtn"' + (DRIVE.state === 'sync' ? ' disabled' : '') }) + '</div>' : '<small id="driveTxt" hidden>' + t + '</small>') + '</div>';
 }
 function driveWire() {
   var seg = $('driveWhere');

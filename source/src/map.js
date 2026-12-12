@@ -1297,8 +1297,8 @@ function openTrip(i, fromList) {
   $('tripBody').innerHTML = (tab !== 'map' ? '<div class="trip-map" id="tripMap" role="img" aria-label="Map of this trip"></div>' : '') + tripHead(i).replace(/<\/div>$/, '<span class="trip-acts">' + mrEditMenu(i) + mrEditTop(i) + '</span></div>') + tripDesc(i) + '<div id="tripChartSlot">' + (chartPanelTrip == null ? tripChart(i, 'sheet', 340, 150) : '') + '</div>' + hrZonesBlock(i) +
     '<dl class="kv" style="margin-top:12px">' + r.rows.map(function (x) { return '<div><dt>' + x[0] + '</dt><dd>' + x[1] + '</dd></div>'; }).join('') + '</dl>' +
     (r.notes.length ? '<p class="fine" style="margin-top:10px">' + infoMore('How this trip was read', r.notes.join(' '), 'How this trip was read') + '</p>' : '') + splitBlock(i) + mrTripBlock(i) +
-    '<div id="rawWrap" hidden><div style="display:flex;gap:8px;margin:12px 0 8px"><button type="button" class="btn" data-act="copy" data-i="' + i + '">Copy</button>' +
-    '<button type="button" class="btn" data-act="save" data-i="' + i + '">Download</button></div><pre class="raw" id="rawPre"></pre></div>';
+    '<div id="rawWrap" hidden><div style="display:flex;gap:8px;margin:12px 0 8px">' + btn('Copy', { attrs: 'data-act="copy" data-i="' + i + '"' }) +
+    btn('Download', { attrs: 'data-act="save" data-i="' + i + '"' }) + '</div><pre class="raw" id="rawPre"></pre></div>';
   $('tripSheetTitle').textContent = 'Trip';
   openSheet('tripSheet');
   $('tripBody').scrollTop = 0;
@@ -1615,7 +1615,7 @@ function renderCal() {
   }
   // Always six weeks, so the calendar keeps its size and its buttons stay put month to month.
   for (i = lead + m1 - m0 + 1; i < 42; i++) h += '<span class="cal-pad"></span>';
-  h += '</div><div class="cal-foot"><button type="button" class="btn" data-cal="today">Today</button></div>';
+  h += '</div><div class="cal-foot">' + btn('Today', { attrs: 'data-cal="today"' }) + '</div>';
   $('calPop').innerHTML = h;
 }
 function openCal(btn) {

@@ -170,7 +170,7 @@ function snapPanel() {
       switchRow('Other transport too', { id: 'snapOther', info: ['snapOtherInfo', 'About other transport'], checked: SN.other }) +
       infoBox('snapOtherInfo', 'Also trips your files give another transport (a bus, a car), which then become ' + esc((LABEL[SN.mode] || 'this transport').toLowerCase()) + '. Without it, only trips of this transport, with no transport, Vehicle or a guessed one.') +
       '<small class="fine" id="snapTxt" aria-live="polite"></small>' +
-      '<button type="button" class="btn quiet" id="snapRepick">' + icon('pin') + 'Pick other ends</button></div>',
+      btn('Pick other ends', { kind: 'quiet', icon: 'pin', attrs: 'id="snapRepick"' }) + '</div>',
     buttons: [[r ? 'Save' : 'Save map snap', 'primary', snapSave], ['Cancel', 'quiet', null]],
     after: function () {
       $('snapMap').hidden = MR_SIDE;
