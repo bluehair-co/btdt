@@ -111,17 +111,18 @@ function tlAt(y) {
 function tlTrip(i) {
   var m = modeOf(i), ms = D.end[i] - D.start[i], name = tripName(i);
   var when = clock(D.start[i], D.off[i]) + (ms > 0 ? '–' + clock(D.end[i], D.off[i]) : '') + (D.est[i] & 16 ? ' · ' + esc(actApp(i) || 'Activity') : D.est[i] & 4 ? ' · transport guessed' : '');
-  return '<button type="button" class="tl-trip" data-i="' + i + '" aria-pressed="' + (i === TL.sel) + '">' + badge(m, false, D.est[i] & 16 ? actApp(i) || true : 0, tripIcon(i)) +
+  return '<button type="button" class="tl-trip" data-i="' + i + '" aria-pressed="' + (i === TL.sel && TL.selV == null) + '">' + badge(m, false, D.est[i] & 16 ? actApp(i) || true : 0, tripIcon(i)) +
     '<span class="t"><b>' + (name ? esc(name) : tripLabel(i) + simTag(i)) + '</b><small>' + (name ? tripLabel(i) + simTag(i) + ' · ' : '') + when + '</small></span>' +
     '<span class="r">' + dist(D.km[i]) + '<small>' + (ms > 0 ? duration(ms) : '') + '</small></span></button>';
 }
 // A stay: the place's own icon (smaller, on the same line as the trips), its name, and when.
+function tlStayId(e) { return e.v + ':' + e.t; }
 function tlStay(e) {
   var v = e.v, off = D.voff[v], sp = tlSpot(v), ms = D.ve[v] - D.vs[v];
   var when = e.part === 'all' ? clock(D.vs[v], off) + '–' + clock(D.ve[v], off) :
     e.part === 'from' ? 'From ' + clock(D.vs[v], off) :
     e.part === 'until' ? 'Until ' + clock(D.ve[v], off) : 'All day';
-  return '<button type="button" class="tl-trip tl-stay"' + (sp ? ' data-spot="' + esc(sp.key) + '"' : ' disabled') + '><span class="tl-slot">' + (sp ? lookBadge(spotLook(sp), true) : badgeHtml('var(--rule)', 'pin', true)) + '</span>' +
+  return '<button type="button" class="tl-trip tl-stay"' + (sp ? ' data-spot="' + esc(sp.key) + '" data-e="' + tlStayId(e) + '" aria-pressed="' + (tlStayId(e) === TL.selV) + '"' : ' disabled') + '><span class="tl-slot">' + (sp ? lookBadge(spotLook(sp), true) : badgeHtml('var(--rule)', 'pin', true)) + '</span>' +
     '<span class="t"><b>' + esc(tlStayName(v)) + '</b><small>' + when + '</small></span>' +
     '<span class="r">' + duration(ms) + '</span></button>';
 }
@@ -156,7 +157,8 @@ var tlRaf = 0;
 $('tlList').addEventListener('scroll', function () { if (!tlRaf) tlRaf = requestAnimationFrame(function () { tlRaf = 0; tlRender(); }); }, { passive: true });
 $('tlInner').addEventListener('click', function (ev) {
   var st = ev.target.closest('.tl-stay[data-spot]');
-  if (st) { openSpot(st.dataset.spot); return; }
+  // One row is marked: the place opened here takes over from the trip.
+  if (st) { if (openSpot(st.dataset.spot)) { TL.sel = null; TL.selV = st.dataset.e; tlRender(true); } return; }
   var b = ev.target.closest('.tl-trip[data-i]');
   if (!b) return;
   // One tap opens the trip, with its map at the top of the sheet (tlSheetMap).
@@ -170,7 +172,7 @@ function tlSelect(i, scroll) {
   if (dirty.timeline) { dirty.timeline = false; buildTimeline(); }
   // A trip opened from the map or Insights that the search hides: clear the search to show it.
   if (TL.words.length && !tlMatch(i)) tlSetSearch('');
-  TL.sel = i;
+  TL.sel = i; TL.selV = null;
   var y = -1;
   for (var k = 0; k < TL.days.length && y < 0; k++) {
     var it = TL.days[k].items, off = TL_H.padT + TL_H.head, prev = 0;
@@ -213,7 +215,7 @@ function tlSheetMap(i) {
   setTimeout(fit, 260);
 }
 function tlClose() {
-  TL.sel = null;
+  TL.sel = TL.selV = null;
   tlRender(true);
 }
 

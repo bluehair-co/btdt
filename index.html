@@ -124,7 +124,7 @@ document.documentElement.setAttribute('data-theme', t); })();</script>
   --landing-bg: #19153a;       /* behind the landing picture and the demo bar */
   --on-image-accent: #ffd9b0;  /* About: headings and links */
   --on-image-ok: #9fe8c4;      /* About: the privacy shield */
-  --on-image-err: #ffb4ac;
+  --landing-err: #C8283A;      /* the landing panel's error line: cream paper in both themes */
   --landing-hover: #f1eefb;
   /* One family for everything: Archivo. Its width axis does the work: wide and heavy for titles,
      narrow for labels, numbers and data, normal for reading (see *Type* in docs/design-rules.md). */
@@ -794,7 +794,7 @@ svg text { font-family: var(--font-body); font-size: var(--fs-label); fill: var(
 .tl-stay .r { font-family: var(--font-body); color: var(--muted); font-size: var(--fs-note); }
 .tl-trip:not(:last-of-type)::after { content: ""; position: absolute; left: calc(var(--sp-3) + 40px + var(--sp-6)); right: var(--sp-3); bottom: 0; border-bottom: 1px dotted var(--line); pointer-events: none; }
 .tl-trip[aria-pressed="true"] { background: var(--chip-on-bg); color: var(--chip-on-fg); }
-.tl-trip[aria-pressed="true"] small { color: inherit; }
+.tl-trip[aria-pressed="true"] :is(.t small, .r small), .tl-trip[aria-pressed="true"] .r { color: inherit; }
 .tl-trip .t { flex: 1; min-width: 0; }
 .tl-trip .t b { display: block; font-weight: 500; font-size: var(--fs-body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tl-trip .t small { display: block; color: var(--muted); font-size: var(--fs-note); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -862,7 +862,7 @@ svg text { font-family: var(--font-body); font-size: var(--fs-label); fill: var(
 .welcome-panel .split-menu :focus-visible { outline: none; }
 .welcome-panel .status { color: rgb(from var(--white) r g b / .85); }
 .welcome-panel .status:empty { display: none; }
-.welcome-panel .status.err { color: var(--on-image-err); }
+.welcome-panel .status.err { color: var(--landing-err); margin-top: var(--sp-6); }
 .welcome-panel details.help { margin-top: var(--sp-9); border-top: 1px solid rgb(from var(--white) r g b / .2); padding-top: var(--sp-6); }
 .welcome-panel details.help ol { color: rgb(from var(--white) r g b / .82); }
 .welcome-panel details.help b { color: var(--on-color); }
@@ -1316,6 +1316,8 @@ div.hit-row:hover { background: none; }
   top: calc(var(--safe-t) + 116px); display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--sp-4) var(--sp-5); padding: var(--sp-4) var(--sp-4) var(--sp-4) var(--sp-7);
   background: var(--panel); color: var(--fg); border: 1px solid var(--line); border-radius: var(--r-panel-s); box-shadow: var(--shadow); }
 .prompt[hidden] { display: none; }
+/* A question waits behind an open sheet (phones) instead of covering its head; it is back when the sheet closes. */
+body:has(#scrim:not([hidden])) .prompt:not(.prompt-mode, .prompt-slim) { display: none; }
 .prompt-mode { top: calc(12px + var(--safe-t)); }
 .prompt-t { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: var(--sp-5); font-size: var(--fs-small); line-height: 1.35; }
 .prompt-t > svg { flex: none; width: 22px; height: 22px; color: var(--accent); }
@@ -1487,7 +1489,7 @@ details.when-more > .sec:last-child { border-bottom: 0; }
 .welcome { background: var(--paper-day); --panel: var(--paper-day-hi); --fg: var(--ink-blue); --muted: var(--muted-day); --line: var(--line-day); --grid: var(--grid-day); --accent: var(--ink-blue); --accent-fg: var(--paper-day-hi);
   --edge: var(--ink-blue); --offset: var(--ink-pink-soft); --shadow: 4px 4px 0 var(--ink-pink-soft); color-scheme: light; color: var(--fg); }
 .welcome-panel { background: var(--panel); border: 2px solid var(--edge); box-shadow: 5px 5px 0 var(--offset); backdrop-filter: none; -webkit-backdrop-filter: none; }
-.welcome-panel p, .welcome-panel .status, .welcome-panel details.help ol { color: var(--fg); }
+.welcome-panel p, .welcome-panel .status:not(.err), .welcome-panel details.help ol { color: var(--fg); }
 .welcome-panel details.help b { color: var(--fg); }
 .welcome-panel :focus-visible { outline-color: var(--accent); }
 .welcome-panel .btn.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
@@ -7836,11 +7838,19 @@ function guessHome() {
   for (var k in score) if (score[k] > bs) { bs = score[k]; best = +k; }
   return best >= 0 ? { p: best, how: how } : null;
 }
+// Is anything over the app that a question should wait for?
+function somethingOpen() {
+  return !!(document.querySelector('dialog[open], .prompt-mode:not([hidden])') || !$('busy').hidden || !$('toast').hidden ||
+    (openId && !wide()) || /\b(play|sel|snap|drift)-mode\b/.test(document.body.className));
+}
 // Asked once after loading, when you have no Home in Your edits: "Looks like home … Set as Home?".
 // Yes saves a home place there (like naming one yourself); no is remembered for that spot.
 function homeKey(q) { return q.lat.toFixed(3) + ',' + q.lng.toFixed(3); }
 function homeAsk() {
   if (!D || DEMO || findHome() >= 0) return;
+  // One thing at a time: it waits for the pack offer, an open sheet or dialog, a message or a map tool.
+  clearTimeout(homeAsk.t);
+  if (somethingOpen()) { homeAsk.t = setTimeout(homeAsk, 1000); return; }
   var g = guessHome();
   if (!g) return;
   var q = D.places[g.p], key = homeKey(q);
@@ -8270,7 +8280,7 @@ function importLocationFiles(list) {
         // Saved after the trips are set up, which leaves out bad GPS jumps, so the saved copy is the cleaned one.
         saveData(next);
         busy('');
-        var nv = next.vs.length;
+        var nv = D.vs.length;
         var onlyStrava = r.results.every(function (x) { return x.strava; }), nfiles = new Set(r.results.map(function (x) { return x.name; })).size;
         var msg = onlyStrava ? '' : 'Loaded ' + tripsText(tripTotal()) + (nv ? ' and ' + fmt(nv) + ' stays' : '') + ' from ' + nfiles + ' file' + (nfiles > 1 ? 's' : '') + '.';
         if (r.skipped) msg += ' Skipped ' + r.skipped + ' file' + (r.skipped > 1 ? 's' : '') + ' without location data.';
@@ -10811,24 +10821,31 @@ function heatLabel() {
   if (PREFS.heatSrc === 'stays') return by === 'points' ? 'Visits' : 'Time stayed';
   return by === 'points' ? 'GPS points' : by === 'paths' ? 'Trips through' : 'Time travelled';
 }
+// What the heatmap shows, in words: behind the (i) beside its switch, also while it is off.
+function heatNoteText() {
+  var by = heatBy();
+  if (PREFS.heatSrc === 'stays') return (!D || selV.length ? (by === 'points' ? 'Places you stayed, each visit counting once.' : 'Places you stayed, weighted by how long you were there.') :
+    'This file has no stays, so the heatmap shows where your trips ended.') + (PREFS.heatBy === 'paths' ? ' Stays have no lines, so this uses time spent.' : '');
+  return (by === 'points' ? 'Where you travelled, with every GPS point counting once, so places with dense trails stand out.'
+    : by === 'paths' ? 'Where you travelled, by how many trips went along each route.'
+    : 'Where you travelled, by the time spent moving along each GPS track.') +
+    (by === 'paths' ? ' Flights follow the shortest route over the globe.' : ' Flights count only where they took off and landed.');
+}
 function heatPoints() {
   var by = heatBy(), ver = selVer() + PREFS.heatSrc + by;
   if (heatData && heatData.ver === ver) return heatData;
   // link[k] = 1 when point k continues the line from point k-1 (paths only); trip[k] keeps
   // each trip from counting twice in the same cell.
-  var lat = [], lng = [], w = [], link = [], trip = [], note = '', i, j, k;
+  var lat = [], lng = [], w = [], link = [], trip = [], i, j, k;
   if (PREFS.heatSrc === 'stays') {
     if (selV.length) {
       for (k = 0; k < selV.length; k++) {
         var v = selV[k], hrs = (D.ve[v] - D.vs[v]) / 36e5;
         lat.push(D.vll[2 * v]); lng.push(D.vll[2 * v + 1]); w.push(by === 'points' ? 1 : Math.sqrt(Math.min(hrs, 72)));
       }
-      note = by === 'points' ? 'Places you stayed, each visit counting once.' : 'Places you stayed, weighted by how long you were there.';
     } else {
       for (k = 0; k < sel.length; k++) { i = sel[k]; lat.push(D.to[2 * i]); lng.push(D.to[2 * i + 1]); w.push(1); }
-      note = 'This file has no stays, so the heatmap shows where your trips ended.';
     }
-    if (PREFS.heatBy === 'paths') note += ' Stays have no lines, so this uses time spent.';
   } else {
     for (k = 0; k < sel.length; k++) {
       i = sel[k];
@@ -10864,10 +10881,6 @@ function heatPoints() {
         w.push(by === 'time' ? 0.5 : 1, by === 'time' ? 0.5 : 1); link.push(0, 0); trip.push(k, k);
       }
     }
-    note = by === 'points' ? 'Where you travelled, with every GPS point counting once, so places with dense trails stand out.'
-      : by === 'paths' ? 'Where you travelled, by how many trips went along each route.'
-      : 'Where you travelled, by the time spent moving along each GPS track.';
-    note += by === 'paths' ? ' Flights follow the shortest route over the globe.' : ' Flights count only where they took off and landed.';
   }
   var n = lat.length, X = new Float64Array(n), Y = new Float64Array(n), W = Float32Array.from(w), r = Math.PI / 180;
   for (k = 0; k < n; k++) {
@@ -10876,9 +10889,9 @@ function heatPoints() {
     Y[k] = (1 - Math.log(Math.tan(la * r) + 1 / Math.cos(la * r)) / Math.PI) / 2;
     if (!isFinite(X[k]) || !isFinite(Y[k])) W[k] = 0;
   }
-  heatData = { ver: ver, x: X, y: Y, w: W, lat: lat, lng: lng, note: note,
+  heatData = { ver: ver, x: X, y: Y, w: W, lat: lat, lng: lng,
     link: by === 'paths' ? Uint8Array.from(link) : null, trip: by === 'paths' ? Int32Array.from(trip) : null };
-  $('heatNote').textContent = note;
+  $('heatNote').textContent = heatNoteText();
   return heatData;
 }
 var spriteCache = {};
@@ -11002,6 +11015,7 @@ function syncLayersUI() {
   document.querySelector('#heatBy [data-by="paths"]').disabled = PREFS.heatSrc === 'stays';
   $('layPaths').checked = PREFS.paths; $('laySpeed').checked = PREFS.speedPaths; $('layHr').checked = !!PREFS.hrPaths; $('laySquares').checked = PREFS.squares; $('layHeat').checked = PREFS.heat; $('layLegend').checked = PREFS.legend !== false; $('layCC').checked = PREFS.cc; $('layPins').checked = PREFS.pins;
   setPressed('#linesSeg button', function (b) { return b.dataset.lines === linesMode(); });
+  $('heatNote').textContent = heatNoteText();
   $('heatOpts').hidden = !PREFS.heat;
   $('heatSize').value = PREFS.heatSize; $('heatGain').value = PREFS.heatGain;
   $('map').hidden = PREFS.proj !== 'merc';
@@ -12449,7 +12463,9 @@ function drawHrFit() {
   // Month labels, as many as fit; January shows its year.
   var every = Math.max(1, Math.ceil(44 / (w / Math.max(1, m1 - m0))));
   for (var m = m0; m <= m1; m++) {
-    if ((m - m0) % every && m % 12) continue;
+    // A month too close to a January makes room for its year.
+    var jan = Math.round(m / 12) * 12;
+    if (m % 12 && ((m - m0) % every || (Math.abs(m - jan) < every && jan >= m0 && jan <= m1))) continue;
     var t = svgEl('text', { x: x(m), y: H - 6, 'text-anchor': 'middle' }); t.textContent = m % 12 ? MONTHS[m % 12] : String(Math.floor(m / 12)); svg.appendChild(t);
   }
   // The trend: a straight line fitted through the months, weighted by activities.
@@ -13355,7 +13371,7 @@ function placePage(o, keepScroll) {
   // How often: visits per week or month over the time from the first visit to the last
   // (at least a week, so a few visits in a short span don't read as a monthly habit).
   var weeks = Math.max(1, (D.vday[lv] - D.vday[fv] + 1) / 7), perWeek = n / weeks, perMonth = perWeek * 4.35;
-  var oftenTxt = n < 2 ? 'Once' : perWeek >= 1 ? fmt(Math.round(perWeek * 10) / 10) + ' a week' : perMonth >= 1 ? fmt(Math.round(perMonth * 10) / 10) + ' a month' : 'Every ' + fmt(Math.round(1 / perMonth)) + ' months';
+  var oftenTxt = n < 2 ? 'Once' : perWeek >= 1 ? fmt(Math.round(perWeek * 10) / 10) + ' a week' : perMonth >= 1 ? fmt(Math.round(perMonth * 10) / 10) + ' a month' : perMonth > 2 / 3 ? 'About once a month' : 'Every ' + fmt(Math.round(1 / perMonth)) + ' months';
   var withIds = spots.filter(function (s) { return s.pid; }).length;
   placeVisits = vs.slice().sort(function (a, b) { return D.vs[b] - D.vs[a]; });
   var html = '<div class="trip-head">' + lookBadge(o.look || mrLook(null, o.home)) + '<div><h3>' + esc(o.title) + '</h3><p>' +
@@ -13566,17 +13582,18 @@ function tlAt(y) {
 function tlTrip(i) {
   var m = modeOf(i), ms = D.end[i] - D.start[i], name = tripName(i);
   var when = clock(D.start[i], D.off[i]) + (ms > 0 ? '–' + clock(D.end[i], D.off[i]) : '') + (D.est[i] & 16 ? ' · ' + esc(actApp(i) || 'Activity') : D.est[i] & 4 ? ' · transport guessed' : '');
-  return '<button type="button" class="tl-trip" data-i="' + i + '" aria-pressed="' + (i === TL.sel) + '">' + badge(m, false, D.est[i] & 16 ? actApp(i) || true : 0, tripIcon(i)) +
+  return '<button type="button" class="tl-trip" data-i="' + i + '" aria-pressed="' + (i === TL.sel && TL.selV == null) + '">' + badge(m, false, D.est[i] & 16 ? actApp(i) || true : 0, tripIcon(i)) +
     '<span class="t"><b>' + (name ? esc(name) : tripLabel(i) + simTag(i)) + '</b><small>' + (name ? tripLabel(i) + simTag(i) + ' · ' : '') + when + '</small></span>' +
     '<span class="r">' + dist(D.km[i]) + '<small>' + (ms > 0 ? duration(ms) : '') + '</small></span></button>';
 }
 // A stay: the place's own icon (smaller, on the same line as the trips), its name, and when.
+function tlStayId(e) { return e.v + ':' + e.t; }
 function tlStay(e) {
   var v = e.v, off = D.voff[v], sp = tlSpot(v), ms = D.ve[v] - D.vs[v];
   var when = e.part === 'all' ? clock(D.vs[v], off) + '–' + clock(D.ve[v], off) :
     e.part === 'from' ? 'From ' + clock(D.vs[v], off) :
     e.part === 'until' ? 'Until ' + clock(D.ve[v], off) : 'All day';
-  return '<button type="button" class="tl-trip tl-stay"' + (sp ? ' data-spot="' + esc(sp.key) + '"' : ' disabled') + '><span class="tl-slot">' + (sp ? lookBadge(spotLook(sp), true) : badgeHtml('var(--rule)', 'pin', true)) + '</span>' +
+  return '<button type="button" class="tl-trip tl-stay"' + (sp ? ' data-spot="' + esc(sp.key) + '" data-e="' + tlStayId(e) + '" aria-pressed="' + (tlStayId(e) === TL.selV) + '"' : ' disabled') + '><span class="tl-slot">' + (sp ? lookBadge(spotLook(sp), true) : badgeHtml('var(--rule)', 'pin', true)) + '</span>' +
     '<span class="t"><b>' + esc(tlStayName(v)) + '</b><small>' + when + '</small></span>' +
     '<span class="r">' + duration(ms) + '</span></button>';
 }
@@ -13611,7 +13628,8 @@ var tlRaf = 0;
 $('tlList').addEventListener('scroll', function () { if (!tlRaf) tlRaf = requestAnimationFrame(function () { tlRaf = 0; tlRender(); }); }, { passive: true });
 $('tlInner').addEventListener('click', function (ev) {
   var st = ev.target.closest('.tl-stay[data-spot]');
-  if (st) { openSpot(st.dataset.spot); return; }
+  // One row is marked: the place opened here takes over from the trip.
+  if (st) { if (openSpot(st.dataset.spot)) { TL.sel = null; TL.selV = st.dataset.e; tlRender(true); } return; }
   var b = ev.target.closest('.tl-trip[data-i]');
   if (!b) return;
   // One tap opens the trip, with its map at the top of the sheet (tlSheetMap).
@@ -13625,7 +13643,7 @@ function tlSelect(i, scroll) {
   if (dirty.timeline) { dirty.timeline = false; buildTimeline(); }
   // A trip opened from the map or Insights that the search hides: clear the search to show it.
   if (TL.words.length && !tlMatch(i)) tlSetSearch('');
-  TL.sel = i;
+  TL.sel = i; TL.selV = null;
   var y = -1;
   for (var k = 0; k < TL.days.length && y < 0; k++) {
     var it = TL.days[k].items, off = TL_H.padT + TL_H.head, prev = 0;
@@ -13668,7 +13686,7 @@ function tlSheetMap(i) {
   setTimeout(fit, 260);
 }
 function tlClose() {
-  TL.sel = null;
+  TL.sel = TL.selV = null;
   tlRender(true);
 }
 
@@ -15106,7 +15124,7 @@ function mrConfirm(what, lost, go) {
     var r = MR ? mrCount(MR.doc) : '';
     mrAsk({
       title: what === 'Remove' ? 'Remove your data from this device?' : 'Replace your edits?',
-      text: what === 'Remove' ? 'Your trips, stays' + (MR ? ' and your edits (' + r + ')' : '') + ' will be deleted from this browser. Your original files are not affected.' : 'Your ' + r + ' will be replaced by the new file.',
+      text: what === 'Remove' ? 'Your trips' + (MR ? ', stays and edits (' + r + ')' : ' and stays') + ' will be deleted from this browser. Your original files are not affected.' : 'Your ' + r + ' will be replaced by the new file.',
       buttons: [[(what === 'Remove' ? 'Remove' : 'Replace') + (lost ? ', and lose ' + lost + ' change' + (lost === 1 ? '' : 's') : ''), 'danger', go], ['Cancel', 'quiet', null]],
       note: lost ? '' : MR && MR.exported ? 'Your exported edits file has all of your edits.' : ''
     });

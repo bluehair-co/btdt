@@ -1072,7 +1072,9 @@ function drawHrFit() {
   // Month labels, as many as fit; January shows its year.
   var every = Math.max(1, Math.ceil(44 / (w / Math.max(1, m1 - m0))));
   for (var m = m0; m <= m1; m++) {
-    if ((m - m0) % every && m % 12) continue;
+    // A month too close to a January makes room for its year.
+    var jan = Math.round(m / 12) * 12;
+    if (m % 12 && ((m - m0) % every || (Math.abs(m - jan) < every && jan >= m0 && jan <= m1))) continue;
     var t = svgEl('text', { x: x(m), y: H - 6, 'text-anchor': 'middle' }); t.textContent = m % 12 ? MONTHS[m % 12] : String(Math.floor(m / 12)); svg.appendChild(t);
   }
   // The trend: a straight line fitted through the months, weighted by activities.
@@ -1978,7 +1980,7 @@ function placePage(o, keepScroll) {
   // How often: visits per week or month over the time from the first visit to the last
   // (at least a week, so a few visits in a short span don't read as a monthly habit).
   var weeks = Math.max(1, (D.vday[lv] - D.vday[fv] + 1) / 7), perWeek = n / weeks, perMonth = perWeek * 4.35;
-  var oftenTxt = n < 2 ? 'Once' : perWeek >= 1 ? fmt(Math.round(perWeek * 10) / 10) + ' a week' : perMonth >= 1 ? fmt(Math.round(perMonth * 10) / 10) + ' a month' : 'Every ' + fmt(Math.round(1 / perMonth)) + ' months';
+  var oftenTxt = n < 2 ? 'Once' : perWeek >= 1 ? fmt(Math.round(perWeek * 10) / 10) + ' a week' : perMonth >= 1 ? fmt(Math.round(perMonth * 10) / 10) + ' a month' : perMonth > 2 / 3 ? 'About once a month' : 'Every ' + fmt(Math.round(1 / perMonth)) + ' months';
   var withIds = spots.filter(function (s) { return s.pid; }).length;
   placeVisits = vs.slice().sort(function (a, b) { return D.vs[b] - D.vs[a]; });
   var html = '<div class="trip-head">' + lookBadge(o.look || mrLook(null, o.home)) + '<div><h3>' + esc(o.title) + '</h3><p>' +
