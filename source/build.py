@@ -8,22 +8,54 @@
 The page is assembled from src/ (styles, markup, parser and app scripts) and the
 place data (airports, time zones, country borders, towns) kept from v1.0.
 """
+import hashlib
+import json
 import os
 import re
 import shutil
 import sys
+import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, 'src')
 DIST = os.path.join(HERE, 'dist')
 V1 = os.path.join(HERE, 'place-data.html')
 JS = ['core.js', 'components.js', 'data.js', 'map.js', 'insights.js', 'timeline.js', 'rules.js', 'moved.js', 'packs.js', 'snaps.js','roads.js', 'split.js', 'select.js', 'ignore.js', 'drift.js', 'drive.js', 'settings.js', 'nav.js']
+BRAND = 'https://bluehair.co/brand/'
+LOGO = 'bluehair-logo-one-colour.svg'
 LEAFLET = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/'
 
 
 def read(name):
     with open(os.path.join(SRC, name), encoding='utf-8') as f:
         return f.read()
+
+
+def brand_logo():
+    """Fetch the shared BlueHair logo into static/, so a brand change arrives with the next build and the app
+    itself never contacts bluehair.co. Offline, or if the file doesn't match its checksum, the copy in
+    static/ stays."""
+    path = os.path.join(HERE, 'static', LOGO)
+
+    def get(name):
+        with urllib.request.urlopen(urllib.request.Request(BRAND + name, headers={'User-Agent': 'btdt-build'}), timeout=20) as r:
+            return r.read()
+
+    try:
+        want = next(f['sha256'] for f in json.loads(get('logo.json'))['files'] if f['file'] == LOGO)
+        data = get(LOGO)
+        if hashlib.sha256(data).hexdigest() != want:
+            raise ValueError('checksum does not match logo.json')
+    except Exception as e:
+        if not os.path.exists(path):
+            raise SystemExit('BlueHair logo not fetched, and there is no saved copy: %s' % e)
+        print('BlueHair logo not fetched, using the saved copy: %s' % e)
+        return
+    old = open(path, 'rb').read() if os.path.exists(path) else None
+    if data != old:
+        with open(path, 'wb') as f:
+            f.write(data)
+        print('BlueHair logo updated from ' + BRAND + LOGO)
 
 
 def place_data():
@@ -136,6 +168,7 @@ def guard():
 
 def main():
     guard()
+    brand_logo()
     preview = '--preview' in sys.argv
     dist = DIST + '-preview' if preview else DIST
     js = '\n'.join(read(n) for n in JS)
@@ -194,7 +227,6 @@ def tokens():
 
 def design_page(dist):
     """design/index.html: the living reference page, drawn by the app's own core.js and components.js."""
-    import json
     m = re.search(r"VERSION = '([^']+)'", open(os.path.join(HERE, 'static', 'sw.js'), encoding='utf-8').read())
     svg = re.findall(r'<svg width="0" height="0".*?</svg>', read('app.html'), re.S)
     head = ('<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'

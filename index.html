@@ -1656,10 +1656,10 @@ details.when-more > .sec:last-child { border-bottom: 0; }
     transparent 43px 46.5px, color-mix(in srgb, var(--fg) 50%, transparent) 46.5px 58.5px, transparent 58.5px 62px, color-mix(in srgb, var(--pink) 50%, transparent) 62px 74px); }
 
 /* ---------- v2.0 About (and the other landing dialogs): a sheet of paper in the print ---------- */
-/* The BlueHair mark, stamped in the inks: the logo's blue shape as a mask (bluehair-mask.png), blue ink
+/* The BlueHair mark, stamped in the inks: the shared one-colour logo as a mask (fetched by build.py), blue ink
    over a pink copy 1.5px down and right, a little crooked, with the grain of the riso filter */
 .about-stamp { position: relative; display: block; flex: none; width: 44px; height: 44px; transform: rotate(-4deg); isolation: isolate; filter: url(#riso); }
-.about-stamp::before, .about-stamp::after { content: ""; position: absolute; inset: 0; -webkit-mask: url(bluehair-mask.png) center / contain no-repeat; mask: url(bluehair-mask.png) center / contain no-repeat; }
+.about-stamp::before, .about-stamp::after { content: ""; position: absolute; inset: 0; -webkit-mask: url(bluehair-logo-one-colour.svg) center / contain no-repeat; mask: url(bluehair-logo-one-colour.svg) center / contain no-repeat; }
 .about-stamp::before { background: var(--pink); transform: translate(1.5px, 1.5px); mix-blend-mode: multiply; }
 .about-stamp::after { background: var(--fg); }
 .menu-body .data-row { border-radius: var(--r-paper); }
