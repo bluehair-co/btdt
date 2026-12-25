@@ -40,14 +40,13 @@ function tripsPage(o) {
   TRIPS_PAGE = o;
   var list = o.trips.slice().sort(function (a, b) { return D.start[b] - D.start[a]; }), n = list.length, km = 0, ms = 0, nt = 0;
   list.forEach(function (i) { km += D.km[i] || 0; if (D.end[i] > D.start[i]) { ms += D.end[i] - D.start[i]; nt++; } });
-  var rows = [['Trips', fmt(n)], ['Distance', dist(km)]];
+  var big = [['Trips', fmt(n)], ['Distance', dist(km)]].concat(ms ? [['Time', hoursLabel(ms / 36e5).replace(/ \d+ min$/, '')]] : []), rows = [];
   if (n > 1) rows.push(['Average trip', dist(km / n) + (nt ? ', ' + duration(ms / nt) : '')]);
   if (n > 1 && D.day[list[0]] !== D.day[list[n - 1]]) rows.push(['First trip', niceDate(D.day[list[n - 1]])], ['Last trip', niceDate(D.day[list[0]])]);
   $('tripSheetTitle').textContent = o.title;
-  $('tripBody').innerHTML = (tab !== 'map' ? '<div class="trip-map" id="tripMap" role="img" aria-label="Map of these trips"></div>' : '') +
-    '<div class="trip-head">' + (o.badge || '') + '<div><h3>' + o.name + '</h3>' + (o.sub ? '<p>' + o.sub + '</p>' : '') + '</div></div>' +
-    '<div class="btn-row u-mt-5">' + btn(o.button[0], { icon: o.button[1], attrs: 'data-page-act' }) + '</div>' +
-    '<dl class="kv u-mt-6">' + rows.map(function (x) { return '<div><dt>' + x[0] + '</dt><dd>' + x[1] + '</dd></div>'; }).join('') + '</dl>' +
+  $('tripBody').innerHTML = pageHead({ badge: o.badge, lead: o.what, sub: o.sub }) + facts(big) +
+    (tab !== 'map' ? '<div class="trip-map" id="tripMap" role="img" aria-label="Map of these trips"></div>' : '') +
+    btn(o.button[0], { kind: 'quiet', icon: o.button[1], cls: 'trip-map-btn', attrs: 'data-page-act' }) + (rows.length ? kvList(rows) : '') +
     '<h4 class="place-h">Trips</h4><div class="list-rows">' + list.slice(0, 300).map(function (i) { return tripRowHtml(i, true); }).join('') + '</div>' +
     (n > 300 ? '<p class="fine">Showing the latest 300.</p>' : '');
   openSheet('tripSheet');

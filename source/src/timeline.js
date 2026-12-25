@@ -209,7 +209,9 @@ function sheetMap(lines) {
   }
   if (one) lines.forEach(function (l) { L.polyline(l.pts, { color: panel, weight: 8, opacity: 0.9, interactive: false }).addTo(TL.layer); });
   lines.forEach(function (l) { L.polyline(l.pts, { color: l.color, weight: one ? 4.5 : 2.5, opacity: one ? 1 : 0.6, interactive: false }).addTo(TL.layer); });
-  if (one && lines.length) {
+  // A place: its pin, or a town's places as dots.
+  lines.forEach(function (l) { if (l.pts.length === 1) L.circleMarker(l.pts[0], { radius: one ? 9 : 6, color: panel, weight: 2, fillColor: l.color, fillOpacity: 1, interactive: false }).addTo(TL.layer); });
+  if (one && lines.length && lines[0].pts.length > 1) {
     var pts = lines[0].pts, color = lines[0].color;
     L.circleMarker(pts[0], { radius: 7, color: panel, weight: 2, fillColor: color, fillOpacity: 1 }).bindTooltip('Start').addTo(TL.layer);
     L.circleMarker(pts[pts.length - 1], { radius: 7, color: color, weight: 3, fillColor: panel, fillOpacity: 1 }).bindTooltip('End').addTo(TL.layer);

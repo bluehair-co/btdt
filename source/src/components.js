@@ -149,3 +149,18 @@ function notice(title, text, acts, o) {
   return '<div class="notice' + (o.cls ? ' ' + o.cls : '') + '"' + (o.id ? ' id="' + o.id + '"' : '') + cAttrs(o.attrs) + '><h4 class="place-h">' + title + '</h4><p class="fine">' + text + '</p>' +
     '<div class="btn-row u-mt-4">' + acts.join('') + '</div></div>';
 }
+
+/* The top of a trip or place page, under its name in the sheet's header: the badge, what it is (lead),
+   when or where (sub), and at the right the pencil and ⋯. All HTML. */
+function pageHead(o) {
+  return '<div class="page-head">' + (o.badge || '') + '<div class="page-what"><p class="page-lead">' + o.lead + '</p>' + (o.sub ? '<p>' + o.sub + '</p>' : '') + '</div>' +
+    (o.acts ? '<span class="page-acts">' + o.acts + '</span>' : '') + '</div>';
+}
+/* The two to four figures a page is about, large: [[label, value], …] (HTML). The rest goes in kvList(). */
+function facts(list) {
+  return '<dl class="facts">' + list.map(function (x) { return '<div><dt>' + x[0] + '</dt><dd class="num">' + x[1] + '</dd></div>'; }).join('') + '</dl>';
+}
+/* Details as rows, a label and its value: [[label, value], …] (HTML). */
+function kvList(rows) {
+  return '<dl class="kv u-mt-6">' + rows.map(function (x) { return '<div><dt>' + x[0] + '</dt><dd>' + x[1] + '</dd></div>'; }).join('') + '</dl>';
+}

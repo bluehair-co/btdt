@@ -1028,10 +1028,8 @@ function tripRows(i) {
     ['From', placeOf(i, false)], ['To', placeOf(i, true)],
     ['Start', t0.time + ' <span class="fine">' + t0.label + '</span>'],
     ['End', (t1.date !== t0.date ? t1.date + ', ' : '') + t1.time + (t1.label !== t0.label ? ' <span class="fine">' + t1.label + '</span>' : '')],
-    ['Duration', ms > 0 ? duration(ms) : 'Not recorded'],
-    ['Distance', dist(k) + ' <span class="fine">' + src + '</span>'],
+    ['Distance measured', src],
     ['Straight line', isFinite(line) ? dist(line) : 'Unknown'],
-    ['Average speed', ms > 0 ? speed(k / (ms / 36e5)) : 'Unknown'],
     ['CO₂', co2s(tripKg(i))],
     tripHr(i) ? ['Heart rate', hrAvgMax(tripHr(i))] : null,
     D.gear[i] ? ['Gear', '<span class="gear-kv"><span style="color:' + modeColor(M.gear[D.gear[i]].mode) + ';display:flex">' + icon(gearIcon(D.gear[i])) + '</span>' + esc(M.gear[D.gear[i]].name) + mrTag(i) + '</span>'] : null,
@@ -1055,7 +1053,8 @@ function tripRows(i) {
   if (sd) notes.push(fmt(sd.n) + ' of its GPS points ' + (sd.n === 1 ? 'is' : 'are') + ' in a bad GPS area you marked, “' + esc(sd.name) + '” in your edits, so the line, distance and heatmap leave ' + (sd.n === 1 ? 'it' : 'them') + ' out.');
   if (m === 'FLYING') notes.push('The cities are the nearest airports to where the flight started and ended.');
   else if (nGps < 3 && !(e & 16) && !isSim(i)) notes.push('Google Timeline kept few or no GPS points for this trip, so its line joins the start and end.');
-  return { t0: t0, rows: rows, notes: notes };
+  return { rows: rows, notes: notes, when: t0.time + (ms > 0 && t1.date === t0.date ? '–' + t1.time : ''),
+    facts: [['Distance', dist(k)], ['Duration', ms > 0 ? duration(ms) : 'Not recorded'], ['Average speed', ms > 0 ? speed(k / (ms / 36e5)) : 'Unknown']] };
 }
 function hrAvgMax(h) {
   var s = 0, mx = 0;
@@ -1075,10 +1074,11 @@ function hrZonesBlock(i) {
         '<span class="num">' + (zt[z] ? duration(zt[z] * 1000) : '–') + '</span><span class="num hz-p">' + p + '%</span></div>';
     }).join('') + '</div></div>';
 }
-// A Strava activity's own name is the title, with its sport under it.
-function tripHead(i, sub) {
-  var m = modeOf(i), r = tripRows(i), name = tripName(i);
-  return '<div class="trip-head">' + badge(m, false, D.est[i] & 16 ? actApp(i) || true : 0, tripIcon(i)) + '<div><h3>' + (name ? esc(name) : tripLabel(i)) + (D.est[i] & 4 ? ' <span class="guess">Guessed</span>' : '') + simTag(i) + '</h3><p>' + (name ? tripLabel(i) + ' · ' : '') + (sub || longDate(D.day[i]) + ' · ' + r.t0.time) + '</p></div></div>';
+// What a trip's page is called: its own title, else where it went.
+function tripTitle(i) { return tripName(i) || tripRoute(i); }
+function tripHead(i, r) {
+  return pageHead({ badge: badge(modeOf(i), false, D.est[i] & 16 ? actApp(i) || true : 0, tripIcon(i)),
+    lead: tripLabel(i) + (D.est[i] & 4 ? ' <span class="guess">Guessed</span>' : '') + simTag(i), sub: longDate(D.day[i]) + ' · <span class="nowrap">' + r.when + '</span>', acts: mrEditMenu(i) + mrEditTop(i) });
 }
 // A Strava activity's description, as written.
 function tripDesc(i) {
@@ -1288,16 +1288,21 @@ function chartPanelDraw() {
   $('chartClose').addEventListener('click', chartPanelClose);
   window.addEventListener('resize', function () { if (chartPanelTrip != null) { chartPanelSize(chartPanelH); chartPanelDraw(); } });
 })();
+// A page's own map, away from the Map tab, with the way to the real one under it.
+function pageMap(label, attrs) {
+  return tab === 'map' ? '' : '<div class="trip-map" id="tripMap" role="img" aria-label="' + label + '"></div>' + btn('Show on the map', { kind: 'quiet', icon: 'pin', cls: 'trip-map-btn', attrs: attrs });
+}
 function openTrip(i) {
   pageGo('t' + i, function () { openTrip(i); });
   setPinOn([]); placeLast = null;
   var r = tripRows(i);
-  $('tripBody').innerHTML = (tab !== 'map' ? '<div class="trip-map" id="tripMap" role="img" aria-label="Map of this trip"></div>' + btn('Show on the map', { kind: 'quiet', icon: 'pin', cls: 'trip-map-btn', attrs: 'data-trip-map="' + i + '"' }) : '') + tripHead(i).replace(/<\/div>$/, '<span class="trip-acts">' + mrEditMenu(i) + mrEditTop(i) + '</span></div>') + '<div id="packHint"></div>' + tripDesc(i) + '<div id="tripChartSlot">' + (chartPanelTrip == null ? tripChart(i, 'sheet', 340, 150) : '') + '</div>' + hrZonesBlock(i) +
-    '<dl class="kv u-mt-6">' + r.rows.map(function (x) { return '<div><dt>' + x[0] + '</dt><dd>' + x[1] + '</dd></div>'; }).join('') + '</dl>' +
+  // First what it was and what needs you, then the figures, the map and the chart, then the details.
+  $('tripBody').innerHTML = tripHead(i, r) + mrCheckBlock(i) + '<div id="packHint"></div>' + facts(r.facts) + pageMap('Map of this trip', 'data-trip-map="' + i + '"') + tripDesc(i) +
+    '<div id="tripChartSlot">' + (chartPanelTrip == null ? tripChart(i, 'sheet', Math.max(340, $('tripSheet').clientWidth - 40), 150) : '') + '</div>' + hrZonesBlock(i) + kvList(r.rows) +
     (r.notes.length ? '<p class="fine u-mt-5">' + infoMore('How this trip was read', r.notes.join(' '), 'How this trip was read') + '</p>' : '') + splitBlock(i) + mrTripBlock(i) +
     '<div id="rawWrap" hidden><div class="btn-row u-mt-6 u-mb-4">' + btn('Copy', { attrs: 'data-act="copy" data-i="' + i + '"' }) +
     btn('Download', { attrs: 'data-act="save" data-i="' + i + '"' }) + '</div><pre class="raw" id="rawPre"></pre></div>';
-  $('tripSheetTitle').textContent = 'Trip';
+  $('tripSheetTitle').textContent = tripTitle(i);
   openSheet('tripSheet');
   $('tripBody').scrollTop = 0;
   packHint(i);

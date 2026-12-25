@@ -486,7 +486,7 @@ details.help ol { margin: var(--sp-4) 0 0; padding-left: var(--sp-10); display: 
 details.help b { color: var(--fg); font-weight: 500; }
 
 /* Trip card */
-.trip-head { display: flex; align-items: center; gap: var(--sp-6); }
+.page-head { display: flex; align-items: center; gap: var(--sp-6); padding-top: var(--sp-4); }
 .mode-badge { width: 40px; height: 40px; border-radius: var(--r-button); display: flex; align-items: center; justify-content: center; color: var(--on-color); flex: none; }
 .mode-badge svg { width: 22px; height: 22px; }
 .mode-badge.sm { width: 34px; height: 34px; border-radius: var(--r-control); }
@@ -547,8 +547,13 @@ details.help b { color: var(--fg); font-weight: 500; }
 .tc-cur { stroke: var(--fg); stroke-width: 1; stroke-dasharray: 3 3; }
 .gear-kv { display: inline-flex; align-items: center; gap: var(--sp-3); }
 .gear-kv svg.ic { width: 18px; height: 18px; }
-.trip-head h3 { margin: 0; font-size: var(--fs-heading); font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--fg); }
-.trip-head p { margin: 0; font-size: var(--fs-small); color: var(--muted); }
+.page-head p { margin: 0; font-size: var(--fs-small); color: var(--muted); }
+.nowrap { white-space: nowrap; }
+.page-head .page-lead { font-size: var(--fs-heading); font-weight: 600; color: var(--fg); }
+/* The figures a page is about, large and side by side. */
+.facts { display: flex; flex-wrap: wrap; gap: var(--sp-5) var(--sp-9); margin: var(--sp-7) 0; }
+.facts dt { font-size: var(--fs-note); color: var(--muted); }
+.facts dd { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: var(--fs-heading-lg); line-height: 1.2; }
 .kv { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--sp-10); margin: 0; }
 .kv div { display: flex; justify-content: space-between; gap: var(--sp-6); padding: var(--sp-4) 0; border-bottom: 1px solid var(--grid); font-size: var(--fs-small); }
 .kv dt { color: var(--muted); }
@@ -818,7 +823,7 @@ svg text { font-family: var(--font-body); font-size: var(--fs-label); fill: var(
 .f-search { width: 100%; margin: 0 0 var(--sp-6); }
 .tl-search-clear svg { width: 18px; height: 18px; }
 .tl-end mark { background: none; color: var(--fg); font-weight: 600; }
-.trip-map { height: 190px; margin: -4px 0 var(--sp-7); border-radius: var(--r-panel-s); overflow: hidden; border: 1px solid var(--line); background: var(--grid); }
+.trip-map { height: 190px; margin: 0; border-radius: var(--r-panel-s); overflow: hidden; border: 1px solid var(--line); background: var(--grid); }
 .tl-list { flex: 1; overflow-y: auto; scrollbar-gutter: stable both-edges; overscroll-behavior: contain; position: relative; }
 .tl-inner { position: relative; max-width: 760px; margin: 0 auto; }
 .tl-item { position: absolute; left: 0; right: 0; padding: 0 var(--sp-8); }
@@ -1265,7 +1270,6 @@ div.hit-row:hover { background: none; }
 .sel-sum { flex: 1; min-width: 0; min-height: 44px; text-align: left; border: 0; background: none; color: var(--fg); font: inherit; font-size: var(--fs-body); padding: 0 var(--sp-5); cursor: pointer; }
 .ign-sum { cursor: default; display: flex; flex-direction: column; justify-content: center; }
 .ign-sum small { color: var(--muted); font-size: var(--fs-note); }
-.trip-edit { display: flex; margin: var(--sp-6) 0 var(--sp-1); }
 .sel-caret { color: var(--accent); font-size: var(--fs-small); font-weight: 600; margin-left: var(--sp-2); }
 .sel-km { white-space: nowrap; }
 .sel-list { max-height: min(30vh, 320px); overflow-y: auto; border-bottom: 1px solid var(--line); border-radius: var(--r-panel) var(--r-panel) 0 0; }
@@ -1365,7 +1369,6 @@ details.when-more > .sec:last-child { border-bottom: 0; }
 .lines-info p { margin: 0; }
 
 /* ⋯ menus (moreMenu in core.js) and the action row at the top of trip and place pages */
-.trip-edit { flex-wrap: wrap; gap: var(--sp-4); align-items: center; }
 .more-wrap { position: relative; display: inline-flex; }
 .more-btn { padding: 9px var(--sp-5); }
 .more-btn .ic { width: 20px; height: 20px; }
@@ -1374,8 +1377,8 @@ details.when-more > .sec:last-child { border-bottom: 0; }
 .more-wrap.end .more-menu { left: auto; right: 0; }
 .more-wrap.up .more-menu { top: auto; bottom: calc(100% + 6px); }
 /* The pencil (edit menu) and ⋯ at the right of a trip's header. */
-.trip-head > div:not(.ic-badge) { flex: 1 1 auto; min-width: 0; }
-.trip-acts { flex: none; margin-left: auto; align-self: flex-start; display: flex; gap: var(--sp-4); }
+.page-what { flex: 1 1 auto; min-width: 0; }
+.page-acts { flex: none; margin-left: auto; align-self: flex-start; display: flex; gap: var(--sp-4); }
 .more-menu > button, .more-menu > a { display: flex; align-items: center; gap: var(--sp-5); padding: var(--sp-5) var(--sp-6); border: 0; border-radius: var(--r-control); background: none; color: var(--fg); font: inherit; font-size: var(--fs-body); text-align: left; text-decoration: none; cursor: pointer; white-space: nowrap; }
 .more-menu > button:hover, .more-menu > a:hover, .more-menu > button:focus-visible, .more-menu > a:focus-visible { background: var(--grid); }
 .more-menu .ic { flex: none; width: 20px; height: 20px; fill: var(--accent); }
@@ -1798,6 +1801,19 @@ body:has(#playBar:not([hidden])) #mapPage .fab { bottom: calc(var(--dock-gap) + 
   #insightsPage, #timelinePage { box-sizing: border-box; padding-left: var(--side-l); padding-right: var(--side-r); transition: padding .2s ease; }
   .page-inner { container-type: inline-size; }
 }
+/* Timeline on a wide screen: the list at the left, the trip or place beside it with room for its map. */
+@media (min-width: 1200px) {
+  body:has(#timelinePage:not([hidden])) { --trip-w: min(58vw, 100vw - 560px); }
+  body:has(#timelinePage:not([hidden])) #tripSheet { width: var(--trip-w); }
+  body:has(#timelinePage:not([hidden])):has(#tripSheet.sheet.right.open) { --side-r: calc(var(--trip-w) + 16px); }
+}
+#tripBody { container-type: inline-size; }
+@container (min-width: 520px) {
+  .trip-map { height: min(44vh, 420px); }
+  .sheet .kv { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .facts { gap: var(--sp-6) var(--sp-10); }
+  .facts dd { font-size: var(--fs-title); }
+}
 @container (max-width: 720px) {
   .cards { grid-template-columns: minmax(0, 1fr); }
   .cards .wide, .cards .span { grid-column: auto; }
@@ -2058,7 +2074,7 @@ dialog::backdrop { background: rgb(from var(--night-veil) r g b / .45); }
 .sheet-head .head-back { min-width: 0; }
 .head-back:not(:has(> .icon-btn:not([hidden]))) { margin-left: 0; }
 @media (max-width: 959px) { .sheet-head { touch-action: none; cursor: grab; } }
-.trip-map-btn { margin: var(--sp-2) 0 0 calc(-1 * var(--sp-4)); }
+.trip-map-btn { margin: var(--sp-2) 0 var(--sp-4) calc(-1 * var(--sp-4)); }
 
 /* ---------- Waiting, and messages ----------
    Three levels: the stamps when there is nothing to look at yet (busy), the pill over what you were
@@ -6890,6 +6906,21 @@ function notice(title, text, acts, o) {
     '<div class="btn-row u-mt-4">' + acts.join('') + '</div></div>';
 }
 
+/* The top of a trip or place page, under its name in the sheet's header: the badge, what it is (lead),
+   when or where (sub), and at the right the pencil and ⋯. All HTML. */
+function pageHead(o) {
+  return '<div class="page-head">' + (o.badge || '') + '<div class="page-what"><p class="page-lead">' + o.lead + '</p>' + (o.sub ? '<p>' + o.sub + '</p>' : '') + '</div>' +
+    (o.acts ? '<span class="page-acts">' + o.acts + '</span>' : '') + '</div>';
+}
+/* The two to four figures a page is about, large: [[label, value], …] (HTML). The rest goes in kvList(). */
+function facts(list) {
+  return '<dl class="facts">' + list.map(function (x) { return '<div><dt>' + x[0] + '</dt><dd class="num">' + x[1] + '</dd></div>'; }).join('') + '</dl>';
+}
+/* Details as rows, a label and its value: [[label, value], …] (HTML). */
+function kvList(rows) {
+  return '<dl class="kv u-mt-6">' + rows.map(function (x) { return '<div><dt>' + x[0] + '</dt><dd>' + x[1] + '</dd></div>'; }).join('') + '</dl>';
+}
+
 // ---------- state ----------
 var D = null;   // all trips and stays (typed arrays), with Strava laid over Google Timeline
 var RAW = null; // the same as loaded and saved, before Strava is laid over
@@ -9537,10 +9568,8 @@ function tripRows(i) {
     ['From', placeOf(i, false)], ['To', placeOf(i, true)],
     ['Start', t0.time + ' <span class="fine">' + t0.label + '</span>'],
     ['End', (t1.date !== t0.date ? t1.date + ', ' : '') + t1.time + (t1.label !== t0.label ? ' <span class="fine">' + t1.label + '</span>' : '')],
-    ['Duration', ms > 0 ? duration(ms) : 'Not recorded'],
-    ['Distance', dist(k) + ' <span class="fine">' + src + '</span>'],
+    ['Distance measured', src],
     ['Straight line', isFinite(line) ? dist(line) : 'Unknown'],
-    ['Average speed', ms > 0 ? speed(k / (ms / 36e5)) : 'Unknown'],
     ['CO₂', co2s(tripKg(i))],
     tripHr(i) ? ['Heart rate', hrAvgMax(tripHr(i))] : null,
     D.gear[i] ? ['Gear', '<span class="gear-kv"><span style="color:' + modeColor(M.gear[D.gear[i]].mode) + ';display:flex">' + icon(gearIcon(D.gear[i])) + '</span>' + esc(M.gear[D.gear[i]].name) + mrTag(i) + '</span>'] : null,
@@ -9564,7 +9593,8 @@ function tripRows(i) {
   if (sd) notes.push(fmt(sd.n) + ' of its GPS points ' + (sd.n === 1 ? 'is' : 'are') + ' in a bad GPS area you marked, “' + esc(sd.name) + '” in your edits, so the line, distance and heatmap leave ' + (sd.n === 1 ? 'it' : 'them') + ' out.');
   if (m === 'FLYING') notes.push('The cities are the nearest airports to where the flight started and ended.');
   else if (nGps < 3 && !(e & 16) && !isSim(i)) notes.push('Google Timeline kept few or no GPS points for this trip, so its line joins the start and end.');
-  return { t0: t0, rows: rows, notes: notes };
+  return { rows: rows, notes: notes, when: t0.time + (ms > 0 && t1.date === t0.date ? '–' + t1.time : ''),
+    facts: [['Distance', dist(k)], ['Duration', ms > 0 ? duration(ms) : 'Not recorded'], ['Average speed', ms > 0 ? speed(k / (ms / 36e5)) : 'Unknown']] };
 }
 function hrAvgMax(h) {
   var s = 0, mx = 0;
@@ -9584,10 +9614,11 @@ function hrZonesBlock(i) {
         '<span class="num">' + (zt[z] ? duration(zt[z] * 1000) : '–') + '</span><span class="num hz-p">' + p + '%</span></div>';
     }).join('') + '</div></div>';
 }
-// A Strava activity's own name is the title, with its sport under it.
-function tripHead(i, sub) {
-  var m = modeOf(i), r = tripRows(i), name = tripName(i);
-  return '<div class="trip-head">' + badge(m, false, D.est[i] & 16 ? actApp(i) || true : 0, tripIcon(i)) + '<div><h3>' + (name ? esc(name) : tripLabel(i)) + (D.est[i] & 4 ? ' <span class="guess">Guessed</span>' : '') + simTag(i) + '</h3><p>' + (name ? tripLabel(i) + ' · ' : '') + (sub || longDate(D.day[i]) + ' · ' + r.t0.time) + '</p></div></div>';
+// What a trip's page is called: its own title, else where it went.
+function tripTitle(i) { return tripName(i) || tripRoute(i); }
+function tripHead(i, r) {
+  return pageHead({ badge: badge(modeOf(i), false, D.est[i] & 16 ? actApp(i) || true : 0, tripIcon(i)),
+    lead: tripLabel(i) + (D.est[i] & 4 ? ' <span class="guess">Guessed</span>' : '') + simTag(i), sub: longDate(D.day[i]) + ' · <span class="nowrap">' + r.when + '</span>', acts: mrEditMenu(i) + mrEditTop(i) });
 }
 // A Strava activity's description, as written.
 function tripDesc(i) {
@@ -9797,16 +9828,21 @@ function chartPanelDraw() {
   $('chartClose').addEventListener('click', chartPanelClose);
   window.addEventListener('resize', function () { if (chartPanelTrip != null) { chartPanelSize(chartPanelH); chartPanelDraw(); } });
 })();
+// A page's own map, away from the Map tab, with the way to the real one under it.
+function pageMap(label, attrs) {
+  return tab === 'map' ? '' : '<div class="trip-map" id="tripMap" role="img" aria-label="' + label + '"></div>' + btn('Show on the map', { kind: 'quiet', icon: 'pin', cls: 'trip-map-btn', attrs: attrs });
+}
 function openTrip(i) {
   pageGo('t' + i, function () { openTrip(i); });
   setPinOn([]); placeLast = null;
   var r = tripRows(i);
-  $('tripBody').innerHTML = (tab !== 'map' ? '<div class="trip-map" id="tripMap" role="img" aria-label="Map of this trip"></div>' + btn('Show on the map', { kind: 'quiet', icon: 'pin', cls: 'trip-map-btn', attrs: 'data-trip-map="' + i + '"' }) : '') + tripHead(i).replace(/<\/div>$/, '<span class="trip-acts">' + mrEditMenu(i) + mrEditTop(i) + '</span></div>') + '<div id="packHint"></div>' + tripDesc(i) + '<div id="tripChartSlot">' + (chartPanelTrip == null ? tripChart(i, 'sheet', 340, 150) : '') + '</div>' + hrZonesBlock(i) +
-    '<dl class="kv u-mt-6">' + r.rows.map(function (x) { return '<div><dt>' + x[0] + '</dt><dd>' + x[1] + '</dd></div>'; }).join('') + '</dl>' +
+  // First what it was and what needs you, then the figures, the map and the chart, then the details.
+  $('tripBody').innerHTML = tripHead(i, r) + mrCheckBlock(i) + '<div id="packHint"></div>' + facts(r.facts) + pageMap('Map of this trip', 'data-trip-map="' + i + '"') + tripDesc(i) +
+    '<div id="tripChartSlot">' + (chartPanelTrip == null ? tripChart(i, 'sheet', Math.max(340, $('tripSheet').clientWidth - 40), 150) : '') + '</div>' + hrZonesBlock(i) + kvList(r.rows) +
     (r.notes.length ? '<p class="fine u-mt-5">' + infoMore('How this trip was read', r.notes.join(' '), 'How this trip was read') + '</p>' : '') + splitBlock(i) + mrTripBlock(i) +
     '<div id="rawWrap" hidden><div class="btn-row u-mt-6 u-mb-4">' + btn('Copy', { attrs: 'data-act="copy" data-i="' + i + '"' }) +
     btn('Download', { attrs: 'data-act="save" data-i="' + i + '"' }) + '</div><pre class="raw" id="rawPre"></pre></div>';
-  $('tripSheetTitle').textContent = 'Trip';
+  $('tripSheetTitle').textContent = tripTitle(i);
   openSheet('tripSheet');
   $('tripBody').scrollTop = 0;
   packHint(i);
@@ -13075,7 +13111,7 @@ document.querySelector('#insightsPage .cards').addEventListener('click', functio
   if (b.dataset.spot) { openSpot(b.dataset.spot); return; }
   if (b.dataset.gear) {
     var g = +b.dataset.gear, G = M.gear[g];
-    tripsPage({ key: 'g' + g, title: 'Gear', name: esc(G.name), badge: badge(G.mode), trips: Array.from(sel).filter(function (i) { return D.gear[i] === g; }),
+    tripsPage({ key: 'g' + g, title: G.name, what: 'Gear', badge: badge(G.mode), trips: Array.from(sel).filter(function (i) { return D.gear[i] === g; }),
       button: ['Show only these trips', 'filter', function () {
         // The types it was used for on (with their sports), every other type and gear off.
         M.modes.forEach(function (m) { setMode(m, !!G.modes[m]); });
@@ -13087,20 +13123,20 @@ document.querySelector('#insightsPage .cards').addEventListener('click', functio
   else if (b.dataset.i) openTrip(+b.dataset.i);
   else if (b.dataset.day) {
     var d = +b.dataset.day;
-    tripsPage({ key: 'd' + d, title: 'Day', name: longDate(d), badge: badgeHtml('var(--accent)', 'calendar'), trips: Array.from(sel).filter(function (i) { return D.day[i] === d; }),
+    tripsPage({ key: 'd' + d, title: longDate(d), what: 'Day', badge: badgeHtml('var(--accent)', 'calendar'), trips: Array.from(sel).filter(function (i) { return D.day[i] === d; }),
       button: ['Show on the map', 'pin', function () { mapFrom(function () { closeSheets(); setTab('map'); showDay(d); }); }] });
   }
   else {
     // A place you only reached by trip (no stays there) shows those trips.
     var p = +b.dataset.place, q = D.places[p];
-    if (!openPlace(p)) tripsPage({ key: 'p' + p, title: 'Place', name: esc(placeLabel(p)), badge: lookBadge(mrLook(mrRuleOf(q), p === D.home)), trips: Array.from(sel).filter(function (i) { return D.pa[i] === p || D.pb[i] === p; }),
+    if (!openPlace(p)) tripsPage({ key: 'p' + p, title: placeLabel(p), what: 'Place', badge: lookBadge(mrLook(mrRuleOf(q), p === D.home)), trips: Array.from(sel).filter(function (i) { return D.pa[i] === p || D.pb[i] === p; }),
       button: ['Show on the map', 'pin', function () { mapFrom(function () { showPlaceOnMap(q.lat, q.lng); }); }] });
   }
 });
 // A route in Top routes. Its trips on the map open picked, so you can change them together.
 function routePage(r) {
   var ms = Object.keys(r.modes).sort(function (x, y) { return r.modes[y] - r.modes[x]; });
-  tripsPage({ key: 'r' + r.a + '|' + r.b, title: 'Route', name: esc(placeLabel(r.a)) + ' ↔ ' + esc(placeLabel(r.b)), sub: ms.map(function (m) { return LABEL[m] || m; }).join(', '), badge: badge(ms[0]), trips: r.trips,
+  tripsPage({ key: 'r' + r.a + '|' + r.b, title: placeLabel(r.a) + ' ↔ ' + placeLabel(r.b), what: 'Route', sub: ms.map(function (m) { return LABEL[m] || m; }).join(', '), badge: badge(ms[0]), trips: r.trips,
     button: ['Show on the map', 'pin', function () { selStart(r.trips); }] });
 }
 
@@ -13397,16 +13433,24 @@ function scopeSeg(nAll, nF) {
   return seg({ id: 'placeScope', cls: 'full', label: 'Visits counted', key: 'pscope', attrs: { style: 'margin-top:12px' },
     items: [{ v: 'all', label: 'All time · ' + fmt(nAll), pressed: !f }, { v: 'filters', label: 'These filters · ' + fmt(nF), pressed: f }] });
 }
-// The top of a place page: Edit (or Name) this place on a spot, Show on the map, and ⋯ with Google
-// Maps, the whole town and This place moved….
+// The pencil (names the place, or changes its name and kind) and ⋯ of a place page.
 function placeActs(o, lat, lng, pid) {
-  var more = [];
+  var more = [], ll = (o.ll || [lat, lng]).join(',');
+  if (tab === 'map') more.push(moreItem('data-pmap="' + ll + '"', 'fit', 'Show on the map'));
   more.push('<a role="menuitem" href="' + esc(mapsUrl(lat, lng, pid)) + '" target="_blank" rel="noopener noreferrer">' + icon('pin') + '<span>Open in Google Maps</span></a>');
   if (o.town != null) more.push(moreItem('data-ptown="' + o.town + '"', 'pin', 'All of ' + esc(placeLabel(o.town))));
   if (o.spot && mvCanNew(o.spot)) more.push(moreItem('data-mv-new="' + esc(o.spot) + '"', 'pin', 'This place moved…'));
   if (o.spot) more.push(moreItem('data-drift-spot="' + esc(o.spot) + '"', 'WALKING', 'Check walks here…'));
-  return '<div class="trip-edit">' + (o.spot ? btn((icon('edit') + (mrSpotRule(o.spot) ? 'Edit this place…' : 'Name this place…')), { kind: 'primary', attrs: 'data-mr-place="' + esc(o.spot) + '"' }) : '') +
-    btn('Show on the map', { kind: o.spot ? '' : 'primary', icon: 'fit', attrs: { 'data-pmap': o.ll ? o.ll.join(',') : lat + ',' + lng } }) + moreMenu(more, 'More for this place') + '</div>';
+  var name = o.spot && mrSpotRule(o.spot) ? 'Edit this place' : 'Name this place';
+  return (o.spot ? btn(icon('edit'), { cls: 'more-btn', attrs: { 'data-mr-place': o.spot, 'aria-label': name, title: name } }) : '') + moreMenu(more, 'More for this place', 'more', 'end');
+}
+// The top of a place page: what it is and where, and its map.
+function placeTop(o, s) {
+  var cc = countryAt(s.lat, s.lng), r = o.spot && mrSpotRule(o.spot), st = o.spot && !r && spotStop(s);
+  var kind = r && r.role ? mrKindName(r.role) : o.home ? 'Home' : st ? st.kind || 'Airport' : '', where = (flag(cc) ? flag(cc) + ' ' : '') + esc(ccName(cc)), sub = o.sub ? esc(o.sub) : '';
+  // What it is, unless its name says so already.
+  if (!kind || kind === o.title) return pageHead({ badge: lookBadge(o.look || mrLook(null, o.home)), lead: where, sub: sub, acts: placeActs(o, s.lat, s.lng, s.pid) });
+  return pageHead({ badge: lookBadge(o.look || mrLook(null, o.home)), lead: esc(kind), sub: (sub ? sub + ' · ' : '') + where, acts: placeActs(o, s.lat, s.lng, s.pid) });
 }
 function placePage(o, keepScroll) {
   placeLast = o;
@@ -13416,9 +13460,7 @@ function placePage(o, keepScroll) {
   var inF = o.vs.filter(function (v) { return inSel[v]; }), scoped = PREFS.placeScope === 'filters';
   var seg = scopeSeg(o.vs.length, inF.length), scopeTxt = scoped ? esc(filterText()) : 'all time';
   if (scoped && !inF.length) {
-    var s0 = spotsOf(o.vs)[0], c0 = countryAt(s0.lat, s0.lng);
-    showPlaceHtml('<div class="trip-head">' + lookBadge(o.look || mrLook(null, o.home)) + '<div><h3>' + esc(o.title) + '</h3><p>' +
-      esc(o.sub ? o.sub + ' · ' : '') + (flag(c0) ? flag(c0) + ' ' : '') + esc(ccName(c0)) + '</p></div></div>' + placeActs(o, s0.lat, s0.lng, s0.pid) + seg +
+    showPlaceHtml(o.title, placeTop(o, spotsOf(o.vs)[0]) + seg +
       '<p class="empty u-mt-7">No visits here in ' + scopeTxt + '. Change the filters or choose All time.</p>', keepScroll);
     return;
   }
@@ -13433,7 +13475,7 @@ function placePage(o, keepScroll) {
     byHour[localHour(D.vs[v], D.voff[v])]++;
   });
   durs.sort(function (a, b) { return a - b; });
-  var spots = spotsOf(vs), top = spots[0], cc = countryAt(top.lat, top.lng);
+  var spots = spotsOf(vs), top = spots[0];
   var bd = DOW_ORDER.reduce(function (b, d) { return byDow[d] > byDow[b] ? d : b; }, DOW_ORDER[0]);
   var bh = byHour.reduce(function (b, x, k) { return x > byHour[b] ? k : b; }, 0);
   // How often: visits per week or month over the time from the first visit to the last
@@ -13442,14 +13484,13 @@ function placePage(o, keepScroll) {
   var oftenTxt = n < 2 ? 'Once' : perWeek >= 1 ? fmt(Math.round(perWeek * 10) / 10) + ' a week' : perMonth >= 1 ? fmt(Math.round(perMonth * 10) / 10) + ' a month' : perMonth > 2 / 3 ? 'About once a month' : 'Every ' + fmt(Math.round(1 / perMonth)) + ' months';
   var withIds = spots.filter(function (s) { return s.pid; }).length;
   placeVisits = vs.slice().sort(function (a, b) { return D.vs[b] - D.vs[a]; });
-  var html = '<div class="trip-head">' + lookBadge(o.look || mrLook(null, o.home)) + '<div><h3>' + esc(o.title) + '</h3><p>' +
-    esc(o.sub ? o.sub + ' · ' : '') + (flag(cc) ? flag(cc) + ' ' : '') + esc(ccName(cc)) + ' · ' + scopeTxt + '</p></div></div>' + placeActs(o, top.lat, top.lng, top.pid) + seg +
-    '<dl class="kv u-mt-6">' + [
-      ['Visits', fmt(n)], ['How often', oftenTxt],
-      ['Time there', hoursLabel(h).replace(/ \d+ min$/, '')], ['Average stay', hoursLabel(h / n)],
-      ['Typical stay', duration(durs[Math.floor((n - 1) / 2)])], ['Longest stay', duration(durs[n - 1])],
+  var html = placeTop(o, top) + seg +
+    facts([['Visits', fmt(n)], ['Time there', hoursLabel(h).replace(/ \d+ min$/, '')], ['How often', oftenTxt]]) +
+    pageMap('Map of this place', { 'data-pmap': (o.ll || [top.lat, top.lng]).join(',') }) +
+    kvList([
+      ['Average stay', hoursLabel(h / n)], ['Typical stay', duration(durs[Math.floor((n - 1) / 2)])], ['Longest stay', duration(durs[n - 1])],
       ['First visit', niceDate(D.vday[fv]) + ', ' + clock(D.vs[fv], D.voff[fv])], ['Last visit', niceDate(D.vday[lv]) + ', ' + clock(D.vs[lv], D.voff[lv])]
-    ].concat(o.spots ? [['Places', fmt(spots.length)]] : []).map(function (x) { return '<div><dt>' + x[0] + '</dt><dd>' + x[1] + '</dd></div>'; }).join('') + '</dl>' +
+    ].concat(o.spots ? [['Places', fmt(spots.length)]] : [])) +
     '<h4 class="place-h">When you’re there</h4><p class="fine">Most often on ' + DOW_LONG[bd] + 's, arriving around ' + fmtHour(bh) + '.</p>' + presenceGrid(presence(vs));
   if (o.spots) html += '<h4 class="place-h">Places here</h4><p class="fine">' + (withIds ? 'Grouped by the place Google matched each stay to, so two places on one street stay apart.' : 'Grouped by distance (' + distShort(300) + '). Load your Google Timeline file again to group them by the place Google matched each stay to.') +
     ' Tap one for its own page. Google Maps shows what it is; only that place is sent to Google, and only when you tap.</p>' +
@@ -13462,11 +13503,12 @@ function placePage(o, keepScroll) {
   if (o.spot) html += mrSpotHtml(o.spot) + mvSpotHtml(o.spot) + mergeHtml(o.spot);
   html += '<h4 class="place-h">Visits</h4><div class="list-rows" id="placeVisits">' + placeVisits.slice(0, 20).map(visitRow).join('') + '</div>' +
     (n > 20 ? btn('Show all ' + fmt(n) + ' visits', { kind: 'quiet', attrs: 'data-pall' }) : '');
-  showPlaceHtml(html, keepScroll);
+  showPlaceHtml(o.title, html, keepScroll);
+  sheetMap(spots.slice(0, 40).map(function (s) { return { pts: [[s.lat, s.lng]], color: cssVar('--accent') }; }));
 }
-function showPlaceHtml(html, keepScroll) {
+function showPlaceHtml(title, html, keepScroll) {
   var top = $('tripBody').scrollTop;
-  $('tripSheetTitle').textContent = 'Place';
+  $('tripSheetTitle').textContent = title;
   $('tripBody').innerHTML = html;
   openSheet('tripSheet');
   $('tripBody').scrollTop = keepScroll ? top : 0;
@@ -13749,7 +13791,9 @@ function sheetMap(lines) {
   }
   if (one) lines.forEach(function (l) { L.polyline(l.pts, { color: panel, weight: 8, opacity: 0.9, interactive: false }).addTo(TL.layer); });
   lines.forEach(function (l) { L.polyline(l.pts, { color: l.color, weight: one ? 4.5 : 2.5, opacity: one ? 1 : 0.6, interactive: false }).addTo(TL.layer); });
-  if (one && lines.length) {
+  // A place: its pin, or a town's places as dots.
+  lines.forEach(function (l) { if (l.pts.length === 1) L.circleMarker(l.pts[0], { radius: one ? 9 : 6, color: panel, weight: 2, fillColor: l.color, fillOpacity: 1, interactive: false }).addTo(TL.layer); });
+  if (one && lines.length && lines[0].pts.length > 1) {
     var pts = lines[0].pts, color = lines[0].color;
     L.circleMarker(pts[0], { radius: 7, color: panel, weight: 2, fillColor: color, fillOpacity: 1 }).bindTooltip('Start').addTo(TL.layer);
     L.circleMarker(pts[pts.length - 1], { radius: 7, color: color, weight: 3, fillColor: panel, fillOpacity: 1 }).bindTooltip('End').addTo(TL.layer);
@@ -15725,8 +15769,8 @@ function mrTripBlock(i) {
   // A trip of your own as the line: one in the routine, or one left out for want of a line or for going another way.
   var lr = rr || ms && (ms.why === 'noline' || ms.why === 'fit') && mr, lln = lr && D.mrLine[lr.id];
   if (lr && lr.then && lr.then.snap && mrLearned(lr.then.snap) && !(lln && lln.from === i) && D.pathOff[i + 1] - D.pathOff[i] >= 5) btns += btn('Use this trip’s line', { attrs: 'data-mr-act="line" data-r="' + esc(lr.id) + '" data-t="' + i + '"' });
-  if (!h && !btns) return mrCheckBlock(i);
-  return mrCheckBlock(i) + '<div class="mr-trip">' + (h ? '<h4 class="place-h">From your edits</h4>' + h : '') + (btns ? '<div class="btn-row u-mt-4">' + btns + '</div>' : '') + '</div>';
+  if (!h && !btns) return '';
+  return '<div class="mr-trip">' + (h ? '<h4 class="place-h">From your edits</h4>' + h : '') + (btns ? '<div class="btn-row u-mt-4">' + btns + '</div>' : '') + '</div>';
 }
 // ⋯ beside the pencil in the trip's header: Group with similar trips, Show this day on the map,
 // Open in Timeline and Raw data.
@@ -16367,7 +16411,8 @@ function mrSpotRule(key) {
 }
 function mrSpotHtml(key) {
   var r = mrSpotRule(key), st = !r && spotStop((spotsOf(spotStays(key))[0]) || null);
-  return '<h4 class="place-h">Name</h4>' + (r ? '<p class="fine">Named <b>' + esc(r.name || r.role) + '</b> in your edits: everything within ' + fmt(+r.radius_m || 100) + ' m' + (r.role ? ', as ' + (MR_LIFE[r.role] ? (mrIsPast(r) ? 'past ' : 'current ') : '') + esc(mrKindName(r.role).toLowerCase()) + (mrIsPast(r) ? ' until ' + niceDate(mrDayNum(r.when.to)) : '') : '') + (r.hide ? ', hidden from the map' : '') + (r.enabled === false ? ' (off)' : '') + '.</p>' : (st ? '<p class="fine">' + (st.airport ? 'Within ' + dist(Math.max(st.d, 0.1)) + ' of <b>' + esc(st.name) + '</b> (from OurAirports), so it counts as an airport.' : esc(st.kind) + ' <b>' + esc(st.name) + '</b> in your station packs (OpenStreetMap), so it counts as a transport stop.') + ' Name it yourself to change that.</p>' : '<p class="fine">Give this place your own name with <i>Name this place</i>, and choose how far around it counts as this place.</p>'));
+  if (!r && !st) return '';
+  return '<h4 class="place-h">Name</h4>' + (r ? '<p class="fine">Named <b>' + esc(r.name || r.role) + '</b> in your edits: everything within ' + fmt(+r.radius_m || 100) + ' m' + (r.role ? ', as ' + (MR_LIFE[r.role] ? (mrIsPast(r) ? 'past ' : 'current ') : '') + esc(mrKindName(r.role).toLowerCase()) + (mrIsPast(r) ? ' until ' + niceDate(mrDayNum(r.when.to)) : '') : '') + (r.hide ? ', hidden from the map' : '') + (r.enabled === false ? ' (off)' : '') + '.</p>' : '<p class="fine">' + (st.airport ? 'Within ' + dist(Math.max(st.d, 0.1)) + ' of <b>' + esc(st.name) + '</b> (from OurAirports), so it counts as an airport.' : esc(st.kind) + ' <b>' + esc(st.name) + '</b> in your station packs (OpenStreetMap), so it counts as a transport stop.') + ' Name it yourself to change that.</p>');
 }
 function mrPlaceDialog(key) {
   var r = mrSpotRule(key), c = r ? r.at : mrSpotCentre(key), s = spotsOf(spotStays(key))[0] || {};
@@ -18015,7 +18060,8 @@ var HINT_RAIL = { TRAIN: 1, TRAM: 1, SUBWAY: 1 };
 // On a train or car trip, the pack for where it is when you don't have it. Not now is remembered per pack.
 function packHint(i) {
   var m = MODES[D.mode[i]], rail = !!HINT_RAIL[m];
-  if (DEMO || !navigator.onLine || !rail && !ROAD_MODES[m]) return;
+  // One question at a time: not beside Is this the right transport?
+  if (DEMO || !navigator.onLine || mrCheck(i) || !rail && !ROAD_MODES[m]) return;
   var ends = [[D.from[2 * i], D.from[2 * i + 1], D.ccList[D.cs[i]]], [D.to[2 * i], D.to[2 * i + 1], D.ccList[D.ce[i]]]];
   var data = D;
   packList().then(function (L) {
@@ -21362,14 +21408,13 @@ function tripsPage(o) {
   TRIPS_PAGE = o;
   var list = o.trips.slice().sort(function (a, b) { return D.start[b] - D.start[a]; }), n = list.length, km = 0, ms = 0, nt = 0;
   list.forEach(function (i) { km += D.km[i] || 0; if (D.end[i] > D.start[i]) { ms += D.end[i] - D.start[i]; nt++; } });
-  var rows = [['Trips', fmt(n)], ['Distance', dist(km)]];
+  var big = [['Trips', fmt(n)], ['Distance', dist(km)]].concat(ms ? [['Time', hoursLabel(ms / 36e5).replace(/ \d+ min$/, '')]] : []), rows = [];
   if (n > 1) rows.push(['Average trip', dist(km / n) + (nt ? ', ' + duration(ms / nt) : '')]);
   if (n > 1 && D.day[list[0]] !== D.day[list[n - 1]]) rows.push(['First trip', niceDate(D.day[list[n - 1]])], ['Last trip', niceDate(D.day[list[0]])]);
   $('tripSheetTitle').textContent = o.title;
-  $('tripBody').innerHTML = (tab !== 'map' ? '<div class="trip-map" id="tripMap" role="img" aria-label="Map of these trips"></div>' : '') +
-    '<div class="trip-head">' + (o.badge || '') + '<div><h3>' + o.name + '</h3>' + (o.sub ? '<p>' + o.sub + '</p>' : '') + '</div></div>' +
-    '<div class="btn-row u-mt-5">' + btn(o.button[0], { icon: o.button[1], attrs: 'data-page-act' }) + '</div>' +
-    '<dl class="kv u-mt-6">' + rows.map(function (x) { return '<div><dt>' + x[0] + '</dt><dd>' + x[1] + '</dd></div>'; }).join('') + '</dl>' +
+  $('tripBody').innerHTML = pageHead({ badge: o.badge, lead: o.what, sub: o.sub }) + facts(big) +
+    (tab !== 'map' ? '<div class="trip-map" id="tripMap" role="img" aria-label="Map of these trips"></div>' : '') +
+    btn(o.button[0], { kind: 'quiet', icon: o.button[1], cls: 'trip-map-btn', attrs: 'data-page-act' }) + (rows.length ? kvList(rows) : '') +
     '<h4 class="place-h">Trips</h4><div class="list-rows">' + list.slice(0, 300).map(function (i) { return tripRowHtml(i, true); }).join('') + '</div>' +
     (n > 300 ? '<p class="fine">Showing the latest 300.</p>' : '');
   openSheet('tripSheet');

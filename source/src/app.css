@@ -438,7 +438,7 @@ details.help ol { margin: var(--sp-4) 0 0; padding-left: var(--sp-10); display: 
 details.help b { color: var(--fg); font-weight: 500; }
 
 /* Trip card */
-.trip-head { display: flex; align-items: center; gap: var(--sp-6); }
+.page-head { display: flex; align-items: center; gap: var(--sp-6); padding-top: var(--sp-4); }
 .mode-badge { width: 40px; height: 40px; border-radius: var(--r-button); display: flex; align-items: center; justify-content: center; color: var(--on-color); flex: none; }
 .mode-badge svg { width: 22px; height: 22px; }
 .mode-badge.sm { width: 34px; height: 34px; border-radius: var(--r-control); }
@@ -499,8 +499,13 @@ details.help b { color: var(--fg); font-weight: 500; }
 .tc-cur { stroke: var(--fg); stroke-width: 1; stroke-dasharray: 3 3; }
 .gear-kv { display: inline-flex; align-items: center; gap: var(--sp-3); }
 .gear-kv svg.ic { width: 18px; height: 18px; }
-.trip-head h3 { margin: 0; font-size: var(--fs-heading); font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--fg); }
-.trip-head p { margin: 0; font-size: var(--fs-small); color: var(--muted); }
+.page-head p { margin: 0; font-size: var(--fs-small); color: var(--muted); }
+.nowrap { white-space: nowrap; }
+.page-head .page-lead { font-size: var(--fs-heading); font-weight: 600; color: var(--fg); }
+/* The figures a page is about, large and side by side. */
+.facts { display: flex; flex-wrap: wrap; gap: var(--sp-5) var(--sp-9); margin: var(--sp-7) 0; }
+.facts dt { font-size: var(--fs-note); color: var(--muted); }
+.facts dd { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: var(--fs-heading-lg); line-height: 1.2; }
 .kv { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--sp-10); margin: 0; }
 .kv div { display: flex; justify-content: space-between; gap: var(--sp-6); padding: var(--sp-4) 0; border-bottom: 1px solid var(--grid); font-size: var(--fs-small); }
 .kv dt { color: var(--muted); }
@@ -770,7 +775,7 @@ svg text { font-family: var(--font-body); font-size: var(--fs-label); fill: var(
 .f-search { width: 100%; margin: 0 0 var(--sp-6); }
 .tl-search-clear svg { width: 18px; height: 18px; }
 .tl-end mark { background: none; color: var(--fg); font-weight: 600; }
-.trip-map { height: 190px; margin: -4px 0 var(--sp-7); border-radius: var(--r-panel-s); overflow: hidden; border: 1px solid var(--line); background: var(--grid); }
+.trip-map { height: 190px; margin: 0; border-radius: var(--r-panel-s); overflow: hidden; border: 1px solid var(--line); background: var(--grid); }
 .tl-list { flex: 1; overflow-y: auto; scrollbar-gutter: stable both-edges; overscroll-behavior: contain; position: relative; }
 .tl-inner { position: relative; max-width: 760px; margin: 0 auto; }
 .tl-item { position: absolute; left: 0; right: 0; padding: 0 var(--sp-8); }
@@ -1217,7 +1222,6 @@ div.hit-row:hover { background: none; }
 .sel-sum { flex: 1; min-width: 0; min-height: 44px; text-align: left; border: 0; background: none; color: var(--fg); font: inherit; font-size: var(--fs-body); padding: 0 var(--sp-5); cursor: pointer; }
 .ign-sum { cursor: default; display: flex; flex-direction: column; justify-content: center; }
 .ign-sum small { color: var(--muted); font-size: var(--fs-note); }
-.trip-edit { display: flex; margin: var(--sp-6) 0 var(--sp-1); }
 .sel-caret { color: var(--accent); font-size: var(--fs-small); font-weight: 600; margin-left: var(--sp-2); }
 .sel-km { white-space: nowrap; }
 .sel-list { max-height: min(30vh, 320px); overflow-y: auto; border-bottom: 1px solid var(--line); border-radius: var(--r-panel) var(--r-panel) 0 0; }
@@ -1317,7 +1321,6 @@ details.when-more > .sec:last-child { border-bottom: 0; }
 .lines-info p { margin: 0; }
 
 /* ⋯ menus (moreMenu in core.js) and the action row at the top of trip and place pages */
-.trip-edit { flex-wrap: wrap; gap: var(--sp-4); align-items: center; }
 .more-wrap { position: relative; display: inline-flex; }
 .more-btn { padding: 9px var(--sp-5); }
 .more-btn .ic { width: 20px; height: 20px; }
@@ -1326,8 +1329,8 @@ details.when-more > .sec:last-child { border-bottom: 0; }
 .more-wrap.end .more-menu { left: auto; right: 0; }
 .more-wrap.up .more-menu { top: auto; bottom: calc(100% + 6px); }
 /* The pencil (edit menu) and ⋯ at the right of a trip's header. */
-.trip-head > div:not(.ic-badge) { flex: 1 1 auto; min-width: 0; }
-.trip-acts { flex: none; margin-left: auto; align-self: flex-start; display: flex; gap: var(--sp-4); }
+.page-what { flex: 1 1 auto; min-width: 0; }
+.page-acts { flex: none; margin-left: auto; align-self: flex-start; display: flex; gap: var(--sp-4); }
 .more-menu > button, .more-menu > a { display: flex; align-items: center; gap: var(--sp-5); padding: var(--sp-5) var(--sp-6); border: 0; border-radius: var(--r-control); background: none; color: var(--fg); font: inherit; font-size: var(--fs-body); text-align: left; text-decoration: none; cursor: pointer; white-space: nowrap; }
 .more-menu > button:hover, .more-menu > a:hover, .more-menu > button:focus-visible, .more-menu > a:focus-visible { background: var(--grid); }
 .more-menu .ic { flex: none; width: 20px; height: 20px; fill: var(--accent); }
@@ -1750,6 +1753,19 @@ body:has(#playBar:not([hidden])) #mapPage .fab { bottom: calc(var(--dock-gap) + 
   #insightsPage, #timelinePage { box-sizing: border-box; padding-left: var(--side-l); padding-right: var(--side-r); transition: padding .2s ease; }
   .page-inner { container-type: inline-size; }
 }
+/* Timeline on a wide screen: the list at the left, the trip or place beside it with room for its map. */
+@media (min-width: 1200px) {
+  body:has(#timelinePage:not([hidden])) { --trip-w: min(58vw, 100vw - 560px); }
+  body:has(#timelinePage:not([hidden])) #tripSheet { width: var(--trip-w); }
+  body:has(#timelinePage:not([hidden])):has(#tripSheet.sheet.right.open) { --side-r: calc(var(--trip-w) + 16px); }
+}
+#tripBody { container-type: inline-size; }
+@container (min-width: 520px) {
+  .trip-map { height: min(44vh, 420px); }
+  .sheet .kv { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .facts { gap: var(--sp-6) var(--sp-10); }
+  .facts dd { font-size: var(--fs-title); }
+}
 @container (max-width: 720px) {
   .cards { grid-template-columns: minmax(0, 1fr); }
   .cards .wide, .cards .span { grid-column: auto; }
@@ -2010,7 +2026,7 @@ dialog::backdrop { background: rgb(from var(--night-veil) r g b / .45); }
 .sheet-head .head-back { min-width: 0; }
 .head-back:not(:has(> .icon-btn:not([hidden]))) { margin-left: 0; }
 @media (max-width: 959px) { .sheet-head { touch-action: none; cursor: grab; } }
-.trip-map-btn { margin: var(--sp-2) 0 0 calc(-1 * var(--sp-4)); }
+.trip-map-btn { margin: var(--sp-2) 0 var(--sp-4) calc(-1 * var(--sp-4)); }
 
 /* ---------- Waiting, and messages ----------
    Three levels: the stamps when there is nothing to look at yet (busy), the pill over what you were
