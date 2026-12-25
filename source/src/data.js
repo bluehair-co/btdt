@@ -730,7 +730,6 @@ function syncFilterUI() {
   $('h0').value = F.h0; $('h1').value = F.h1;
   var k = activeFilters();
   $('filterBadge').hidden = !k; $('filterBadge').textContent = k;
-  $('showTrips').textContent = sel && sel.length ? 'Show ' + tripsText(sel.length) : 'No trips match';
   renderActiveChips();
   syncSearch();
   syncExport();
@@ -788,7 +787,6 @@ $('filtersSheet').addEventListener('click', function (ev) {
   if (!b) return;
   if (b.dataset.f) pickChip(b.dataset.f, b.dataset.v);
   else if (b.dataset.all) clearFilter(b.dataset.all, true);
-  else if (b.id === 'showTrips') { closeSheets(); return; }
   else if (b.id === 'ccMore') {
     ccMore = !ccMore;
     $('ccSearch').value = '';

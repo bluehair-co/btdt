@@ -468,10 +468,6 @@ body:has(#playBar:not([hidden])) .map-legend { bottom: calc(var(--dock-h) + var(
 .sheet.open { transform: none; visibility: visible; transition: transform .25s ease; }
 .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); padding: var(--sp-5) var(--sp-6) var(--sp-4) var(--sp-10); border-bottom: 1px solid var(--line); }
 .sheet-head::before { content: ""; position: absolute; top: 6px; left: 50%; width: 36px; height: 4px; margin-left: -18px; border-radius: 2px; background: var(--line); }
-/* One action for the whole sheet, always in reach under what scrolls. */
-.sheet-foot { flex: none; padding: var(--sp-5) var(--sp-10) calc(var(--sp-6) + var(--safe-b)); border-top: 1px solid var(--line); }
-.sheet-foot .btn { width: 100%; justify-content: center; }
-.sheet-body:has(+ .sheet-foot) { padding-bottom: var(--sp-6); }
 .sheet-head h2 { margin: var(--sp-3) 0 0; font-family: var(--font-display); font-size: var(--fs-title); font-weight: 800; letter-spacing: -.01em; }
 .sheet-head .acts { display: flex; align-items: center; gap: var(--sp-1); margin-top: var(--sp-2); }
 .sheet-body { overflow-y: auto; overscroll-behavior: contain; padding: var(--sp-2) var(--sp-10) calc(var(--sp-10) + var(--safe-b)); }
@@ -2420,7 +2416,6 @@ dialog::backdrop { background: rgb(from var(--night-veil) r g b / .45); }
       </div>
     </div>
   </div>
-  <div class="sheet-foot"><button type="button" class="btn primary" id="showTrips"></button></div>
 </aside>
 
 
@@ -7629,7 +7624,6 @@ function syncFilterUI() {
   $('h0').value = F.h0; $('h1').value = F.h1;
   var k = activeFilters();
   $('filterBadge').hidden = !k; $('filterBadge').textContent = k;
-  $('showTrips').textContent = sel && sel.length ? 'Show ' + tripsText(sel.length) : 'No trips match';
   renderActiveChips();
   syncSearch();
   syncExport();
@@ -7687,7 +7681,6 @@ $('filtersSheet').addEventListener('click', function (ev) {
   if (!b) return;
   if (b.dataset.f) pickChip(b.dataset.f, b.dataset.v);
   else if (b.dataset.all) clearFilter(b.dataset.all, true);
-  else if (b.id === 'showTrips') { closeSheets(); return; }
   else if (b.id === 'ccMore') {
     ccMore = !ccMore;
     $('ccSearch').value = '';
