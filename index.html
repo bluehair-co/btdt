@@ -293,8 +293,6 @@ svg.stroke { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: 
 .quick { display: flex; gap: var(--sp-1); margin-right: calc(-1 * var(--sp-4)); }
 .quick button { font-size: var(--fs-note); color: var(--accent); background: none; border: 0; padding: var(--sp-2) var(--sp-4); border-radius: 6px; cursor: pointer; }
 .quick button:hover { background: var(--grid); }
-/* The filter lets everything through: its state, not something to press. */
-.quick button:disabled { color: var(--muted); background: none; cursor: default; }
 /* ---------- Fields: the one definition of every form control ----------
    Text, number, search, date and time fields and drop-downs are printed like a tax form: a pale, grainy
    print of the ink with no outline. Focus prints a bar of the ink down the left (yellow stays for what's
@@ -2372,19 +2370,19 @@ dialog::backdrop { background: rgb(from var(--night-veil) r g b / .45); }
     <details class="when-more" id="whenMore">
       <summary><span class="when-more-t">More about when</span><small id="whenMoreSub"></small></summary>
       <div class="sec" id="yearsSec">
-        <div class="sec-head"><h3>Years</h3><div class="quick"><button type="button" data-all="years" disabled>All</button></div></div>
+        <div class="sec-head"><h3>Years</h3><div class="quick"><button type="button" data-q="years" data-all="1">All</button><button type="button" data-q="years" data-all="0">None</button></div></div>
         <div class="chips" id="years"></div>
       </div>
       <div class="sec" id="monthsSec">
-        <div class="sec-head"><h3>Months</h3><div class="quick"><button type="button" data-all="months" disabled>All</button></div></div>
+        <div class="sec-head"><h3>Months</h3><div class="quick"><button type="button" data-q="months" data-all="1">All</button><button type="button" data-q="months" data-all="0">None</button></div></div>
         <div class="chips" id="months"></div>
       </div>
       <div class="sec" id="dowsSec">
-        <div class="sec-head"><h3>Days of the week</h3><div class="quick"><button type="button" id="dowWeekdays">Weekdays</button><button type="button" id="dowWeekend">Weekend</button><button type="button" data-all="dows" disabled>All</button></div></div>
+        <div class="sec-head"><h3>Days of the week</h3><div class="quick"><button type="button" id="dowWeekdays">Weekdays</button><button type="button" id="dowWeekend">Weekend</button><button type="button" data-q="dows" data-all="1">All</button></div></div>
         <div class="chips" id="dows"></div>
       </div>
       <div class="sec">
-        <div class="sec-head"><h3>Time of day</h3><div class="quick"><button type="button" data-all="hours" disabled>Any time</button></div></div>
+        <div class="sec-head"><h3>Time of day</h3><div class="quick"><button type="button" id="hoursAll">Any time</button></div></div>
         <div class="grid2">
           <div class="field"><label for="h0">Starting from</label><select id="h0"></select></div>
           <div class="field"><label for="h1">Until</label><select id="h1"></select></div>
@@ -2392,7 +2390,7 @@ dialog::backdrop { background: rgb(from var(--night-veil) r g b / .45); }
       </div>
     </details>
     <div class="sec">
-      <div class="sec-head"><h3>Transport</h3><div class="quick"><button type="button" data-all="modes" disabled>All</button></div></div>
+      <div class="sec-head"><h3>Transport</h3><div class="quick"><button type="button" data-q="modes" data-all="1">All</button><button type="button" data-q="modes" data-all="0">None</button></div></div>
       <div class="mode-tree" id="modeTree"></div>
       <div id="guessWrap" hidden>
         <div class="info-head"><span class="fine">Trips with guessed transport or a bulk edit</span><button type="button" class="icon-btn info-btn" aria-expanded="false" aria-controls="guessInfo" aria-label="About guessed transport" title="About guessed transport"><span data-icon="info"></span></button></div>
@@ -2403,7 +2401,7 @@ dialog::backdrop { background: rgb(from var(--night-veil) r g b / .45); }
       </div>
     </div>
     <div class="sec" id="ccSec">
-      <div class="sec-head"><div class="info-head"><h3>Countries</h3><button type="button" class="icon-btn info-btn" aria-expanded="false" aria-controls="ccInfo" aria-label="About countries" title="About countries"><span data-icon="info"></span></button></div><div class="quick"><button type="button" data-all="countries" disabled>All</button></div></div>
+      <div class="sec-head"><div class="info-head"><h3>Countries</h3><button type="button" class="icon-btn info-btn" aria-expanded="false" aria-controls="ccInfo" aria-label="About countries" title="About countries"><span data-icon="info"></span></button></div><div class="quick"><button type="button" data-q="countries" data-all="1">All</button><button type="button" data-q="countries" data-all="0">None</button></div></div>
       <p class="fine info-box" id="ccInfo" hidden>A trip counts when it starts or ends in a selected country.</p>
       <input type="search" id="ccSearch" placeholder="Search countries" aria-label="Search countries" hidden>
       <div class="chips" id="countries"></div>
@@ -7560,37 +7558,13 @@ function groupState(key) {
 function setPressed(sel_, fn) {
   document.querySelectorAll(sel_).forEach(function (b) { b.setAttribute('aria-pressed', fn(b) ? 'true' : 'false'); });
 }
-// A filter that lets everything through shows no chip as chosen and says All: you pick what you want to see
-// instead of switching off what you don't. Picking every choice, or taking the last one off, is All again.
-// (In F such a filter holds every choice, which is what apply() reads.)
-function filterAll(q) {
-  return q === 'modes' ? !tripsOnly() : q === 'hours' ? F.h0 === 0 && F.h1 === 24 :
-    F[q].size === { years: M.years, months: MONTHS, dows: DOW, countries: M.countries }[q].length;
-}
-// Which filter a chip belongs to: transport's kinds, types, sports and gear are one.
-function chipFilter(f) { return /^(group|modes|sports|gear)$/.test(f) ? 'modes' : f; }
-function pickChip(f, v) {
-  var q = chipFilter(f);
-  if (filterAll(q)) { F[q] = new Set(); if (q === 'modes') { F.sports = new Set(); F.gear = new Set(); } }
-  // A group or type that is fully on turns off; one that is off or partly on turns fully on.
-  if (f === 'group') {
-    var on = groupState(v) === 'true';
-    groupModes(v).forEach(function (m) { setMode(m, !on); });
-  } else if (f === 'modes') setMode(v, modeState(v) !== 'true');
-  else if (f === 'gear') toggleGear(+v);
-  else {
-    var val = +v, s = F[f];
-    if (s.has(val)) s.delete(val); else { s.add(val); if (f === 'sports') sportOn(val); }
-  }
-  if (!F[q].size && (q !== 'modes' || !F.sports.size && !F.gear.size)) clearFilter(q, true);
-}
 // The countries: the ones with the most trips and the chosen ones, until you ask for all or search.
 var CC_SHOWN = 8, ccMore = false;
 function syncCountries() {
-  var n = M.countries.length, more = n > CC_SHOWN + 2, all = !more || ccMore, q = $('ccSearch').value.trim().toLowerCase(), any = filterAll('countries');
+  var n = M.countries.length, more = n > CC_SHOWN + 2, all = !more || ccMore, q = $('ccSearch').value.trim().toLowerCase(), full = F.countries.size === n;
   $('ccSearch').hidden = !more || !ccMore;
   $('countries').querySelectorAll('.chip').forEach(function (c, k) {
-    c.hidden = q ? c.textContent.toLowerCase().indexOf(q) < 0 : !all && k >= CC_SHOWN && (any || !F.countries.has(+c.dataset.v));
+    c.hidden = q ? c.textContent.toLowerCase().indexOf(q) < 0 : !all && k >= CC_SHOWN && (full || !F.countries.has(+c.dataset.v));
   });
   var b = $('ccMore');
   b.hidden = !more;
@@ -7600,12 +7574,7 @@ function syncCountries() {
 function syncFilterUI() {
   document.querySelectorAll('#filtersSheet .chip[data-f]').forEach(function (b) {
     var f = b.dataset.f, v = b.dataset.v;
-    b.setAttribute('aria-pressed', filterAll(chipFilter(f)) ? 'false' : f === 'group' ? groupState(v) : f === 'modes' ? modeState(v) : F[f].has(+v) ? 'true' : 'false');
-  });
-  document.querySelectorAll('#filtersSheet [data-all]').forEach(function (b) {
-    var all = filterAll(b.dataset.all);
-    b.disabled = all;
-    b.textContent = !all ? 'Clear' : b.dataset.all === 'hours' ? 'Any time' : 'All';
+    b.setAttribute('aria-pressed', f === 'group' ? groupState(v) : f === 'modes' ? modeState(v) : F[f].has(+v) ? 'true' : 'false');
   });
   syncCountries();
   setPressed('#guessSeg button', function (b) { return b.dataset.g === F.guess; });
@@ -7661,8 +7630,7 @@ function renderActiveChips() {
   if (when.length && !renderActiveChips.opened) { $('whenMore').open = true; renderActiveChips.opened = true; }
   if (!when.length) renderActiveChips.opened = false;
 }
-// quiet: only the filter itself, for a caller that shows it.
-function clearFilter(k, quiet) {
+function clearFilter(k) {
   if (k === 'years') F.years = new Set(M.years);
   else if (k === 'months') F.months = new Set([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
   else if (k === 'dows') F.dows = new Set([0, 1, 2, 3, 4, 5, 6]);
@@ -7672,15 +7640,29 @@ function clearFilter(k, quiet) {
   else if (k === 'guess') F.guess = 'all';
   else if (k === 'src') F.src = 'all';
   else if (k === 'q') F.q = '';
-  if (quiet) return;
   syncFilterUI();
   changed();
 }
 $('filtersSheet').addEventListener('click', function (ev) {
   var b = ev.target.closest('button');
   if (!b) return;
-  if (b.dataset.f) pickChip(b.dataset.f, b.dataset.v);
-  else if (b.dataset.all) clearFilter(b.dataset.all, true);
+  if (b.dataset.f) {
+    var f = b.dataset.f, v = b.dataset.v;
+    // A group or mode that is fully on turns off; one that is off or partly on turns fully on.
+    if (f === 'group') {
+      var on = groupState(v) === 'true';
+      groupModes(v).forEach(function (m) { setMode(m, !on); });
+    } else if (f === 'modes') setMode(v, modeState(v) !== 'true');
+    else if (f === 'gear') toggleGear(+v);
+    else {
+      var val = +v, s = F[f];
+      if (s.has(val)) s.delete(val); else { s.add(val); if (f === 'sports') sportOn(val); }
+    }
+  } else if (b.dataset.q) {
+    var all = b.dataset.all === '1', q = b.dataset.q;
+    if (q === 'modes') { F.sports = new Set(all ? M.sports : []); F.gear = new Set(all ? gearIds() : []); }
+    F[q] = new Set(all ? { years: M.years, months: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], dows: [0, 1, 2, 3, 4, 5, 6], modes: M.modes, countries: M.countries }[q] : []);
+  }
   else if (b.id === 'ccMore') {
     ccMore = !ccMore;
     $('ccSearch').value = '';
@@ -7699,6 +7681,7 @@ $('filtersSheet').addEventListener('click', function (ev) {
   else if (b.dataset.src) F.src = b.dataset.src;
   else if (b.id === 'dowWeekdays') F.dows = new Set([1, 2, 3, 4, 5]);
   else if (b.id === 'dowWeekend') F.dows = new Set([0, 6]);
+  else if (b.id === 'hoursAll') { F.h0 = 0; F.h1 = 24; }
   else if (b.id === 'resetFilters') F = defaultFilters();
   else if (b.dataset.mt) {
     var g = b.dataset.mt, op = !modeTreeOpen[g];

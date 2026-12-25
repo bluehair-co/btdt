@@ -259,8 +259,6 @@ svg.stroke { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: 
 .quick { display: flex; gap: var(--sp-1); margin-right: calc(-1 * var(--sp-4)); }
 .quick button { font-size: var(--fs-note); color: var(--accent); background: none; border: 0; padding: var(--sp-2) var(--sp-4); border-radius: 6px; cursor: pointer; }
 .quick button:hover { background: var(--grid); }
-/* The filter lets everything through: its state, not something to press. */
-.quick button:disabled { color: var(--muted); background: none; cursor: default; }
 /* ---------- Fields: the one definition of every form control ----------
    Text, number, search, date and time fields and drop-downs are printed like a tax form: a pale, grainy
    print of the ink with no outline. Focus prints a bar of the ink down the left (yellow stays for what's

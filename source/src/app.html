@@ -296,19 +296,19 @@
     <details class="when-more" id="whenMore">
       <summary><span class="when-more-t">More about when</span><small id="whenMoreSub"></small></summary>
       <div class="sec" id="yearsSec">
-        <div class="sec-head"><h3>Years</h3><div class="quick"><button type="button" data-all="years" disabled>All</button></div></div>
+        <div class="sec-head"><h3>Years</h3><div class="quick"><button type="button" data-q="years" data-all="1">All</button><button type="button" data-q="years" data-all="0">None</button></div></div>
         <div class="chips" id="years"></div>
       </div>
       <div class="sec" id="monthsSec">
-        <div class="sec-head"><h3>Months</h3><div class="quick"><button type="button" data-all="months" disabled>All</button></div></div>
+        <div class="sec-head"><h3>Months</h3><div class="quick"><button type="button" data-q="months" data-all="1">All</button><button type="button" data-q="months" data-all="0">None</button></div></div>
         <div class="chips" id="months"></div>
       </div>
       <div class="sec" id="dowsSec">
-        <div class="sec-head"><h3>Days of the week</h3><div class="quick"><button type="button" id="dowWeekdays">Weekdays</button><button type="button" id="dowWeekend">Weekend</button><button type="button" data-all="dows" disabled>All</button></div></div>
+        <div class="sec-head"><h3>Days of the week</h3><div class="quick"><button type="button" id="dowWeekdays">Weekdays</button><button type="button" id="dowWeekend">Weekend</button><button type="button" data-q="dows" data-all="1">All</button></div></div>
         <div class="chips" id="dows"></div>
       </div>
       <div class="sec">
-        <div class="sec-head"><h3>Time of day</h3><div class="quick"><button type="button" data-all="hours" disabled>Any time</button></div></div>
+        <div class="sec-head"><h3>Time of day</h3><div class="quick"><button type="button" id="hoursAll">Any time</button></div></div>
         <div class="grid2">
           <div class="field"><label for="h0">Starting from</label><select id="h0"></select></div>
           <div class="field"><label for="h1">Until</label><select id="h1"></select></div>
@@ -316,7 +316,7 @@
       </div>
     </details>
     <div class="sec">
-      <div class="sec-head"><h3>Transport</h3><div class="quick"><button type="button" data-all="modes" disabled>All</button></div></div>
+      <div class="sec-head"><h3>Transport</h3><div class="quick"><button type="button" data-q="modes" data-all="1">All</button><button type="button" data-q="modes" data-all="0">None</button></div></div>
       <div class="mode-tree" id="modeTree"></div>
       <div id="guessWrap" hidden>
         <div class="info-head"><span class="fine">Trips with guessed transport or a bulk edit</span><button type="button" class="icon-btn info-btn" aria-expanded="false" aria-controls="guessInfo" aria-label="About guessed transport" title="About guessed transport"><span data-icon="info"></span></button></div>
@@ -327,7 +327,7 @@
       </div>
     </div>
     <div class="sec" id="ccSec">
-      <div class="sec-head"><div class="info-head"><h3>Countries</h3><button type="button" class="icon-btn info-btn" aria-expanded="false" aria-controls="ccInfo" aria-label="About countries" title="About countries"><span data-icon="info"></span></button></div><div class="quick"><button type="button" data-all="countries" disabled>All</button></div></div>
+      <div class="sec-head"><div class="info-head"><h3>Countries</h3><button type="button" class="icon-btn info-btn" aria-expanded="false" aria-controls="ccInfo" aria-label="About countries" title="About countries"><span data-icon="info"></span></button></div><div class="quick"><button type="button" data-q="countries" data-all="1">All</button><button type="button" data-q="countries" data-all="0">None</button></div></div>
       <p class="fine info-box" id="ccInfo" hidden>A trip counts when it starts or ends in a selected country.</p>
       <input type="search" id="ccSearch" placeholder="Search countries" aria-label="Search countries" hidden>
       <div class="chips" id="countries"></div>

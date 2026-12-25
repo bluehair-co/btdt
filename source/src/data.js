@@ -666,37 +666,13 @@ function groupState(key) {
 function setPressed(sel_, fn) {
   document.querySelectorAll(sel_).forEach(function (b) { b.setAttribute('aria-pressed', fn(b) ? 'true' : 'false'); });
 }
-// A filter that lets everything through shows no chip as chosen and says All: you pick what you want to see
-// instead of switching off what you don't. Picking every choice, or taking the last one off, is All again.
-// (In F such a filter holds every choice, which is what apply() reads.)
-function filterAll(q) {
-  return q === 'modes' ? !tripsOnly() : q === 'hours' ? F.h0 === 0 && F.h1 === 24 :
-    F[q].size === { years: M.years, months: MONTHS, dows: DOW, countries: M.countries }[q].length;
-}
-// Which filter a chip belongs to: transport's kinds, types, sports and gear are one.
-function chipFilter(f) { return /^(group|modes|sports|gear)$/.test(f) ? 'modes' : f; }
-function pickChip(f, v) {
-  var q = chipFilter(f);
-  if (filterAll(q)) { F[q] = new Set(); if (q === 'modes') { F.sports = new Set(); F.gear = new Set(); } }
-  // A group or type that is fully on turns off; one that is off or partly on turns fully on.
-  if (f === 'group') {
-    var on = groupState(v) === 'true';
-    groupModes(v).forEach(function (m) { setMode(m, !on); });
-  } else if (f === 'modes') setMode(v, modeState(v) !== 'true');
-  else if (f === 'gear') toggleGear(+v);
-  else {
-    var val = +v, s = F[f];
-    if (s.has(val)) s.delete(val); else { s.add(val); if (f === 'sports') sportOn(val); }
-  }
-  if (!F[q].size && (q !== 'modes' || !F.sports.size && !F.gear.size)) clearFilter(q, true);
-}
 // The countries: the ones with the most trips and the chosen ones, until you ask for all or search.
 var CC_SHOWN = 8, ccMore = false;
 function syncCountries() {
-  var n = M.countries.length, more = n > CC_SHOWN + 2, all = !more || ccMore, q = $('ccSearch').value.trim().toLowerCase(), any = filterAll('countries');
+  var n = M.countries.length, more = n > CC_SHOWN + 2, all = !more || ccMore, q = $('ccSearch').value.trim().toLowerCase(), full = F.countries.size === n;
   $('ccSearch').hidden = !more || !ccMore;
   $('countries').querySelectorAll('.chip').forEach(function (c, k) {
-    c.hidden = q ? c.textContent.toLowerCase().indexOf(q) < 0 : !all && k >= CC_SHOWN && (any || !F.countries.has(+c.dataset.v));
+    c.hidden = q ? c.textContent.toLowerCase().indexOf(q) < 0 : !all && k >= CC_SHOWN && (full || !F.countries.has(+c.dataset.v));
   });
   var b = $('ccMore');
   b.hidden = !more;
@@ -706,12 +682,7 @@ function syncCountries() {
 function syncFilterUI() {
   document.querySelectorAll('#filtersSheet .chip[data-f]').forEach(function (b) {
     var f = b.dataset.f, v = b.dataset.v;
-    b.setAttribute('aria-pressed', filterAll(chipFilter(f)) ? 'false' : f === 'group' ? groupState(v) : f === 'modes' ? modeState(v) : F[f].has(+v) ? 'true' : 'false');
-  });
-  document.querySelectorAll('#filtersSheet [data-all]').forEach(function (b) {
-    var all = filterAll(b.dataset.all);
-    b.disabled = all;
-    b.textContent = !all ? 'Clear' : b.dataset.all === 'hours' ? 'Any time' : 'All';
+    b.setAttribute('aria-pressed', f === 'group' ? groupState(v) : f === 'modes' ? modeState(v) : F[f].has(+v) ? 'true' : 'false');
   });
   syncCountries();
   setPressed('#guessSeg button', function (b) { return b.dataset.g === F.guess; });
@@ -767,8 +738,7 @@ function renderActiveChips() {
   if (when.length && !renderActiveChips.opened) { $('whenMore').open = true; renderActiveChips.opened = true; }
   if (!when.length) renderActiveChips.opened = false;
 }
-// quiet: only the filter itself, for a caller that shows it.
-function clearFilter(k, quiet) {
+function clearFilter(k) {
   if (k === 'years') F.years = new Set(M.years);
   else if (k === 'months') F.months = new Set([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
   else if (k === 'dows') F.dows = new Set([0, 1, 2, 3, 4, 5, 6]);
@@ -778,15 +748,29 @@ function clearFilter(k, quiet) {
   else if (k === 'guess') F.guess = 'all';
   else if (k === 'src') F.src = 'all';
   else if (k === 'q') F.q = '';
-  if (quiet) return;
   syncFilterUI();
   changed();
 }
 $('filtersSheet').addEventListener('click', function (ev) {
   var b = ev.target.closest('button');
   if (!b) return;
-  if (b.dataset.f) pickChip(b.dataset.f, b.dataset.v);
-  else if (b.dataset.all) clearFilter(b.dataset.all, true);
+  if (b.dataset.f) {
+    var f = b.dataset.f, v = b.dataset.v;
+    // A group or mode that is fully on turns off; one that is off or partly on turns fully on.
+    if (f === 'group') {
+      var on = groupState(v) === 'true';
+      groupModes(v).forEach(function (m) { setMode(m, !on); });
+    } else if (f === 'modes') setMode(v, modeState(v) !== 'true');
+    else if (f === 'gear') toggleGear(+v);
+    else {
+      var val = +v, s = F[f];
+      if (s.has(val)) s.delete(val); else { s.add(val); if (f === 'sports') sportOn(val); }
+    }
+  } else if (b.dataset.q) {
+    var all = b.dataset.all === '1', q = b.dataset.q;
+    if (q === 'modes') { F.sports = new Set(all ? M.sports : []); F.gear = new Set(all ? gearIds() : []); }
+    F[q] = new Set(all ? { years: M.years, months: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], dows: [0, 1, 2, 3, 4, 5, 6], modes: M.modes, countries: M.countries }[q] : []);
+  }
   else if (b.id === 'ccMore') {
     ccMore = !ccMore;
     $('ccSearch').value = '';
@@ -805,6 +789,7 @@ $('filtersSheet').addEventListener('click', function (ev) {
   else if (b.dataset.src) F.src = b.dataset.src;
   else if (b.id === 'dowWeekdays') F.dows = new Set([1, 2, 3, 4, 5]);
   else if (b.id === 'dowWeekend') F.dows = new Set([0, 6]);
+  else if (b.id === 'hoursAll') { F.h0 = 0; F.h1 = 24; }
   else if (b.id === 'resetFilters') F = defaultFilters();
   else if (b.dataset.mt) {
     var g = b.dataset.mt, op = !modeTreeOpen[g];
