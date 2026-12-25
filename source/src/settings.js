@@ -229,7 +229,7 @@ busy('Opening your saved trips…');
 // the roads in one go. setDataSoon works through the trips in slices, so the loader keeps moving.
 mrLoad().then(packsLoad).then(function () { return roadOn() && !RG ? roadsLoad() : null; }).then(routesLoad).then(loadSaved).then(function (R) {
   if (!R || D) return;
-  return setDataSoon(R).then(function () { toast('Showing the trips saved on this device.'); setTimeout(homeAsk, 2500); });
+  return setDataSoon(R).then(function () { toast('Showing the trips saved on this device.'); setTimeout(homeAsk, HOME_AFTER); });
 }).catch(function () { /* opens without them */ }).then(function () { busy(''); driveStart(); });
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
   navigator.serviceWorker.register('sw.js').catch(function () { /* offline start unavailable */ });

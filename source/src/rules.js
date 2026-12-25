@@ -1963,11 +1963,10 @@ function mrCheckBlock(i) {
   if (w.kind === 'speed') why = 'Your files say ' + lab(m) + ', but it averaged ' + speed(w.avg) + ', faster than a bike ride.';
   else if (w.kind === 'history') why = 'Your files say ' + lab(m) + ', but ' + fmt(w.n) + ' of your trips between these places at a like speed were mostly by ' + lab(alt) + '.';
   else why = 'Guessed: ' + lab(m) + ', but not for sure. It may have been ' + lab(alt) + '.';
-  return '<div class="mr-check"><h4 class="place-h">Is this the right transport?</h4><p class="fine">' + infoMore(why, 'Your answer is saved in your edits and used for trips like it.') + '</p>' +
-    '<div class="btn-row u-mt-4">' +
-    btn(esc(LABEL[m] || m) + ' is right', { kind: 'primary', attrs: 'data-mr-act="type" data-m="' + m + '" data-t="' + i + '"' }) +
-    btn('It was ' + lab(alt), { attrs: 'data-mr-act="type" data-m="' + alt + '" data-t="' + i + '"' }) +
-    btn('Something else', { attrs: 'data-mr-act="edit" data-t="' + i + '"' }) + '</div></div>';
+  return notice('Is this the right transport?', infoMore(why, 'Your answer is saved in your edits and used for trips like it.'), [
+    btn(esc(LABEL[m] || m) + ' is right', { kind: 'primary', attrs: 'data-mr-act="type" data-m="' + m + '" data-t="' + i + '"' }),
+    btn('It was ' + lab(alt), { attrs: 'data-mr-act="type" data-m="' + alt + '" data-t="' + i + '"' }),
+    btn('Something else', { attrs: 'data-mr-act="edit" data-t="' + i + '"' })], { cls: 'check' });
 }
 // One tap from the check: sets the type (or, when it is the one your files had, marks it checked)
 // in the correction for this trip.

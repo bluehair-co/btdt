@@ -326,18 +326,12 @@
         </div>
       </div>
     </div>
-    <div class="sec">
+    <div class="sec" id="ccSec">
       <div class="sec-head"><div class="info-head"><h3>Countries</h3><button type="button" class="icon-btn info-btn" aria-expanded="false" aria-controls="ccInfo" aria-label="About countries" title="About countries"><span data-icon="info"></span></button></div><div class="quick"><button type="button" data-q="countries" data-all="1">All</button><button type="button" data-q="countries" data-all="0">None</button></div></div>
       <p class="fine info-box" id="ccInfo" hidden>A trip counts when it starts or ends in a selected country.</p>
-      <div class="mode-tree">
-        <div class="mt-group">
-          <div class="mt-row"><button type="button" class="mt-caret" data-mt="cc" aria-expanded="false" aria-controls="mt-cc" aria-label="Show the countries"><span data-icon="right"></span></button><span id="ccAll"></span></div>
-          <div class="mt-kids cc-kids" id="mt-cc" hidden>
-            <input type="search" id="ccSearch" placeholder="Search countries" hidden>
-            <div class="chips" id="countries"></div>
-          </div>
-        </div>
-      </div>
+      <input type="search" id="ccSearch" placeholder="Search countries" aria-label="Search countries" hidden>
+      <div class="chips" id="countries"></div>
+      <button type="button" class="link-btn more-link" id="ccMore" aria-expanded="false" hidden></button>
     </div>
     <div class="sec" id="srcWrap" hidden>
       <h3>Source</h3>

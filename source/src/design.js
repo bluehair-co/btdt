@@ -80,6 +80,9 @@
       btn('Show the spin pill', { attrs: { 'data-ds': 'pill' } })),
     example('Spinner in a row', "spinLine(text)", 'When only one row or dialog waits and everything else can be used.',
       spinLine('Syncing…')),
+    example('Notice in a page', "notice(title, text, [btn(…)], { cls: 'check' })", 'A question or offer about what the page shows. Never a dialog for something that can wait.',
+      notice('Draw this trip along the railway?', 'Download the station pack (Belgium, 1.2 MB) to see your train trips on the tracks.', [btn('Download', { kind: 'primary' }), btn('Not now', { kind: 'quiet' })]) +
+      notice('Is this the right transport?', 'Guessed: car, but not for sure. It may have been bus.', [btn('Car is right', { kind: 'primary' }), btn('It was bus')], { cls: 'check' })),
     example('Message', "toast(text, [label, fn]) · toastUndo(text)", 'What just happened, in a few words. After a change to your edits it carries Undo; when it is about a screen, a button that opens it.',
       '<div class="toast ds-toast"><span>Trip hidden</span>' + btn('Undo', { cls: 'toast-act' }) + '</div>'),
     example('Paper', 'class="paper"', 'Everything that floats over the app is a sheet of paper: a slight tilt, the pink block behind it and the ink outline, each a little off register, new each time it appears.',

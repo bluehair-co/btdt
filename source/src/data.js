@@ -432,15 +432,15 @@ function navHome() {
 function defaultFilters() {
   var wk = lastWeek();
   return {
-    dm: 'one', one: navHome(), unit: 'week', from: wk[0], to: wk[1],
+    dm: DEMO ? 'all' : 'one', one: navHome(), unit: 'week', from: wk[0], to: wk[1],
     years: new Set(M.years), months: new Set([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]), dows: new Set([0, 1, 2, 3, 4, 5, 6]),
     h0: 0, h1: 24, modes: new Set(M.modes), sports: new Set(M.sports), countries: new Set(M.countries), guess: 'all', src: 'all',
     gear: new Set(gearIds()), q: ''
   };
 }
+// How many filters are in use. The period isn't one: the navigator shows it, and you browse with it.
 function activeFilters() {
   var k = 0;
-  if (F.dm !== 'all') k++;
   if (F.years.size !== M.years.length) k++;
   if (F.months.size !== 12) k++;
   if (F.dows.size !== 7) k++;
@@ -533,7 +533,7 @@ function changed() { clearTimeout(applyTimer); applyTimer = setTimeout(apply, 30
 // noSearch: the search is named on its own (the Timeline's end line), so it isn't counted as one of the filters.
 function filterText(noSearch) {
   var t = F.dm === 'one' ? periodLabel(F.one, F.unit) : F.dm !== 'all' ? (F.from === F.to ? niceDate(F.from) : niceDate(F.from) + ' – ' + niceDate(F.to)) : 'All time';
-  var k = activeFilters() - (F.dm !== 'all' ? 1 : 0) - (noSearch && F.q ? 1 : 0);
+  var k = activeFilters() - (noSearch && F.q ? 1 : 0);
   return t + (k ? ' · ' + k + ' filter' + (k > 1 ? 's' : '') : '');
 }
 function tripsText(n) { return fmt(n) + ' trip' + (n === 1 ? '' : 's'); }
@@ -543,7 +543,7 @@ function tripsText(n) { return fmt(n) + ' trip' + (n === 1 ? '' : 's'); }
 // Clear filters (everything but the dates), Show all history (when only the dates are narrowing) and
 // Change dates (opens Filters).
 function emptyCard() {
-  var other = activeFilters() - (F.dm !== 'all' ? 1 : 0), h, b, btns;
+  var other = activeFilters(), h, b, btns;
   var when = F.dm === 'one' ? periodLabel(F.one, F.unit) : F.dm !== 'all' ? (F.from === F.to ? niceDate(F.from) : niceDate(F.from) + ' – ' + niceDate(F.to)) : '';
   if (other) { h = 'Been there, done that. Just not like this.'; b = 'No trips match ' + (F.q && other === 1 ? '\u201c' + esc(F.q) + '\u201d' : 'your filters') + (when ? ' in ' + esc(when) : '') + '.'; btns = [['clear', 'Clear filters', ' primary'], ['dates', 'Change dates', '']]; }
   else if (F.dm !== 'all') { h = 'A quiet stretch.'; b = 'No trips in ' + esc(when) + '.'; btns = [['all', 'Show all time', ' primary'], ['dates', 'Change dates', '']]; }
@@ -624,9 +624,9 @@ function buildFilterUI() {
     var cc = D.ccList[k];
     return chipHtml('countries', k, esc(ccName(cc)), null, { lead: flag(cc, true) });
   }).join('');
-  // Countries as a tree, like Transport: All countries (on by default), with each country under it.
-  $('ccAll').outerHTML = '<span id="ccAll">' + chipHtml('ccall', 0, 'All countries', M.countries.length, { lead: chipIcon('earth') }) + '</span>';
-  $('ccSearch').hidden = M.countries.length < 12;
+  // The countries with the most trips first; the rest are one tap away.
+  ccMore = false;
+  $('ccSearch').value = '';
   $('guessWrap').hidden = !M.anyGuess && !M.nCheck;
   mrCheckUI();
   $('srcWrap').hidden = !D.stravaStats;
@@ -666,13 +666,25 @@ function groupState(key) {
 function setPressed(sel_, fn) {
   document.querySelectorAll(sel_).forEach(function (b) { b.setAttribute('aria-pressed', fn(b) ? 'true' : 'false'); });
 }
-// All countries: on, off, or partly on.
-function ccAllState() { var n = F.countries.size; return n === M.countries.length ? 'true' : n ? 'mixed' : 'false'; }
+// The countries: the ones with the most trips and the chosen ones, until you ask for all or search.
+var CC_SHOWN = 8, ccMore = false;
+function syncCountries() {
+  var n = M.countries.length, more = n > CC_SHOWN + 2, all = !more || ccMore, q = $('ccSearch').value.trim().toLowerCase(), full = F.countries.size === n;
+  $('ccSearch').hidden = !more || !ccMore;
+  $('countries').querySelectorAll('.chip').forEach(function (c, k) {
+    c.hidden = q ? c.textContent.toLowerCase().indexOf(q) < 0 : !all && k >= CC_SHOWN && (full || !F.countries.has(+c.dataset.v));
+  });
+  var b = $('ccMore');
+  b.hidden = !more;
+  b.textContent = ccMore ? 'Show fewer' : 'Show all ' + fmt(n) + ' countries';
+  b.setAttribute('aria-expanded', ccMore ? 'true' : 'false');
+}
 function syncFilterUI() {
   document.querySelectorAll('#filtersSheet .chip[data-f]').forEach(function (b) {
     var f = b.dataset.f, v = b.dataset.v;
-    b.setAttribute('aria-pressed', f === 'group' ? groupState(v) : f === 'modes' ? modeState(v) : f === 'ccall' ? ccAllState() : F[f].has(+v) ? 'true' : 'false');
+    b.setAttribute('aria-pressed', f === 'group' ? groupState(v) : f === 'modes' ? modeState(v) : F[f].has(+v) ? 'true' : 'false');
   });
+  syncCountries();
   setPressed('#guessSeg button', function (b) { return b.dataset.g === F.guess; });
   mrCheckUI();
   setPressed('#srcSeg button', function (b) { return b.dataset.src === F.src; });
@@ -681,7 +693,9 @@ function syncFilterUI() {
   $('oneLabel').textContent = F.unit === 'day' ? 'Day' : 'Any day in the ' + F.unit;
   setPressed('[data-pn="step"] button', function (b) { return b.dataset.step === F.unit; });
   $('rangeFields').hidden = F.dm !== 'range';
-  $('yearsSec').hidden = $('monthsSec').hidden = !ymFilters();
+  $('yearsSec').hidden = !ymFilters() || M.years.length < 2;
+  $('monthsSec').hidden = !ymFilters();
+  $('ccSec').hidden = M.countries.length < 2;
   $('dowsSec').hidden = !calFilters();
   setField('oneDay', isoDay(F.one)); setField('from', isoDay(F.from)); setField('to', isoDay(F.to));
   $('h0').value = F.h0; $('h1').value = F.h1;
@@ -747,8 +761,6 @@ $('filtersSheet').addEventListener('click', function (ev) {
       var on = groupState(v) === 'true';
       groupModes(v).forEach(function (m) { setMode(m, !on); });
     } else if (f === 'modes') setMode(v, modeState(v) !== 'true');
-    // All countries: fully on turns them all off; off or partly on turns them all on.
-    else if (f === 'ccall') F.countries = new Set(ccAllState() === 'true' ? [] : M.countries);
     else if (f === 'gear') toggleGear(+v);
     else {
       var val = +v, s = F[f];
@@ -757,7 +769,13 @@ $('filtersSheet').addEventListener('click', function (ev) {
   } else if (b.dataset.q) {
     var all = b.dataset.all === '1', q = b.dataset.q;
     if (q === 'modes') { F.sports = new Set(all ? M.sports : []); F.gear = new Set(all ? gearIds() : []); }
-    F[q] = new Set(all ? { years: M.years, months: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], dows: [0, 1, 2, 3, 4, 5, 6], modes: M.modes, countries: M.countries, gear: gearIds() }[q] : []);
+    F[q] = new Set(all ? { years: M.years, months: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], dows: [0, 1, 2, 3, 4, 5, 6], modes: M.modes, countries: M.countries }[q] : []);
+  }
+  else if (b.id === 'ccMore') {
+    ccMore = !ccMore;
+    $('ccSearch').value = '';
+    syncCountries();
+    return;
   } else if (b.dataset.dm === 'nav') {
     F = Object.assign(F, { dm: 'one', unit: 'week', one: navHome() });
     allCalendar();
@@ -798,10 +816,7 @@ onDate('oneDay', 'one'); onDate('from', 'from'); onDate('to', 'to');
 $('oneToday').addEventListener('click', function () { showDay(todayDay(), F.unit); });
 $('h0').addEventListener('change', function () { F.h0 = +this.value; changed(); });
 $('h1').addEventListener('change', function () { F.h1 = +this.value; changed(); });
-$('ccSearch').addEventListener('input', function () {
-  var q = this.value.trim().toLowerCase();
-  $('countries').querySelectorAll('.chip').forEach(function (c) { c.hidden = q && c.textContent.toLowerCase().indexOf(q) < 0; });
-});
+$('ccSearch').addEventListener('input', syncCountries);
 // Today as a local day number.
 function todayDay() { return Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 864e5); }
 // Show one day (or the week, month or year holding it), from anywhere in the app.
@@ -1013,9 +1028,10 @@ function somethingOpen() {
 // Asked once after loading, when you have no Home in Your edits: "Looks like home … Set as Home?".
 // Yes saves a home place there (like naming one yourself); no is remembered for that spot.
 function homeKey(q) { return q.lat.toFixed(3) + ',' + q.lng.toFixed(3); }
+var HOME_AFTER = 20000;
 function homeAsk() {
   if (!D || DEMO || findHome() >= 0) return;
-  // One thing at a time: it waits for the pack offer, an open sheet or dialog, a message or a map tool.
+  // One thing at a time: it waits for an open sheet or dialog, a message or a map tool.
   clearTimeout(homeAsk.t);
   if (somethingOpen()) { homeAsk.t = setTimeout(homeAsk, 1000); return; }
   var g = guessHome();
@@ -1460,10 +1476,9 @@ function importLocationFiles(list) {
         msg = msg.trim();
         if (r.errors.length) msg += ' Problems: ' + r.errors.join(' · ');
         setStatus(msg, r.errors.length > 0);
-        // Station packs for the countries the trips are in, offered once each.
-        setTimeout(packOffer, 800);
-        // Then, without a Home in Your edits, the question whether the likeliest place is home.
-        setTimeout(homeAsk, 1500);
+        // First your map. After a while, without a Home in Your edits, the question whether the likeliest
+        // place is home. Packs are offered on a trip they'd help (packHint in packs.js).
+        setTimeout(homeAsk, HOME_AFTER);
       });
     }, 30);
   });
