@@ -1292,7 +1292,7 @@ function openTrip(i) {
   pageGo('t' + i, function () { openTrip(i); });
   setPinOn([]); placeLast = null;
   var r = tripRows(i);
-  $('tripBody').innerHTML = (tab !== 'map' ? '<div class="trip-map" id="tripMap" role="img" aria-label="Map of this trip"></div>' + btn('Show on the map', { kind: 'quiet', icon: 'pin', cls: 'trip-map-btn', attrs: 'data-trip-map="' + i + '"' }) : '') + tripHead(i).replace(/<\/div>$/, '<span class="trip-acts">' + mrEditMenu(i) + mrEditTop(i) + '</span></div>') + tripDesc(i) + '<div id="tripChartSlot">' + (chartPanelTrip == null ? tripChart(i, 'sheet', 340, 150) : '') + '</div>' + hrZonesBlock(i) +
+  $('tripBody').innerHTML = (tab !== 'map' ? '<div class="trip-map" id="tripMap" role="img" aria-label="Map of this trip"></div>' + btn('Show on the map', { kind: 'quiet', icon: 'pin', cls: 'trip-map-btn', attrs: 'data-trip-map="' + i + '"' }) : '') + tripHead(i).replace(/<\/div>$/, '<span class="trip-acts">' + mrEditMenu(i) + mrEditTop(i) + '</span></div>') + '<div id="packHint"></div>' + tripDesc(i) + '<div id="tripChartSlot">' + (chartPanelTrip == null ? tripChart(i, 'sheet', 340, 150) : '') + '</div>' + hrZonesBlock(i) +
     '<dl class="kv u-mt-6">' + r.rows.map(function (x) { return '<div><dt>' + x[0] + '</dt><dd>' + x[1] + '</dd></div>'; }).join('') + '</dl>' +
     (r.notes.length ? '<p class="fine u-mt-5">' + infoMore('How this trip was read', r.notes.join(' '), 'How this trip was read') + '</p>' : '') + splitBlock(i) + mrTripBlock(i) +
     '<div id="rawWrap" hidden><div class="btn-row u-mt-6 u-mb-4">' + btn('Copy', { attrs: 'data-act="copy" data-i="' + i + '"' }) +
@@ -1300,6 +1300,7 @@ function openTrip(i) {
   $('tripSheetTitle').textContent = 'Trip';
   openSheet('tripSheet');
   $('tripBody').scrollTop = 0;
+  packHint(i);
   if (tab === 'map') highlight(i);
   if (tab !== 'map') tlSheetMap(i);
   // The chart panel follows the open trip.
@@ -1395,7 +1396,7 @@ function syncExport() {
 function exportName(ext) {
   var t = F.dm === 'all' ? 'all-time' : F.dm === 'one' ? (F.unit === 'day' ? isoDay(F.one) : isoDay(periodStart(F.one, F.unit)) + '-to-' + isoDay(periodEnd(F.one, F.unit)))
     : F.from === F.to ? isoDay(F.from) : isoDay(F.from) + '-to-' + isoDay(F.to);
-  return 'btdt-' + t + (activeFilters() - (F.dm !== 'all' ? 1 : 0) ? '-filtered' : '') + '.' + ext;
+  return 'btdt-' + t + (activeFilters() ? '-filtered' : '') + '.' + ext;
 }
 // The filters in words, leaving out the ones that let everything through.
 function exportFilters() {
@@ -1560,7 +1561,7 @@ function syncPeriodNavs() {
   for (i = 0; i < n; i++) total += D.km[sel[i]];
   var p0 = one ? periodStart(F.one, F.unit) : 0, p1 = one ? periodEnd(F.one, F.unit) : 0, today = todayDay();
   var sub = n ? tripsText(n) + ' · ' + dist(total) : one ? 'No trips this ' + F.unit : 'No trips';
-  var k = activeFilters(), kr = k - (F.dm !== 'all' ? 1 : 0);
+  var k = activeFilters();
   document.querySelectorAll('[data-pnav]').forEach(function (bar) {
     function q(name) { return bar.querySelector('[data-pn="' + name + '"]'); }
     q('nav').hidden = !one;
@@ -1579,7 +1580,7 @@ function syncPeriodNavs() {
     } else {
       q('rangeMain').classList.toggle('big', F.dm === 'all');
       q('rangeMain').textContent = F.dm === 'all' ? 'All time' : F.from === F.to ? dayLabel(F.from) : niceDate(F.from) + ' – ' + niceDate(F.to);
-      q('rangeSub').textContent = sub + (kr ? ' · ' + kr + ' filter' + (kr > 1 ? 's' : '') : '');
+      q('rangeSub').textContent = sub + (k ? ' · ' + k + ' filter' + (k > 1 ? 's' : '') : '');
     }
   });
   // The date on paper at the top of playback

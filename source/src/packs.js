@@ -457,7 +457,8 @@ $('cpDlg').addEventListener('close', function () {
 });
 // Downloads station packs (ccs) and road packs (rks) with one pill, then snaps the trips with them, and says
 // in a message what came of it. You can go on using the app during the download.
-function packsGet(ccs, rks) {
+// done (optional) runs once they are in, before the message.
+function packsGet(ccs, rks, done) {
   var bad = { rail: [], road: [] }, got = { rail: [], road: [] };
   var note = function (t, f) { if (t) spinPill('packPill', t, f); };
   spinPill('packPill', 'Waiting to download…');
@@ -476,9 +477,10 @@ function packsGet(ccs, rks) {
       trackSettings(); roadSettings(); renderPacks();
       var names = function (o) { return o.rail.map(packName).concat(o.road.map(roadLabel)); }, no = names(bad), n = got.rail.length + got.road.length;
       if (no.length) {
-        toast((no.length > 2 ? fmt(no.length) + ' packs' : no.join(' and ')) + ' couldn’t be downloaded. Check your internet connection.', ['Try again', function () { packsGet(bad.rail, bad.road); }]);
+        toast((no.length > 2 ? fmt(no.length) + ' packs' : no.join(' and ')) + ' couldn’t be downloaded. Check your internet connection.', ['Try again', function () { packsGet(bad.rail, bad.road, done); }]);
         return;
       }
+      if (done) done();
       var notes = [got.rail.length ? $('trackNote').textContent : '', got.road.length ? $('roadNote').textContent : ''].filter(Boolean).join(' ');
       toast((n === 1 ? names(got)[0] + ' is ready.' : 'Your ' + fmt(n) + ' packs are ready.') + (notes ? ' ' + notes : ''), openId === 'cleanupSheet' ? null : ['Trip clean-up', function () { openMenuPage('cleanupSheet'); }]);
     })();
@@ -519,12 +521,62 @@ $('packList').addEventListener('click', function (ev) {
   else packsGet([cc], []);
 });
 
-// ---------- offered after an import ----------
-// The station and road packs for where your trips are that you don't have yet, most trips first,
-// ticked when they hold a twentieth of your trips (car trips, for roads) or more. Each is offered once.
+// ---------- offered on a trip they'd help ----------
+// Does the place at (la, lo), in country cc, lie in road pack key? A country's by its code, a state's or
+// province's by its box (which also covers parts of neighbouring countries, so the country counts too).
+function roadPackAt(key, la, lo, cc) {
+  var x = roadAvail()[key], b = x.bbox;
+  if (!x.cc) return cc === key;
+  return !!b && cc === x.cc && la >= b[0] && la <= b[2] && lo >= b[1] && lo <= b[3];
+}
+var HINT_RAIL = { TRAIN: 1, TRAM: 1, SUBWAY: 1 };
+// On a train or car trip, the pack for where it is when you don't have it. Not now is remembered per pack.
+function packHint(i) {
+  var m = MODES[D.mode[i]], rail = !!HINT_RAIL[m];
+  if (DEMO || !navigator.onLine || !rail && !ROAD_MODES[m]) return;
+  var ends = [[D.from[2 * i], D.from[2 * i + 1], D.ccList[D.cs[i]]], [D.to[2 * i], D.to[2 * i + 1], D.ccList[D.ce[i]]]];
+  var data = D;
+  packList().then(function (L) {
+    var box = $('packHint');
+    if (!box || D !== data || !PAGE || PAGE.key !== 't' + i) return;
+    var keys = (rail ? Object.keys(L.packs).filter(function (cc) { return !PACKS[cc] && (PREFS.packAsked || []).indexOf(cc) < 0 && ends.some(function (e) { return e[2] === cc; }); })
+      : Object.keys(roadAvail()).filter(function (k) { return !ROAD_KEPT[k] && (PREFS.roadAsked || []).indexOf(k) < 0 && ends.some(function (e) { return roadPackAt(k, e[0], e[1], e[2]); }); })).slice(0, 4);
+    if (!keys.length) return;
+    var bytes = 0;
+    keys.forEach(function (k) { bytes += (rail ? L.packs[k] : roadAvail()[k]).bytes || 0; });
+    var names = keys.map(rail ? function (k) { return L.packs[k].name; } : roadName), where = esc(names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names[0]);
+    var pack = (rail ? 'station pack' : 'road pack') + (keys.length > 1 ? 's' : '');
+    box.innerHTML = notice(rail ? 'Draw this trip along the railway?' : 'Draw this trip along the roads?',
+      infoMore('Download the ' + pack + ' (' + where + ', ' + packSize(bytes) + ')' + (rail ? ' to see your train trips on the tracks, split where you changed trains.' : ' to see your car trips on the roads you drove.'),
+        $('packOfferInfo').textContent), [
+        btn('Download', { kind: 'primary', attrs: { 'data-hint': 'get' } }),
+        btn('Not now', { kind: 'quiet', attrs: { 'data-hint': 'no' } }),
+        btn('More packs…', { kind: 'quiet', attrs: { 'data-hint': 'all' } })]);
+    box.onclick = function (ev) {
+      var b = ev.target.closest('[data-hint]');
+      if (!b) return;
+      box.innerHTML = '';
+      if (b.dataset.hint === 'all') { packOffer(); return; }
+      var k = rail ? 'packAsked' : 'roadAsked';
+      if (b.dataset.hint === 'no') { PREFS[k] = (PREFS[k] || []).concat(keys); savePrefs(); return; }
+      packsGet(rail ? keys : [], rail ? [] : keys, tripAgain(i));
+    };
+  }).catch(function () { /* offline: offered next time */ });
+}
+// Trips are numbered again once a pack is in, and an open trip closes with it: this finds trip i by when it
+// started and opens it again, unless you went somewhere else meanwhile.
+function tripAgain(i) {
+  var t0 = D.start[i], on = tab;
+  return function () {
+    var k = D.start.indexOf(t0);
+    if (k >= 0 && !openId && tab === on) openTrip(k);
+  };
+}
+// The station and road packs for where all your trips are that you don't have yet, most trips first,
+// ticked when they hold a twentieth of your trips (car trips, for roads) or more.
 function packOffer() {
   if (!D || DEMO || !navigator.onLine) return;
-  var asked = PREFS.packAsked || [], rAsked = PREFS.roadAsked || [], count = {}, tot = 0, cars = [];
+  var count = {}, tot = 0, cars = [];
   for (var i = 0; i < D.day.length; i++) {
     if (isDup(i) || MODES[D.mode[i]] === 'FLYING') continue;
     var a = D.ccList[D.cs[i]], b = D.ccList[D.ce[i]];
@@ -534,19 +586,15 @@ function packOffer() {
     if (ROAD_MODES[MODES[D.mode[i]]]) cars.push(i);
   }
   packList().then(function (L) {
-    var ccs = Object.keys(count).filter(function (cc) { return L.packs[cc] && !PACKS[cc] && asked.indexOf(cc) < 0 && count[cc] >= 3; })
+    var ccs = Object.keys(count).filter(function (cc) { return L.packs[cc] && !PACKS[cc] && count[cc] >= 3; })
       .sort(function (a, b) { return count[b] - count[a]; }).slice(0, 12);
     // Road packs: a country's by its car trips, a state's or province's by car trips starting or ending in its box.
     var av = roadAvail(), rc = {};
     Object.keys(av).forEach(function (key) {
-      if (ROAD_KEPT[key] || rAsked.indexOf(key) >= 0) return;
-      var x = av[key], n = 0;
+      if (ROAD_KEPT[key]) return;
+      var n = 0;
       cars.forEach(function (i) {
-        if (!x.cc) { if (D.ccList[D.cs[i]] === key || D.ccList[D.ce[i]] === key) n++; return; }
-        var bb = x.bbox;
-        if (!bb) return;
-        // A state's box also covers parts of neighbouring countries (Ontario lies inside New York's): only trip ends in the state's own country count.
-        for (var e = 0; e < 2; e++) { if (D.ccList[e ? D.ce[i] : D.cs[i]] !== x.cc) continue; var la = e ? D.to[2 * i] : D.from[2 * i], lo = e ? D.to[2 * i + 1] : D.from[2 * i + 1]; if (la >= bb[0] && la <= bb[2] && lo >= bb[1] && lo <= bb[3]) { n++; return; } }
+        if (roadPackAt(key, D.from[2 * i], D.from[2 * i + 1], D.ccList[D.cs[i]]) || roadPackAt(key, D.to[2 * i], D.to[2 * i + 1], D.ccList[D.ce[i]])) n++;
       });
       if (n >= 3) rc[key] = n;
     });
@@ -562,15 +610,11 @@ function packOffer() {
     $('packDlgTitle').textContent = both ? 'Download packs for your trips?' : ccs.length ? 'Download station packs?' : 'Download road packs?';
     $('packOfferMsg').textContent = '';
     var dlg = $('packDlg');
-    dlg.dataset.ccs = ccs.join(','); dlg.dataset.rks = rks.join(',');
     if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
-  }).catch(function () { /* offline: offered next time */ });
+  }).catch(function () { toast('The list of packs couldn’t load. Check your internet connection and try again.'); });
 }
 function packOfferClose() {
   var dlg = $('packDlg');
-  PREFS.packAsked = (PREFS.packAsked || []).concat((dlg.dataset.ccs || '').split(',').filter(Boolean));
-  PREFS.roadAsked = (PREFS.roadAsked || []).concat((dlg.dataset.rks || '').split(',').filter(Boolean));
-  savePrefs();
   if (dlg.close) dlg.close(); else dlg.removeAttribute('open');
 }
 $('packOfferNo').addEventListener('click', packOfferClose);

@@ -140,3 +140,12 @@ function typeSelect(attrs, o) {
     return '<option value="' + m + '"' + (m === o.cur ? ' selected' : '') + '>' + esc(LABEL[m] || m) + (o.note ? o.note(m) : '') + '</option>';
   }).join(''));
 }
+
+/* A question or offer inside a page, about what the page shows: a heading, a line of text and the answers.
+   text is HTML (infoMore() for a longer explanation); acts are btn()s, the likeliest first.
+   o: { cls: 'check' for something to check, id, attrs }. */
+function notice(title, text, acts, o) {
+  o = o || {};
+  return '<div class="notice' + (o.cls ? ' ' + o.cls : '') + '"' + (o.id ? ' id="' + o.id + '"' : '') + cAttrs(o.attrs) + '><h4 class="place-h">' + title + '</h4><p class="fine">' + text + '</p>' +
+    '<div class="btn-row u-mt-4">' + acts.join('') + '</div></div>';
+}

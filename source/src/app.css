@@ -182,7 +182,7 @@ svg.stroke { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: 
 .btn[disabled] { opacity: .45; cursor: default; }
 .icon-btn[disabled] { opacity: .35; cursor: default; background: transparent; }
 .chips { display: flex; flex-wrap: wrap; gap: var(--sp-4); }
-.chip { display: inline-flex; align-items: center; gap: var(--sp-3); font-size: var(--fs-small); padding: 7px var(--sp-6); border-radius: var(--r-pill); border: 1px solid var(--line); background: transparent; color: var(--muted); cursor: pointer; }
+.chip { display: inline-flex; align-items: center; gap: var(--sp-3); font-size: var(--fs-small); padding: 7px var(--sp-6); border-radius: var(--r-pill); border: 1px solid var(--line); background: transparent; color: var(--fg); cursor: pointer; }
 .chip svg.ic { width: 16px; height: 16px; }
 /* Partly on: some of a type's sports are selected. */
 .chip .n { font-family: var(--font-mono); font-size: var(--fs-label); opacity: .75; }
@@ -200,11 +200,8 @@ svg.stroke { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: 
   --chip-part: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cline x1='4.5' y1='8' x2='11.5' y2='8' stroke='%23121C52' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E"); }
 .chip.sub { --chip-dot: 16px; }
 .chip[aria-pressed], .chip.on-chip { padding-right: 5px; }
-.chip:has(> .sw:first-child), .chip:has(> .flag-r:first-child), .chip:has(> .chip-ic:first-child) { padding-left: 5px; }
-.chip .chip-ic { width: var(--chip-dot); height: var(--chip-dot); flex: none; display: grid; place-items: center; color: var(--fg); }
-.chip .chip-ic svg { width: 100%; height: 100%; }
-.cc-kids { flex-direction: column; flex-wrap: nowrap; }
-.cc-kids #ccSearch { max-width: 280px; }
+.chip:has(> .sw:first-child), .chip:has(> .flag-r:first-child) { padding-left: 5px; }
+.more-link { align-self: flex-start; }
 .chip[aria-pressed]::after { content: ""; flex: none; width: var(--chip-dot); height: var(--chip-dot); border-radius: 50%; box-sizing: border-box; border: 1.5px solid var(--muted); opacity: .6; }
 .chip[aria-pressed="true"], .chip[aria-pressed="mixed"] { color: var(--fg); }
 .chip[aria-pressed="true"]::after, .chip[aria-pressed="mixed"]::after { border: 0; opacity: 1; background: var(--chip-ck) center / 70% no-repeat, var(--chip-on-bg); box-shadow: .9px 1.4px 0 var(--offset); }
@@ -245,9 +242,11 @@ svg.stroke { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: 
 #themeSeg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
 #themeSeg button { display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-3); }
 #themeSeg .ic { width: 18px; height: 18px; flex: none; fill: currentColor; }
-.quick { display: flex; gap: var(--sp-1); }
+.quick { display: flex; gap: var(--sp-1); margin-right: calc(-1 * var(--sp-4)); }
 .quick button { font-size: var(--fs-note); color: var(--accent); background: none; border: 0; padding: var(--sp-2) var(--sp-4); border-radius: 6px; cursor: pointer; }
 .quick button:hover { background: var(--grid); }
+/* The filter lets everything through: its state, not something to press. */
+.quick button:disabled { color: var(--muted); background: none; cursor: default; }
 /* ---------- Fields: the one definition of every form control ----------
    Text, number, search, date and time fields and drop-downs are printed like a tax form: a pale, grainy
    print of the ink with no outline. Focus prints a bar of the ink down the left (yellow stays for what's
@@ -421,6 +420,10 @@ body:has(#playBar:not([hidden])) .map-legend { bottom: calc(var(--dock-h) + var(
 .sheet.open { transform: none; visibility: visible; transition: transform .25s ease; }
 .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); padding: var(--sp-5) var(--sp-6) var(--sp-4) var(--sp-10); border-bottom: 1px solid var(--line); }
 .sheet-head::before { content: ""; position: absolute; top: 6px; left: 50%; width: 36px; height: 4px; margin-left: -18px; border-radius: 2px; background: var(--line); }
+/* One action for the whole sheet, always in reach under what scrolls. */
+.sheet-foot { flex: none; padding: var(--sp-5) var(--sp-10) calc(var(--sp-6) + var(--safe-b)); border-top: 1px solid var(--line); }
+.sheet-foot .btn { width: 100%; justify-content: center; }
+.sheet-body:has(+ .sheet-foot) { padding-bottom: var(--sp-6); }
 .sheet-head h2 { margin: var(--sp-3) 0 0; font-family: var(--font-display); font-size: var(--fs-title); font-weight: 800; letter-spacing: -.01em; }
 .sheet-head .acts { display: flex; align-items: center; gap: var(--sp-1); margin-top: var(--sp-2); }
 .sheet-body { overflow-y: auto; overscroll-behavior: contain; padding: var(--sp-2) var(--sp-10) calc(var(--sp-10) + var(--safe-b)); }
@@ -547,8 +550,10 @@ details.help b { color: var(--fg); font-weight: 500; }
 .mr-would { font-style: italic; opacity: .7; }
 .mr-warn { border-left: 3px solid var(--accent); padding: var(--sp-2) 0 var(--sp-2) var(--sp-5); margin: var(--sp-4) 0; }
 .mr-trip { margin-top: var(--sp-7); }
-.mr-check { margin-top: var(--sp-7); border-left: 3px solid var(--check); background: var(--check-bg); border-radius: 0 var(--r-field) var(--r-field) 0; padding: var(--sp-4) var(--sp-5) var(--sp-5) var(--sp-6); }
-.mr-check .place-h { margin-top: 0; }
+/* A question or offer in a page (notice() in components.js); .check: something to check. */
+.notice { margin-top: var(--sp-7); border-left: 3px solid var(--accent); background: var(--tint); border-radius: 0 var(--r-field) var(--r-field) 0; padding: var(--sp-4) var(--sp-5) var(--sp-5) var(--sp-6); }
+.notice.check { border-left-color: var(--check); background: var(--check-bg); }
+.notice .place-h { margin-top: 0; }
 .check-btn { width: 100%; justify-content: center; margin-top: var(--sp-4); }
 .check-btn[aria-pressed="true"] { border-color: var(--check); }
 .mr-chg { border-left: 3px solid var(--rule); padding: 3px 0 3px var(--sp-5); margin: var(--sp-4) 0; font-size: var(--fs-small); }
@@ -962,7 +967,7 @@ svg text { font-family: var(--font-body); font-size: var(--fs-label); fill: var(
 @media (pointer: coarse) {
   .chip { padding: var(--sp-4) 13px; font-size: var(--fs-body); }
   .chip[aria-pressed], .chip.on-chip { padding-right: 7px; }
-  .chip:has(> .sw:first-child), .chip:has(> .flag-r:first-child), .chip:has(> .chip-ic:first-child) { padding-left: 7px; }
+  .chip:has(> .sw:first-child), .chip:has(> .flag-r:first-child) { padding-left: 7px; }
   .seg button { padding: 9px var(--sp-6); }
   .quick button { padding: 7px var(--sp-5); font-size: var(--fs-small); }
 }
@@ -1285,7 +1290,7 @@ body.sel-mode .sel-bar { bottom: calc(16px + var(--safe-b)); }
 .mv-map { height: 240px; border-radius: var(--r-control); border: 1px solid var(--line); }
 .mv-acts { display: flex; flex-wrap: wrap; gap: var(--sp-4); margin-top: var(--sp-4); }
 .info-head:has(> .place-h) { margin: var(--sp-9) 0 var(--sp-2); }
-.mr-check .info-head:has(> .place-h) { margin-top: 0; }
+.notice .info-head:has(> .place-h) { margin-top: 0; }
 .mr-dlg .info-head { margin-bottom: var(--sp-4); }
 .mr-dlg .info-head h2 { margin: 0; }
 .mr-dlg #mrDlgInfo { margin: -4px 0 var(--sp-5); }
@@ -1298,7 +1303,7 @@ body.sel-mode .sel-bar { bottom: calc(16px + var(--safe-b)); }
 #mrCard:not(:empty) { padding: var(--sp-6) 0 var(--sp-2); }
 
 /* ---------- Filters: chips for what's in use, and More about when ---------- */
-.active-chips { display: flex; flex-wrap: wrap; gap: var(--sp-3); padding: var(--sp-6) 0 var(--sp-1); }
+.active-chips { display: flex; flex-wrap: wrap; gap: var(--sp-3); padding: var(--sp-6) 0 var(--sp-4); }
 .active-chips .on-chip span { font-size: var(--fs-label); opacity: .7; }
 details.when-more { border-bottom: 1px solid var(--grid); }
 details.when-more > summary { flex-direction: column; align-items: stretch; justify-content: flex-start; gap: var(--sp-1); padding: var(--sp-7) var(--sp-14) var(--sp-7) 0; position: relative; }
@@ -1763,7 +1768,7 @@ body:has(#playBar:not([hidden])) #mapPage .fab { bottom: calc(var(--dock-gap) + 
 /* Hover: everything you can tap gets the same pale, grainy print of the ink under it. On tabs and
    segmented controls it sits where the yellow stamp would go, askew like it. */
 :root { --hover: var(--grain), var(--tint); }
-.icon-btn:hover, .mt-caret:hover, .quick button:hover, .daynav .date-btn:hover, .cal-day:hover:not(.on), .hit-row:hover, .tl-trip:hover,
+.icon-btn:hover, .mt-caret:hover, .quick button:hover, .daynav .date-btn:hover, .cal-day:hover:not(.on), .hit-row:hover, .tl-trip:not([aria-pressed="true"]):hover,
 .tl-search-clear:hover, .tools-menu button:hover, .tools-menu button:focus-visible, .more-menu > button:hover, .more-menu > a:hover,
 .split-menu button:hover, .welcome-panel .demo-open:hover, #map .leaflet-control-zoom a:hover,
 .record:hover, .data-row:hover, .chip:hover, .btn:not(.primary):not(:disabled):hover, .mr-edit:hover { background: var(--hover); }
