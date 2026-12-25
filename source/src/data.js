@@ -1007,7 +1007,7 @@ function guessHome() {
 }
 // Is anything over the app that a question should wait for?
 function somethingOpen() {
-  return !!(document.querySelector('dialog[open], .prompt-mode:not([hidden])') || !$('busy').hidden || !$('toast').hidden ||
+  return !!(document.querySelector('dialog[open], .prompt-mode:not([hidden])') || BUSY || !$('toast').hidden ||
     (openId && !wide()) || /\b(play|sel|snap|drift)-mode\b/.test(document.body.className));
 }
 // Asked once after loading, when you have no Home in Your edits: "Looks like home … Set as Home?".

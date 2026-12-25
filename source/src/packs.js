@@ -52,11 +52,6 @@ function packFetch(path, size, onBytes) {
     return pump();
   });
 }
-// A download's progress on a bar (an element holding an <i>) and in words.
-function dlShow(bar, msg, text, frac) {
-  if (bar) { bar.hidden = frac == null; if (frac != null) bar.firstElementChild.style.width = Math.round(100 * Math.max(0, Math.min(1, frac))) + '%'; }
-  if (msg) msg.textContent = text;
-}
 function dlText(what, loaded, total) {
   return 'Downloading ' + what + '… ' + (total ? packSize(loaded) + ' of ' + packSize(total) + ' (' + Math.round(100 * loaded / total) + '%)' : packSize(loaded));
 }
@@ -78,7 +73,8 @@ function packRemove(cc) {
 // snapping switches go off (there is nothing to snap to); trips, Your edits and the other settings stay.
 function packsClearShow() {
   var b = $('packsClear');
-  if (b) b.hidden = !packCodes().length && !(typeof roadCodes === 'function' && roadCodes().length) && !Object.keys(typeof ROAD_KEPT !== 'undefined' ? ROAD_KEPT : {}).length;
+  // Only while a list of packs shows: with snapping off there is nothing on the page it could be about.
+  if (b) b.hidden = !(PREFS.trackSnap && packCodes().length) && !(roadOn() && Object.keys(ROAD_KEPT).length);
 }
 function packsRemoveAll() {
   var no = function () {};
@@ -88,13 +84,14 @@ function packsRemoveAll() {
   PREFS.trackSnap = false; PREFS.roadSnap = false; PREFS.packAsked = []; PREFS.roadAsked = []; savePrefs();
   return Promise.all(done).then(function () { packsChanged(); roadSettings(); });
 }
-$('packsClear').addEventListener('click', function () {
+$('packsClear').addEventListener('click', packsRemoveAsk);
+function packsRemoveAsk() {
   mrAsk({
     title: 'Remove all downloaded packs?',
     text: 'The station and road packs and the train and car lines kept from them are deleted from this device. Trips snapped to the railway and roads go back to their own lines. Your trips and edits are not affected.',
     buttons: [['Remove packs', 'danger', function () { return packsRemoveAll(); }], ['Cancel', 'quiet', null]]
   });
-});
+}
 // Downloads the packs in ccs one after the other, then splits the trips again with them.
 // note(text, frac): progress over all of them, by their sizes in index.json.
 function packDownload(ccs, note, quiet) {
@@ -419,25 +416,20 @@ function refreshData() {
 
 // ---------- Settings: Country packs ----------
 // Stations and roads work the same way. Each has its snapping switch at the top; the packs and Add a
-// country show only while it is on (switching off keeps the packs, just out of sight). Adding a
-// country (or switching on with no pack yet) opens one dialog that shows the choice of country, the
-// download and then the snapping, till it's done.
-var CP = { kind: null, wait: false };
-function cpStatus(text, frac, spin) {
-  var box = $('cpStatus');
-  box.hidden = !text;
-  $('cpMsg').textContent = text || '';
-  box.querySelector('.spin').hidden = !spin;
-  dlShow($('cpBar'), null, '', frac == null ? null : frac);
-}
+// country show only while it is on (switching off keeps the packs, just out of sight). Adding a country
+// (or switching on with no pack yet) opens a dialog to choose one; the download and the snapping then
+// show in the pill (packsGet).
+var CP = { kind: null, going: false };
+function cpStatus(html) { $('cpStatus').hidden = !html; $('cpStatus').innerHTML = html || ''; }
 function cpOpen(kind) {
   var d = $('cpDlg'), sel = $('cpSel'), rail = kind === 'rail', have = {};
-  CP.kind = kind; CP.wait = false;
+  CP.kind = kind; CP.going = false;
   $('cpIcon').innerHTML = icon(rail ? 'TRAIN' : 'CAR');
   $('cpTitle').textContent = rail ? 'Add a station pack' : 'Add a road pack';
   $('cpText').textContent = rail ? 'Pick a country. Its stations and railways are downloaded once and kept on this device.' : 'Pick a country, state or province. Its main roads are downloaded once and kept on this device.';
-  sel.hidden = true; sel.disabled = false; sel.setAttribute('aria-label', rail ? 'Country' : 'Country, state or province');
-  cpStatus('Getting the list of countries…', null, true);
+  sel.hidden = true; sel.setAttribute('aria-label', rail ? 'Country' : 'Country, state or province');
+  $('cpGo').disabled = true;
+  cpStatus(spinLine('Getting the list of countries…'));
   packCodes().forEach(function (cc) { have[cc] = 1; });
   (rail ? packOptions(sel, have) : roadOptions(sel)).then(function (n) {
     cpStatus(n ? '' : 'You have every pack there is.');
@@ -446,37 +438,57 @@ function cpOpen(kind) {
   }, function () { cpStatus('The list of packs couldn’t load. Check your internet connection and try again.'); });
   if (!d.open) d.showModal();
 }
-// The snapping after a download is done: what it came to, in the dialog.
-function cpDone(kind, text) {
-  if (!CP.wait || CP.kind !== kind) return;
-  CP.wait = false;
-  cpStatus(text || 'Done');
-}
-$('cpSel').addEventListener('change', function () {
-  var key = this.value, sel = this, kind = CP.kind;
+$('cpSel').addEventListener('change', function () { $('cpGo').disabled = !this.value; });
+$('cpGo').addEventListener('click', function () {
+  var key = $('cpSel').value, rail = CP.kind === 'rail';
   if (!key) return;
-  sel.disabled = true;
-  var note = function (t, f) { if (t) cpStatus(t, f, f == null); };
-  var name = kind === 'rail' ? packName(key) : roadLabel(key);
-  if (kind === 'rail' && !PREFS.trackSnap) { PREFS.trackSnap = true; savePrefs(); }
-  (kind === 'rail' ? packDownload([key], note) : roadDownload([key], note)).then(function (r) {
-    sel.disabled = false; sel.value = '';
-    if (!r.got.length) { cpStatus(name + ' couldn’t be downloaded. Check your internet connection and try again.'); return; }
-    sel.hidden = true;
-    CP.wait = true;
-    cpStatus(name + ' is ready. ' + (kind === 'rail' ? 'Snapping train trips to the railway…' : 'Snapping car trips to roads…'), null, true);
-    // If the trips were already worked out before this point, say so anyway.
-    setTimeout(function () { cpDone(kind, $(kind === 'rail' ? 'trackNote' : 'roadNote').textContent); }, 4000);
-  });
+  CP.going = true;
+  $('cpDlg').close();
+  packsGet(rail ? [key] : [], rail ? [] : [key]);
 });
 $('cpClose').addEventListener('click', function () { $('cpDlg').close(); });
 $('cpDlg').addEventListener('close', function () {
   var kind = CP.kind;
-  CP.kind = null; CP.wait = false;
+  CP.kind = null;
+  if (CP.going) return;
   // Switched on but no pack chosen: the switch goes off again.
   if (kind === 'rail' && !packCodes().length && PREFS.trackSnap) { PREFS.trackSnap = false; savePrefs(); }
   renderPacks(); roadSettings();
 });
+// Downloads station packs (ccs) and road packs (rks) with one pill, then snaps the trips with them, and says
+// in a message what came of it. You can go on using the app during the download.
+function packsGet(ccs, rks) {
+  var bad = { rail: [], road: [] }, got = { rail: [], road: [] };
+  var note = function (t, f) { if (t) spinPill('packPill', t, f); };
+  spinPill('packPill', 'Waiting to download…');
+  (ccs.length ? packDownload(ccs, note, true) : Promise.resolve({ got: [], failed: [] })).then(function (r) {
+    got.rail = r.got; bad.rail = r.failed;
+    return rks.length ? roadDownload(rks, note, true) : { got: [], failed: [] };
+  }).then(function (r) {
+    got.road = r.got; bad.road = r.failed;
+    spinPill('packPill', null);
+    if (got.rail.length) { if (!PREFS.trackSnap) { PREFS.trackSnap = true; savePrefs(); } packsChanged(); }
+    if (got.road.length) roadPacksChanged();
+    var t0 = Date.now();
+    (function wait() {
+      if ((WORKING.n || TRACK_RUN || ROAD_RUN || ROAD_WAIT) && Date.now() - t0 < 6e5) { setTimeout(wait, 400); return; }
+      if (!got.rail.length && ccs.length && !packCodes().length) { PREFS.trackSnap = false; savePrefs(); }
+      trackSettings(); roadSettings(); renderPacks();
+      var names = function (o) { return o.rail.map(packName).concat(o.road.map(roadLabel)); }, no = names(bad), n = got.rail.length + got.road.length;
+      if (no.length) {
+        toast((no.length > 2 ? fmt(no.length) + ' packs' : no.join(' and ')) + ' couldn’t be downloaded. Check your internet connection.', ['Try again', function () { packsGet(bad.rail, bad.road); }]);
+        return;
+      }
+      var notes = [got.rail.length ? $('trackNote').textContent : '', got.road.length ? $('roadNote').textContent : ''].filter(Boolean).join(' ');
+      toast((n === 1 ? names(got)[0] + ' is ready.' : 'Your ' + fmt(n) + ' packs are ready.') + (notes ? ' ' + notes : ''), openId === 'cleanupSheet' ? null : ['Trip clean-up', function () { openMenuPage('cleanupSheet'); }]);
+    })();
+  });
+}
+// Snapping switched off: the packs stay on the device, out of sight, so this is the moment to offer removing them.
+function packsOffToast() {
+  if (PREFS.trackSnap && packCodes().length || roadOn() && Object.keys(ROAD_KEPT).length) return;
+  if (packCodes().length || Object.keys(ROAD_KEPT).length) toast('Your packs stay on this device', ['Remove packs', packsRemoveAsk]);
+}
 function renderPacks() {
   var box = $('packList');
   if (!box) return;
@@ -504,7 +516,7 @@ $('packList').addEventListener('click', function (ev) {
   if (!b) return;
   var cc = b.dataset.cc;
   if (b.dataset.packAct === 'remove') packRemove(cc).then(function () { packsChanged(); });
-  else { cpOpen('rail'); $('cpSel').hidden = true; packDownload([cc], function (t, f) { if (t) cpStatus(t, f, f == null); }).then(function (r) { cpStatus(r.got.length ? packName(cc) + ' is up to date.' : 'The update couldn’t be downloaded.'); }); }
+  else packsGet([cc], []);
 });
 
 // ---------- offered after an import ----------
@@ -568,51 +580,8 @@ $('packOfferYes').addEventListener('click', function () {
   var ccs = on.filter(function (v) { return v[0] === 's'; }).map(function (v) { return v.slice(2); }), rks = on.filter(function (v) { return v[0] === 'r'; }).map(function (v) { return v.slice(2); });
   if (!on.length) { packOfferClose(); return; }
   packOfferClose();
-  pwRun(ccs, rks);
+  packsGet(ccs, rks);
 });
-// The first-time download: its own dialog with Stations and Roads, each showing its download and then its snapping.
-function pwPart(kind) { return $(kind === 'rail' ? 'pwRail' : 'pwRoad'); }
-function pwStatus(kind, text, frac, spin) {
-  var el = pwPart(kind);
-  // Hidden with visibility, not display: the dialog keeps its size while the text and bar change.
-  var bar = el.querySelector('.dl-bar');
-  el.querySelector('.cp-status').style.visibility = text ? '' : 'hidden';
-  el.querySelector('.pw-msg').textContent = text || '';
-  el.querySelector('.spin').hidden = !spin;
-  bar.style.visibility = frac == null ? 'hidden' : '';
-  if (frac != null) bar.firstElementChild.style.width = Math.round(100 * Math.max(0, Math.min(1, frac))) + '%';
-}
-function pwNote(text) { pwStatus(pwPart('rail').hidden ? 'road' : 'rail', text, null, true); }
-function pwRun(ccs, rks) {
-  var dlg = $('pwDlg'), failed = 0, got = { rail: 0, road: 0 };
-  $('pwRail').hidden = !ccs.length; $('pwRoad').hidden = !rks.length;
-  dlg.classList.toggle('both', !!(ccs.length && rks.length));
-  $('pwClose').style.visibility = 'hidden'; $('pwTitle').textContent = 'Getting your packs';
-  pwStatus('rail', ccs.length ? 'Waiting to download…' : '', null, true); pwStatus('road', rks.length ? 'Waiting to download…' : '', null, true);
-  dlg.showModal();
-  var nr = function (t, f) { if (t) pwStatus('rail', t, f, f == null); }, nd = function (t, f) { if (t) pwStatus('road', t, f, f == null); };
-  Promise.all([
-    ccs.length ? packDownload(ccs, nr, true).then(function (r) { failed += r.failed.length; got.rail = r.got.length; if (!r.got.length) pwStatus('rail', 'The station packs couldn’t be downloaded. Check your internet connection and try again from Menu › Trip clean-up.'); }) : null,
-    rks.length ? roadDownload(rks, nd, true).then(function (r) { failed += r.failed.length; got.road = r.got.length; if (!r.got.length) pwStatus('road', 'The road packs couldn’t be downloaded. Check your internet connection and try again from Menu › Trip clean-up.'); }) : null
-  ]).then(function () {
-    // Both downloaded: now the snapping, the stations first, then the roads.
-    if (got.rail) { if (!PREFS.trackSnap) { PREFS.trackSnap = true; savePrefs(); } pwStatus('rail', 'Snapping train trips to the railway…', null, true); packsChanged(); }
-    if (got.road) { pwStatus('road', 'Snapping car trips to roads…', null, true); roadPacksChanged(); }
-    var t0 = Date.now();
-    (function wait() {
-      if ((WORKING.n || TRACK_RUN || ROAD_RUN || ROAD_WAIT) && Date.now() - t0 < 6e5) { setTimeout(wait, 400); return; }
-      trackSettings(); roadSettings();
-      if (got.rail) pwStatus('rail', $('trackNote').textContent || 'Ready');
-      if (got.road) pwStatus('road', $('roadNote').textContent || 'Ready');
-      $('pwTitle').textContent = failed ? 'Some packs weren’t downloaded' : 'Your packs are ready';
-      $('pwClose').style.visibility = '';
-      if (got.rail || got.road) { renderPacks(); roadSettings(); }
-    })();
-  });
-}
-$('pwClose').addEventListener('click', function () { $('pwDlg').close(); });
-$('pwDlg').addEventListener('cancel', function (e) { if ($('pwClose').style.visibility === 'hidden') e.preventDefault(); });
-
 // ---------- naming the stops and airports in Regular places ----------
 // A spot you pass through can be named from what is there, as if you had given it a name and kind:
 // - An airport (from the airports built into the app, so no pack is needed) when the middle of its

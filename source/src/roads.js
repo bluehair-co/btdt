@@ -263,10 +263,6 @@ function roadRun(todo) {
 // The spin pill in the middle of the screen: how far the snapping is (done of all), or a text alone;
 // nothing hides it.
 function roadPill(done, all, text) {
-  // While the first-time download dialog is open, its progress shows there.
-  if ($('pwDlg').open) { if (done != null || text) pwStatus('road', text || 'Snapping car trips to roads… ' + fmt(done) + ' of ' + fmt(all), done == null ? null : done / Math.max(1, all), done == null); spinPill('roadPill', null); return; }
-  // While the Country packs dialog is open for roads, its progress shows there instead.
-  if (CP.kind === 'road' && $('cpDlg').open) { if (done != null || text) cpStatus(text || 'Snapping car trips to roads… ' + fmt(done) + ' of ' + fmt(all), done == null ? null : done / Math.max(1, all), done == null); spinPill('roadPill', null); return; }
   if (done == null && !text) { spinPill('roadPill', null); return; }
   spinPill('roadPill', text || 'Snapping car trips to roads… ' + fmt(done) + ' of ' + fmt(all), done == null ? null : done / Math.max(1, all));
 }
@@ -372,7 +368,6 @@ function roadSettings() {
   if (D && D.mrRoad) D.mrRoad.forEach(function (x) { if (x) n++; });
   $('roadNote').textContent = !keys.length || !roadOn() ? '' : !RG ? (ROAD_LOADING || ROAD_WAIT ? 'Loading the road packs…' : '') :
     ROAD_RUN ? 'Snapping your car trips…' : D ? tripsText(n) + ' drawn along the roads.' : '';
-  if (RG && !ROAD_RUN && !ROAD_LOADING && !ROAD_WAIT) cpDone('road', $('roadNote').textContent);
 }
 function roadOptions(sel) {
   return packList().then(function () {
@@ -387,12 +382,12 @@ $('roadList').addEventListener('click', function (ev) {
   if (!b) return;
   var key = b.dataset.key;
   if (b.dataset.roadAct === 'remove') roadRemovePack(key);
-  else { cpOpen('road'); $('cpSel').hidden = true; roadDownload([key], function (t, f) { if (t) cpStatus(t, f, f == null); }).then(function (r) { cpStatus(r.got.length ? roadLabel(key) + ' is up to date.' : 'The update couldn’t be downloaded.'); }); }
+  else packsGet([], [key]);
 });
 $('roadSnap').addEventListener('change', function () {
   $('roadOnBox').hidden = !this.checked;
   if (this.checked && !Object.keys(ROAD_KEPT).length) { cpOpen('road'); return; }
-  if (this.checked) roadTurnOn(); else roadTurnOff();
+  if (this.checked) roadTurnOn(); else { roadTurnOff(); packsClearShow(); packsOffToast(); }
 });
 roadKeptLoad();
 if (roadOn()) roadsLoad().then(function () { roadSettings(); });

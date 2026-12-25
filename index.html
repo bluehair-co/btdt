@@ -1229,20 +1229,9 @@ div.hit-row:hover { background: none; }
 #packPart::before, #roadSec::before { content: ""; position: absolute; left: 10px; top: 30px; bottom: -14px; width: 2px; background: var(--fg); }
 #roadSec::before { bottom: 0; }
 #roadSec { margin-top: var(--sp-6); }
-/* The first-time download dialog: the same two-part timeline */
-#pwDlg .cp-part { margin-top: var(--sp-5); }
-#pwDlg .cp-part::before { content: ""; position: absolute; left: 10px; top: 30px; bottom: 0; width: 2px; background: var(--fg); }
-#pwDlg.both #pwRail::before { bottom: -14px; }
-#pwDlg .cp-part[hidden] { display: none; }
-#pwDlg .pack-head h3 { margin: 0; }
-/* Fixed size while it works: room for two lines of text, the bar and the button is always kept */
-#pwDlg .cp-status { align-items: flex-start; min-height: 3.2em; margin-bottom: 0; }
 .cp-on[hidden] { display: none; }
 .cp-status { display: flex; align-items: center; gap: var(--sp-5); margin: var(--sp-5) 0 var(--sp-3); }
 .cp-status[hidden] { display: none; }
-.cp-status .spin { width: 26px; height: 26px; }
-.cp-status .spin i { border-width: 3.5px; }
-.cp-status .spin[hidden] { display: none; }
 #cpDlg select { width: 100%; margin: var(--sp-3) 0; }
 #cpDlg .pack-head h2 { margin: 0; }
 /* The offer after an import: the same Stations / Roads timeline as in Trip cleanup, in the dialog's light ink */
@@ -2071,6 +2060,16 @@ dialog::backdrop { background: rgb(from var(--night-veil) r g b / .45); }
 .head-back:not(:has(> .icon-btn:not([hidden]))) { margin-left: 0; }
 @media (max-width: 959px) { .sheet-head { touch-action: none; cursor: grab; } }
 .trip-map-btn { margin: var(--sp-2) 0 0 calc(-1 * var(--sp-4)); }
+
+/* ---------- Waiting, and messages ----------
+   Three levels: the stamps when there is nothing to look at yet (busy), the pill over what you were
+   doing (working, saving, spinPill), and this small spinner in the one row that waits (spinLine). */
+.spin-line { display: inline-flex; align-items: center; gap: var(--sp-4); }
+.spin-line .spin { flex: none; width: 18px; height: 18px; }
+.spin-line .spin i { border-width: 3px; }
+.toast { display: flex; align-items: center; gap: var(--sp-6); text-align: left; }
+.toast[hidden] { display: none; }
+.toast-act.btn { flex: none; margin: calc(-1 * var(--sp-3)) calc(-1 * var(--sp-4)) calc(-1 * var(--sp-3)) 0; padding: var(--sp-3) var(--sp-5); min-height: 40px; border-color: currentColor; background: transparent; color: inherit; }
 </style>
 </head>
 <body>
@@ -2530,22 +2529,13 @@ dialog::backdrop { background: rgb(from var(--night-veil) r g b / .45); }
     <div class="mr-dlg-btns"><button type="button" class="btn primary" id="mrRadSave">Save radius</button><button type="button" class="btn quiet" id="mrRadCancel">Cancel</button></div>
   </div>
 </dialog>
-<!-- Country packs: pick a country, then its download and the snapping, all here -->
+<!-- Country packs: pick a country to download -->
 <dialog class="mr-dlg paper" id="cpDlg" aria-labelledby="cpTitle"><div class="mr-dlg-body">
   <div class="info-head pack-head"><span id="cpIcon"></span><h2 id="cpTitle">Add a country</h2></div>
   <p id="cpText"></p>
   <select id="cpSel" aria-label="Country" hidden></select>
-  <div class="cp-status" id="cpStatus" aria-live="polite" hidden><span class="spin" aria-hidden="true"><i></i><i></i></span><span id="cpMsg"></span></div>
-  <div class="dl-bar" id="cpBar" hidden><i></i></div>
-  <div class="mr-dlg-btns"><button type="button" class="btn" id="cpClose">Close</button></div>
-</div></dialog>
-<dialog class="mr-dlg paper pw-dlg" id="pwDlg" aria-labelledby="pwTitle"><div class="mr-dlg-body">
-  <h2 id="pwTitle">Getting your packs</h2>
-  <div class="cp-part" id="pwRail"><div class="info-head pack-head"><span data-icon="TRAIN"></span><h3>Station packs</h3></div>
-    <div class="cp-status" aria-live="polite"><span class="spin" aria-hidden="true"><i></i><i></i></span><span class="pw-msg"></span></div><div class="dl-bar" style="visibility:hidden"><i></i></div></div>
-  <div class="cp-part" id="pwRoad"><div class="info-head pack-head"><span data-icon="CAR"></span><h3>Road packs</h3></div>
-    <div class="cp-status" aria-live="polite"><span class="spin" aria-hidden="true"><i></i><i></i></span><span class="pw-msg"></span></div><div class="dl-bar" style="visibility:hidden"><i></i></div></div>
-  <div class="mr-dlg-btns"><button type="button" class="btn primary" id="pwClose" style="visibility:hidden">Close</button></div>
+  <p class="cp-status" id="cpStatus" aria-live="polite" hidden></p>
+  <div class="mr-dlg-btns"><button type="button" class="btn primary" id="cpGo" disabled>Download</button><button type="button" class="btn quiet" id="cpClose">Cancel</button></div>
 </div></dialog>
 <dialog class="mr-dlg paper" id="mrDlg" aria-labelledby="mrDlgTitle"><div class="mr-dlg-body">
   <div class="info-head"><h2 id="mrDlgTitle"></h2><button type="button" id="mrDlgInfoBtn" class="icon-btn info-btn" aria-expanded="false" aria-controls="mrDlgInfo" aria-label="More about this" title="More about this"><span data-icon="info"></span></button></div>
@@ -2817,7 +2807,7 @@ dialog::backdrop { background: rgb(from var(--night-veil) r g b / .45); }
     <div class="ld-label"><div class="ld-t"></div><div class="ld-p"></div></div>
   </div>
 </div>
-<div id="toast" class="toast" hidden></div>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 <div id="working" class="working" popover="manual" hidden><div class="spin-pill" role="status" aria-live="polite"><span class="spin" aria-hidden="true"><i></i><i></i></span><span class="spin-text"><span id="workingText">Working on it…</span><span id="workingBar" class="spin-bar" hidden><i></i></span></span></div></div>
 <script>
 // Airports with scheduled flights (IATA|lat|lng|city|country|size), from OurAirports (public domain).
@@ -6180,17 +6170,31 @@ function promptPlace(el) {
   el.style.top = r && r.height ? Math.round(r.bottom + 8) + 'px' : '';
 }
 window.addEventListener('resize', function () { document.querySelectorAll('.prompt:not([hidden])').forEach(promptPlace); });
-function toast(text) {
-  var t = $('toast'); t.textContent = text; t.hidden = false;
-  clearTimeout(toast.t); toast.t = setTimeout(function () { t.hidden = true; }, 3500);
+// A short message at the bottom. act: [label, fn] adds one button: Undo after a change (toastUndo in
+// rules.js), or the screen the message is about. With a button it stays 8 seconds, so there is time to tap.
+var TOAST_ACT = null;
+function toast(text, act) {
+  var t = $('toast');
+  t.innerHTML = '<span></span>' + (act ? btn(act[0], { cls: 'toast-act' }) : '');
+  t.firstChild.textContent = text;
+  TOAST_ACT = act ? act[1] : null;
+  t.hidden = false;
+  clearTimeout(toast.t); toast.t = setTimeout(toastHide, act ? 8000 : Math.max(3500, text.length * 55));
 }
+function toastHide() { $('toast').hidden = true; TOAST_ACT = null; }
+if ($('toast')) $('toast').addEventListener('click', function (ev) {
+  if (!ev.target.closest('.toast-act')) return;
+  var fn = TOAST_ACT;
+  toastHide();
+  if (fn) fn();
+});
 // Long work written as a generator (function*) that yields now and then. runAll does it in one go;
 // runSoon does it SLICE_MS at a time, letting the page paint in between, so the loader's icons keep
 // changing while the trips are worked out (in a hidden tab, where nothing paints, it goes straight on).
 function runAll(g) { while (!g.next().done); }
 // Work that goes on in the background with a pill (snapping trips): only once the trips are set up and
 // the loader gone, so the map shows first and the rules applied again afterwards don't hold it up.
-function afterBuild(fn) { if (BUILDING || !$('busy').hidden) setTimeout(function () { afterBuild(fn); }, 120); else fn(); }
+function afterBuild(fn) { if (BUILDING || BUSY) setTimeout(function () { afterBuild(fn); }, 120); else fn(); }
 var SLICE_MS = 40;
 function runSoon(g) {
   return new Promise(function (resolve, reject) {
@@ -6217,6 +6221,8 @@ var WORKING = { n: 0, at: 0 }, WORKING_MIN = 600;
 // pill (a slip of paper in the middle of the screen, with a yellow block under it; .spin-pill in
 // app.css). The Working pill is one; spinPill() puts up others that don't block the page.
 var SPIN_HTML = '<span class="spin" aria-hidden="true"><i></i><i></i></span>';
+// The small one, in a row or a dialog: only that part waits, the rest can be used.
+function spinLine(text) { return '<span class="spin-line">' + SPIN_HTML + '<span>' + text + '</span></span>'; }
 // spinPill(id, text, frac): a spin pill with that text and, when frac is a number (0-1), a progress
 // bar under it; spinPill(id, null) takes it away.
 function spinPill(id, text, frac) {
@@ -6255,9 +6261,7 @@ function working(text, fn) {
   if (!WORKING.n++) WORKING.at = performance.now();
   $('workingText').textContent = text || 'Working on it…';
   $('workingBar').hidden = true;
-  // The Country packs dialog shows its own work (the snapping after a download) instead of the pill.
-  var cp = $('cpDlg');
-  if ($('pwDlg').open) pwNote(text || 'Working on it…'); else if (cp && cp.open && typeof cpStatus === 'function') cpStatus(text || 'Working on it…', null, true); else workingShow(true);
+  workingShow(true);
   var done = false;
   function go() {
     if (done) return;
@@ -6284,7 +6288,8 @@ function workingBar(text, frac) {
   var bar = $('workingBar');
   if (text === null) { bar.hidden = true; if (!WORKING.n) workingShow(false); return; }
   $('workingText').textContent = text;
-  bar.hidden = false; bar.firstElementChild.style.width = Math.round(Math.max(0, Math.min(1, frac)) * 100) + '%';
+  bar.hidden = frac == null;
+  if (frac != null) bar.firstElementChild.style.width = Math.round(Math.max(0, Math.min(1, frac)) * 100) + '%';
   workingShow(true);
 }
 // The loading screen: no spinner. Stamps land one after another on the paper, each with its own
@@ -6359,13 +6364,18 @@ function stampRound() {
 // done, and how far as a share (0–1) when known.
 function loadStep(text, frac) {
   var el = $('busy');
-  if (!el || el.hidden) return;
+  if (!el || !BUSY) return;
   busy(text + (frac != null ? ' · ' + Math.min(99, Math.round(100 * frac)) + '%' : '…'));
 }
+// The stamps are for when there is nothing to look at yet. With your trips on the screen, opening more
+// files shows the pill over them instead, with a bar when it knows how far it is.
+var BUSY = '';
 function busy(text) {
   var el = $('busy');
-  if (!text) { el.hidden = true; return; }
+  if (!text) { if (BUSY === 'pill') workingBar(null); BUSY = ''; el.hidden = true; return; }
   var m = /^(.*?)\s*·\s*(\d+)%$/.exec(text), pct = m && +m[2] < 100 ? +m[2] : null;
+  if (!BUSY) BUSY = D ? 'pill' : 'stamps';
+  if (BUSY === 'pill') { workingBar((m ? m[1] : text).replace(/…$/, '') + '…', pct == null ? null : pct / 100); return; }
   el.querySelector('.ld-t').textContent = (m ? m[1] : text).replace(/…$/, '') + (m ? '' : '…');
   el.querySelector('.ld-p').textContent = pct === null ? '' : pct + '%';
   if (el.hidden) { el.hidden = false; stampRound(); }
@@ -7889,7 +7899,7 @@ function guessHome() {
 }
 // Is anything over the app that a question should wait for?
 function somethingOpen() {
-  return !!(document.querySelector('dialog[open], .prompt-mode:not([hidden])') || !$('busy').hidden || !$('toast').hidden ||
+  return !!(document.querySelector('dialog[open], .prompt-mode:not([hidden])') || BUSY || !$('toast').hidden ||
     (openId && !wide()) || /\b(play|sel|snap|drift)-mode\b/.test(document.body.className));
 }
 // Asked once after loading, when you have no Home in Your edits: "Looks like home … Set as Home?".
@@ -9945,10 +9955,9 @@ function exportCsv(trips, name) {
   saveFile(name || exportName('csv'), ['﻿' + rows.join('\r\n') + '\r\n'], 'text/csv');
 }
 function runExport(fn) {
-  busy('Preparing the export…');
-  setTimeout(function () {
-    try { fn(); toast('Export ready'); } catch (e) { toast('Export failed: ' + e.message); } finally { busy(''); }
-  }, 30);
+  working('Preparing the export…', function () {
+    try { fn(); toast('Export ready'); } catch (e) { toast('Export failed: ' + e.message); }
+  });
 }
 $('exportJson').addEventListener('click', function () { runExport(function () { exportJson(); }); });
 $('exportCsv').addEventListener('click', function () { runExport(function () { exportCsv(); }); });
@@ -13056,7 +13065,7 @@ document.querySelector('#insightsPage .cards').addEventListener('click', functio
         M.modes.forEach(function (m) { setMode(m, !!G.modes[m]); });
         F.gear = new Set([g]);
         closeSheets(); syncFilterUI(); apply();
-        toast('Showing only ' + G.name + '. Change it under Transport in Filters.');
+        toast('Showing only ' + G.name, ['Filters', function () { openSheet('filtersSheet'); }]);
       }] });
   }
   else if (b.dataset.i) openTrip(+b.dataset.i);
@@ -13242,6 +13251,7 @@ function mergeSpotNow(from, into) {
   mrNote('Places merged: ' + spotPidName(from.replace(/^id:/, '')) + ' into ' + spotPidName(into.replace(/^id:/, '')));
   respot();
   var pid = into.slice(3);
+  toastUndo('Places merged');
   for (var v = 0; v < D.vs.length; v++) if (D.vpid[v] === pid) { openSpot(spotKey(v)); return; }
 }
 function unmergeSpot(key) { saving(function () { unmergeSpotNow(key); }); }
@@ -14858,6 +14868,7 @@ function mrSettingsApply() {
 
 // ---------- reading, saving and exporting ----------
 function mrSave() {
+  mrMark();
   if (DEMO) return Promise.resolve();
   driveChanged();
   if (!MR) return withStore('btdt', 'readwrite', function (s) { s.delete('myrules'); return s.delete('edits'); }).catch(function () {});
@@ -14872,6 +14883,7 @@ function mrLoad() {
     return withStore('btdt', 'readonly', function (s) { return s.get('myrules'); });
   }).then(function (x) {
     if (x && x.doc) MR = { doc: mrUpgrade(x.doc), name: 'BTDT-Edits.json', on: x.on !== false, changes: x.changes || [], exported: x.exported || 0, lines: x.lines || {} };
+    mrMark();
     if (MR && old) return mrSave();
   }).catch(function () {}).then(function () { MR_LOADED = true; mrSettingsApply(); });
 }
@@ -14886,7 +14898,28 @@ function mrChange(text, trip) {
   mrReapply();
 }
 // A change kept with its description and saved (and synced), without working the trips out again.
+// The edits as they were before the last change, for the Undo button of its message.
+var MR_LAST = null, MR_PREV = null;
+function mrMark() { MR_LAST = MR ? JSON.stringify(MR.doc) : null; }
+// The message after a change to your edits, with Undo. Call it once the change is made (after mrChange).
+function toastUndo(text) {
+  var prev = MR_PREV, at = MR && MR.changes.length;
+  toast(text, prev == null ? null : ['Undo', function () {
+    if (!MR || MR.changes.length !== at) { toast('Something else changed since. Undo it in Your edits.', ['Your edits', function () { openMenuPage('mrSheet'); }]); return; }
+    working('Undoing…', function () {
+      MR.doc = JSON.parse(prev);
+      var page = openId === 'tripSheet' ? PAGE : null;
+      placeLast = null;
+      mrChange('Undone: ' + text.replace(/\.$/, ''));
+      if (openId === 'mrSheet') mrRenderRules();
+      // The page that is open shows the trip or place as it is now.
+      if (page && openId === 'tripSheet' && PAGE === page && page.redo() === false) closeSheets();
+      toast('Undone');
+    });
+  }]);
+}
 function mrNote(text) {
+  MR_PREV = MR_LAST;
   // A new edit while Your edits are off switches them on again: the new edit and all the others apply
   // and show (mrChange works the trips out again right after this).
   if (!MR.on) {
@@ -14990,7 +15023,7 @@ function mrIdxSet(idx, i, w) {
   }
 }
 function mrEnsure() {
-  if (!MR) MR = { doc: { $schema: MR_SCHEMA, edits: MR_VER, about: { generator: 'BT•DT' }, settings: mrSettingsNow() }, name: 'BTDT-Edits.json', on: true, changes: [], exported: 0 };
+  if (!MR) { MR = { doc: { $schema: MR_SCHEMA, edits: MR_VER, about: { generator: 'BT•DT' }, settings: mrSettingsNow() }, name: 'BTDT-Edits.json', on: true, changes: [], exported: 0 }; mrMark(); }
   return MR;
 }
 function mrExport() {
@@ -15733,7 +15766,7 @@ function mrQuickType(i, type) {
   if (type !== was || D.base.est[i] & GUESSED) { t.mode = type; delete t.checked; } else { delete t.mode; t.checked = true; }
   mrChange('Trip on ' + mrWhere(i) + ': ' + (type === cur ? 'transport checked, ' : 'type ') + (LABEL[type] || type).toLowerCase(), i);
   var next = mrNextCheck(i);
-  toast(type === cur ? 'Kept as ' + (LABEL[type] || type).toLowerCase() + '.' : 'Changed to ' + (LABEL[type] || type).toLowerCase() + '.');
+  toastUndo(type === cur ? 'Kept as ' + (LABEL[type] || type).toLowerCase() + '.' : 'Changed to ' + (LABEL[type] || type).toLowerCase() + '.');
   if (type !== cur) { openTrip(i); setTimeout(function () { mrOfferRoutine(i, type); }, 0); }
   else if (next >= 0) openTrip(next); else openTrip(i);
 }
@@ -15793,8 +15826,8 @@ function mrRemoveEdits(i) {
         else (c.except || (c.except = [])).push({ start: mrIsoLocal(i), mode: MODES[D.base.mode[i]] });
       });
       mrChange('Edit deleted: the trip on ' + mrWhere(i), eds.some(function (c) { return c.then && c.then.ignore_points; }) ? null : i);
-      toast(eds.length > 1 ? 'Edits deleted' : 'Edit deleted');
       openTrip(i);
+      toastUndo(eds.length > 1 ? 'Edits deleted' : 'Edit deleted');
     }], ['Cancel', 'quiet', null]],
     note: 'It goes back to what your files say. Bulk edits like routines and gear periods still apply.'
   });
@@ -15838,7 +15871,7 @@ function mrTripAct(b, i, act) {
     // Ignored GPS points change the trip's line before anything else: those need everything again.
     mrChange('Undone: ' + MR_UNDO[f] + ' on ' + mrWhere(i), f === 'ignore_points' || f === 'stay' ? null : i);
     // A stay made from a walk: the trips were set up again (numbered anew), so the walk is found by its start.
-    if (f === 'stay') { toast('It’s a walk again.'); return; }
+    if (f === 'stay') { toastUndo('It’s a walk again.'); return; }
     openTrip(i);
   } else if (act === 'detach') {
     var bc = mrById(b.dataset.r);
@@ -15925,7 +15958,7 @@ function mrHideTrip(i, on) {
   if (!Object.keys(t).length) MR.doc.corrections = mrList('corrections').filter(function (x) { return x !== c; });
   mrChange('Trip on ' + mrWhere(i) + ': ' + (on ? 'hidden' : 'shown again'), i);
   if (openId === 'mrSheet') return;
-  if (on) { closeSheets(); toast('Trip hidden. Show it again from Menu › Your edits.'); }
+  if (on) { closeSheets(); toastUndo('Trip hidden'); }
   else openTrip(i);
 }
 
@@ -16234,8 +16267,8 @@ function mrRoutineDialog(r, isNew) {
       Object.assign(r, d);
       if (isNew) { mrEnsure(); (MR.doc.routines || (MR.doc.routines = [])).push(r); mrChange('New routine: ' + (r.name || r.id)); }
       else mrChange('Routine changed: ' + (r.name || r.id));
-      if (!MR.on) toast((r.name || 'Routine') + ' saved. Your edits are off, so it changes no trips yet.');
-      else if (isNew) toast((r.name || 'Routine') + ': ' + tripsText(MR_COUNT[r.id] || 0) + ' match.');
+      if (!MR.on) toast((r.name || 'Routine') + ' saved. Your edits are off, so it changes no trips yet.', ['Your edits', function () { openMenuPage('mrSheet'); }]);
+      else if (isNew) toastUndo((r.name || 'Routine') + ': ' + tripsText(MR_COUNT[r.id] || 0) + ' match.');
     }], ['Cancel', 'quiet', null]],
     after: function () {
       $('mrRBoth').addEventListener('change', function () { $('mrWBackRow').hidden = !this.checked; });
@@ -17005,7 +17038,7 @@ function mrTurnOffHere(id) {
         x.trips.forEach(function (i) { if (!have[i]) ex.push({ start: mrIsoLocal(i), mode: MODES[D.base.mode[i]] }); });
         mrChange(name + ': not for ' + fmt(n) + ' ' + what);
       }
-      toast(name + ' now leaves out ' + fmt(n) + ' ' + what);
+      toastUndo(name + ' now leaves out ' + fmt(n) + ' ' + what);
     }], ['Cancel', 'quiet', null]]
   });
 }
@@ -17056,8 +17089,8 @@ function mrGearOk(i) {
   if (!c) (MR.doc.corrections || (MR.doc.corrections = [])).push(c = { id: mrNewId((r.name || 'car') + '-' + isoDay(D.day[i])), trip: { start: mrIsoLocal(i), mode: MODES[D.base.mode[i]] }, then: {} });
   c.then.gear = '@' + r.id; delete c.then.gear_kind;
   mrChange('Gear ' + (r.name || r.id) + ' confirmed on ' + mrWhere(i), i);
-  toast((r.name || 'Car') + ' confirmed');
   openTrip(i);
+  toastUndo((r.name || 'Car') + ' confirmed');
 }
 // Confirm for a period: a gear period for the default car, so every trip in it that has no gear
 // gets the car for good (Rule applied). The dates start as the trip's year; the count is live.
@@ -17486,11 +17519,6 @@ function packFetch(path, size, onBytes) {
     return pump();
   });
 }
-// A download's progress on a bar (an element holding an <i>) and in words.
-function dlShow(bar, msg, text, frac) {
-  if (bar) { bar.hidden = frac == null; if (frac != null) bar.firstElementChild.style.width = Math.round(100 * Math.max(0, Math.min(1, frac))) + '%'; }
-  if (msg) msg.textContent = text;
-}
 function dlText(what, loaded, total) {
   return 'Downloading ' + what + '… ' + (total ? packSize(loaded) + ' of ' + packSize(total) + ' (' + Math.round(100 * loaded / total) + '%)' : packSize(loaded));
 }
@@ -17512,7 +17540,8 @@ function packRemove(cc) {
 // snapping switches go off (there is nothing to snap to); trips, Your edits and the other settings stay.
 function packsClearShow() {
   var b = $('packsClear');
-  if (b) b.hidden = !packCodes().length && !(typeof roadCodes === 'function' && roadCodes().length) && !Object.keys(typeof ROAD_KEPT !== 'undefined' ? ROAD_KEPT : {}).length;
+  // Only while a list of packs shows: with snapping off there is nothing on the page it could be about.
+  if (b) b.hidden = !(PREFS.trackSnap && packCodes().length) && !(roadOn() && Object.keys(ROAD_KEPT).length);
 }
 function packsRemoveAll() {
   var no = function () {};
@@ -17522,13 +17551,14 @@ function packsRemoveAll() {
   PREFS.trackSnap = false; PREFS.roadSnap = false; PREFS.packAsked = []; PREFS.roadAsked = []; savePrefs();
   return Promise.all(done).then(function () { packsChanged(); roadSettings(); });
 }
-$('packsClear').addEventListener('click', function () {
+$('packsClear').addEventListener('click', packsRemoveAsk);
+function packsRemoveAsk() {
   mrAsk({
     title: 'Remove all downloaded packs?',
     text: 'The station and road packs and the train and car lines kept from them are deleted from this device. Trips snapped to the railway and roads go back to their own lines. Your trips and edits are not affected.',
     buttons: [['Remove packs', 'danger', function () { return packsRemoveAll(); }], ['Cancel', 'quiet', null]]
   });
-});
+}
 // Downloads the packs in ccs one after the other, then splits the trips again with them.
 // note(text, frac): progress over all of them, by their sizes in index.json.
 function packDownload(ccs, note, quiet) {
@@ -17853,25 +17883,20 @@ function refreshData() {
 
 // ---------- Settings: Country packs ----------
 // Stations and roads work the same way. Each has its snapping switch at the top; the packs and Add a
-// country show only while it is on (switching off keeps the packs, just out of sight). Adding a
-// country (or switching on with no pack yet) opens one dialog that shows the choice of country, the
-// download and then the snapping, till it's done.
-var CP = { kind: null, wait: false };
-function cpStatus(text, frac, spin) {
-  var box = $('cpStatus');
-  box.hidden = !text;
-  $('cpMsg').textContent = text || '';
-  box.querySelector('.spin').hidden = !spin;
-  dlShow($('cpBar'), null, '', frac == null ? null : frac);
-}
+// country show only while it is on (switching off keeps the packs, just out of sight). Adding a country
+// (or switching on with no pack yet) opens a dialog to choose one; the download and the snapping then
+// show in the pill (packsGet).
+var CP = { kind: null, going: false };
+function cpStatus(html) { $('cpStatus').hidden = !html; $('cpStatus').innerHTML = html || ''; }
 function cpOpen(kind) {
   var d = $('cpDlg'), sel = $('cpSel'), rail = kind === 'rail', have = {};
-  CP.kind = kind; CP.wait = false;
+  CP.kind = kind; CP.going = false;
   $('cpIcon').innerHTML = icon(rail ? 'TRAIN' : 'CAR');
   $('cpTitle').textContent = rail ? 'Add a station pack' : 'Add a road pack';
   $('cpText').textContent = rail ? 'Pick a country. Its stations and railways are downloaded once and kept on this device.' : 'Pick a country, state or province. Its main roads are downloaded once and kept on this device.';
-  sel.hidden = true; sel.disabled = false; sel.setAttribute('aria-label', rail ? 'Country' : 'Country, state or province');
-  cpStatus('Getting the list of countries…', null, true);
+  sel.hidden = true; sel.setAttribute('aria-label', rail ? 'Country' : 'Country, state or province');
+  $('cpGo').disabled = true;
+  cpStatus(spinLine('Getting the list of countries…'));
   packCodes().forEach(function (cc) { have[cc] = 1; });
   (rail ? packOptions(sel, have) : roadOptions(sel)).then(function (n) {
     cpStatus(n ? '' : 'You have every pack there is.');
@@ -17880,37 +17905,57 @@ function cpOpen(kind) {
   }, function () { cpStatus('The list of packs couldn’t load. Check your internet connection and try again.'); });
   if (!d.open) d.showModal();
 }
-// The snapping after a download is done: what it came to, in the dialog.
-function cpDone(kind, text) {
-  if (!CP.wait || CP.kind !== kind) return;
-  CP.wait = false;
-  cpStatus(text || 'Done');
-}
-$('cpSel').addEventListener('change', function () {
-  var key = this.value, sel = this, kind = CP.kind;
+$('cpSel').addEventListener('change', function () { $('cpGo').disabled = !this.value; });
+$('cpGo').addEventListener('click', function () {
+  var key = $('cpSel').value, rail = CP.kind === 'rail';
   if (!key) return;
-  sel.disabled = true;
-  var note = function (t, f) { if (t) cpStatus(t, f, f == null); };
-  var name = kind === 'rail' ? packName(key) : roadLabel(key);
-  if (kind === 'rail' && !PREFS.trackSnap) { PREFS.trackSnap = true; savePrefs(); }
-  (kind === 'rail' ? packDownload([key], note) : roadDownload([key], note)).then(function (r) {
-    sel.disabled = false; sel.value = '';
-    if (!r.got.length) { cpStatus(name + ' couldn’t be downloaded. Check your internet connection and try again.'); return; }
-    sel.hidden = true;
-    CP.wait = true;
-    cpStatus(name + ' is ready. ' + (kind === 'rail' ? 'Snapping train trips to the railway…' : 'Snapping car trips to roads…'), null, true);
-    // If the trips were already worked out before this point, say so anyway.
-    setTimeout(function () { cpDone(kind, $(kind === 'rail' ? 'trackNote' : 'roadNote').textContent); }, 4000);
-  });
+  CP.going = true;
+  $('cpDlg').close();
+  packsGet(rail ? [key] : [], rail ? [] : [key]);
 });
 $('cpClose').addEventListener('click', function () { $('cpDlg').close(); });
 $('cpDlg').addEventListener('close', function () {
   var kind = CP.kind;
-  CP.kind = null; CP.wait = false;
+  CP.kind = null;
+  if (CP.going) return;
   // Switched on but no pack chosen: the switch goes off again.
   if (kind === 'rail' && !packCodes().length && PREFS.trackSnap) { PREFS.trackSnap = false; savePrefs(); }
   renderPacks(); roadSettings();
 });
+// Downloads station packs (ccs) and road packs (rks) with one pill, then snaps the trips with them, and says
+// in a message what came of it. You can go on using the app during the download.
+function packsGet(ccs, rks) {
+  var bad = { rail: [], road: [] }, got = { rail: [], road: [] };
+  var note = function (t, f) { if (t) spinPill('packPill', t, f); };
+  spinPill('packPill', 'Waiting to download…');
+  (ccs.length ? packDownload(ccs, note, true) : Promise.resolve({ got: [], failed: [] })).then(function (r) {
+    got.rail = r.got; bad.rail = r.failed;
+    return rks.length ? roadDownload(rks, note, true) : { got: [], failed: [] };
+  }).then(function (r) {
+    got.road = r.got; bad.road = r.failed;
+    spinPill('packPill', null);
+    if (got.rail.length) { if (!PREFS.trackSnap) { PREFS.trackSnap = true; savePrefs(); } packsChanged(); }
+    if (got.road.length) roadPacksChanged();
+    var t0 = Date.now();
+    (function wait() {
+      if ((WORKING.n || TRACK_RUN || ROAD_RUN || ROAD_WAIT) && Date.now() - t0 < 6e5) { setTimeout(wait, 400); return; }
+      if (!got.rail.length && ccs.length && !packCodes().length) { PREFS.trackSnap = false; savePrefs(); }
+      trackSettings(); roadSettings(); renderPacks();
+      var names = function (o) { return o.rail.map(packName).concat(o.road.map(roadLabel)); }, no = names(bad), n = got.rail.length + got.road.length;
+      if (no.length) {
+        toast((no.length > 2 ? fmt(no.length) + ' packs' : no.join(' and ')) + ' couldn’t be downloaded. Check your internet connection.', ['Try again', function () { packsGet(bad.rail, bad.road); }]);
+        return;
+      }
+      var notes = [got.rail.length ? $('trackNote').textContent : '', got.road.length ? $('roadNote').textContent : ''].filter(Boolean).join(' ');
+      toast((n === 1 ? names(got)[0] + ' is ready.' : 'Your ' + fmt(n) + ' packs are ready.') + (notes ? ' ' + notes : ''), openId === 'cleanupSheet' ? null : ['Trip clean-up', function () { openMenuPage('cleanupSheet'); }]);
+    })();
+  });
+}
+// Snapping switched off: the packs stay on the device, out of sight, so this is the moment to offer removing them.
+function packsOffToast() {
+  if (PREFS.trackSnap && packCodes().length || roadOn() && Object.keys(ROAD_KEPT).length) return;
+  if (packCodes().length || Object.keys(ROAD_KEPT).length) toast('Your packs stay on this device', ['Remove packs', packsRemoveAsk]);
+}
 function renderPacks() {
   var box = $('packList');
   if (!box) return;
@@ -17938,7 +17983,7 @@ $('packList').addEventListener('click', function (ev) {
   if (!b) return;
   var cc = b.dataset.cc;
   if (b.dataset.packAct === 'remove') packRemove(cc).then(function () { packsChanged(); });
-  else { cpOpen('rail'); $('cpSel').hidden = true; packDownload([cc], function (t, f) { if (t) cpStatus(t, f, f == null); }).then(function (r) { cpStatus(r.got.length ? packName(cc) + ' is up to date.' : 'The update couldn’t be downloaded.'); }); }
+  else packsGet([cc], []);
 });
 
 // ---------- offered after an import ----------
@@ -18002,51 +18047,8 @@ $('packOfferYes').addEventListener('click', function () {
   var ccs = on.filter(function (v) { return v[0] === 's'; }).map(function (v) { return v.slice(2); }), rks = on.filter(function (v) { return v[0] === 'r'; }).map(function (v) { return v.slice(2); });
   if (!on.length) { packOfferClose(); return; }
   packOfferClose();
-  pwRun(ccs, rks);
+  packsGet(ccs, rks);
 });
-// The first-time download: its own dialog with Stations and Roads, each showing its download and then its snapping.
-function pwPart(kind) { return $(kind === 'rail' ? 'pwRail' : 'pwRoad'); }
-function pwStatus(kind, text, frac, spin) {
-  var el = pwPart(kind);
-  // Hidden with visibility, not display: the dialog keeps its size while the text and bar change.
-  var bar = el.querySelector('.dl-bar');
-  el.querySelector('.cp-status').style.visibility = text ? '' : 'hidden';
-  el.querySelector('.pw-msg').textContent = text || '';
-  el.querySelector('.spin').hidden = !spin;
-  bar.style.visibility = frac == null ? 'hidden' : '';
-  if (frac != null) bar.firstElementChild.style.width = Math.round(100 * Math.max(0, Math.min(1, frac))) + '%';
-}
-function pwNote(text) { pwStatus(pwPart('rail').hidden ? 'road' : 'rail', text, null, true); }
-function pwRun(ccs, rks) {
-  var dlg = $('pwDlg'), failed = 0, got = { rail: 0, road: 0 };
-  $('pwRail').hidden = !ccs.length; $('pwRoad').hidden = !rks.length;
-  dlg.classList.toggle('both', !!(ccs.length && rks.length));
-  $('pwClose').style.visibility = 'hidden'; $('pwTitle').textContent = 'Getting your packs';
-  pwStatus('rail', ccs.length ? 'Waiting to download…' : '', null, true); pwStatus('road', rks.length ? 'Waiting to download…' : '', null, true);
-  dlg.showModal();
-  var nr = function (t, f) { if (t) pwStatus('rail', t, f, f == null); }, nd = function (t, f) { if (t) pwStatus('road', t, f, f == null); };
-  Promise.all([
-    ccs.length ? packDownload(ccs, nr, true).then(function (r) { failed += r.failed.length; got.rail = r.got.length; if (!r.got.length) pwStatus('rail', 'The station packs couldn’t be downloaded. Check your internet connection and try again from Menu › Trip clean-up.'); }) : null,
-    rks.length ? roadDownload(rks, nd, true).then(function (r) { failed += r.failed.length; got.road = r.got.length; if (!r.got.length) pwStatus('road', 'The road packs couldn’t be downloaded. Check your internet connection and try again from Menu › Trip clean-up.'); }) : null
-  ]).then(function () {
-    // Both downloaded: now the snapping, the stations first, then the roads.
-    if (got.rail) { if (!PREFS.trackSnap) { PREFS.trackSnap = true; savePrefs(); } pwStatus('rail', 'Snapping train trips to the railway…', null, true); packsChanged(); }
-    if (got.road) { pwStatus('road', 'Snapping car trips to roads…', null, true); roadPacksChanged(); }
-    var t0 = Date.now();
-    (function wait() {
-      if ((WORKING.n || TRACK_RUN || ROAD_RUN || ROAD_WAIT) && Date.now() - t0 < 6e5) { setTimeout(wait, 400); return; }
-      trackSettings(); roadSettings();
-      if (got.rail) pwStatus('rail', $('trackNote').textContent || 'Ready');
-      if (got.road) pwStatus('road', $('roadNote').textContent || 'Ready');
-      $('pwTitle').textContent = failed ? 'Some packs weren’t downloaded' : 'Your packs are ready';
-      $('pwClose').style.visibility = '';
-      if (got.rail || got.road) { renderPacks(); roadSettings(); }
-    })();
-  });
-}
-$('pwClose').addEventListener('click', function () { $('pwDlg').close(); });
-$('pwDlg').addEventListener('cancel', function (e) { if ($('pwClose').style.visibility === 'hidden') e.preventDefault(); });
-
 // ---------- naming the stops and airports in Regular places ----------
 // A spot you pass through can be named from what is there, as if you had given it a name and kind:
 // - An airport (from the airports built into the app, so no pack is needed) when the middle of its
@@ -18242,7 +18244,7 @@ function snapRuleRow(s) {
 var SN = null;
 function snapStart(r) {
   if (!D) { toast('Load your Google Timeline file first'); return; }
-  if (!packCodes().length) { toast('Map snaps follow the lines of a station pack: add one in Menu › Trip clean-up first'); return; }
+  if (!packCodes().length) { toast('Map snaps follow the lines of a station pack: add one first', ['Trip clean-up', function () { openMenuPage('cleanupSheet'); }]); return; }
   if (!SN) toolStart();
   taskStart(); closeSheets(true);
   if (PREFS.proj !== 'merc') setProj('merc');
@@ -18435,7 +18437,7 @@ function snapSave() {
   snapEnd();   // back to the normal map: the bar and panel go, the top bar and tabs return
   toolBack(function () {});
   mrChange((k >= 0 ? 'Map snap changed: ' : 'Map snap added: ') + s.name);
-  toast(s.name + ': ' + tripsText(MR_COUNT[s.id] || 0) + ' snapped.');
+  toastUndo(s.name + ': ' + tripsText(MR_COUNT[s.id] || 0) + ' snapped.');
 }
 // Off the map: the preview, the picked ends, the bar; the main map's layers back.
 function snapEnd() {
@@ -18519,11 +18521,9 @@ function trackRun(todo) {
   }
   afterBuild(function () { trackPill(0, todo.length); slice(); });
 }
-// The pill for it, as roadPill: in the Country packs dialog while it's open for stations.
+// The pill for it, as roadPill.
 function trackPill(done, all, text) {
   var t = text || (done != null ? 'Snapping train trips to the railway… ' + fmt(done) + ' of ' + fmt(all) : null);
-  if ($('pwDlg').open) { if (t) pwStatus('rail', t, done == null ? null : done / Math.max(1, all), done == null); spinPill('trackPill', null); return; }
-  if (CP.kind === 'rail' && $('cpDlg').open) { if (t) cpStatus(t, done == null ? null : done / Math.max(1, all), done == null); spinPill('trackPill', null); return; }
   spinPill('trackPill', t, done == null ? null : done / Math.max(1, all));
 }
 function trackCan(i) { return D.mode[i] === MODE_IDX.TRAIN && !D.snap[i] && !isDup(i) && !(D.mrHide && D.mrHide[i]) && D.pathOff[i + 1] - D.pathOff[i] >= 3; }
@@ -18554,7 +18554,6 @@ function trackSettings() {
   var n = 0;
   if (D && D.mrTrack) D.mrTrack.forEach(function (x) { if (x) n++; });
   $('trackNote').textContent = PREFS.trackSnap && packCodes().length && D ? (TRACK_RUN ? 'Snapping train trips to the railway…' : tripsText(n) + ' drawn along the railway.') : '';
-  if (!TRACK_RUN) cpDone('rail', $('trackNote').textContent);
 }
 $('trackSnap').addEventListener('change', function () {
   var on = this.checked;
@@ -18564,7 +18563,8 @@ $('trackSnap').addEventListener('change', function () {
   working(on ? 'Snapping train trips to the railway…' : 'Taking train trips off the railway…', function () {
     PREFS.trackSnap = on; savePrefs();
     mrReapply();
-    trackSettings();
+    trackSettings(); packsClearShow();
+    if (!on) packsOffToast();
   });
 });
 
@@ -18833,10 +18833,6 @@ function roadRun(todo) {
 // The spin pill in the middle of the screen: how far the snapping is (done of all), or a text alone;
 // nothing hides it.
 function roadPill(done, all, text) {
-  // While the first-time download dialog is open, its progress shows there.
-  if ($('pwDlg').open) { if (done != null || text) pwStatus('road', text || 'Snapping car trips to roads… ' + fmt(done) + ' of ' + fmt(all), done == null ? null : done / Math.max(1, all), done == null); spinPill('roadPill', null); return; }
-  // While the Country packs dialog is open for roads, its progress shows there instead.
-  if (CP.kind === 'road' && $('cpDlg').open) { if (done != null || text) cpStatus(text || 'Snapping car trips to roads… ' + fmt(done) + ' of ' + fmt(all), done == null ? null : done / Math.max(1, all), done == null); spinPill('roadPill', null); return; }
   if (done == null && !text) { spinPill('roadPill', null); return; }
   spinPill('roadPill', text || 'Snapping car trips to roads… ' + fmt(done) + ' of ' + fmt(all), done == null ? null : done / Math.max(1, all));
 }
@@ -18942,7 +18938,6 @@ function roadSettings() {
   if (D && D.mrRoad) D.mrRoad.forEach(function (x) { if (x) n++; });
   $('roadNote').textContent = !keys.length || !roadOn() ? '' : !RG ? (ROAD_LOADING || ROAD_WAIT ? 'Loading the road packs…' : '') :
     ROAD_RUN ? 'Snapping your car trips…' : D ? tripsText(n) + ' drawn along the roads.' : '';
-  if (RG && !ROAD_RUN && !ROAD_LOADING && !ROAD_WAIT) cpDone('road', $('roadNote').textContent);
 }
 function roadOptions(sel) {
   return packList().then(function () {
@@ -18957,12 +18952,12 @@ $('roadList').addEventListener('click', function (ev) {
   if (!b) return;
   var key = b.dataset.key;
   if (b.dataset.roadAct === 'remove') roadRemovePack(key);
-  else { cpOpen('road'); $('cpSel').hidden = true; roadDownload([key], function (t, f) { if (t) cpStatus(t, f, f == null); }).then(function (r) { cpStatus(r.got.length ? roadLabel(key) + ' is up to date.' : 'The update couldn’t be downloaded.'); }); }
+  else packsGet([], [key]);
 });
 $('roadSnap').addEventListener('change', function () {
   $('roadOnBox').hidden = !this.checked;
   if (this.checked && !Object.keys(ROAD_KEPT).length) { cpOpen('road'); return; }
-  if (this.checked) roadTurnOn(); else roadTurnOff();
+  if (this.checked) roadTurnOn(); else { roadTurnOff(); packsClearShow(); packsOffToast(); }
 });
 roadKeptLoad();
 if (roadOn()) roadsLoad().then(function () { roadSettings(); });
@@ -19306,7 +19301,7 @@ function splitChoose(act, key, ms) {
   mrChange((act === 'keep' ? 'Kept as one trip: ' : 'Split into legs: ') + niceDate(dayNumOf(ms, tr.off)));
   // The trip (or its first leg) starts at the same time.
   for (var i = 0; i < D.start.length; i++) if (Math.abs(D.start[i] - ms) < 1000 && !isDup(i)) { openTrip(i); break; }
-  toast(act === 'keep' ? 'Kept as one trip' : 'Split into legs');
+  toastUndo(act === 'keep' ? 'Kept as one trip' : 'Split into legs');
 }
 $('tripBody').addEventListener('click', function (ev) {
   var b = ev.target.closest('[data-split-act]');
@@ -19416,7 +19411,7 @@ function splitHandSaveNow() {
   toolBack(function () {});
   // The first of the new legs.
   for (var i = 0; i < D.start.length; i++) if (Math.abs(D.start[i] - from) < 1000 && !isDup(i) && D.end[i] <= t0 + 1000) { openTrip(i); break; }
-  toast('Split into ' + (n + 1) + ' trips. Keep as one trip in its details undoes it.');
+  toastUndo('Split into ' + (n + 1) + ' trips');
 }
 function splitHandEnd() {
   if (!SPL) return;
@@ -19667,13 +19662,10 @@ function selSave() {
   var c = { id: mrNewId('bulk-' + type.toLowerCase()), name: name, trip: { trips: refs }, then: { mode: type } };
   (MR.doc.corrections || (MR.doc.corrections = [])).push(c);
   selEnd(); toolBack(function () {});
-  // Applying the rules again over the whole Timeline takes a moment: the spinner shows meanwhile
-  // (given a frame to appear first).
-  busy('Changing ' + tripsText(n) + ' to ' + (LABEL[type] || type).toLowerCase() + '…');
-  setTimeout(function () {
-    try { mrChange(name); } finally { busy(''); }
-    toast(tripsText(n) + ' now ' + (LABEL[type] || type).toLowerCase() + '. Undo it in Menu › Your edits, or use Not this trip in a trip’s details.');
-  }, 60);
+  working('Changing ' + tripsText(n) + ' to ' + (LABEL[type] || type).toLowerCase() + '…', function () {
+    mrChange(name);
+    toastUndo(tripsText(n) + ' now ' + (LABEL[type] || type).toLowerCase());
+  });
 }
 // Set gear…: the gear goes on the picked trips of its type (gear is for one type), in one bulk edit.
 // Recorded gear (Strava and other activity files) stays, as with any bulk edit. New gear joins your
@@ -19749,11 +19741,10 @@ function selGearSave() {
   var c = { id: mrNewId('bulk-gear-' + name), name: label, trip: { trips: trips.map(function (i) { return { start: mrIsoLocal(i), mode: MODES[b.mode[i]] }; }) }, then: { gear: gv } };
   (MR.doc.corrections || (MR.doc.corrections = [])).push(c);
   selEnd(); toolBack(function () {});
-  busy('Setting ' + name + ' on ' + tripsText(trips.length) + '…');
-  setTimeout(function () {
-    try { mrChange(label); } finally { busy(''); }
-    toast(name + ' set on ' + tripsText(trips.length) + '. Undo it in Menu › Your edits, or use Not this trip in a trip’s details.');
-  }, 60);
+  working('Setting ' + name + ' on ' + tripsText(trips.length) + '…', function () {
+    mrChange(label);
+    toastUndo(name + ' set on ' + tripsText(trips.length));
+  });
 }
 // Export trips: the picked trips, oldest to newest, in the files Menu › Your data writes for the filters.
 // The selection stays, so the trips can still be changed afterwards.
@@ -19978,8 +19969,8 @@ function ignSaveDo(fresh, at) {
   working(n ? 'Leaving out ' + fmt(n) + ' GPS point' + (n === 1 ? '' : 's') + '…' : 'Bringing the GPS points back…', function () {
     mrChange(spot ? 'Bad GPS area marked on ' + mrWhere(i) : 'Trip on ' + mrWhere(i) + ': ' + (n ? fmt(n) + ' GPS point' + (n === 1 ? '' : 's') + ' ignored' : 'GPS points back'));
     toolBack(function () { openTrip(i); });
+    toastUndo(spot ? 'Left out on every trip there' : n ? fmt(n) + ' GPS point' + (n === 1 ? '' : 's') + ' ignored' : 'All its GPS points are back');
   });
-  toast(spot ? 'Left out on every trip there. Turn it off or delete it in Menu › Your edits › Trip edits.' : n ? fmt(n) + ' GPS point' + (n === 1 ? '' : 's') + ' ignored. Delete edit in the trip details brings them back.' : 'All its GPS points are back.');
 }
 function ignEnd() {
   if (!IGN) return;
@@ -20534,7 +20525,7 @@ function driftSave() {
     toolBack(function () {});
     mrChange(on.length ? 'GPS drifts here: ' + name + ' (' + driftWalks(on.length) + ' made stays)' : 'GPS drifts here deleted: ' + name);
     if (D.driftSug) D.driftSug = null;
-    toast(on.length ? driftWalks(on.length) + ' near ' + name + ' are now part of your stays. Change it in Menu › Trip clean-up.' : 'The walks near ' + name + ' are walks again.');
+    toastUndo(on.length ? driftWalks(on.length) + ' near ' + name + ' are now part of your stays' : 'The walks near ' + name + ' are walks again.');
   });
 }
 function driftRemove() {
@@ -20549,7 +20540,7 @@ function driftRemove() {
       driftEnd(); toolBack(function () {});
       mrChange('GPS drifts here deleted: ' + name);
       D.driftSug = null;
-      toast('The walks near ' + name + ' are walks again.');
+      toastUndo('The walks near ' + name + ' are walks again.');
     }], ['Cancel', 'quiet', null]]
   });
 }
@@ -20739,8 +20730,7 @@ function stayPickSave() {
   if (!c.then.stay.name) delete c.then.stay.name;
   if (p.mr) c.then.stay.place = p.mr;
   stayPickEnd(); toolBack(function () {});
-  working('Making it a stay…', function () { mrChange('Trip on ' + mrWhere(i) + ' made a stay at ' + name); });
-  toast('Made a stay at ' + name + '. Undo it in Menu › Your edits › Trip edits.');
+  working('Making it a stay…', function () { mrChange('Trip on ' + mrWhere(i) + ' made a stay at ' + name); toastUndo('Made a stay at ' + name); });
 }
 function stayPickEnd() {
   if (!STP) return;
@@ -20982,17 +20972,15 @@ function driveChanged() {
   clearTimeout(DRIVE.pushT);
   DRIVE.pushT = setTimeout(function () { driveSync(false); }, 1500);
 }
-function driveBusy(on) {
-  if (on) { if (!WORKING.n++) WORKING.at = performance.now(); $('workingText').textContent = 'Syncing with Google Drive…'; workingShow(true); }
-  else if (WORKING.n && !--WORKING.n) setTimeout(function () { if (!WORKING.n) workingShow(false); }, Math.max(0, WORKING_MIN - (performance.now() - WORKING.at)));
-}
+// A sync waits on nothing: its row in Your edits spins, or a pill shows when that row isn't in view.
+function driveBusy(on) { spinPill('drivePill', on && openId !== 'mrSheet' ? 'Syncing with Google Drive…' : null); }
 
 // ---------- the switch and its line (in the edits card) ----------
 function driveRow() {
   if (DEMO) return '';
   var on = DRIVE.on;
   var t = !on ? 'Saved in this browser.'
-    : DRIVE.state === 'sync' ? 'Syncing…'
+    : DRIVE.state === 'sync' ? spinLine('Syncing…')
     : DRIVE.state === 'signin' ? 'Sign in again to sync.'
     : DRIVE.state === 'err' ? esc(DRIVE.err)
     : DRIVE.at ? 'Synced at ' + clock(DRIVE.at, null, Date.now() - DRIVE.at > 20 * 3600000) + '.' : 'Connecting…';

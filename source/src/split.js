@@ -337,7 +337,7 @@ function splitChoose(act, key, ms) {
   mrChange((act === 'keep' ? 'Kept as one trip: ' : 'Split into legs: ') + niceDate(dayNumOf(ms, tr.off)));
   // The trip (or its first leg) starts at the same time.
   for (var i = 0; i < D.start.length; i++) if (Math.abs(D.start[i] - ms) < 1000 && !isDup(i)) { openTrip(i); break; }
-  toast(act === 'keep' ? 'Kept as one trip' : 'Split into legs');
+  toastUndo(act === 'keep' ? 'Kept as one trip' : 'Split into legs');
 }
 $('tripBody').addEventListener('click', function (ev) {
   var b = ev.target.closest('[data-split-act]');
@@ -447,7 +447,7 @@ function splitHandSaveNow() {
   toolBack(function () {});
   // The first of the new legs.
   for (var i = 0; i < D.start.length; i++) if (Math.abs(D.start[i] - from) < 1000 && !isDup(i) && D.end[i] <= t0 + 1000) { openTrip(i); break; }
-  toast('Split into ' + (n + 1) + ' trips. Keep as one trip in its details undoes it.');
+  toastUndo('Split into ' + (n + 1) + ' trips');
 }
 function splitHandEnd() {
   if (!SPL) return;

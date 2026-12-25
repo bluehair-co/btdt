@@ -78,6 +78,10 @@
       btn('Show a prompt bar', { attrs: { 'data-ds': 'prompt' } })),
     example('Spin pill', "working(text, fn) · saving(fn) · spinPill(id, text, frac)", 'The one spinner. Every action that saves or works shows it at once; downloads add a progress bar.',
       btn('Show the spin pill', { attrs: { 'data-ds': 'pill' } })),
+    example('Spinner in a row', "spinLine(text)", 'When only one row or dialog waits and everything else can be used.',
+      spinLine('Syncing…')),
+    example('Message', "toast(text, [label, fn]) · toastUndo(text)", 'What just happened, in a few words. After a change to your edits it carries Undo; when it is about a screen, a button that opens it.',
+      '<div class="toast ds-toast"><span>Trip hidden</span>' + btn('Undo', { cls: 'toast-act' }) + '</div>'),
     example('Paper', 'class="paper"', 'Everything that floats over the app is a sheet of paper: a slight tilt, the pink block behind it and the ink outline, each a little off register, new each time it appears.',
       '<div class="paper ds-paper"><b>A slip of paper</b><p class="fine">Give a panel the class paper and nothing else: no border, background or shadow of its own.</p></div>' +
       '<div class="ds-row">' + btn('Draw it again', { attrs: { 'data-ds': 'paper' } }) + '</div>')

@@ -196,8 +196,8 @@ function ignSaveDo(fresh, at) {
   working(n ? 'Leaving out ' + fmt(n) + ' GPS point' + (n === 1 ? '' : 's') + '…' : 'Bringing the GPS points back…', function () {
     mrChange(spot ? 'Bad GPS area marked on ' + mrWhere(i) : 'Trip on ' + mrWhere(i) + ': ' + (n ? fmt(n) + ' GPS point' + (n === 1 ? '' : 's') + ' ignored' : 'GPS points back'));
     toolBack(function () { openTrip(i); });
+    toastUndo(spot ? 'Left out on every trip there' : n ? fmt(n) + ' GPS point' + (n === 1 ? '' : 's') + ' ignored' : 'All its GPS points are back');
   });
-  toast(spot ? 'Left out on every trip there. Turn it off or delete it in Menu › Your edits › Trip edits.' : n ? fmt(n) + ' GPS point' + (n === 1 ? '' : 's') + ' ignored. Delete edit in the trip details brings them back.' : 'All its GPS points are back.');
 }
 function ignEnd() {
   if (!IGN) return;
