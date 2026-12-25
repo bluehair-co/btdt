@@ -589,17 +589,31 @@ function promptPlace(el) {
   el.style.top = r && r.height ? Math.round(r.bottom + 8) + 'px' : '';
 }
 window.addEventListener('resize', function () { document.querySelectorAll('.prompt:not([hidden])').forEach(promptPlace); });
-function toast(text) {
-  var t = $('toast'); t.textContent = text; t.hidden = false;
-  clearTimeout(toast.t); toast.t = setTimeout(function () { t.hidden = true; }, 3500);
+// A short message at the bottom. act: [label, fn] adds one button: Undo after a change (toastUndo in
+// rules.js), or the screen the message is about. With a button it stays 8 seconds, so there is time to tap.
+var TOAST_ACT = null;
+function toast(text, act) {
+  var t = $('toast');
+  t.innerHTML = '<span></span>' + (act ? btn(act[0], { cls: 'toast-act' }) : '');
+  t.firstChild.textContent = text;
+  TOAST_ACT = act ? act[1] : null;
+  t.hidden = false;
+  clearTimeout(toast.t); toast.t = setTimeout(toastHide, act ? 8000 : Math.max(3500, text.length * 55));
 }
+function toastHide() { $('toast').hidden = true; TOAST_ACT = null; }
+if ($('toast')) $('toast').addEventListener('click', function (ev) {
+  if (!ev.target.closest('.toast-act')) return;
+  var fn = TOAST_ACT;
+  toastHide();
+  if (fn) fn();
+});
 // Long work written as a generator (function*) that yields now and then. runAll does it in one go;
 // runSoon does it SLICE_MS at a time, letting the page paint in between, so the loader's icons keep
 // changing while the trips are worked out (in a hidden tab, where nothing paints, it goes straight on).
 function runAll(g) { while (!g.next().done); }
 // Work that goes on in the background with a pill (snapping trips): only once the trips are set up and
 // the loader gone, so the map shows first and the rules applied again afterwards don't hold it up.
-function afterBuild(fn) { if (BUILDING || !$('busy').hidden) setTimeout(function () { afterBuild(fn); }, 120); else fn(); }
+function afterBuild(fn) { if (BUILDING || BUSY) setTimeout(function () { afterBuild(fn); }, 120); else fn(); }
 var SLICE_MS = 40;
 function runSoon(g) {
   return new Promise(function (resolve, reject) {
@@ -626,6 +640,8 @@ var WORKING = { n: 0, at: 0 }, WORKING_MIN = 600;
 // pill (a slip of paper in the middle of the screen, with a yellow block under it; .spin-pill in
 // app.css). The Working pill is one; spinPill() puts up others that don't block the page.
 var SPIN_HTML = '<span class="spin" aria-hidden="true"><i></i><i></i></span>';
+// The small one, in a row or a dialog: only that part waits, the rest can be used.
+function spinLine(text) { return '<span class="spin-line">' + SPIN_HTML + '<span>' + text + '</span></span>'; }
 // spinPill(id, text, frac): a spin pill with that text and, when frac is a number (0-1), a progress
 // bar under it; spinPill(id, null) takes it away.
 function spinPill(id, text, frac) {
@@ -664,9 +680,7 @@ function working(text, fn) {
   if (!WORKING.n++) WORKING.at = performance.now();
   $('workingText').textContent = text || 'Working on it…';
   $('workingBar').hidden = true;
-  // The Country packs dialog shows its own work (the snapping after a download) instead of the pill.
-  var cp = $('cpDlg');
-  if ($('pwDlg').open) pwNote(text || 'Working on it…'); else if (cp && cp.open && typeof cpStatus === 'function') cpStatus(text || 'Working on it…', null, true); else workingShow(true);
+  workingShow(true);
   var done = false;
   function go() {
     if (done) return;
@@ -693,7 +707,8 @@ function workingBar(text, frac) {
   var bar = $('workingBar');
   if (text === null) { bar.hidden = true; if (!WORKING.n) workingShow(false); return; }
   $('workingText').textContent = text;
-  bar.hidden = false; bar.firstElementChild.style.width = Math.round(Math.max(0, Math.min(1, frac)) * 100) + '%';
+  bar.hidden = frac == null;
+  if (frac != null) bar.firstElementChild.style.width = Math.round(Math.max(0, Math.min(1, frac)) * 100) + '%';
   workingShow(true);
 }
 // The loading screen: no spinner. Stamps land one after another on the paper, each with its own
@@ -768,13 +783,18 @@ function stampRound() {
 // done, and how far as a share (0–1) when known.
 function loadStep(text, frac) {
   var el = $('busy');
-  if (!el || el.hidden) return;
+  if (!el || !BUSY) return;
   busy(text + (frac != null ? ' · ' + Math.min(99, Math.round(100 * frac)) + '%' : '…'));
 }
+// The stamps are for when there is nothing to look at yet. With your trips on the screen, opening more
+// files shows the pill over them instead, with a bar when it knows how far it is.
+var BUSY = '';
 function busy(text) {
   var el = $('busy');
-  if (!text) { el.hidden = true; return; }
+  if (!text) { if (BUSY === 'pill') workingBar(null); BUSY = ''; el.hidden = true; return; }
   var m = /^(.*?)\s*·\s*(\d+)%$/.exec(text), pct = m && +m[2] < 100 ? +m[2] : null;
+  if (!BUSY) BUSY = D ? 'pill' : 'stamps';
+  if (BUSY === 'pill') { workingBar((m ? m[1] : text).replace(/…$/, '') + '…', pct == null ? null : pct / 100); return; }
   el.querySelector('.ld-t').textContent = (m ? m[1] : text).replace(/…$/, '') + (m ? '' : '…');
   el.querySelector('.ld-p').textContent = pct === null ? '' : pct + '%';
   if (el.hidden) { el.hidden = false; stampRound(); }

@@ -220,17 +220,15 @@ function driveChanged() {
   clearTimeout(DRIVE.pushT);
   DRIVE.pushT = setTimeout(function () { driveSync(false); }, 1500);
 }
-function driveBusy(on) {
-  if (on) { if (!WORKING.n++) WORKING.at = performance.now(); $('workingText').textContent = 'Syncing with Google Drive…'; workingShow(true); }
-  else if (WORKING.n && !--WORKING.n) setTimeout(function () { if (!WORKING.n) workingShow(false); }, Math.max(0, WORKING_MIN - (performance.now() - WORKING.at)));
-}
+// A sync waits on nothing: its row in Your edits spins, or a pill shows when that row isn't in view.
+function driveBusy(on) { spinPill('drivePill', on && openId !== 'mrSheet' ? 'Syncing with Google Drive…' : null); }
 
 // ---------- the switch and its line (in the edits card) ----------
 function driveRow() {
   if (DEMO) return '';
   var on = DRIVE.on;
   var t = !on ? 'Saved in this browser.'
-    : DRIVE.state === 'sync' ? 'Syncing…'
+    : DRIVE.state === 'sync' ? spinLine('Syncing…')
     : DRIVE.state === 'signin' ? 'Sign in again to sync.'
     : DRIVE.state === 'err' ? esc(DRIVE.err)
     : DRIVE.at ? 'Synced at ' + clock(DRIVE.at, null, Date.now() - DRIVE.at > 20 * 3600000) + '.' : 'Connecting…';

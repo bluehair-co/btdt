@@ -85,7 +85,7 @@ function snapRuleRow(s) {
 var SN = null;
 function snapStart(r) {
   if (!D) { toast('Load your Google Timeline file first'); return; }
-  if (!packCodes().length) { toast('Map snaps follow the lines of a station pack: add one in Menu › Trip clean-up first'); return; }
+  if (!packCodes().length) { toast('Map snaps follow the lines of a station pack: add one first', ['Trip clean-up', function () { openMenuPage('cleanupSheet'); }]); return; }
   if (!SN) toolStart();
   taskStart(); closeSheets(true);
   if (PREFS.proj !== 'merc') setProj('merc');
@@ -278,7 +278,7 @@ function snapSave() {
   snapEnd();   // back to the normal map: the bar and panel go, the top bar and tabs return
   toolBack(function () {});
   mrChange((k >= 0 ? 'Map snap changed: ' : 'Map snap added: ') + s.name);
-  toast(s.name + ': ' + tripsText(MR_COUNT[s.id] || 0) + ' snapped.');
+  toastUndo(s.name + ': ' + tripsText(MR_COUNT[s.id] || 0) + ' snapped.');
 }
 // Off the map: the preview, the picked ends, the bar; the main map's layers back.
 function snapEnd() {
@@ -362,11 +362,9 @@ function trackRun(todo) {
   }
   afterBuild(function () { trackPill(0, todo.length); slice(); });
 }
-// The pill for it, as roadPill: in the Country packs dialog while it's open for stations.
+// The pill for it, as roadPill.
 function trackPill(done, all, text) {
   var t = text || (done != null ? 'Snapping train trips to the railway… ' + fmt(done) + ' of ' + fmt(all) : null);
-  if ($('pwDlg').open) { if (t) pwStatus('rail', t, done == null ? null : done / Math.max(1, all), done == null); spinPill('trackPill', null); return; }
-  if (CP.kind === 'rail' && $('cpDlg').open) { if (t) cpStatus(t, done == null ? null : done / Math.max(1, all), done == null); spinPill('trackPill', null); return; }
   spinPill('trackPill', t, done == null ? null : done / Math.max(1, all));
 }
 function trackCan(i) { return D.mode[i] === MODE_IDX.TRAIN && !D.snap[i] && !isDup(i) && !(D.mrHide && D.mrHide[i]) && D.pathOff[i + 1] - D.pathOff[i] >= 3; }
@@ -397,7 +395,6 @@ function trackSettings() {
   var n = 0;
   if (D && D.mrTrack) D.mrTrack.forEach(function (x) { if (x) n++; });
   $('trackNote').textContent = PREFS.trackSnap && packCodes().length && D ? (TRACK_RUN ? 'Snapping train trips to the railway…' : tripsText(n) + ' drawn along the railway.') : '';
-  if (!TRACK_RUN) cpDone('rail', $('trackNote').textContent);
 }
 $('trackSnap').addEventListener('change', function () {
   var on = this.checked;
@@ -407,6 +404,7 @@ $('trackSnap').addEventListener('change', function () {
   working(on ? 'Snapping train trips to the railway…' : 'Taking train trips off the railway…', function () {
     PREFS.trackSnap = on; savePrefs();
     mrReapply();
-    trackSettings();
+    trackSettings(); packsClearShow();
+    if (!on) packsOffToast();
   });
 });

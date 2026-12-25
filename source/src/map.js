@@ -1461,10 +1461,9 @@ function exportCsv(trips, name) {
   saveFile(name || exportName('csv'), ['﻿' + rows.join('\r\n') + '\r\n'], 'text/csv');
 }
 function runExport(fn) {
-  busy('Preparing the export…');
-  setTimeout(function () {
-    try { fn(); toast('Export ready'); } catch (e) { toast('Export failed: ' + e.message); } finally { busy(''); }
-  }, 30);
+  working('Preparing the export…', function () {
+    try { fn(); toast('Export ready'); } catch (e) { toast('Export failed: ' + e.message); }
+  });
 }
 $('exportJson').addEventListener('click', function () { runExport(function () { exportJson(); }); });
 $('exportCsv').addEventListener('click', function () { runExport(function () { exportCsv(); }); });

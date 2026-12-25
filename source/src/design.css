@@ -46,3 +46,4 @@ body.ds-body .flag { background-image: url(../flags.png); }
   .ds-type .num { text-align: right; }
 }
 .ds-paper + .ds-row { margin-top: var(--sp-9); }
+.ds-toast.toast { position: static; margin: 0; }

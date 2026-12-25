@@ -232,13 +232,10 @@ function selSave() {
   var c = { id: mrNewId('bulk-' + type.toLowerCase()), name: name, trip: { trips: refs }, then: { mode: type } };
   (MR.doc.corrections || (MR.doc.corrections = [])).push(c);
   selEnd(); toolBack(function () {});
-  // Applying the rules again over the whole Timeline takes a moment: the spinner shows meanwhile
-  // (given a frame to appear first).
-  busy('Changing ' + tripsText(n) + ' to ' + (LABEL[type] || type).toLowerCase() + '…');
-  setTimeout(function () {
-    try { mrChange(name); } finally { busy(''); }
-    toast(tripsText(n) + ' now ' + (LABEL[type] || type).toLowerCase() + '. Undo it in Menu › Your edits, or use Not this trip in a trip’s details.');
-  }, 60);
+  working('Changing ' + tripsText(n) + ' to ' + (LABEL[type] || type).toLowerCase() + '…', function () {
+    mrChange(name);
+    toastUndo(tripsText(n) + ' now ' + (LABEL[type] || type).toLowerCase());
+  });
 }
 // Set gear…: the gear goes on the picked trips of its type (gear is for one type), in one bulk edit.
 // Recorded gear (Strava and other activity files) stays, as with any bulk edit. New gear joins your
@@ -314,11 +311,10 @@ function selGearSave() {
   var c = { id: mrNewId('bulk-gear-' + name), name: label, trip: { trips: trips.map(function (i) { return { start: mrIsoLocal(i), mode: MODES[b.mode[i]] }; }) }, then: { gear: gv } };
   (MR.doc.corrections || (MR.doc.corrections = [])).push(c);
   selEnd(); toolBack(function () {});
-  busy('Setting ' + name + ' on ' + tripsText(trips.length) + '…');
-  setTimeout(function () {
-    try { mrChange(label); } finally { busy(''); }
-    toast(name + ' set on ' + tripsText(trips.length) + '. Undo it in Menu › Your edits, or use Not this trip in a trip’s details.');
-  }, 60);
+  working('Setting ' + name + ' on ' + tripsText(trips.length) + '…', function () {
+    mrChange(label);
+    toastUndo(name + ' set on ' + tripsText(trips.length));
+  });
 }
 // Export trips: the picked trips, oldest to newest, in the files Menu › Your data writes for the filters.
 // The selection stays, so the trips can still be changed afterwards.

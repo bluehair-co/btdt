@@ -1082,6 +1082,7 @@ function mrSettingsApply() {
 
 // ---------- reading, saving and exporting ----------
 function mrSave() {
+  mrMark();
   if (DEMO) return Promise.resolve();
   driveChanged();
   if (!MR) return withStore('btdt', 'readwrite', function (s) { s.delete('myrules'); return s.delete('edits'); }).catch(function () {});
@@ -1096,6 +1097,7 @@ function mrLoad() {
     return withStore('btdt', 'readonly', function (s) { return s.get('myrules'); });
   }).then(function (x) {
     if (x && x.doc) MR = { doc: mrUpgrade(x.doc), name: 'BTDT-Edits.json', on: x.on !== false, changes: x.changes || [], exported: x.exported || 0, lines: x.lines || {} };
+    mrMark();
     if (MR && old) return mrSave();
   }).catch(function () {}).then(function () { MR_LOADED = true; mrSettingsApply(); });
 }
@@ -1110,7 +1112,28 @@ function mrChange(text, trip) {
   mrReapply();
 }
 // A change kept with its description and saved (and synced), without working the trips out again.
+// The edits as they were before the last change, for the Undo button of its message.
+var MR_LAST = null, MR_PREV = null;
+function mrMark() { MR_LAST = MR ? JSON.stringify(MR.doc) : null; }
+// The message after a change to your edits, with Undo. Call it once the change is made (after mrChange).
+function toastUndo(text) {
+  var prev = MR_PREV, at = MR && MR.changes.length;
+  toast(text, prev == null ? null : ['Undo', function () {
+    if (!MR || MR.changes.length !== at) { toast('Something else changed since. Undo it in Your edits.', ['Your edits', function () { openMenuPage('mrSheet'); }]); return; }
+    working('Undoing…', function () {
+      MR.doc = JSON.parse(prev);
+      var page = openId === 'tripSheet' ? PAGE : null;
+      placeLast = null;
+      mrChange('Undone: ' + text.replace(/\.$/, ''));
+      if (openId === 'mrSheet') mrRenderRules();
+      // The page that is open shows the trip or place as it is now.
+      if (page && openId === 'tripSheet' && PAGE === page && page.redo() === false) closeSheets();
+      toast('Undone');
+    });
+  }]);
+}
 function mrNote(text) {
+  MR_PREV = MR_LAST;
   // A new edit while Your edits are off switches them on again: the new edit and all the others apply
   // and show (mrChange works the trips out again right after this).
   if (!MR.on) {
@@ -1214,7 +1237,7 @@ function mrIdxSet(idx, i, w) {
   }
 }
 function mrEnsure() {
-  if (!MR) MR = { doc: { $schema: MR_SCHEMA, edits: MR_VER, about: { generator: 'BT•DT' }, settings: mrSettingsNow() }, name: 'BTDT-Edits.json', on: true, changes: [], exported: 0 };
+  if (!MR) { MR = { doc: { $schema: MR_SCHEMA, edits: MR_VER, about: { generator: 'BT•DT' }, settings: mrSettingsNow() }, name: 'BTDT-Edits.json', on: true, changes: [], exported: 0 }; mrMark(); }
   return MR;
 }
 function mrExport() {
@@ -1957,7 +1980,7 @@ function mrQuickType(i, type) {
   if (type !== was || D.base.est[i] & GUESSED) { t.mode = type; delete t.checked; } else { delete t.mode; t.checked = true; }
   mrChange('Trip on ' + mrWhere(i) + ': ' + (type === cur ? 'transport checked, ' : 'type ') + (LABEL[type] || type).toLowerCase(), i);
   var next = mrNextCheck(i);
-  toast(type === cur ? 'Kept as ' + (LABEL[type] || type).toLowerCase() + '.' : 'Changed to ' + (LABEL[type] || type).toLowerCase() + '.');
+  toastUndo(type === cur ? 'Kept as ' + (LABEL[type] || type).toLowerCase() + '.' : 'Changed to ' + (LABEL[type] || type).toLowerCase() + '.');
   if (type !== cur) { openTrip(i); setTimeout(function () { mrOfferRoutine(i, type); }, 0); }
   else if (next >= 0) openTrip(next); else openTrip(i);
 }
@@ -2017,8 +2040,8 @@ function mrRemoveEdits(i) {
         else (c.except || (c.except = [])).push({ start: mrIsoLocal(i), mode: MODES[D.base.mode[i]] });
       });
       mrChange('Edit deleted: the trip on ' + mrWhere(i), eds.some(function (c) { return c.then && c.then.ignore_points; }) ? null : i);
-      toast(eds.length > 1 ? 'Edits deleted' : 'Edit deleted');
       openTrip(i);
+      toastUndo(eds.length > 1 ? 'Edits deleted' : 'Edit deleted');
     }], ['Cancel', 'quiet', null]],
     note: 'It goes back to what your files say. Bulk edits like routines and gear periods still apply.'
   });
@@ -2062,7 +2085,7 @@ function mrTripAct(b, i, act) {
     // Ignored GPS points change the trip's line before anything else: those need everything again.
     mrChange('Undone: ' + MR_UNDO[f] + ' on ' + mrWhere(i), f === 'ignore_points' || f === 'stay' ? null : i);
     // A stay made from a walk: the trips were set up again (numbered anew), so the walk is found by its start.
-    if (f === 'stay') { toast('It’s a walk again.'); return; }
+    if (f === 'stay') { toastUndo('It’s a walk again.'); return; }
     openTrip(i);
   } else if (act === 'detach') {
     var bc = mrById(b.dataset.r);
@@ -2149,7 +2172,7 @@ function mrHideTrip(i, on) {
   if (!Object.keys(t).length) MR.doc.corrections = mrList('corrections').filter(function (x) { return x !== c; });
   mrChange('Trip on ' + mrWhere(i) + ': ' + (on ? 'hidden' : 'shown again'), i);
   if (openId === 'mrSheet') return;
-  if (on) { closeSheets(); toast('Trip hidden. Show it again from Menu › Your edits.'); }
+  if (on) { closeSheets(); toastUndo('Trip hidden'); }
   else openTrip(i);
 }
 
@@ -2458,8 +2481,8 @@ function mrRoutineDialog(r, isNew) {
       Object.assign(r, d);
       if (isNew) { mrEnsure(); (MR.doc.routines || (MR.doc.routines = [])).push(r); mrChange('New routine: ' + (r.name || r.id)); }
       else mrChange('Routine changed: ' + (r.name || r.id));
-      if (!MR.on) toast((r.name || 'Routine') + ' saved. Your edits are off, so it changes no trips yet.');
-      else if (isNew) toast((r.name || 'Routine') + ': ' + tripsText(MR_COUNT[r.id] || 0) + ' match.');
+      if (!MR.on) toast((r.name || 'Routine') + ' saved. Your edits are off, so it changes no trips yet.', ['Your edits', function () { openMenuPage('mrSheet'); }]);
+      else if (isNew) toastUndo((r.name || 'Routine') + ': ' + tripsText(MR_COUNT[r.id] || 0) + ' match.');
     }], ['Cancel', 'quiet', null]],
     after: function () {
       $('mrRBoth').addEventListener('change', function () { $('mrWBackRow').hidden = !this.checked; });
@@ -3229,7 +3252,7 @@ function mrTurnOffHere(id) {
         x.trips.forEach(function (i) { if (!have[i]) ex.push({ start: mrIsoLocal(i), mode: MODES[D.base.mode[i]] }); });
         mrChange(name + ': not for ' + fmt(n) + ' ' + what);
       }
-      toast(name + ' now leaves out ' + fmt(n) + ' ' + what);
+      toastUndo(name + ' now leaves out ' + fmt(n) + ' ' + what);
     }], ['Cancel', 'quiet', null]]
   });
 }
@@ -3280,8 +3303,8 @@ function mrGearOk(i) {
   if (!c) (MR.doc.corrections || (MR.doc.corrections = [])).push(c = { id: mrNewId((r.name || 'car') + '-' + isoDay(D.day[i])), trip: { start: mrIsoLocal(i), mode: MODES[D.base.mode[i]] }, then: {} });
   c.then.gear = '@' + r.id; delete c.then.gear_kind;
   mrChange('Gear ' + (r.name || r.id) + ' confirmed on ' + mrWhere(i), i);
-  toast((r.name || 'Car') + ' confirmed');
   openTrip(i);
+  toastUndo((r.name || 'Car') + ' confirmed');
 }
 // Confirm for a period: a gear period for the default car, so every trip in it that has no gear
 // gets the car for good (Rule applied). The dates start as the trip's year; the count is live.

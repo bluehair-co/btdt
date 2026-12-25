@@ -533,7 +533,7 @@ function driftSave() {
     toolBack(function () {});
     mrChange(on.length ? 'GPS drifts here: ' + name + ' (' + driftWalks(on.length) + ' made stays)' : 'GPS drifts here deleted: ' + name);
     if (D.driftSug) D.driftSug = null;
-    toast(on.length ? driftWalks(on.length) + ' near ' + name + ' are now part of your stays. Change it in Menu › Trip clean-up.' : 'The walks near ' + name + ' are walks again.');
+    toastUndo(on.length ? driftWalks(on.length) + ' near ' + name + ' are now part of your stays' : 'The walks near ' + name + ' are walks again.');
   });
 }
 function driftRemove() {
@@ -548,7 +548,7 @@ function driftRemove() {
       driftEnd(); toolBack(function () {});
       mrChange('GPS drifts here deleted: ' + name);
       D.driftSug = null;
-      toast('The walks near ' + name + ' are walks again.');
+      toastUndo('The walks near ' + name + ' are walks again.');
     }], ['Cancel', 'quiet', null]]
   });
 }
@@ -738,8 +738,7 @@ function stayPickSave() {
   if (!c.then.stay.name) delete c.then.stay.name;
   if (p.mr) c.then.stay.place = p.mr;
   stayPickEnd(); toolBack(function () {});
-  working('Making it a stay…', function () { mrChange('Trip on ' + mrWhere(i) + ' made a stay at ' + name); });
-  toast('Made a stay at ' + name + '. Undo it in Menu › Your edits › Trip edits.');
+  working('Making it a stay…', function () { mrChange('Trip on ' + mrWhere(i) + ' made a stay at ' + name); toastUndo('Made a stay at ' + name); });
 }
 function stayPickEnd() {
   if (!STP) return;

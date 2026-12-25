@@ -1635,7 +1635,7 @@ document.querySelector('#insightsPage .cards').addEventListener('click', functio
         M.modes.forEach(function (m) { setMode(m, !!G.modes[m]); });
         F.gear = new Set([g]);
         closeSheets(); syncFilterUI(); apply();
-        toast('Showing only ' + G.name + '. Change it under Transport in Filters.');
+        toast('Showing only ' + G.name, ['Filters', function () { openSheet('filtersSheet'); }]);
       }] });
   }
   else if (b.dataset.i) openTrip(+b.dataset.i);
@@ -1821,6 +1821,7 @@ function mergeSpotNow(from, into) {
   mrNote('Places merged: ' + spotPidName(from.replace(/^id:/, '')) + ' into ' + spotPidName(into.replace(/^id:/, '')));
   respot();
   var pid = into.slice(3);
+  toastUndo('Places merged');
   for (var v = 0; v < D.vs.length; v++) if (D.vpid[v] === pid) { openSpot(spotKey(v)); return; }
 }
 function unmergeSpot(key) { saving(function () { unmergeSpotNow(key); }); }
