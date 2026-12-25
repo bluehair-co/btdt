@@ -63,6 +63,8 @@
       '<div class="ds-stack">' + field('New transport', typeSelect('', { none: 'Choose a transport' })) + '</div>'),
     example('Choice with words', "optRow(input('radio', …) + '<span>…</span>')", 'A choice of one that needs a line of explanation, or a tick box with one.',
       '<div class="ds-stack mr-form">' + optRow(input('radio', 'name="dsOpt" checked') + '<span><b>Just this trip</b><small class="fine">Saved as a trip edit.</small></span>') + optRow(input('radio', 'name="dsOpt"') + '<span><b>Every trip in a period</b></span>') + optRow(input('checkbox', 'checked') + '<span><b>Both ways</b></span>') + '</div>'),
+    example('Sheet header', "sheetHead(title, { back, acts })", 'Back at the left when there is a page before it, the title, and Close at the right. In app.html it is written as a data-sheet-head element.',
+      '<div class="ds-stack">' + sheetHead('Preferences', { back: 'Back to the menu' }) + '</div>'),
     example('Dialog', "mrAsk({ title, text, info, extra, buttons })", 'Attached to the bottom on a phone with full-width buttons, centred on a wide screen with the main button at the right. Cancel leaves a form, Not now declines an offer, Close ends something you only read.',
       btn('Show a dialog', { attrs: { 'data-ds': 'dialog' } })),
     example('Chip', "chipBtn(label, { pressed, lead, n, sub })", 'Filters and picks. Selection is a shape (a yellow check), not only a colour; a chip that clears a filter ends in ✕.',

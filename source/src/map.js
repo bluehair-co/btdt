@@ -813,7 +813,6 @@ function toolsMenu(open) {
 $('toolsBtn').addEventListener('click', function (ev) { ev.stopPropagation(); toolsMenu($('toolsMenu').hidden); });
 $('toolsMenu').addEventListener('click', function () { toolsMenu(false); });
 document.addEventListener('click', function (ev) { if (!$('toolsMenu').hidden && !ev.target.closest('#toolsMenu')) toolsMenu(false); });
-document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') toolsMenu(false); });
 $('fitAllBtn').addEventListener('click', zoomAll);
 // Whether some of the trips in the filters (their stays when there are none) are out of view.
 function outOfView() {
@@ -1289,11 +1288,11 @@ function chartPanelDraw() {
   $('chartClose').addEventListener('click', chartPanelClose);
   window.addEventListener('resize', function () { if (chartPanelTrip != null) { chartPanelSize(chartPanelH); chartPanelDraw(); } });
 })();
-function openTrip(i, fromList) {
+function openTrip(i) {
+  pageGo('t' + i, function () { openTrip(i); });
   setPinOn([]); placeLast = null;
   var r = tripRows(i);
-  $('tripBack').hidden = !fromList;
-  $('tripBody').innerHTML = (tab !== 'map' ? '<div class="trip-map" id="tripMap" role="img" aria-label="Map of this trip"></div>' : '') + tripHead(i).replace(/<\/div>$/, '<span class="trip-acts">' + mrEditMenu(i) + mrEditTop(i) + '</span></div>') + tripDesc(i) + '<div id="tripChartSlot">' + (chartPanelTrip == null ? tripChart(i, 'sheet', 340, 150) : '') + '</div>' + hrZonesBlock(i) +
+  $('tripBody').innerHTML = (tab !== 'map' ? '<div class="trip-map" id="tripMap" role="img" aria-label="Map of this trip"></div>' + btn('Show on the map', { kind: 'quiet', icon: 'pin', cls: 'trip-map-btn', attrs: 'data-trip-map="' + i + '"' }) : '') + tripHead(i).replace(/<\/div>$/, '<span class="trip-acts">' + mrEditMenu(i) + mrEditTop(i) + '</span></div>') + tripDesc(i) + '<div id="tripChartSlot">' + (chartPanelTrip == null ? tripChart(i, 'sheet', 340, 150) : '') + '</div>' + hrZonesBlock(i) +
     '<dl class="kv u-mt-6">' + r.rows.map(function (x) { return '<div><dt>' + x[0] + '</dt><dd>' + x[1] + '</dd></div>'; }).join('') + '</dl>' +
     (r.notes.length ? '<p class="fine u-mt-5">' + infoMore('How this trip was read', r.notes.join(' '), 'How this trip was read') + '</p>' : '') + splitBlock(i) + mrTripBlock(i) +
     '<div id="rawWrap" hidden><div class="btn-row u-mt-6 u-mb-4">' + btn('Copy', { attrs: 'data-act="copy" data-i="' + i + '"' }) +
@@ -1471,11 +1470,11 @@ $('exportJson').addEventListener('click', function () { runExport(function () { 
 $('exportCsv').addEventListener('click', function () { runExport(function () { exportCsv(); }); });
 var listTitle = null;
 function openList(list, title) {
+  pageGo(list, function () { openList(list, title); });
   setPinOn([]); placeLast = null;
   if (list !== listBack) listTitle = title || null;
   listBack = list;
   $('tripSheetTitle').textContent = listTitle || fmt(list.length) + ' trips here';
-  $('tripBack').hidden = true;
   $('tripBody').innerHTML = '<div class="list-rows">' + list.slice(0, 300).map(function (i) { return tripRowHtml(i, true); }).join('') + '</div>' +
     (list.length > 300 ? '<p class="fine">Showing the latest 300.</p>' : '');
   openSheet('tripSheet');
@@ -1491,7 +1490,7 @@ $('tripBody').addEventListener('click', function (ev) {
   if (!b) return;
   var i = +b.dataset.i;
   if (b.dataset.act === 'chart') chartPanelOpen(i);
-  else if (b.dataset.act === 'day') { closeSheets(); setTab('map'); showDay(D.day[i]); }
+  else if (b.dataset.act === 'day') mapFrom(function () { closeSheets(); setTab('map'); showDay(D.day[i]); });
   else if (b.dataset.act === 'tl') { closeSheets(); setTab('timeline'); tlSelect(i, true); }
   else if (b.dataset.act === 'raw') {
     var open = $('rawWrap').hidden;
@@ -1505,9 +1504,8 @@ $('tripBody').addEventListener('click', function (ev) {
     });
   } else if (b.dataset.act === 'save') {
     saveFile('trip-' + new Date(D.start[i]).toISOString().slice(0, 16).replace(/[:T]/g, '-') + '.json', [rawText(i)], 'application/json');
-  } else openTrip(i, true);
+  } else openTrip(i);
 });
-$('tripBack').addEventListener('click', function () { if (listBack) openList(listBack); });
 
 // ---------- top bar: day navigator or time slider ----------
 // Playback always starts closed: it takes over the map, so it is not remembered between visits.
@@ -1642,7 +1640,6 @@ $('calPop').addEventListener('click', function (ev) {
 document.addEventListener('click', function (ev) {
   if (calBtn && !ev.target.closest('#calPop') && !ev.target.closest('[data-pn="pick"]')) closeCal();
 }, true);
-document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && calBtn) { var b = calBtn; closeCal(); b.focus(); } });
 // Steps to the nearest day, week, month or year before or after this one that has trips.
 // It lands on the last day with trips going back and the first going forward.
 function stepDay(dir) {
@@ -2087,9 +2084,6 @@ function setScrub(on) {
 }
 $('scrubToggle').addEventListener('click', function () { setScrub(!PREFS.scrub); });
 $('playClose').addEventListener('click', function () { setScrub(false); });
-document.addEventListener('keydown', function (e) {
-  if (e.key === 'Escape' && document.body.classList.contains('play-mode') && !document.querySelector('.sheet.open, dialog[open]')) setScrub(false);
-});
 $('playBtn').addEventListener('click', function () { if (playing) stopPlay(); else play(); });
 $('speedBtn').addEventListener('click', function () {
   PREFS.speed = SPEEDS[(SPEEDS.indexOf(PREFS.speed) + 1) % SPEEDS.length] || 1;

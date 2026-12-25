@@ -331,6 +331,7 @@ $('tripBody').addEventListener('click', function (ev) {
 var DR = null;
 function driftStart(o) {
   if (!D) { toast('Load your Google Timeline file first'); return; }
+  toolStart();
   closeSheets(true);
   if ($('mrDlg').open) $('mrDlg').close();
   if (PREFS.proj !== 'merc') setProj('merc');
@@ -374,7 +375,7 @@ function driftBars() {
   var top = $('drTop');
   if (!top) {
     top = promptBar('drTop', { mode: true, cls: 'dr-top', icon: 'WALKING', text: 'Walks that may be stays', acts: [['Cancel', 'quiet', 'cancel']],
-      on: function (a) { if (a === 'cancel') driftEnd(); } });
+      on: function (a) { if (a === 'cancel') { driftEnd(); toolBack(); } } });
     top.querySelector('.prompt-title').id = 'drTitle';
     var bot = document.createElement('div'), id = infoId();
     bot.id = 'drBot'; bot.className = 'sel-bar dr-bar';
@@ -529,6 +530,7 @@ function driftSave() {
   } else { delete r.drift; delete r.except; }
   driftEnd();
   saving(function () {
+    toolBack(function () {});
     mrChange(on.length ? 'GPS drifts here: ' + name + ' (' + driftWalks(on.length) + ' made stays)' : 'GPS drifts here deleted: ' + name);
     if (D.driftSug) D.driftSug = null;
     toast(on.length ? driftWalks(on.length) + ' near ' + name + ' are now part of your stays. Change it in Menu › Trip clean-up.' : 'The walks near ' + name + ' are walks again.');
@@ -543,7 +545,7 @@ function driftRemove() {
     buttons: [['Delete', 'danger', function () {
       if (r.drift && r.drift.only) MR.doc.places = mrList('places').filter(function (x) { return x !== r; });
       else { delete r.drift; delete r.except; }
-      driftEnd();
+      driftEnd(); toolBack(function () {});
       mrChange('GPS drifts here deleted: ' + name);
       D.driftSug = null;
       toast('The walks near ' + name + ' are walks again.');
@@ -560,7 +562,6 @@ function driftEnd() {
   if ($('drTop')) { $('drTop').hidden = true; $('drBot').hidden = true; }
   layerToggles();
 }
-document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && DR && !$('mrDlg').open) driftEnd(); });
 
 // ---------- this was a stay (one walk, a place you pick on the map) ----------
 // In a walk's pencil menu, This was a stay… shows your regular places near it on the map; tap one and
@@ -646,7 +647,7 @@ function stayPickStart(i) {
   var la = pts.map(function (x) { return x[0]; }).sort(function (a, b) { return a - b; }), ln = pts.map(function (x) { return x[1]; }).sort(function (a, b) { return a - b; });
   var mid = { lat: la[la.length >> 1], lng: ln[ln.length >> 1] }, best = null;
   cands.forEach(function (c) { c.dm = kmLL(c.lat, c.lng, mid.lat, mid.lng); if (c.dm <= STAY_SUGGEST_KM && (!best || c.dm < best.dm)) best = c; });
-  closeSheets(true);
+  toolStart(); closeSheets(true);
   if (PREFS.proj !== 'merc') setProj('merc');
   setTab('map');
   if (!initMap()) return;
@@ -705,7 +706,7 @@ function stayPickBars() {
   var top = $('stpTop');
   if (!top) {
     top = promptBar('stpTop', { mode: true, icon: 'home', title: 'This was a stay', text: 'Tap one of your places, or anywhere on the map for a new one.', acts: [['Cancel', 'quiet', 'cancel']],
-      on: function (a) { if (a === 'cancel' && STP) { var i = STP.i; stayPickEnd(); openTrip(i); } } });
+      on: function (a) { if (a === 'cancel' && STP) { stayPickEnd(); toolBack(); } } });
     var bot = document.createElement('div');
     bot.id = 'stpBot'; bot.className = 'sel-bar';
     bot.innerHTML = '<div class="sel-row"><div class="sel-sum ign-sum" id="stpSum"></div>' + btn('Make it a stay', { kind: 'primary', attrs: 'data-a="save"' }) + '</div>';
@@ -736,7 +737,7 @@ function stayPickSave() {
   c.then.stay = { at: [+p.lat.toFixed(6), +p.lng.toFixed(6)], name: spot ? stayNewName() : name };
   if (!c.then.stay.name) delete c.then.stay.name;
   if (p.mr) c.then.stay.place = p.mr;
-  stayPickEnd();
+  stayPickEnd(); toolBack(function () {});
   working('Making it a stay…', function () { mrChange('Trip on ' + mrWhere(i) + ' made a stay at ' + name); });
   toast('Made a stay at ' + name + '. Undo it in Menu › Your edits › Trip edits.');
 }

@@ -272,7 +272,6 @@ document.addEventListener('click', function (ev) {
   var over = r.right - Math.min(box.right, innerWidth) + 8;
   if (over > 0) m.style.left = -Math.min(over, r.left - Math.max(box.left, 0) - 8) + 'px';
 }, true);
-document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') moreClose(null); });
 function infoId() { return 'info' + (++INFO_N); }
 function infoBtn(id, label, cls) {
   label = label || 'More about this';
@@ -568,9 +567,11 @@ function promptBar(id, o) {
       if (o.on) o.on(b ? b.dataset.a : null, b, ev);
     });
     document.body.appendChild(el);
+    if (typeof navWatch === 'function') navWatch(el, 'hidden');
   }
   if (o.title != null || o.text != null) promptText(el, o.title, o.text);
   el.hidden = false;
+  if (typeof navSoon === 'function') navSoon();
   promptPlace(el);
   return el;
 }
@@ -1066,7 +1067,7 @@ function localTime(ms, zone, off) {
 // and pink block printed a little off it (the paper rules in app.css). Each sheet gets its own small
 // random tilt and offsets every time it appears. The tilt is kept small for big panels, so their far
 // edges move no more than about 3px.
-var PAPER_SEL = '.dock, .fab, .proj-zoom, .bar, .cal-pop, .playbar, .sel-bar, .tools-menu, .more-menu, .prompt, .split-menu, .leaflet-control-zoom, .sheet, .map-legend, .about, .welcome-panel, .play-date, .play-close, .spin-pill, .paper, .about-panel';
+var PAPER_SEL = '.dock, .fab, .proj-zoom, .bar, .cal-pop, .playbar, .sel-bar, .tools-menu, .more-menu, .prompt, .split-menu, .leaflet-control-zoom, .sheet, .map-legend, .welcome-panel, .play-date, .play-close, .spin-pill, .paper';
 function paperize(el) {
   function rnd(a) { return ((Math.random() * 2 - 1) * a).toFixed(2); }
   var r = el.getBoundingClientRect(), half = Math.max(r.width, r.height) / 2 || 200;
@@ -1084,7 +1085,7 @@ function paperCheck(el) {
 // Printed titles: each panel, card and dialog title gets its own width, weight and slight tilt from a
 // hash of its words, so a title always lands the same way and no two land alike (the type rules in
 // app.css). The head's dotted rule gets the same treatment.
-var TITLE_SEL = '.sheet-head h2, .card-head h2, .card-title h2, .about-head h2, .mr-dlg h2, .mr-rad-head h2, .tl-day h2';
+var TITLE_SEL = '.sheet-head h2, .card-head h2, .card-title h2, .mr-dlg h2, .mr-rad-head h2, .tl-day h2';
 function wordHash(t, k) { var h = 2166136261; t = t + '|' + k; for (var i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967295; }
 var INK_PURPLE = /(over time|^Weekly rhythm|^Records|^Heart rate|^Your gear|^CO₂ from travel)$/i;
 function inkTitle(el) {
@@ -1099,7 +1100,7 @@ function inkTitle(el) {
   // (multiplied on paper): green (yellow + blue) for travel and places, purple (pink + blue) for
   // time, records and scores. app.css draws the dots from data-t.
   if (el.closest('#insightsPage .card')) { el.dataset.t = t; el.dataset.ink = INK_PURPLE.test(t) || el.id === 'farTitle' ? 'purple' : 'green'; }
-  var head = el.closest('.sheet-head, .about-head');
+  var head = el.closest('.sheet-head');
   if (head) { head.style.setProperty('--dr', ((wordHash(t, 'd') * 2 - 1) * .35).toFixed(2) + 'deg'); head.style.setProperty('--dx', ((wordHash(t, 'x') * 2 - 1) * 2).toFixed(1) + 'px'); }
   el._tw = 110 + Math.round(wordHash(t, 'w') * 15);
   requestAnimationFrame(function () { fitTitle(el); });

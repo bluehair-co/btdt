@@ -862,7 +862,7 @@ svg text { font-family: var(--font-body); font-size: var(--fs-label); fill: var(
    keeps the hiker about 30% across, the back one keeps the sun about 75% across, so both stay
    in view on a phone. The back layer never moves right of the front one (bx >= fx). */
 .welcome { position: fixed; inset: 0; z-index: 5; overflow-y: auto; display: flex; align-items: flex-end; justify-content: flex-end; padding: calc(24px + var(--safe-t)) clamp(20px, 5vw, 72px) calc(clamp(20px, 6vh, 64px) + var(--safe-b)); background: var(--landing-bg); color: var(--on-color); color-scheme: dark; }
-.welcome-art, .about-art {
+.welcome-art {
   position: fixed; inset: 0; overflow: hidden; container-type: size; pointer-events: none;
 }
 .welcome-art > * {
@@ -918,55 +918,13 @@ svg text { font-family: var(--font-body); font-size: var(--fs-label); fill: var(
 .welcome-panel details.help ol { color: rgb(from var(--white) r g b / .82); }
 .welcome-panel details.help b { color: var(--on-color); }
 .welcome-panel :focus-visible { outline-color: var(--on-color); }
-/* Under a line: what the Load button reads, then two quiet links that open glass dialogs over the picture. */
+/* Under a line: what the Load button reads, then two quiet links that open side panels. */
 .welcome-foot { margin: var(--sp-9) 0 0; padding: var(--sp-7) 0 0; border-top: 1px solid rgb(from var(--white) r g b / .2); }
 .welcome-foot .works-with { margin: 0; }
 .welcome-links { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-2) var(--sp-11); margin: var(--sp-6) 0 0; }
 .about-open { display: inline-flex; align-items: center; gap: var(--sp-3); margin: 0; padding: var(--sp-3) 0; border: 0; background: none; color: rgb(from var(--white) r g b / .9); font: 500 var(--fs-small) var(--font-body); cursor: pointer; }
 .about-open:hover { color: var(--on-color); text-decoration: underline; text-underline-offset: 3px; }
 .about-open .ic { width: 16px; height: 16px; fill: currentColor; }
-.about {
-  width: min(560px, calc(100vw - 32px)); max-height: min(720px, calc(100dvh - 48px)); padding: 0; overflow: hidden; display: none; flex-direction: column;
-  border-radius: var(--r-panel-l); border: 1px solid rgb(from var(--white) r g b / .18); color: var(--on-color); color-scheme: dark;
-  background: rgb(from var(--night-glass-hi) r g b / .78); backdrop-filter: blur(18px) saturate(1.2); -webkit-backdrop-filter: blur(18px) saturate(1.2);
-  box-shadow: 0 20px 60px rgb(from var(--night-shadow) r g b / .5);
-}
-.about[open] { display: flex; }
-.about-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); padding: var(--sp-8) var(--sp-6) var(--sp-5) var(--sp-11); }
-.about-head h2 { margin: 0; font-family: var(--font-display); font-weight: 700; letter-spacing: -.01em; }
-.about-close { display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 50%; background: transparent; color: rgb(from var(--white) r g b / .85); cursor: pointer; }
-.about-close:hover { background: rgb(from var(--white) r g b / .12); color: var(--on-color); }
-.about-close .ic { width: 22px; height: 22px; fill: currentColor; }
-.about-body { overflow-y: auto; overscroll-behavior: contain; padding: 0 var(--sp-11) var(--sp-9); font-size: var(--fs-body); line-height: 1.5; color: rgb(from var(--white) r g b / .84); }
-.about-lead { margin: 0 0 var(--sp-7); }
-/* The privacy promise: always visible, above the fold-outs. */
-.about-privacy { display: flex; gap: var(--sp-6); align-items: flex-start; margin: 0 0 var(--sp-8); padding: var(--sp-7) var(--sp-8); border-radius: var(--r-card); background: rgb(from var(--privacy-green) r g b / .1); border: 1px solid rgb(from var(--privacy-green-line) r g b / .35); }
-.about-privacy > .ic { flex: none; width: 26px; height: 26px; margin-top: 1px; fill: var(--on-image-ok); }
-.about .about-privacy h3 { margin: 0 0 var(--sp-2); font-size: var(--fs-field); font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--on-color); }
-.about .about-privacy p { margin: 0; font-size: var(--fs-small); color: rgb(from var(--white) r g b / .86); }
-.about details { border-top: 1px solid rgb(from var(--white) r g b / .16); }
-.about summary { display: flex; align-items: center; justify-content: space-between; padding: 13px 0; font-weight: 600; font-size: var(--fs-field); color: var(--on-color); cursor: pointer; list-style: none; }
-.about details > :last-child { margin-bottom: var(--sp-8); }
-.about ul, .about ol { margin: 0 0 var(--sp-5); padding-left: var(--sp-10); display: flex; flex-direction: column; gap: var(--sp-3); }
-.about p { margin: 0 0 var(--sp-5); }
-.about h3 { margin: var(--sp-6) 0 var(--sp-3); font-size: var(--fs-note); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--on-image-accent); }
-.about details > h3:first-of-type { margin-top: 0; }
-.about b { color: var(--on-color); font-weight: 600; }
-.about a { color: var(--on-image-accent); font-weight: 500; }
-/* The maker card sits in a footer under the scrolling sections, always visible, bottom right. */
-.about-foot { flex: none; display: flex; justify-content: flex-end; padding: var(--sp-6) var(--sp-8) var(--sp-8); border-top: 1px solid rgb(from var(--white) r g b / .14); }
-.about-maker { display: inline-flex; align-items: center; gap: var(--sp-6); margin: 0; padding: var(--sp-4) var(--sp-7) var(--sp-4) var(--sp-4); border-radius: var(--r-card); background: rgb(from var(--white) r g b / .06); border: 1px solid rgb(from var(--white) r g b / .14); text-decoration: none; }
-.about-maker:hover { background: rgb(from var(--white) r g b / .12); }
-.about-maker img { width: 44px; height: 44px; object-fit: contain; }
-.about-maker span { display: flex; flex-direction: column; line-height: 1.3; }
-.about-maker small { font-size: var(--fs-note); color: var(--on-image-accent); }
-.about-credits { list-style: none; padding-left: 0 !important; gap: var(--sp-4) !important; }
-.about-credits small { display: block; font-size: var(--fs-note); color: rgb(from var(--white) r g b / .6); }
-.about :focus-visible { outline: 2px solid var(--on-color); outline-offset: 2px; }
-/* Phones: a sheet from the bottom. */
-@media (max-width: 520px) {
-  .about { width: 100%; max-width: none; margin: auto 0 0; max-height: 88dvh; border-radius: var(--r-sheet) var(--r-sheet) 0 0; border-bottom: 0; padding-bottom: var(--safe-b); }
-}
 @media (max-width: 520px) { .welcome-panel { max-width: none; } }
 @media (min-width: 721px) and (min-aspect-ratio: 1/1) {
   .welcome { padding-bottom: calc(clamp(32px, 11vh, 120px) + var(--safe-b)); }
@@ -1658,16 +1616,16 @@ details.when-more > .sec:last-child { border-bottom: 0; }
    little crooked, and the ink outline and the pink block are printed slightly off it. Each sheet gets its
    own small tilt and offsets every time it is drawn (paperize() in core.js sets --pp*, --po*, --ps*).
    Corners are 4px. Round buttons are round paper; the map legend is a tilted slip with no print on it. */
-.dock, .fab, .proj-zoom, .bar, .cal-pop, .playbar, .sel-bar, .tools-menu, .more-menu, .prompt, .split-menu, #map .leaflet-control-zoom, .sheet, .map-legend, .about, .welcome-panel, .spin-pill, .paper, .about-panel {
+.dock, .fab, .proj-zoom, .bar, .cal-pop, .playbar, .sel-bar, .tools-menu, .more-menu, .prompt, .split-menu, #map .leaflet-control-zoom, .sheet, .map-legend, .welcome-panel, .spin-pill, .paper {
   --paper: var(--panel); background: transparent; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; isolation: isolate; border-radius: var(--r-paper); }
 .bar { position: relative; }
 .fab { border-radius: 50%; }
-.proj-zoom, .sheet, .about { overflow: visible; }
+.proj-zoom, .sheet { overflow: visible; }
 .welcome-panel { position: relative; }
-:where(.dock, .fab, .proj-zoom, .bar, .cal-pop, .playbar, .sel-bar, .tools-menu, .more-menu, .prompt, .split-menu, .leaflet-control-zoom, .sheet, .map-legend, .about, .welcome-panel, .spin-pill, .paper, .about-panel)::before {
+:where(.dock, .fab, .proj-zoom, .bar, .cal-pop, .playbar, .sel-bar, .tools-menu, .more-menu, .prompt, .split-menu, .leaflet-control-zoom, .sheet, .map-legend, .welcome-panel, .spin-pill, .paper)::before {
   content: ""; position: absolute; inset: calc(-1 * var(--bleed, 2px)); z-index: -1; border-radius: inherit; pointer-events: none; background: var(--paper);
   box-shadow: var(--psx, 4px) var(--psy, 4px) 0 var(--offset); transform: translate(var(--ppx, 0px), var(--ppy, 0px)) rotate(var(--ppr, 0deg)); }
-:where(.dock, .fab, .proj-zoom, .bar, .cal-pop, .playbar, .sel-bar, .tools-menu, .more-menu, .prompt, .split-menu, .leaflet-control-zoom, .sheet, .about, .welcome-panel, .spin-pill, .paper, .about-panel)::after {
+:where(.dock, .fab, .proj-zoom, .bar, .cal-pop, .playbar, .sel-bar, .tools-menu, .more-menu, .prompt, .split-menu, .leaflet-control-zoom, .sheet, .welcome-panel, .spin-pill, .paper)::after {
   content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; border: 1.5px solid var(--edge);
   transform: translate(var(--pox, 0px), var(--poy, 0px)) rotate(var(--por, 0deg)); }
 /* Pressed round buttons are printed on yellow paper */
@@ -1707,35 +1665,12 @@ details.when-more > .sec:last-child { border-bottom: 0; }
     transparent 43px 46.5px, color-mix(in srgb, var(--fg) 50%, transparent) 46.5px 58.5px, transparent 58.5px 62px, color-mix(in srgb, var(--pink) 50%, transparent) 62px 74px); }
 
 /* ---------- v2.0 About (and the other landing dialogs): a sheet of paper in the print ---------- */
-.about { color: var(--fg); color-scheme: light dark; }
-:root[data-theme="dark"] .about { color-scheme: dark; }
-.about-head h2 { font-weight: 800; }
-.about-close { color: var(--fg); }
-.about-close:hover { background: var(--grid); color: var(--fg); }
-.about-body { color: var(--fg); }
-.about-privacy { border-radius: var(--r-paper); background: color-mix(in srgb, var(--chip-on-bg) 22%, var(--panel)); border: 1.5px dashed var(--fg); }
-.about-privacy > .ic { fill: var(--fg); }
-.about .about-privacy h3 { color: var(--fg); font-family: var(--font-display); font-weight: 800; }
-.about .about-privacy p { color: var(--fg); }
-.about details { border-top: 1.5px dotted var(--fg); }
-.about summary { color: var(--fg); font-family: var(--font-display); font-weight: 800; }
-.about h3 { font-family: var(--font-body); font-stretch: 75%; letter-spacing: .12em; color: var(--muted); }
-.about b { color: var(--fg); }
-.about a { color: var(--fg); text-decoration-color: var(--pink); text-decoration-thickness: 2px; text-underline-offset: 3px; }
-.about-foot { border-top: 1.5px solid var(--line); }
-.about-maker { border-radius: var(--r-paper); background: var(--panel); border: 1.5px solid var(--fg); box-shadow: 3px 3px 0 var(--offset); }
-.about-maker:hover { background: var(--grid); }
-.about-maker small { color: var(--muted); }
-.about-credits small { color: var(--muted); }
 /* The BlueHair mark, stamped in the inks: the logo's blue shape as a mask (bluehair-mask.png), blue ink
    over a pink copy 1.5px down and right, a little crooked, with the grain of the riso filter */
-.about-maker .about-stamp { position: relative; display: block; flex: none; width: 44px; height: 44px; transform: rotate(-4deg); isolation: isolate; filter: url(#riso); }
-.about-maker .about-stamp::before, .about-maker .about-stamp::after { content: ""; position: absolute; inset: 0; -webkit-mask: url(bluehair-mask.png) center / contain no-repeat; mask: url(bluehair-mask.png) center / contain no-repeat; }
-.about-maker .about-stamp::before { background: var(--pink); transform: translate(1.5px, 1.5px); mix-blend-mode: multiply; }
-.about-maker .about-stamp::after { background: var(--fg); }
-.about :focus-visible { outline-color: var(--fg); }
-@media (max-width: 520px) { .about { border-radius: var(--r-paper) var(--r-paper) 0 0; --ppr: 0deg !important; --ppx: 0px !important; --ppy: 0px !important; --por: 0deg !important; --pox: 0px !important; } .about::after { border-bottom: 0; } }
-:root[data-theme="dark"] .about-privacy { background: var(--grid); }
+.about-stamp { position: relative; display: block; flex: none; width: 44px; height: 44px; transform: rotate(-4deg); isolation: isolate; filter: url(#riso); }
+.about-stamp::before, .about-stamp::after { content: ""; position: absolute; inset: 0; -webkit-mask: url(bluehair-mask.png) center / contain no-repeat; mask: url(bluehair-mask.png) center / contain no-repeat; }
+.about-stamp::before { background: var(--pink); transform: translate(1.5px, 1.5px); mix-blend-mode: multiply; }
+.about-stamp::after { background: var(--fg); }
 .menu-body .data-row { border-radius: var(--r-paper); }
 
 /* ---------- v2.0: playback on its own ----------
@@ -1839,19 +1774,19 @@ body:has(#playBar:not([hidden])) #mapPage .fab { bottom: calc(var(--dock-gap) + 
 
 /* ---------- v2.1 type: Archivo ----------
    Labels: narrow capitals. Figures and data: a little narrow, digits all the same width. */
-.sec h3, .gear-lbl, .guess, .about h3, .ins-group-h, .record .k { font-stretch: 80%; font-weight: 650; }
+.sec h3, .gear-lbl, .guess, .ins-group-h, .record .k { font-stretch: 80%; font-weight: 650; }
 .num, .chip .n, .scrub .when, .scrub .speed, .sun-marks .lab, .bar-row .val, .bar-row .name span:last-child, .rank, .tl-trip .r, .mr-tabs .n, .ld-p, .factors input, .works-with { font-stretch: 88%; font-variant-numeric: tabular-nums; }
 /* Titles of panels, cards and dialogs: printed. Wide and heavy, each a little different (width, weight
    and a slight tilt, seeded by its own words in inkTitles() in core.js), the ink a little uneven (the
    #riso grain) with a faint second impression of the same ink just off it. No pink copy. */
-.sheet-head h2, .card-head h2, .card-title h2, .about-head h2, .mr-dlg h2, .mr-rad-head h2, .tl-day h2 {
+.sheet-head h2, .card-head h2, .card-title h2, .mr-dlg h2, .mr-rad-head h2, .tl-day h2 {
   font-family: var(--font-display); font-weight: var(--tg, 860); font-stretch: var(--tw, 118%); letter-spacing: -.01em; line-height: 1.05;
   transform: rotate(var(--tr, 0deg)); transform-origin: left center; filter: url(#riso);
   text-shadow: .55px .45px 0 color-mix(in srgb, currentColor 38%, transparent); }
 .card-head h2, .card-title h2 { font-size: var(--fs-heading-lg); }
 /* The line between a panel's head and its body: a printed dotted rule, a little out of true. */
-.sheet-head, .about-head { position: relative; border-bottom: 0 !important; }
-.sheet-head::after, .about-head::after { content: ""; position: absolute; left: var(--sp-6); right: var(--sp-6); bottom: 0; border-bottom: 1.5px dotted var(--edge); transform: translate(var(--dx, 1.5px), 0) rotate(var(--dr, -.25deg)); pointer-events: none; }
+.sheet-head { position: relative; border-bottom: 0 !important; }
+.sheet-head::after { content: ""; position: absolute; left: var(--sp-6); right: var(--sp-6); bottom: 0; border-bottom: 1.5px dotted var(--edge); transform: translate(var(--dx, 1.5px), 0) rotate(var(--dr, -.25deg)); pointer-events: none; }
 
 /* Any other panel, dialog or block on paper just takes the class "paper" (and is added to nothing
    else). The paper reaches --bleed (2px) past the printed outline, so the misregistration shows. */
@@ -1889,7 +1824,7 @@ body:has(#playBar:not([hidden])) #mapPage .fab { bottom: calc(var(--dock-gap) + 
 :root { --hover: var(--grain), var(--tint); }
 .icon-btn:hover, .mt-caret:hover, .quick button:hover, .daynav .date-btn:hover, .cal-day:hover:not(.on), .hit-row:hover, .tl-trip:hover,
 .tl-search-clear:hover, .tools-menu button:hover, .tools-menu button:focus-visible, .more-menu > button:hover, .more-menu > a:hover,
-.split-menu button:hover, .about-close:hover, .about-maker:hover, .welcome-panel .demo-open:hover, #map .leaflet-control-zoom a:hover,
+.split-menu button:hover, .welcome-panel .demo-open:hover, #map .leaflet-control-zoom a:hover,
 .record:hover, .data-row:hover, .chip:hover, .btn:not(.primary):not(:disabled):hover, .mr-edit:hover { background: var(--hover); }
 .data-row:hover { border-color: var(--fg); }
 .tools-menu button:disabled:hover { background: none; }
@@ -1899,7 +1834,7 @@ body:has(#playBar:not([hidden])) #mapPage .fab { bottom: calc(var(--dock-gap) + 
 .dock button:not([aria-current="page"]):hover { background: var(--hover); }
 
 /* Bigger, bolder titles, and the date in the top bar printed like one (no trips and distance under it). */
-.sheet-head h2, .about-head h2 { font-size: var(--fs-sheet); }
+.sheet-head h2 { font-size: var(--fs-sheet); }
 .card-head h2, .card-title h2 { font-size: var(--fs-card); }
 .daynav .date-btn b, .summary-pill b { font-family: var(--font-display); font-weight: 850; font-stretch: 112%; font-size: var(--fs-period); line-height: 1.1; letter-spacing: -.01em; }
 /* A year or All time is short: printed bigger. */
@@ -1997,27 +1932,6 @@ body.play-mode .playbar { transition: bottom .6s var(--ease-bounce), left 0s lin
 .visit-note { display: block; margin-top: var(--sp-1); color: var(--fg); white-space: pre-wrap; overflow-wrap: anywhere; }
 .hit-row .visit-edit { flex: none; margin-left: var(--sp-4); font-size: var(--fs-small); }
 
-/* ---------- About as a page of its own (#about.about-page) ----------
-   Like the landing: the picture over the whole screen (a copy of the landing's, .about-art, put in
-   when it first opens), the name stamped top left, and About on a sheet of paper down the right.
-   Phones: the picture and stamp on top, About as a sheet from the bottom that scrolls. The same in
-   light and dark, as the landing is. A tap on the picture or the cross closes it. */
-#about.about-page { --panel: var(--paper-day-hi); --fg: var(--ink-blue); --muted: var(--muted-day); --line: var(--line-day); --grid: var(--grid-day); --accent: var(--ink-blue); --accent-fg: var(--paper-day-hi);
-  --edge: var(--ink-blue); --offset: var(--ink-pink-soft); --chip-on-bg: var(--ink-yellow-soft); color-scheme: light; color: var(--fg); }
-#about.about-page[open] { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; border-radius: 0;
-  display: block; overflow: hidden; background: var(--paper-day); box-shadow: none; filter: none; }
-#about.about-page::before, #about.about-page::after { display: none !important; }
-#about.about-page::backdrop { background: var(--paper-day); }
-.about-page .welcome-stamp { right: auto; left: clamp(16px, 6vw, 120px); }
-.about-panel { position: relative; display: flex; flex-direction: column; width: min(520px, calc(100% - 40px)); height: calc(100dvh - 48px - var(--safe-t));
-  margin: calc(24px + var(--safe-t)) clamp(20px, 5vw, 72px) 24px auto; border-radius: var(--r-paper); }
-.about-panel .about-body { flex: 1; min-height: 0; }
-@media (max-width: 600px) {
-  .about-page .welcome-stamp { left: 50%; }
-  .about-panel { width: 100%; height: 66dvh; margin: 34dvh 0 0; border-radius: 14px 14px 0 0; padding-bottom: var(--safe-b);
-    --ppr: 0deg !important; --ppx: 0px !important; --ppy: 0px !important; --por: 0deg !important; --pox: 0px !important; --psx: 0px; --psy: -4px; }
-  .about-panel::after { border-bottom: 0; }
-}
 
 /* Top routes: each end opens its place; an unnamed one says where in its town it is */
 .route-end[data-spot] { text-decoration: underline dotted; text-underline-offset: 3px; cursor: pointer; }
@@ -2127,6 +2041,36 @@ dialog::backdrop { background: rgb(from var(--night-veil) r g b / .45); }
 }
 #mrDlgNote:empty { display: none; }
 .mr-dlg-body > #mrDlgNote { margin: var(--sp-6) 0 0; }
+
+/* ---------- About and How to get your files (.about-body) ----------
+   Both are sheets like any other; this is the text inside them. */
+.about-body { padding-top: var(--sp-6); line-height: 1.5; }
+.about-lead { margin: 0 0 var(--sp-7); }
+.about-privacy { display: flex; gap: var(--sp-6); align-items: flex-start; margin: 0 0 var(--sp-8); padding: var(--sp-7) var(--sp-8); border-radius: var(--r-paper); background: color-mix(in srgb, var(--chip-on-bg) 22%, var(--panel)); border: 1.5px dashed var(--fg); }
+:root[data-theme="dark"] .about-privacy { background: var(--grid); }
+.about-privacy > .ic { flex: none; width: 26px; height: 26px; margin-top: 1px; fill: var(--fg); }
+.about-privacy h3 { margin: 0 0 var(--sp-2); font-family: var(--font-display); font-size: var(--fs-field); font-weight: 800; }
+.about-privacy p { margin: 0; font-size: var(--fs-small); }
+.about-body p:not(.about-lead, .about-privacy p) { margin: 0 0 var(--sp-5); }
+.about-body details { border-top: 1.5px dotted var(--fg); }
+.about-body summary { display: flex; align-items: center; justify-content: space-between; padding: 13px 0; font-family: var(--font-display); font-weight: 800; font-size: var(--fs-field); cursor: pointer; list-style: none; }
+.about-body details > :last-child { margin-bottom: var(--sp-8); }
+.about-body ul, .about-body ol { margin: 0 0 var(--sp-5); padding-left: var(--sp-10); display: flex; flex-direction: column; gap: var(--sp-3); }
+.about-body details h3 { margin: var(--sp-6) 0 var(--sp-3); font-size: var(--fs-note); font-weight: 650; font-stretch: 75%; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.about-body details > h3:first-of-type { margin-top: 0; }
+.about-body a { font-weight: 500; text-decoration-color: var(--pink); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.about-body .about-credits { list-style: none; padding-left: 0; gap: var(--sp-4); }
+.about-credits small { display: block; font-size: var(--fs-note); color: var(--muted); }
+.about-maker { display: inline-flex; align-items: center; gap: var(--sp-6); margin: var(--sp-6) 0 0; padding: var(--sp-4) var(--sp-7) var(--sp-4) var(--sp-4); border-radius: var(--r-paper); background: var(--panel); border: 1.5px solid var(--fg); box-shadow: 3px 3px 0 var(--offset); color: inherit; text-decoration: none; }
+.about-maker:hover { background: var(--grid); }
+.about-maker span { display: flex; flex-direction: column; line-height: 1.3; }
+.about-maker small { font-size: var(--fs-note); color: var(--muted); }
+
+/* ---------- Opening and closing (nav.js) ---------- */
+.sheet-head .head-back { min-width: 0; }
+.head-back:not(:has(> .icon-btn:not([hidden]))) { margin-left: 0; }
+@media (max-width: 959px) { .sheet-head { touch-action: none; cursor: grab; } }
+.trip-map-btn { margin: var(--sp-2) 0 0 calc(-1 * var(--sp-4)); }
 </style>
 </head>
 <body>
@@ -2176,83 +2120,6 @@ dialog::backdrop { background: rgb(from var(--night-veil) r g b / .45); }
 
   </section>
 
-  <!-- About and How to get your files: closed until the links under the Load button open them -->
-  <dialog class="about about-page" id="about" aria-labelledby="aboutTitle">
-    <div class="about-art welcome-art" aria-hidden="true"></div>
-    <div class="about-panel">
-      <div class="about-head">
-        <h2 id="aboutTitle">About BT•DT</h2>
-        <button type="button" class="about-close" aria-label="Close"><span data-icon="close"></span></button>
-      </div>
-      <div class="about-body">
-        <p class="about-lead">BT•DT (been there, done that) turns your location history into a map of everywhere you’ve been, a timeline of every trip, and insights into how you get around and the CO₂ it costs. Start with your Google Timeline, add the activities from your watch or bike computer, or load any GPS track.</p>
-
-        <div class="about-privacy" role="note" aria-labelledby="privacyTitle">
-          <span data-icon="shield"></span>
-          <div>
-            <h3 id="privacyTitle">Your data never leaves your device</h3>
-            <p>Your files are read in this browser and kept only here. There is no server, no account and no tracking, so nobody, me included, ever sees your files. Clearing the app’s data in your browser removes it completely.</p>
-          </div>
-        </div>
-
-        <details>
-          <summary>How it works</summary>
-          <ul>
-            <li><b>Saved in your browser.</b> Your last import is kept in this browser’s storage, so the app opens with it next time.</li>
-            <li><b>Trips are cleaned up.</b> Bad GPS jumps, stale start and end points, time parked counted as driving and places Google moved are fixed, and loose GPS points become trips. Fixed trips are flagged in their details.</li>
-            <li><b>Local times and countries</b> come from time zone data and country borders built into the app, so they work offline.</li>
-            <li><b>CO₂</b> is estimated per trip from its distance and transport, with the UK government’s 2025 averages.</li>
-            <li>The only things fetched from the internet are the map tiles (Esri), the map and globe libraries, the fonts, the station and road packs you choose, and, only when you turn it on, Google sign-in and your edits file in Google Drive. Add the app to your home screen and it opens offline.</li>
-            <li><b>Your edits in Google Drive</b> only when you choose <i>Keep your edits › In Google Drive</i> in Your edits: BT•DT signs in with Google and keeps your edits file, nothing else, in your own Google Drive. It asks only for the files it makes itself, so it can’t see the rest of your Drive. Your location history never goes there.</li>
-            <li><b>Place names</b> are only looked up when you press <i>Get the name from OpenStreetMap</i> while naming a place: that place’s location goes to OpenStreetMap (Nominatim and Overpass), nothing else.</li>
-            <li><b>Public transport lines</b> for a routine come only from your station packs when you have one for that country (never online there). Elsewhere, and for buses and ferries, they are only looked up when you press <i>Use the line from OpenStreetMap</i> while editing it: the routine’s two ends go to OpenStreetMap (Overpass), nothing else.</li>
-            <li><b>Station packs</b> (railway stations, tram and metro stops and lines, per country) and <b>road packs</b> (motorways and main roads, per country, or per state or province in the United States and Canada) are downloaded from GitHub only when you choose one, after an import or in Menu › Trip clean-up. Only the country you chose goes to GitHub; the pack stays on your device and works offline.</li>
-            <li><b>Trips Google Timeline merged</b>, such as a train ride and the tram after it kept as one trip, are split into their legs where the GPS points show a stop or a change of speed. Each leg shows the trip it came from, and <i>Keep as one trip</i> undoes it.</li>
-          </ul>
-        </details>
-
-        <details>
-          <summary>Credits &amp; licence</summary>
-          <h3>This project</h3>
-          <p>BT•DT is free to use, copy and change for <b>non-commercial</b> purposes, as long as you credit the original: “Based on BT•DT by BlueHair (www.bluehair.co)”. It is licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a>; the code is on <a href="https://github.com/bluehair-co/btdt" target="_blank" rel="noopener">GitHub</a>. The BlueHair name and logo are not part of the licence.</p>
-          <h3>Built with</h3>
-          <ul class="about-credits">
-            <li><a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>, the map library <small>BSD 2-Clause</small></li>
-            <li><a href="https://d3js.org" target="_blank" rel="noopener">D3</a>, for the globe view <small>ISC License</small></li>
-            <li>Map tiles from <a href="https://www.esri.com" target="_blank" rel="noopener">Esri</a> and its data providers <small>Esri terms of use</small></li>
-            <li><a href="https://developers.google.com/identity/gsi/web" target="_blank" rel="noopener">Google Identity Services</a> and the <a href="https://developers.google.com/drive" target="_blank" rel="noopener">Google Drive API</a>, for keeping your edits in Google Drive (only when you choose it) <small>Google APIs Terms of Service</small></li>
-            <li>Demo Halfbike routes from <a href="https://brouter.de" target="_blank" rel="noopener">BRouter</a> on <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> data <small>© OpenStreetMap contributors, ODbL</small></li>
-            <li>Place names and the public transport lines of routines, on request, from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> via <a href="https://nominatim.org" target="_blank" rel="noopener">Nominatim</a> and the <a href="https://overpass-api.de" target="_blank" rel="noopener">Overpass API</a> <small>© OpenStreetMap contributors, ODbL</small></li>
-            <li>Road packs: motorways, trunk and main roads from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, via <a href="https://download.geofabrik.de" target="_blank" rel="noopener">Geofabrik</a> extracts, read with <a href="https://osmcode.org" target="_blank" rel="noopener">Osmium</a> <small>© OpenStreetMap contributors, ODbL</small></li>
-            <li>Station packs: railway stations, tram and metro stops and lines from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, via <a href="https://download.geofabrik.de" target="_blank" rel="noopener">Geofabrik</a> extracts, read with <a href="https://osmcode.org" target="_blank" rel="noopener">Osmium</a> <small>© OpenStreetMap contributors, ODbL</small></li>
-            <li>Country borders from <a href="https://www.naturalearthdata.com" target="_blank" rel="noopener">Natural Earth</a> <small>Public domain</small></li>
-            <li>Towns and cities from <a href="https://www.geonames.org" target="_blank" rel="noopener">GeoNames</a> <small>CC BY 4.0</small></li>
-            <li>Airports from <a href="https://ourairports.com" target="_blank" rel="noopener">OurAirports</a> <small>Public domain</small></li>
-            <li>Plus codes read with the <a href="https://github.com/google/open-location-code" target="_blank" rel="noopener">Open Location Code</a> algorithm <small>Apache License 2.0</small></li>
-            <li>Sunrise and sunset worked out with the formulas of <a href="https://github.com/mourner/suncalc" target="_blank" rel="noopener">SunCalc</a> <small>BSD 2-Clause</small></li>
-            <li>Time zone names from the <a href="https://www.iana.org/time-zones" target="_blank" rel="noopener">IANA tz database</a> <small>Public domain</small></li>
-            <li>CO₂ factors from the <a href="https://www.gov.uk/government/collections/government-conversion-factors-for-company-reporting" target="_blank" rel="noopener">UK government’s conversion factors</a> <small>Open Government Licence v3.0</small></li>
-            <li>Icons from <a href="https://phosphoricons.com" target="_blank" rel="noopener">Phosphor Icons</a> <small>MIT License</small></li>
-            <li>More icons from Google’s <a href="https://fonts.google.com/icons" target="_blank" rel="noopener">Material Icons</a> <small>Apache License 2.0</small></li>
-            <li>Country flags from <a href="https://github.com/lipis/flag-icons" target="_blank" rel="noopener">flag-icons</a>, printed in BT•DT’s inks <small>MIT License</small></li>
-            <li>Landing picture made with <a href="https://gemini.google.com" target="_blank" rel="noopener">Google Gemini</a> <small>AI-generated</small></li>
-            <li>Font: Archivo by Omnibus-Type, via Google Fonts <small>SIL Open Font License</small></li>
-          </ul>
-        </details>
-
-        <details>
-          <summary>Who made this</summary>
-          <p>BT•DT is a hobby project, made for fun and for my own travels. It is vibe coded: built by describing what I wanted to an AI (Claude) rather than writing the code by hand. Expect rough edges, and check anything important against your own records.</p>
-        </details>
-      </div>
-      <div class="about-foot">
-        <a class="about-maker" href="https://www.bluehair.co" target="_blank" rel="noopener">
-          <span class="about-stamp" aria-hidden="true"></span>
-          <span><b>Made by BlueHair</b><small>www.bluehair.co ↗</small></span>
-        </a>
-      </div>
-    </div>
-  </dialog>
   <dialog class="mr-dlg paper pack-dlg" id="packDlg" aria-labelledby="packDlgTitle"><div class="mr-dlg-body">
     <h2 id="packDlgTitle">Download packs for your trips?</h2>
       <p id="packOfferLead">Packs of OpenStreetMap data for where your trips are, kept on this device so they work offline.<button type="button" class="icon-btn info-btn" aria-expanded="false" aria-controls="packOfferInfo" aria-label="About packs" title="About packs"><span data-icon="info"></span></button></p>
@@ -2262,72 +2129,6 @@ dialog::backdrop { background: rgb(from var(--night-veil) r g b / .45); }
       <p class="fine" id="packOfferMsg" aria-live="polite"></p>
       <div class="mr-dlg-btns"><button type="button" class="btn primary" id="packOfferYes">Download</button><button type="button" class="btn quiet" id="packOfferNo">Not now</button></div>
   </div></dialog>
-  <dialog class="about" id="getFiles" aria-labelledby="getFilesTitle">
-    <div class="about-head">
-      <h2 id="getFilesTitle">How to get your files</h2>
-      <button type="button" class="about-close" aria-label="Close"><span data-icon="close"></span></button>
-    </div>
-    <div class="about-body">
-      <div class="about-privacy" role="note" aria-labelledby="filesPrivacyTitle">
-        <span data-icon="shield"></span>
-        <div>
-          <h3 id="filesPrivacyTitle">Your data never leaves your device</h3>
-          <p>Your files are read in this browser and kept only here. There is no server, no account and no tracking, so nobody, me included, ever sees your files. Clearing the app’s data in your browser removes it completely.</p>
-        </div>
-      </div>
-
-      <details open>
-        <summary>What you can load</summary>
-        <ul>
-          <li><b>Timeline.json</b> exported from Google Maps on an Android phone (the current format).</li>
-          <li><b>Google Timeline export from an iPhone</b> (Google Maps for iOS).</li>
-          <li><b>Google Takeout</b> files from before Google Timeline moved to phones: <b>Records.json</b> (raw GPS points) and <b>Semantic Location History</b> (one file per month). Load them together with Timeline.json and the app uses the best of each.</li>
-          <li><b>Dawarich</b>: an export from the Points page (GeoJSON or GPX, as the ZIP Dawarich gives you or unzipped), or the whole account export from <b>Export my data</b>. Trips and stays are worked out from its GPS points, with your visits' names and Dawarich’s transport when the account export has them.</li>
-          <li><b>Strava</b>: the account export ZIP. Each activity replaces the Google Timeline trip it covers and keeps its sport, name and gear.</li>
-          <li><b>Garmin Connect</b>: the account export ZIP, or single <b>.fit</b>, <b>.gpx</b> or <b>.tcx</b> activities. <b>Fitbit</b>, <b>Polar</b>, <b>Suunto</b>, <b>Coros</b> and <b>Wahoo</b> activities load the same way. Each activity keeps its sport and its full GPS track, and replaces the Google Timeline trip it covers.</li>
-          <li><b>Any GPS track</b>: <b>.gpx</b> from Komoot, OsmAnd, GPSLogger and most apps, <b>.kml</b> or <b>.kmz</b> from Google Earth, and <b>.geojson</b>. A track of a single trip loads as one trip; a log of whole days (a tracker that records everything) has its trips and stays worked out from its points, as with Dawarich.</li>
-        </ul>
-        <p>Flights don’t need a file of their own: they come from Google Timeline, and long jumps Google Timeline missed are recognised as flights too. You can load several files at once, or a whole folder.</p>
-      </details>
-
-      <details>
-        <summary>How to export your data</summary>
-        <h3>Android</h3>
-        <ol>
-          <li>Open <b>Settings → Location → Location services → Timeline</b>.</li>
-          <li>Tap <b>Export Timeline data</b> and save <b>Timeline.json</b>.</li>
-        </ol>
-        <h3>iPhone</h3>
-        <ol>
-          <li>In Google Maps, tap your profile picture, then <b>Settings → Personal content</b>.</li>
-          <li>Tap <b>Export Timeline data</b> and save the file.</li>
-        </ol>
-        <h3>Older Google Takeout</h3>
-        <p>If you downloaded <b>Location History</b> from takeout.google.com before Google moved Google Timeline onto phones, load <b>Records.json</b> and the files in <b>Semantic Location History</b>. Takeout no longer offers new ones.</p>
-        <h3>Dawarich</h3>
-        <ol>
-          <li>On the <b>Points</b> page, pick the dates and choose <b>Export as GeoJSON</b> (or GPX). Download the ZIP from the <b>Exports</b> page and load it as it is.</li>
-          <li>Or, for everything with your visits and transport, use <b>Export my data</b> in Dawarich’s settings and load that ZIP.</li>
-        </ol>
-        <h3>Strava</h3>
-        <ol>
-          <li>On strava.com open <b>Settings → My Account → Download or Delete Your Account</b> and request your archive.</li>
-          <li>Strava emails a ZIP. Load it as it is; only the activity files inside are read, so photos don’t slow it down.</li>
-        </ol>
-        <h3>Garmin Connect</h3>
-        <ol>
-          <li>For everything: request your data at <b>garmin.com → Account → Data Management → Export Your Data</b>. Garmin emails a ZIP; load it as it is.</li>
-          <li>For one activity: open it on connect.garmin.com, choose the gear menu and <b>Export Original</b> (a .fit file, in a ZIP) or <b>Export to GPX</b>.</li>
-        </ol>
-        <h3>Fitbit</h3>
-        <ol>
-          <li>On fitbit.com open an activity with GPS, choose the menu and <b>Export as TCX File</b>. Load the .tcx files, or several in a ZIP.</li>
-        </ol>
-        <h3>Other apps</h3>
-        <p>Komoot, Polar Flow, Suunto, Coros, Wahoo, OsmAnd and most trackers can export an activity or a track as <b>GPX</b>. Only recorded tracks have times; planned routes have none, so they can’t be placed on your timeline.</p>
-      </details>
-    </div>
-  </dialog>
   <input type="file" id="fileIn" class="visually-hidden" accept=".json,.geojson,.jsonl,.zip,.gpx,.kml,.kmz,.tcx,.fit,.gz,application/json,application/geo+json,application/zip,application/gzip,application/gpx+xml,application/vnd.google-earth.kml+xml,application/vnd.google-earth.kmz,application/octet-stream" multiple>
   <input type="file" id="dirIn" class="visually-hidden" webkitdirectory multiple>
 
@@ -2549,12 +2350,7 @@ dialog::backdrop { background: rgb(from var(--night-veil) r g b / .45); }
 <!-- Filters -->
 <div class="scrim" id="scrim" hidden></div>
 <aside class="sheet" id="filtersSheet" aria-label="Filters" role="dialog">
-  <div class="sheet-head"><h2>Filters</h2>
-    <div class="acts">
-      <button type="button" class="btn quiet" id="resetFilters">Reset</button>
-      <button type="button" class="icon-btn" data-close aria-label="Close"><span data-icon="close"></span></button>
-    </div>
-  </div>
+  <div data-sheet-head="Filters"><button type="button" class="btn quiet" id="resetFilters">Reset</button></div>
   <div class="sheet-body">
     <div class="active-chips" id="activeChips" hidden aria-label="Filters in use"></div>
     <div class="tl-search f-search" role="search">
@@ -2631,7 +2427,7 @@ dialog::backdrop { background: rgb(from var(--night-veil) r g b / .45); }
 
 <!-- Map layers -->
 <aside class="sheet right" id="layersSheet" aria-label="Map layers" role="dialog">
-  <div class="sheet-head"><h2>Map layers</h2><div class="acts"><button type="button" class="icon-btn" data-close aria-label="Close"><span data-icon="close"></span></button></div></div>
+  <div data-sheet-head="Map layers"></div>
   <div class="sheet-body">
     <div class="sec">
       <h3>View</h3>
@@ -2677,7 +2473,7 @@ dialog::backdrop { background: rgb(from var(--night-veil) r g b / .45); }
 
 <!-- Your data: files, export and Home, from the Menu -->
 <aside class="sheet right" id="importsSheet" aria-label="Your data" role="dialog">
-  <div class="sheet-head"><div class="head-back"><button type="button" class="icon-btn" data-back aria-label="Back to the menu"><span data-icon="left"></span></button><h2>Your data</h2></div><div class="acts"><button type="button" class="icon-btn" data-close aria-label="Close"><span data-icon="close"></span></button></div></div>
+  <div data-sheet-head="Your data" data-back="Back to the menu"></div>
   <div class="sheet-body">
     <div class="sec">
       <h3 id="filesHead">Loaded files</h3>
@@ -2708,14 +2504,14 @@ dialog::backdrop { background: rgb(from var(--night-veil) r g b / .45); }
 
 <!-- Bulk edits in these filters: opened from Your edits -->
 <aside class="sheet right" id="mrHereSheet" aria-label="Bulk edits in these filters" role="dialog">
-  <div class="sheet-head"><div class="head-back"><button type="button" class="icon-btn" id="mrHereBack" aria-label="Back to Your edits"><span data-icon="left"></span></button><h2>Bulk edits in these filters</h2></div><div class="acts"><button type="button" class="icon-btn" data-close aria-label="Close"><span data-icon="close"></span></button></div></div>
+  <div data-sheet-head="Bulk edits in these filters" data-back="Back to Your edits" data-back-id="mrHereBack"></div>
   <div class="sheet-body">
     <p class="fine" id="mrHereLead"></p>
     <div class="sec" id="mrHereList"></div>
   </div>
 </aside>
 <aside class="sheet right" id="mrSheet" aria-label="Your edits" role="dialog">
-  <div class="sheet-head"><div class="head-back"><button type="button" class="icon-btn" data-back aria-label="Back to the menu"><span data-icon="left"></span></button><h2>Your edits</h2></div><div class="acts"><button type="button" class="icon-btn" data-close aria-label="Close"><span data-icon="close"></span></button></div></div>
+  <div data-sheet-head="Your edits" data-back="Back to the menu"></div>
   <div class="sheet-body">
     <div id="mrCard"></div>
     <div class="sec mr-here-sec" id="mrHereSec" hidden>
@@ -2763,7 +2559,7 @@ dialog::backdrop { background: rgb(from var(--night-veil) r g b / .45); }
 
 <!-- Menu: the gear opens it; each row opens a page with a back arrow -->
 <aside class="sheet right" id="settingsSheet" aria-label="Menu" role="dialog">
-  <div class="sheet-head"><h2>Menu</h2><div class="acts"><button type="button" class="icon-btn" data-close aria-label="Close"><span data-icon="close"></span></button></div></div>
+  <div data-sheet-head="Menu"></div>
   <div class="sheet-body menu-body">
     <button type="button" class="data-row" data-menu="importsSheet"><span data-icon="folder"></span><span class="data-row-txt"><b>Your data</b><small>Your files, export and home</small><span class="menu-stat" id="menuStat-importsSheet" hidden></span></span><span data-icon="right"></span></button>
     <button type="button" class="data-row" data-menu="mrSheet"><span data-icon="edit"></span><span class="data-row-txt"><b>Your edits</b><small>What only you know: gear, places, routines</small><span class="menu-stat" id="menuStat-mrSheet" hidden></span></span><span data-icon="right"></span></button>
@@ -2775,7 +2571,7 @@ dialog::backdrop { background: rgb(from var(--night-veil) r g b / .45); }
 
 <!-- Preferences -->
 <aside class="sheet right" id="prefsSheet" aria-label="Preferences" role="dialog">
-  <div class="sheet-head"><div class="head-back"><button type="button" class="icon-btn" data-back aria-label="Back to the menu"><span data-icon="left"></span></button><h2>Preferences</h2></div><div class="acts"><button type="button" class="icon-btn" data-close aria-label="Close"><span data-icon="close"></span></button></div></div>
+  <div data-sheet-head="Preferences" data-back="Back to the menu"></div>
   <div class="sheet-body">
     <div class="sec">
       <h3>Theme</h3>
@@ -2809,7 +2605,7 @@ dialog::backdrop { background: rgb(from var(--night-veil) r g b / .45); }
 
 <!-- Trip clean-up: every switch that changes how trips are split or drawn -->
 <aside class="sheet right" id="cleanupSheet" aria-label="Trip clean-up" role="dialog">
-  <div class="sheet-head"><div class="head-back"><button type="button" class="icon-btn" data-back aria-label="Back to the menu"><span data-icon="left"></span></button><h2>Trip clean-up</h2></div><div class="acts"><button type="button" class="icon-btn" data-close aria-label="Close"><span data-icon="close"></span></button></div></div>
+  <div data-sheet-head="Trip clean-up" data-back="Back to the menu"></div>
   <div class="sheet-body">
     <div class="sec" id="checkSec" hidden>
       <div class="info-head"><h3>Transport to check</h3><button type="button" class="icon-btn info-btn" aria-expanded="false" aria-controls="checkInfo" aria-label="About transport to check" title="About transport to check"><span data-icon="info"></span></button></div>
@@ -2865,9 +2661,142 @@ dialog::backdrop { background: rgb(from var(--night-veil) r g b / .45); }
 </aside>
 
 
+<!-- About and How to get your files: the same side panel, from the landing and (About) from the Menu -->
+<aside class="sheet right" id="about" aria-label="About BT•DT" role="dialog">
+  <div data-sheet-head="About BT•DT" data-back="Back to the menu" data-back-id="aboutBack" data-back-menu data-back-hidden></div>
+  <div class="sheet-body about-body">
+        <p class="about-lead">BT•DT (been there, done that) turns your location history into a map of everywhere you’ve been, a timeline of every trip, and insights into how you get around and the CO₂ it costs. Start with your Google Timeline, add the activities from your watch or bike computer, or load any GPS track.</p>
+
+        <div class="about-privacy" role="note" aria-labelledby="privacyTitle">
+          <span data-icon="shield"></span>
+          <div>
+            <h3 id="privacyTitle">Your data never leaves your device</h3>
+            <p>Your files are read in this browser and kept only here. There is no server, no account and no tracking, so nobody, me included, ever sees your files. Clearing the app’s data in your browser removes it completely.</p>
+          </div>
+        </div>
+
+        <details>
+          <summary>How it works</summary>
+          <ul>
+            <li><b>Saved in your browser.</b> Your last import is kept in this browser’s storage, so the app opens with it next time.</li>
+            <li><b>Trips are cleaned up.</b> Bad GPS jumps, stale start and end points, time parked counted as driving and places Google moved are fixed, and loose GPS points become trips. Fixed trips are flagged in their details.</li>
+            <li><b>Local times and countries</b> come from time zone data and country borders built into the app, so they work offline.</li>
+            <li><b>CO₂</b> is estimated per trip from its distance and transport, with the UK government’s 2025 averages.</li>
+            <li>The only things fetched from the internet are the map tiles (Esri), the map and globe libraries, the fonts, the station and road packs you choose, and, only when you turn it on, Google sign-in and your edits file in Google Drive. Add the app to your home screen and it opens offline.</li>
+            <li><b>Your edits in Google Drive</b> only when you choose <i>Keep your edits › In Google Drive</i> in Your edits: BT•DT signs in with Google and keeps your edits file, nothing else, in your own Google Drive. It asks only for the files it makes itself, so it can’t see the rest of your Drive. Your location history never goes there.</li>
+            <li><b>Place names</b> are only looked up when you press <i>Get the name from OpenStreetMap</i> while naming a place: that place’s location goes to OpenStreetMap (Nominatim and Overpass), nothing else.</li>
+            <li><b>Public transport lines</b> for a routine come only from your station packs when you have one for that country (never online there). Elsewhere, and for buses and ferries, they are only looked up when you press <i>Use the line from OpenStreetMap</i> while editing it: the routine’s two ends go to OpenStreetMap (Overpass), nothing else.</li>
+            <li><b>Station packs</b> (railway stations, tram and metro stops and lines, per country) and <b>road packs</b> (motorways and main roads, per country, or per state or province in the United States and Canada) are downloaded from GitHub only when you choose one, after an import or in Menu › Trip clean-up. Only the country you chose goes to GitHub; the pack stays on your device and works offline.</li>
+            <li><b>Trips Google Timeline merged</b>, such as a train ride and the tram after it kept as one trip, are split into their legs where the GPS points show a stop or a change of speed. Each leg shows the trip it came from, and <i>Keep as one trip</i> undoes it.</li>
+          </ul>
+        </details>
+
+        <details>
+          <summary>Credits &amp; licence</summary>
+          <h3>This project</h3>
+          <p>BT•DT is free to use, copy and change for <b>non-commercial</b> purposes, as long as you credit the original: “Based on BT•DT by BlueHair (www.bluehair.co)”. It is licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a>; the code is on <a href="https://github.com/bluehair-co/btdt" target="_blank" rel="noopener">GitHub</a>. The BlueHair name and logo are not part of the licence.</p>
+          <h3>Built with</h3>
+          <ul class="about-credits">
+            <li><a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>, the map library <small>BSD 2-Clause</small></li>
+            <li><a href="https://d3js.org" target="_blank" rel="noopener">D3</a>, for the globe view <small>ISC License</small></li>
+            <li>Map tiles from <a href="https://www.esri.com" target="_blank" rel="noopener">Esri</a> and its data providers <small>Esri terms of use</small></li>
+            <li><a href="https://developers.google.com/identity/gsi/web" target="_blank" rel="noopener">Google Identity Services</a> and the <a href="https://developers.google.com/drive" target="_blank" rel="noopener">Google Drive API</a>, for keeping your edits in Google Drive (only when you choose it) <small>Google APIs Terms of Service</small></li>
+            <li>Demo Halfbike routes from <a href="https://brouter.de" target="_blank" rel="noopener">BRouter</a> on <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> data <small>© OpenStreetMap contributors, ODbL</small></li>
+            <li>Place names and the public transport lines of routines, on request, from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> via <a href="https://nominatim.org" target="_blank" rel="noopener">Nominatim</a> and the <a href="https://overpass-api.de" target="_blank" rel="noopener">Overpass API</a> <small>© OpenStreetMap contributors, ODbL</small></li>
+            <li>Road packs: motorways, trunk and main roads from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, via <a href="https://download.geofabrik.de" target="_blank" rel="noopener">Geofabrik</a> extracts, read with <a href="https://osmcode.org" target="_blank" rel="noopener">Osmium</a> <small>© OpenStreetMap contributors, ODbL</small></li>
+            <li>Station packs: railway stations, tram and metro stops and lines from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, via <a href="https://download.geofabrik.de" target="_blank" rel="noopener">Geofabrik</a> extracts, read with <a href="https://osmcode.org" target="_blank" rel="noopener">Osmium</a> <small>© OpenStreetMap contributors, ODbL</small></li>
+            <li>Country borders from <a href="https://www.naturalearthdata.com" target="_blank" rel="noopener">Natural Earth</a> <small>Public domain</small></li>
+            <li>Towns and cities from <a href="https://www.geonames.org" target="_blank" rel="noopener">GeoNames</a> <small>CC BY 4.0</small></li>
+            <li>Airports from <a href="https://ourairports.com" target="_blank" rel="noopener">OurAirports</a> <small>Public domain</small></li>
+            <li>Plus codes read with the <a href="https://github.com/google/open-location-code" target="_blank" rel="noopener">Open Location Code</a> algorithm <small>Apache License 2.0</small></li>
+            <li>Sunrise and sunset worked out with the formulas of <a href="https://github.com/mourner/suncalc" target="_blank" rel="noopener">SunCalc</a> <small>BSD 2-Clause</small></li>
+            <li>Time zone names from the <a href="https://www.iana.org/time-zones" target="_blank" rel="noopener">IANA tz database</a> <small>Public domain</small></li>
+            <li>CO₂ factors from the <a href="https://www.gov.uk/government/collections/government-conversion-factors-for-company-reporting" target="_blank" rel="noopener">UK government’s conversion factors</a> <small>Open Government Licence v3.0</small></li>
+            <li>Icons from <a href="https://phosphoricons.com" target="_blank" rel="noopener">Phosphor Icons</a> <small>MIT License</small></li>
+            <li>More icons from Google’s <a href="https://fonts.google.com/icons" target="_blank" rel="noopener">Material Icons</a> <small>Apache License 2.0</small></li>
+            <li>Country flags from <a href="https://github.com/lipis/flag-icons" target="_blank" rel="noopener">flag-icons</a>, printed in BT•DT’s inks <small>MIT License</small></li>
+            <li>Landing picture made with <a href="https://gemini.google.com" target="_blank" rel="noopener">Google Gemini</a> <small>AI-generated</small></li>
+            <li>Font: Archivo by Omnibus-Type, via Google Fonts <small>SIL Open Font License</small></li>
+          </ul>
+        </details>
+
+        <details>
+          <summary>Who made this</summary>
+          <p>BT•DT is a hobby project, made for fun and for my own travels. It is vibe coded: built by describing what I wanted to an AI (Claude) rather than writing the code by hand. Expect rough edges, and check anything important against your own records.</p>
+        </details>
+        <a class="about-maker" href="https://www.bluehair.co" target="_blank" rel="noopener">
+          <span class="about-stamp" aria-hidden="true"></span>
+          <span><b>Made by BlueHair</b><small>www.bluehair.co ↗</small></span>
+        </a>
+  </div>
+</aside>
+<aside class="sheet right" id="getFiles" aria-label="How to get your files" role="dialog">
+  <div data-sheet-head="How to get your files"></div>
+  <div class="sheet-body about-body">
+      <div class="about-privacy" role="note" aria-labelledby="filesPrivacyTitle">
+        <span data-icon="shield"></span>
+        <div>
+          <h3 id="filesPrivacyTitle">Your data never leaves your device</h3>
+          <p>Your files are read in this browser and kept only here. There is no server, no account and no tracking, so nobody, me included, ever sees your files. Clearing the app’s data in your browser removes it completely.</p>
+        </div>
+      </div>
+
+      <details open>
+        <summary>What you can load</summary>
+        <ul>
+          <li><b>Timeline.json</b> exported from Google Maps on an Android phone (the current format).</li>
+          <li><b>Google Timeline export from an iPhone</b> (Google Maps for iOS).</li>
+          <li><b>Google Takeout</b> files from before Google Timeline moved to phones: <b>Records.json</b> (raw GPS points) and <b>Semantic Location History</b> (one file per month). Load them together with Timeline.json and the app uses the best of each.</li>
+          <li><b>Dawarich</b>: an export from the Points page (GeoJSON or GPX, as the ZIP Dawarich gives you or unzipped), or the whole account export from <b>Export my data</b>. Trips and stays are worked out from its GPS points, with your visits' names and Dawarich’s transport when the account export has them.</li>
+          <li><b>Strava</b>: the account export ZIP. Each activity replaces the Google Timeline trip it covers and keeps its sport, name and gear.</li>
+          <li><b>Garmin Connect</b>: the account export ZIP, or single <b>.fit</b>, <b>.gpx</b> or <b>.tcx</b> activities. <b>Fitbit</b>, <b>Polar</b>, <b>Suunto</b>, <b>Coros</b> and <b>Wahoo</b> activities load the same way. Each activity keeps its sport and its full GPS track, and replaces the Google Timeline trip it covers.</li>
+          <li><b>Any GPS track</b>: <b>.gpx</b> from Komoot, OsmAnd, GPSLogger and most apps, <b>.kml</b> or <b>.kmz</b> from Google Earth, and <b>.geojson</b>. A track of a single trip loads as one trip; a log of whole days (a tracker that records everything) has its trips and stays worked out from its points, as with Dawarich.</li>
+        </ul>
+        <p>Flights don’t need a file of their own: they come from Google Timeline, and long jumps Google Timeline missed are recognised as flights too. You can load several files at once, or a whole folder.</p>
+      </details>
+
+      <details>
+        <summary>How to export your data</summary>
+        <h3>Android</h3>
+        <ol>
+          <li>Open <b>Settings → Location → Location services → Timeline</b>.</li>
+          <li>Tap <b>Export Timeline data</b> and save <b>Timeline.json</b>.</li>
+        </ol>
+        <h3>iPhone</h3>
+        <ol>
+          <li>In Google Maps, tap your profile picture, then <b>Settings → Personal content</b>.</li>
+          <li>Tap <b>Export Timeline data</b> and save the file.</li>
+        </ol>
+        <h3>Older Google Takeout</h3>
+        <p>If you downloaded <b>Location History</b> from takeout.google.com before Google moved Google Timeline onto phones, load <b>Records.json</b> and the files in <b>Semantic Location History</b>. Takeout no longer offers new ones.</p>
+        <h3>Dawarich</h3>
+        <ol>
+          <li>On the <b>Points</b> page, pick the dates and choose <b>Export as GeoJSON</b> (or GPX). Download the ZIP from the <b>Exports</b> page and load it as it is.</li>
+          <li>Or, for everything with your visits and transport, use <b>Export my data</b> in Dawarich’s settings and load that ZIP.</li>
+        </ol>
+        <h3>Strava</h3>
+        <ol>
+          <li>On strava.com open <b>Settings → My Account → Download or Delete Your Account</b> and request your archive.</li>
+          <li>Strava emails a ZIP. Load it as it is; only the activity files inside are read, so photos don’t slow it down.</li>
+        </ol>
+        <h3>Garmin Connect</h3>
+        <ol>
+          <li>For everything: request your data at <b>garmin.com → Account → Data Management → Export Your Data</b>. Garmin emails a ZIP; load it as it is.</li>
+          <li>For one activity: open it on connect.garmin.com, choose the gear menu and <b>Export Original</b> (a .fit file, in a ZIP) or <b>Export to GPX</b>.</li>
+        </ol>
+        <h3>Fitbit</h3>
+        <ol>
+          <li>On fitbit.com open an activity with GPS, choose the menu and <b>Export as TCX File</b>. Load the .tcx files, or several in a ZIP.</li>
+        </ol>
+        <h3>Other apps</h3>
+        <p>Komoot, Polar Flow, Suunto, Coros, Wahoo, OsmAnd and most trackers can export an activity or a track as <b>GPX</b>. Only recorded tracks have times; planned routes have none, so they can’t be placed on your timeline.</p>
+      </details>
+  </div>
+</aside>
+
 <!-- Trip details -->
 <aside class="sheet right" id="tripSheet" aria-label="Trip" role="dialog">
-  <div class="sheet-head"><h2 id="tripSheetTitle">Trip</h2><div class="acts"><button type="button" class="icon-btn" id="tripBack" aria-label="Back to the list" hidden><span data-icon="left"></span></button><button type="button" class="icon-btn" data-close aria-label="Close"><span data-icon="close"></span></button></div></div>
+  <div data-sheet-head="Trip" data-title-id="tripSheetTitle" data-back="Back" data-back-id="tripBack" data-back-hidden></div>
   <div class="sheet-body" id="tripBody"></div>
 </aside>
 
@@ -5934,7 +5863,6 @@ document.addEventListener('click', function (ev) {
   var over = r.right - Math.min(box.right, innerWidth) + 8;
   if (over > 0) m.style.left = -Math.min(over, r.left - Math.max(box.left, 0) - 8) + 'px';
 }, true);
-document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') moreClose(null); });
 function infoId() { return 'info' + (++INFO_N); }
 function infoBtn(id, label, cls) {
   label = label || 'More about this';
@@ -6230,9 +6158,11 @@ function promptBar(id, o) {
       if (o.on) o.on(b ? b.dataset.a : null, b, ev);
     });
     document.body.appendChild(el);
+    if (typeof navWatch === 'function') navWatch(el, 'hidden');
   }
   if (o.title != null || o.text != null) promptText(el, o.title, o.text);
   el.hidden = false;
+  if (typeof navSoon === 'function') navSoon();
   promptPlace(el);
   return el;
 }
@@ -6728,7 +6658,7 @@ function localTime(ms, zone, off) {
 // and pink block printed a little off it (the paper rules in app.css). Each sheet gets its own small
 // random tilt and offsets every time it appears. The tilt is kept small for big panels, so their far
 // edges move no more than about 3px.
-var PAPER_SEL = '.dock, .fab, .proj-zoom, .bar, .cal-pop, .playbar, .sel-bar, .tools-menu, .more-menu, .prompt, .split-menu, .leaflet-control-zoom, .sheet, .map-legend, .about, .welcome-panel, .play-date, .play-close, .spin-pill, .paper, .about-panel';
+var PAPER_SEL = '.dock, .fab, .proj-zoom, .bar, .cal-pop, .playbar, .sel-bar, .tools-menu, .more-menu, .prompt, .split-menu, .leaflet-control-zoom, .sheet, .map-legend, .welcome-panel, .play-date, .play-close, .spin-pill, .paper';
 function paperize(el) {
   function rnd(a) { return ((Math.random() * 2 - 1) * a).toFixed(2); }
   var r = el.getBoundingClientRect(), half = Math.max(r.width, r.height) / 2 || 200;
@@ -6746,7 +6676,7 @@ function paperCheck(el) {
 // Printed titles: each panel, card and dialog title gets its own width, weight and slight tilt from a
 // hash of its words, so a title always lands the same way and no two land alike (the type rules in
 // app.css). The head's dotted rule gets the same treatment.
-var TITLE_SEL = '.sheet-head h2, .card-head h2, .card-title h2, .about-head h2, .mr-dlg h2, .mr-rad-head h2, .tl-day h2';
+var TITLE_SEL = '.sheet-head h2, .card-head h2, .card-title h2, .mr-dlg h2, .mr-rad-head h2, .tl-day h2';
 function wordHash(t, k) { var h = 2166136261; t = t + '|' + k; for (var i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967295; }
 var INK_PURPLE = /(over time|^Weekly rhythm|^Records|^Heart rate|^Your gear|^CO₂ from travel)$/i;
 function inkTitle(el) {
@@ -6761,7 +6691,7 @@ function inkTitle(el) {
   // (multiplied on paper): green (yellow + blue) for travel and places, purple (pink + blue) for
   // time, records and scores. app.css draws the dots from data-t.
   if (el.closest('#insightsPage .card')) { el.dataset.t = t; el.dataset.ink = INK_PURPLE.test(t) || el.id === 'farTitle' ? 'purple' : 'green'; }
-  var head = el.closest('.sheet-head, .about-head');
+  var head = el.closest('.sheet-head');
   if (head) { head.style.setProperty('--dr', ((wordHash(t, 'd') * 2 - 1) * .35).toFixed(2) + 'deg'); head.style.setProperty('--dx', ((wordHash(t, 'x') * 2 - 1) * 2).toFixed(1) + 'px'); }
   el._tw = 110 + Math.round(wordHash(t, 'w') * 15);
   requestAnimationFrame(function () { fitTitle(el); });
@@ -6905,6 +6835,19 @@ function pickRange(inner) { return '<span class="mr-dates">' + inner + '</span>'
 function textarea(attrs, text) { return '<textarea' + cAttrs(attrs) + '>' + esc(text || '') + '</textarea>'; }
 /* A choice with words beside it: optRow(input('radio', …) + '<span><b>Just this trip</b>…</span>'). */
 function optRow(inner) { return '<label class="mr-opt">' + inner + '</label>'; }
+/* The header of a sheet: a back arrow at the left when there is a page before it, the title, and Close at
+   the right. o: { id (the title's), back: label, backId, backHidden, backMenu (goes to the Menu), acts (before Close) }.
+   In app.html: <div data-sheet-head="Title" data-back="Back to the menu"></div>, with its other actions inside. */
+function sheetHead(title, o) {
+  o = o || {};
+  var h = '<h2' + (o.id ? ' id="' + o.id + '"' : '') + '>' + title + '</h2>';
+  return '<div class="sheet-head"><div class="head-back">' + (o.back ? iconBtn('left', o.back, { id: o.backId, attrs: (o.backMenu ? 'data-back' : '') + (o.backHidden ? ' hidden' : '') }) : '') + h + '</div>' +
+    '<div class="acts">' + (o.acts || '') + iconBtn('close', 'Close', { attrs: 'data-close' }) + '</div></div>';
+}
+document.querySelectorAll('[data-sheet-head]').forEach(function (el) {
+  var d = el.dataset;
+  el.outerHTML = sheetHead(d.sheetHead, { id: d.titleId, back: d.back, backId: d.backId, backHidden: 'backHidden' in d, backMenu: !d.backId || 'backMenu' in d, acts: el.innerHTML.trim() });
+});
 // The date fields written in app.html become the component too.
 document.querySelectorAll('input[type=date], input[type=time]').forEach(function (el) {
   var box = document.createElement('span');
@@ -7778,7 +7721,7 @@ document.querySelector('.dock').addEventListener('click', function (ev) { var b 
 // ---------- sheets ----------
 var openId = null;
 // The Menu (the gear) and the pages it opens, each with a back arrow to it.
-var MENU_SHEETS = ['settingsSheet', 'importsSheet', 'mrSheet', 'mrHereSheet', 'prefsSheet', 'cleanupSheet'];
+var MENU_SHEETS = ['settingsSheet', 'importsSheet', 'mrSheet', 'mrHereSheet', 'prefsSheet', 'cleanupSheet', 'about'];
 function menuSheet(id) { return MENU_SHEETS.indexOf(id) >= 0; }
 function openMenuPage(id) {
   renderSettings();
@@ -7788,6 +7731,7 @@ function openMenuPage(id) {
 function openSheet(id) {
   if (openId && openId !== id) closeSheets(true);
   openId = id;
+  navSoon();
   $(id).classList.add('open');
   fitSoon();
   // On a wide screen the side panels sit next to the map, so it stays usable.
@@ -7803,6 +7747,7 @@ function closeSheets(quiet) {
   var was = openId;
   $(was).classList.remove('open');
   openId = null;
+  navSoon();
   $('scrim').hidden = true;
   $('filtersBtn').setAttribute('aria-expanded', 'false');
   $('layersBtn').setAttribute('aria-expanded', 'false');
@@ -7829,7 +7774,6 @@ document.addEventListener('click', function (ev) {
   else if (ev.target.closest('[data-close]')) closeSheets();
 });
 $('scrim').addEventListener('click', function () { closeSheets(); });
-document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') { closeSheets(); hideTip(); } });
 
 // ---------- tooltips (mouse only; taps open sheets instead) ----------
 var tipEl = $('tip');
@@ -8356,6 +8300,7 @@ function runParser(files) {
 }
 // Your edits files are picked out first (see mrIsFile) and loaded on their own; the rest are location files.
 function importFiles(list) {
+  if (openId === 'about' || openId === 'getFiles') closeSheets();
   var all = Array.prototype.slice.call(list);
   Promise.all(all.map(mrIsFile)).then(function (is) {
     var rules = all.filter(function (_, k) { return is[k]; }), rest = all.filter(function (_, k) { return !is[k]; });
@@ -8419,29 +8364,15 @@ $('dirIn').addEventListener('change', function () { importFiles(this.files); thi
   document.addEventListener('click', function (e) { if (!menu.hidden && !$('loadSplit').contains(e.target)) show(false); });
   $('loadSplit').addEventListener('keydown', function (e) { if (e.key === 'Escape' && !menu.hidden) { show(false); more.focus(); } });
 })();
-// About and How to get your files: dialogs over the welcome picture, closed until asked for.
-// The close button or a click on the backdrop closes them.
-(function () {
-  function open(dlg) {
-    // About is a page over the landing's picture: a copy of it (and its stamp) goes in the first time.
-    var art = dlg.querySelector('.about-art');
-    if (art && !art.childElementCount) {
-      // Its own names for the stamp's parts, so it never leans on the landing (hidden once trips are loaded).
-      art.innerHTML = document.querySelector('#welcome .welcome-art').innerHTML
-        .replace(/\bid="([^"]+)"/g, 'id="$1-ab"').replace(/url\(#([^)]+)\)/g, 'url(#$1-ab)').replace(/href="#([^"]+)"/g, 'href="#$1-ab"');
-      art.querySelectorAll('[id="welcomeTitle-ab"], [id="stampDate-ab"]').forEach(function (el) { el.removeAttribute('id'); });
-    }
-    if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
-  }
-  [$('about'), $('getFiles')].forEach(function (dlg) {
-    dlg.querySelector('.about-close').addEventListener('click', function () { dlg.close ? dlg.close() : dlg.removeAttribute('open'); });
-    dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
-  });
-  $('aboutBtn').addEventListener('click', function () { open($('about')); });
-  $('filesBtn').addEventListener('click', function () { open($('getFiles')); });
-  // Settings has a link too: the sheet closes first so the dialog isn't stacked over it.
-  $('settingsAbout').addEventListener('click', function () { closeSheets(); open($('about')); });
-})();
+// About and How to get your files: side panels, from the landing; About also from the Menu, with a way back.
+function openAbout(id, fromMenu) {
+  $('aboutBack').hidden = !fromMenu;
+  openSheet(id);
+  $(id).querySelector('.about-body').scrollTop = 0;
+}
+$('aboutBtn').addEventListener('click', function () { openAbout('about'); });
+$('filesBtn').addEventListener('click', function () { openAbout('getFiles'); });
+$('settingsAbout').addEventListener('click', function () { openAbout('about', true); });
 document.body.addEventListener('dragover', function (e) { e.preventDefault(); });
 document.body.addEventListener('drop', function (e) { e.preventDefault(); if (e.dataTransfer.files.length) importFiles(e.dataTransfer.files); });
 
@@ -8452,6 +8383,7 @@ document.body.addEventListener('drop', function (e) { e.preventDefault(); if (e.
 // DEMO holds your own Countries visited setting, which the demo turns on for itself.
 var DEMO = null;
 $('demoBtn').addEventListener('click', function () {
+  closeSheets();
   setStatus('');
   busy('Opening the demo…');
   // The demo's Timeline, and the Strava export of the activities the same made-up person recorded
@@ -9365,7 +9297,6 @@ function toolsMenu(open) {
 $('toolsBtn').addEventListener('click', function (ev) { ev.stopPropagation(); toolsMenu($('toolsMenu').hidden); });
 $('toolsMenu').addEventListener('click', function () { toolsMenu(false); });
 document.addEventListener('click', function (ev) { if (!$('toolsMenu').hidden && !ev.target.closest('#toolsMenu')) toolsMenu(false); });
-document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') toolsMenu(false); });
 $('fitAllBtn').addEventListener('click', zoomAll);
 // Whether some of the trips in the filters (their stays when there are none) are out of view.
 function outOfView() {
@@ -9841,11 +9772,11 @@ function chartPanelDraw() {
   $('chartClose').addEventListener('click', chartPanelClose);
   window.addEventListener('resize', function () { if (chartPanelTrip != null) { chartPanelSize(chartPanelH); chartPanelDraw(); } });
 })();
-function openTrip(i, fromList) {
+function openTrip(i) {
+  pageGo('t' + i, function () { openTrip(i); });
   setPinOn([]); placeLast = null;
   var r = tripRows(i);
-  $('tripBack').hidden = !fromList;
-  $('tripBody').innerHTML = (tab !== 'map' ? '<div class="trip-map" id="tripMap" role="img" aria-label="Map of this trip"></div>' : '') + tripHead(i).replace(/<\/div>$/, '<span class="trip-acts">' + mrEditMenu(i) + mrEditTop(i) + '</span></div>') + tripDesc(i) + '<div id="tripChartSlot">' + (chartPanelTrip == null ? tripChart(i, 'sheet', 340, 150) : '') + '</div>' + hrZonesBlock(i) +
+  $('tripBody').innerHTML = (tab !== 'map' ? '<div class="trip-map" id="tripMap" role="img" aria-label="Map of this trip"></div>' + btn('Show on the map', { kind: 'quiet', icon: 'pin', cls: 'trip-map-btn', attrs: 'data-trip-map="' + i + '"' }) : '') + tripHead(i).replace(/<\/div>$/, '<span class="trip-acts">' + mrEditMenu(i) + mrEditTop(i) + '</span></div>') + tripDesc(i) + '<div id="tripChartSlot">' + (chartPanelTrip == null ? tripChart(i, 'sheet', 340, 150) : '') + '</div>' + hrZonesBlock(i) +
     '<dl class="kv u-mt-6">' + r.rows.map(function (x) { return '<div><dt>' + x[0] + '</dt><dd>' + x[1] + '</dd></div>'; }).join('') + '</dl>' +
     (r.notes.length ? '<p class="fine u-mt-5">' + infoMore('How this trip was read', r.notes.join(' '), 'How this trip was read') + '</p>' : '') + splitBlock(i) + mrTripBlock(i) +
     '<div id="rawWrap" hidden><div class="btn-row u-mt-6 u-mb-4">' + btn('Copy', { attrs: 'data-act="copy" data-i="' + i + '"' }) +
@@ -10023,11 +9954,11 @@ $('exportJson').addEventListener('click', function () { runExport(function () { 
 $('exportCsv').addEventListener('click', function () { runExport(function () { exportCsv(); }); });
 var listTitle = null;
 function openList(list, title) {
+  pageGo(list, function () { openList(list, title); });
   setPinOn([]); placeLast = null;
   if (list !== listBack) listTitle = title || null;
   listBack = list;
   $('tripSheetTitle').textContent = listTitle || fmt(list.length) + ' trips here';
-  $('tripBack').hidden = true;
   $('tripBody').innerHTML = '<div class="list-rows">' + list.slice(0, 300).map(function (i) { return tripRowHtml(i, true); }).join('') + '</div>' +
     (list.length > 300 ? '<p class="fine">Showing the latest 300.</p>' : '');
   openSheet('tripSheet');
@@ -10043,7 +9974,7 @@ $('tripBody').addEventListener('click', function (ev) {
   if (!b) return;
   var i = +b.dataset.i;
   if (b.dataset.act === 'chart') chartPanelOpen(i);
-  else if (b.dataset.act === 'day') { closeSheets(); setTab('map'); showDay(D.day[i]); }
+  else if (b.dataset.act === 'day') mapFrom(function () { closeSheets(); setTab('map'); showDay(D.day[i]); });
   else if (b.dataset.act === 'tl') { closeSheets(); setTab('timeline'); tlSelect(i, true); }
   else if (b.dataset.act === 'raw') {
     var open = $('rawWrap').hidden;
@@ -10057,9 +9988,8 @@ $('tripBody').addEventListener('click', function (ev) {
     });
   } else if (b.dataset.act === 'save') {
     saveFile('trip-' + new Date(D.start[i]).toISOString().slice(0, 16).replace(/[:T]/g, '-') + '.json', [rawText(i)], 'application/json');
-  } else openTrip(i, true);
+  } else openTrip(i);
 });
-$('tripBack').addEventListener('click', function () { if (listBack) openList(listBack); });
 
 // ---------- top bar: day navigator or time slider ----------
 // Playback always starts closed: it takes over the map, so it is not remembered between visits.
@@ -10194,7 +10124,6 @@ $('calPop').addEventListener('click', function (ev) {
 document.addEventListener('click', function (ev) {
   if (calBtn && !ev.target.closest('#calPop') && !ev.target.closest('[data-pn="pick"]')) closeCal();
 }, true);
-document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && calBtn) { var b = calBtn; closeCal(); b.focus(); } });
 // Steps to the nearest day, week, month or year before or after this one that has trips.
 // It lands on the last day with trips going back and the first going forward.
 function stepDay(dir) {
@@ -10639,9 +10568,6 @@ function setScrub(on) {
 }
 $('scrubToggle').addEventListener('click', function () { setScrub(!PREFS.scrub); });
 $('playClose').addEventListener('click', function () { setScrub(false); });
-document.addEventListener('keydown', function (e) {
-  if (e.key === 'Escape' && document.body.classList.contains('play-mode') && !document.querySelector('.sheet.open, dialog[open]')) setScrub(false);
-});
 $('playBtn').addEventListener('click', function () { if (playing) stopPlay(); else play(); });
 $('speedBtn').addEventListener('click', function () {
   PREFS.speed = SPEEDS[(SPEEDS.indexOf(PREFS.speed) + 1) % SPEEDS.length] || 1;
@@ -12274,7 +12200,7 @@ function renderRoutes() {
   $('topRoutes').innerHTML = ROUTE_TOP.map(function (r, k) {
     var ms = Object.keys(r.modes).sort(function (x, y) { return r.modes[y] - r.modes[x]; });
     // v2.0: each route is also drawn as a line on a transit map, as long as its share of trips
-    return '<button type="button" class="hit-row" data-route="' + k + '" aria-label="Show these ' + fmt(r.n) + ' trips on the map" style="--c:' + modeColor(ms[0]) + ';--w:' + Math.max(12, r.n / list[0].n * 100).toFixed(1) + '%">' + badge(ms[0], true) +
+    return '<button type="button" class="hit-row" data-route="' + k + '" aria-label="Open this route, ' + fmt(r.n) + ' trips" style="--c:' + modeColor(ms[0]) + ';--w:' + Math.max(12, r.n / list[0].n * 100).toFixed(1) + '%">' + badge(ms[0], true) +
       '<span class="t"><b>' + routeEnd(r.a) + ' ↔ ' + routeEnd(r.b) + '</b><small>' + ms.slice(0, 3).map(function (m) { return LABEL[m] || m; }).join(', ') + ' · ' + dist(r.km / r.n) + ' each way</small></span>' +
       '<span class="r num">' + fmt(r.n) + '<small>trips</small></span></button>';
   }).join('');
@@ -12302,7 +12228,7 @@ function renderPlaces() {
   if (routes) {
     $('placesSeg').hidden = true;
     $('placesTitle').textContent = 'Top routes';
-    $('placesNote').textContent = 'Trips between the same two places, either way. Tap one to see its trips on the map.';
+    $('placesNote').textContent = 'Trips between the same two places, either way. Tap one for its trips.';
     return;
   }
   $('placesSeg').hidden = !useStays;
@@ -13120,26 +13046,38 @@ $('cctlAllModes').addEventListener('click', function () {
 document.querySelector('#insightsPage .cards').addEventListener('click', function (ev) {
   var b = ev.target.closest('[data-i],[data-day],[data-place],[data-gear],[data-spot],[data-route]');
   if (!b) return;
-  if (b.dataset.route) { var rt = ROUTE_TOP[+b.dataset.route]; if (rt) selStart(rt.trips); return; }
+  if (b.dataset.route) { var rt = ROUTE_TOP[+b.dataset.route]; if (rt) routePage(rt); return; }
   if (b.dataset.spot) { openSpot(b.dataset.spot); return; }
   if (b.dataset.gear) {
-    // Only this gear's trips: the types it was used for on (with their sports), every other type and gear off.
-    var g = +b.dataset.gear, used = M.gear[g].modes;
-    M.modes.forEach(function (m) { setMode(m, !!used[m]); });
-    F.gear = new Set([g]);
-    syncFilterUI(); apply();
-    toast('Showing only ' + M.gear[g].name + '. Change it under Transport in Filters.');
+    var g = +b.dataset.gear, G = M.gear[g];
+    tripsPage({ key: 'g' + g, title: 'Gear', name: esc(G.name), badge: badge(G.mode), trips: Array.from(sel).filter(function (i) { return D.gear[i] === g; }),
+      button: ['Show only these trips', 'filter', function () {
+        // The types it was used for on (with their sports), every other type and gear off.
+        M.modes.forEach(function (m) { setMode(m, !!G.modes[m]); });
+        F.gear = new Set([g]);
+        closeSheets(); syncFilterUI(); apply();
+        toast('Showing only ' + G.name + '. Change it under Transport in Filters.');
+      }] });
   }
-  else if (b.dataset.i) { setTab('timeline'); tlSelect(+b.dataset.i, true); }
-  else if (b.dataset.day) { setTab('map'); showDay(+b.dataset.day); }
-  else if (!openPlace(+b.dataset.place)) {
-    // A place you only reached by trip (no stays there) has no page: show it on the map.
-    var q = D.places[+b.dataset.place];
-    if (PREFS.proj !== 'merc') setProj('merc');
-    setTab('map');
-    if (map) map.setView([q.lat, q.lng], 15);
+  else if (b.dataset.i) openTrip(+b.dataset.i);
+  else if (b.dataset.day) {
+    var d = +b.dataset.day;
+    tripsPage({ key: 'd' + d, title: 'Day', name: longDate(d), badge: badgeHtml('var(--accent)', 'calendar'), trips: Array.from(sel).filter(function (i) { return D.day[i] === d; }),
+      button: ['Show on the map', 'pin', function () { mapFrom(function () { closeSheets(); setTab('map'); showDay(d); }); }] });
+  }
+  else {
+    // A place you only reached by trip (no stays there) shows those trips.
+    var p = +b.dataset.place, q = D.places[p];
+    if (!openPlace(p)) tripsPage({ key: 'p' + p, title: 'Place', name: esc(placeLabel(p)), badge: lookBadge(mrLook(mrRuleOf(q), p === D.home)), trips: Array.from(sel).filter(function (i) { return D.pa[i] === p || D.pb[i] === p; }),
+      button: ['Show on the map', 'pin', function () { mapFrom(function () { showPlaceOnMap(q.lat, q.lng); }); }] });
   }
 });
+// A route in Top routes. Its trips on the map open picked, so you can change them together.
+function routePage(r) {
+  var ms = Object.keys(r.modes).sort(function (x, y) { return r.modes[y] - r.modes[x]; });
+  tripsPage({ key: 'r' + r.a + '|' + r.b, title: 'Route', name: esc(placeLabel(r.a)) + ' ↔ ' + esc(placeLabel(r.b)), sub: ms.map(function (m) { return LABEL[m] || m; }).join(', '), badge: badge(ms[0]), trips: r.trips,
+    button: ['Show on the map', 'pin', function () { selStart(r.trips); }] });
+}
 
 // ---------- place page ----------
 // Everything about one place in the Places list, over your whole history (not just the filters):
@@ -13503,7 +13441,6 @@ function placePage(o, keepScroll) {
 function showPlaceHtml(html, keepScroll) {
   var top = $('tripBody').scrollTop;
   $('tripSheetTitle').textContent = 'Place';
-  $('tripBack').hidden = true;
   $('tripBody').innerHTML = html;
   openSheet('tripSheet');
   $('tripBody').scrollTop = keepScroll ? top : 0;
@@ -13515,6 +13452,7 @@ function openPlace(p) {
   needPlaces(); findHome();
   var lbl = placeLabel(p), vs = placeStays(lbl);
   if (!vs.length) return false;
+  pageGo('p' + p, function () { openPlace(p); });
   var q = D.places[p];
   placePage({ title: lbl, vs: vs, home: p === D.home, spots: true, ll: [q.lat, q.lng], look: mrLook(mrRuleOf(q), p === D.home) });
   return true;
@@ -13549,6 +13487,7 @@ function openSpot(key) {
   needPlaces(); findHome();
   var vs = spotStays(key);
   if (!vs.length) return false;
+  pageGo(key, function () { openSpot(key); });
   var s = spotsOf(vs)[0], name = spotName(s), town = placeLabel(s.p), others = placeStays(town).length > vs.length;
   placePage({ title: name, sub: name.indexOf(town) < 0 && town !== 'Home' ? town : '', vs: vs, home: s.home, spots: false, town: others ? s.p : null, spot: key, look: spotLook(s) });
   return true;
@@ -13570,7 +13509,7 @@ $('tripBody').addEventListener('click', function (ev) {
   if (b.dataset.ptown) { openPlace(+b.dataset.ptown); return; }
   if (b.hasAttribute('data-pall')) { $('placeVisits').innerHTML = placeVisits.map(visitRow).join(''); b.remove(); return; }
   var ll = b.dataset.pmap.split(',');
-  showPlaceOnMap(+ll[0], +ll[1]);
+  mapFrom(function () { showPlaceOnMap(+ll[0], +ll[1]); });
 });
 
 // ---------- timeline ----------
@@ -13763,25 +13702,29 @@ function tlSelect(i, scroll) {
 }
 // The trip's own map at the top of its sheet, when it is opened from Timeline (the main map isn't
 // in view there). Made again for each trip; the one before is let go.
-function tlSheetMap(i) {
+function tlSheetMap(i) { sheetMap([{ pts: tripPath(i), color: cssVar(groupOf(modeOf(i)).v) }]); }
+// lines: [{ pts, color }]. One line gets its start and end marked; many are drawn thinner.
+function sheetMap(lines) {
   if (TL.map) { TL.map.remove(); TL.map = null; }
   var el = $('tripMap');
   if (!el) return;
   if (!window.L) { el.innerHTML = '<p class="empty">The map couldn’t load. Check your internet connection and try again.</p>'; return; }
-  TL.map = L.map(el, { worldCopyJump: true, minZoom: 2, zoomControl: false, attributionControl: true }).setView([50, 8], 4);
+  TL.map = L.map(el, { worldCopyJump: true, minZoom: 0, zoomControl: false, attributionControl: true, preferCanvas: lines.length > 1 }).setView([50, 8], 4);
   addTiles(TL.map);
   TL.layer = L.layerGroup().addTo(TL.map);
-  var pts = tripPath(i), color = cssVar(groupOf(modeOf(i)).v), panel = cssVar('--panel');
+  var panel = cssVar('--panel'), bb = L.latLngBounds([]), one = lines.length === 1;
+  lines = lines.filter(function (l) { return l.pts.length; });
+  lines.forEach(function (l) { l.pts.forEach(function (q) { bb.extend(q); }); });
   function fit() {
-    if (!TL.map || !pts.length) return;
+    if (!TL.map || !bb.isValid()) return;
     TL.map.invalidateSize();
-    var bb = L.latLngBounds(pts);
     if (bb.getNorthEast().equals(bb.getSouthWest())) TL.map.setView(bb.getCenter(), 15);
     else TL.map.fitBounds(bb, { padding: [20, 20], maxZoom: 16 });
   }
-  if (pts.length) {
-    L.polyline(pts, { color: panel, weight: 8, opacity: 0.9, interactive: false }).addTo(TL.layer);
-    L.polyline(pts, { color: color, weight: 4.5, opacity: 1, interactive: false }).addTo(TL.layer);
+  if (one) lines.forEach(function (l) { L.polyline(l.pts, { color: panel, weight: 8, opacity: 0.9, interactive: false }).addTo(TL.layer); });
+  lines.forEach(function (l) { L.polyline(l.pts, { color: l.color, weight: one ? 4.5 : 2.5, opacity: one ? 1 : 0.6, interactive: false }).addTo(TL.layer); });
+  if (one && lines.length) {
+    var pts = lines[0].pts, color = lines[0].color;
     L.circleMarker(pts[0], { radius: 7, color: panel, weight: 2, fillColor: color, fillOpacity: 1 }).bindTooltip('Start').addTo(TL.layer);
     L.circleMarker(pts[pts.length - 1], { radius: 7, color: color, weight: 3, fillColor: panel, fillOpacity: 1 }).bindTooltip('End').addTo(TL.layer);
   }
@@ -15190,7 +15133,7 @@ $('mrDlg').addEventListener('close', function () {
   this.classList.remove('mr-side');
   MR_SIDE = false;
   mrGhostClear(true);
-  if (SN && SN.phase === 'edit') snapEnd();
+  if (SN && SN.phase === 'edit') { snapEnd(); toolBack(); }
 });
 // A panel isn't modal, so Escape is ours to handle.
 $('mrDlg').addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && MR_SIDE && !ev.defaultPrevented) { ev.preventDefault(); ev.stopPropagation(); this.close(); } });
@@ -15743,7 +15686,7 @@ function mrEditTop(i) {
   var more = [];
   if (mrSimilarOk(i)) more.push(moreItem('data-mr-act="similar" data-t="' + i + '"', 'groupWork', 'Group with similar trips…'));
   if (F.dm !== 'one' || F.unit !== 'day' || tab !== 'map') more.push(moreItem('data-act="day" data-i="' + i + '"', 'calendar', 'Show this day on the map'));
-  if (tab !== 'timeline') more.push(moreItem('data-act="tl" data-i="' + i + '"', 'history', 'Open in Google Timeline'));
+  if (tab !== 'timeline') more.push(moreItem('data-act="tl" data-i="' + i + '"', 'history', 'Open in Timeline'));
   more.push(moreItem('data-act="raw" data-i="' + i + '" aria-expanded="false"', 'file', 'Raw data'));
   return moreMenu(more, 'More for this trip', 'more', 'end');
 }
@@ -16080,13 +16023,13 @@ function mrEditRule(ref) {
   if (sec === 'gps_spots') { mrSpotDialog(r); return; }
   if (sec === 'stay_notes') { mrStayNoteDialog(r.stay.start, stayFind(r.stay.start), r); return; }
   if (sec === 'splits' || sec === 'place_merges') { mrUndoRuleDialog(sec, r); return; }
-  if (sec === 'snaps') { closeSheets(true); snapStart(r); return; }
+  if (sec === 'snaps') { snapStart(r); return; }
   if (!D) { toast('Load your Google Timeline file to edit this'); return; }
   if (sec === 'moves') { mvEditRule(r); return; }
   if (sec === 'places') {
     if (!Array.isArray(r.at)) { toast('This place has no position to edit'); return; }
     // A place only for GPS drifts here opens its walks.
-    if (!mrNames(r)) { closeSheets(true); driftStart({ rule: r }); return; }
+    if (!mrNames(r)) { driftStart({ rule: r }); return; }
     needPlaces(); mrPlaceDialog('mr:' + r.id); return;
   }
   if (sec === 'corrections') {
@@ -18300,6 +18243,7 @@ var SN = null;
 function snapStart(r) {
   if (!D) { toast('Load your Google Timeline file first'); return; }
   if (!packCodes().length) { toast('Map snaps follow the lines of a station pack: add one in Menu › Trip clean-up first'); return; }
+  if (!SN) toolStart();
   taskStart(); closeSheets(true);
   if (PREFS.proj !== 'merc') setProj('merc');
   setTab('map');
@@ -18320,7 +18264,7 @@ function snapStart(r) {
 // The bar over the map while you tap the ends.
 function snapPickBar() {
   SN.phase = 'pick';
-  promptBar('snapBar', { mode: true, icon: 'pin', acts: [['Cancel', 'quiet', 'cancel']], on: function (a) { if (a === 'cancel') snapEnd(); } });
+  promptBar('snapBar', { mode: true, icon: 'pin', acts: [['Cancel', 'quiet', 'cancel']], on: function (a) { if (a === 'cancel') { snapEnd(); toolBack(); } } });
   snapBarText();
 }
 function snapBarText() {
@@ -18489,6 +18433,7 @@ function snapSave() {
   var list = MR.doc.snaps || (MR.doc.snaps = []), k = SN.r ? list.indexOf(SN.r) : -1;
   if (k >= 0) list[k] = s; else list.push(s);
   snapEnd();   // back to the normal map: the bar and panel go, the top bar and tabs return
+  toolBack(function () {});
   mrChange((k >= 0 ? 'Map snap changed: ' : 'Map snap added: ') + s.name);
   toast(s.name + ': ' + tripsText(MR_COUNT[s.id] || 0) + ' snapped.');
 }
@@ -19401,7 +19346,7 @@ function splitHandStart(i) {
   if (!splitHandOk(i)) return;
   var l = legOf(i), key = l ? l.key : splitKey(D.start[i]), pts = [], t = [];
   for (var q = D.pathOff[i]; q < D.pathOff[i + 1]; q++) { pts.push([D.pathPts[2 * q], D.pathPts[2 * q + 1]]); t.push(Math.round((D.start[i] + D.pathT[q] * 1000) / 1000)); }
-  closeSheets(true);
+  toolStart(); closeSheets(true);
   if (PREFS.proj !== 'merc') setProj('merc');
   setTab('map');
   if (!initMap()) return;
@@ -19415,7 +19360,7 @@ function splitHandStart(i) {
     on: function (a) {
       if (!a || !SPL) return;
       if (a === 'undo') { SPL.cuts.pop(); splitHandDraw(); }
-      else if (a === 'cancel') { var ii = SPL.i; splitHandEnd(); openTrip(ii); }
+      else if (a === 'cancel') { splitHandEnd(); toolBack(); }
       else if (a === 'save') splitHandSave();
     } });
   splitHandDraw();
@@ -19468,6 +19413,7 @@ function splitHandSaveNow() {
   var t0 = SPL.t[SPL.cuts.slice().sort(function (a, b) { return a - b; })[0]] * 1000, from = D.start[SPL.i];
   splitHandEnd();
   mrChange('Split by hand into ' + (n + 1) + ' trips: ' + niceDate(dayNumOf(ms, tr.off)));
+  toolBack(function () {});
   // The first of the new legs.
   for (var i = 0; i < D.start.length; i++) if (Math.abs(D.start[i] - from) < 1000 && !isDup(i) && D.end[i] <= t0 + 1000) { openTrip(i); break; }
   toast('Split into ' + (n + 1) + ' trips. Keep as one trip in its details undoes it.');
@@ -19497,7 +19443,7 @@ $('tripBody').addEventListener('click', function (ev) {
 var SEL = null, SEL_TAP_PX = 6;
 function selStart(preset) {
   if (!D) { toast('Load your Google Timeline file first'); return; }
-  closeSheets(true);
+  toolStart(); closeSheets(true);
   if (PREFS.proj !== 'merc') setProj('merc');
   setTab('map');
   if (!initMap()) return;
@@ -19537,7 +19483,7 @@ function selBars() {
       on: function (a, b) {
         if (!b || !SEL) return;
         if (b.dataset.shape) { SEL.shape = PREFS.selShape = b.dataset.shape; savePrefs(); selRender(); }
-        else if (a === 'cancel') selEnd();
+        else if (a === 'cancel') { selEnd(); toolBack(); }
       } });
     var bot = document.createElement('div');
     bot.id = 'selBot'; bot.className = 'sel-bar';
@@ -19720,7 +19666,7 @@ function selSave() {
   var b = D.base || D, refs = SEL.picked.slice().sort(function (x, y) { return D.start[x] - D.start[y]; }).map(function (i) { return { start: mrIsoLocal(i), mode: MODES[b.mode[i]] }; });
   var c = { id: mrNewId('bulk-' + type.toLowerCase()), name: name, trip: { trips: refs }, then: { mode: type } };
   (MR.doc.corrections || (MR.doc.corrections = [])).push(c);
-  selEnd();
+  selEnd(); toolBack(function () {});
   // Applying the rules again over the whole Timeline takes a moment: the spinner shows meanwhile
   // (given a frame to appear first).
   busy('Changing ' + tripsText(n) + ' to ' + (LABEL[type] || type).toLowerCase() + '…');
@@ -19802,7 +19748,7 @@ function selGearSave() {
   var label = ($('selName').value || '').trim() || $('selName').placeholder;
   var c = { id: mrNewId('bulk-gear-' + name), name: label, trip: { trips: trips.map(function (i) { return { start: mrIsoLocal(i), mode: MODES[b.mode[i]] }; }) }, then: { gear: gv } };
   (MR.doc.corrections || (MR.doc.corrections = [])).push(c);
-  selEnd();
+  selEnd(); toolBack(function () {});
   busy('Setting ' + name + ' on ' + tripsText(trips.length) + '…');
   setTimeout(function () {
     try { mrChange(label); } finally { busy(''); }
@@ -19851,7 +19797,7 @@ function ignOk(i) {
 }
 function ignStart(i) {
   if (!ignOk(i)) return;
-  closeSheets(true);
+  toolStart(); closeSheets(true);
   if (PREFS.proj !== 'merc') setProj('merc');
   setTab('map');
   if (!initMap()) return;
@@ -19886,7 +19832,7 @@ function ignBars() {
       on: function (a, b) {
         if (!b || !IGN) return;
         if (b.dataset.shape) { IGN.shape = PREFS.selShape = b.dataset.shape; savePrefs(); ignRender(); }
-        else if (a === 'cancel') { var i = IGN.i; ignEnd(); openTrip(i); }
+        else if (a === 'cancel') { ignEnd(); toolBack(); }
       } });
     var bot = document.createElement('div');
     bot.id = 'ignBot'; bot.className = 'sel-bar';
@@ -20031,7 +19977,7 @@ function ignSaveDo(fresh, at) {
   ignEnd();
   working(n ? 'Leaving out ' + fmt(n) + ' GPS point' + (n === 1 ? '' : 's') + '…' : 'Bringing the GPS points back…', function () {
     mrChange(spot ? 'Bad GPS area marked on ' + mrWhere(i) : 'Trip on ' + mrWhere(i) + ': ' + (n ? fmt(n) + ' GPS point' + (n === 1 ? '' : 's') + ' ignored' : 'GPS points back'));
-    openTrip(i);
+    toolBack(function () { openTrip(i); });
   });
   toast(spot ? 'Left out on every trip there. Turn it off or delete it in Menu › Your edits › Trip edits.' : n ? fmt(n) + ' GPS point' + (n === 1 ? '' : 's') + ' ignored. Delete edit in the trip details brings them back.' : 'All its GPS points are back.');
 }
@@ -20386,6 +20332,7 @@ $('tripBody').addEventListener('click', function (ev) {
 var DR = null;
 function driftStart(o) {
   if (!D) { toast('Load your Google Timeline file first'); return; }
+  toolStart();
   closeSheets(true);
   if ($('mrDlg').open) $('mrDlg').close();
   if (PREFS.proj !== 'merc') setProj('merc');
@@ -20429,7 +20376,7 @@ function driftBars() {
   var top = $('drTop');
   if (!top) {
     top = promptBar('drTop', { mode: true, cls: 'dr-top', icon: 'WALKING', text: 'Walks that may be stays', acts: [['Cancel', 'quiet', 'cancel']],
-      on: function (a) { if (a === 'cancel') driftEnd(); } });
+      on: function (a) { if (a === 'cancel') { driftEnd(); toolBack(); } } });
     top.querySelector('.prompt-title').id = 'drTitle';
     var bot = document.createElement('div'), id = infoId();
     bot.id = 'drBot'; bot.className = 'sel-bar dr-bar';
@@ -20584,6 +20531,7 @@ function driftSave() {
   } else { delete r.drift; delete r.except; }
   driftEnd();
   saving(function () {
+    toolBack(function () {});
     mrChange(on.length ? 'GPS drifts here: ' + name + ' (' + driftWalks(on.length) + ' made stays)' : 'GPS drifts here deleted: ' + name);
     if (D.driftSug) D.driftSug = null;
     toast(on.length ? driftWalks(on.length) + ' near ' + name + ' are now part of your stays. Change it in Menu › Trip clean-up.' : 'The walks near ' + name + ' are walks again.');
@@ -20598,7 +20546,7 @@ function driftRemove() {
     buttons: [['Delete', 'danger', function () {
       if (r.drift && r.drift.only) MR.doc.places = mrList('places').filter(function (x) { return x !== r; });
       else { delete r.drift; delete r.except; }
-      driftEnd();
+      driftEnd(); toolBack(function () {});
       mrChange('GPS drifts here deleted: ' + name);
       D.driftSug = null;
       toast('The walks near ' + name + ' are walks again.');
@@ -20615,7 +20563,6 @@ function driftEnd() {
   if ($('drTop')) { $('drTop').hidden = true; $('drBot').hidden = true; }
   layerToggles();
 }
-document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && DR && !$('mrDlg').open) driftEnd(); });
 
 // ---------- this was a stay (one walk, a place you pick on the map) ----------
 // In a walk's pencil menu, This was a stay… shows your regular places near it on the map; tap one and
@@ -20701,7 +20648,7 @@ function stayPickStart(i) {
   var la = pts.map(function (x) { return x[0]; }).sort(function (a, b) { return a - b; }), ln = pts.map(function (x) { return x[1]; }).sort(function (a, b) { return a - b; });
   var mid = { lat: la[la.length >> 1], lng: ln[ln.length >> 1] }, best = null;
   cands.forEach(function (c) { c.dm = kmLL(c.lat, c.lng, mid.lat, mid.lng); if (c.dm <= STAY_SUGGEST_KM && (!best || c.dm < best.dm)) best = c; });
-  closeSheets(true);
+  toolStart(); closeSheets(true);
   if (PREFS.proj !== 'merc') setProj('merc');
   setTab('map');
   if (!initMap()) return;
@@ -20760,7 +20707,7 @@ function stayPickBars() {
   var top = $('stpTop');
   if (!top) {
     top = promptBar('stpTop', { mode: true, icon: 'home', title: 'This was a stay', text: 'Tap one of your places, or anywhere on the map for a new one.', acts: [['Cancel', 'quiet', 'cancel']],
-      on: function (a) { if (a === 'cancel' && STP) { var i = STP.i; stayPickEnd(); openTrip(i); } } });
+      on: function (a) { if (a === 'cancel' && STP) { stayPickEnd(); toolBack(); } } });
     var bot = document.createElement('div');
     bot.id = 'stpBot'; bot.className = 'sel-bar';
     bot.innerHTML = '<div class="sel-row"><div class="sel-sum ign-sum" id="stpSum"></div>' + btn('Make it a stay', { kind: 'primary', attrs: 'data-a="save"' }) + '</div>';
@@ -20791,7 +20738,7 @@ function stayPickSave() {
   c.then.stay = { at: [+p.lat.toFixed(6), +p.lng.toFixed(6)], name: spot ? stayNewName() : name };
   if (!c.then.stay.name) delete c.then.stay.name;
   if (p.mr) c.then.stay.place = p.mr;
-  stayPickEnd();
+  stayPickEnd(); toolBack(function () {});
   working('Making it a stay…', function () { mrChange('Trip on ' + mrWhere(i) + ' made a stay at ' + name); });
   toast('Made a stay at ' + name + '. Undo it in Menu › Your edits › Trip edits.');
 }
@@ -21325,6 +21272,195 @@ mrLoad().then(packsLoad).then(function () { return roadOn() && !RG ? roadsLoad()
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
   navigator.serviceWorker.register('sw.js').catch(function () { /* offline start unavailable */ });
 }
+
+// ---------- opening and closing ----------
+// One set of rules for everything that opens over the app (docs/design-rules.md, Opening and closing):
+// - Trip, place, route, day and list pages share one sheet. A page opened from inside another keeps the
+//   one before it, and the back arrow at the top left returns there (pageGo, pageBack).
+// - The phone's back button, Escape and the browser's Back close the top layer only (navDepth, navCloseTop).
+// - On a phone a sheet closes by dragging its header down.
+// - A tool that needs the map (select, split, snap…) puts you back where you started it (toolStart, toolBack).
+
+// ---------- pages in the trip sheet ----------
+// PAGE is the page showing, PAGES the ones under it. redo draws a page again.
+var PAGE = null, PAGES = [], PAGE_IN = false;
+// A tap inside a page opens the next one over it; from anywhere else (the list, the map) it starts afresh.
+$('tripBody').addEventListener('click', function () { PAGE_IN = true; setTimeout(function () { PAGE_IN = false; }, 0); }, true);
+function pageGo(key, redo) {
+  if (openId !== 'tripSheet') PAGES = [];
+  else if (PAGE && PAGE.key !== key) {
+    if (PAGE_IN) PAGES.push({ key: PAGE.key, redo: PAGE.redo, top: $('tripBody').scrollTop });
+    else PAGES = [];
+  }
+  PAGE = { key: key, redo: redo };
+  $('tripBack').hidden = !PAGES.length;
+  navSoon();
+}
+function pageBack() {
+  var p = PAGES.pop();
+  if (!p) return false;
+  PAGE = null;
+  p.redo();
+  $('tripBody').scrollTop = p.top;
+  return true;
+}
+$('tripBack').addEventListener('click', pageBack);
+
+// A simple page for a set of trips: a route, a day or some gear. o: { key, title, name, sub, badge, trips,
+// button: [label, icon, fn] }. The button is the page's one action, mostly Show on the map.
+var TRIPS_PAGE = null;
+function tripsPage(o) {
+  pageGo(o.key, function () { tripsPage(o); });
+  setPinOn([]); placeLast = null; highlight(null);
+  TRIPS_PAGE = o;
+  var list = o.trips.slice().sort(function (a, b) { return D.start[b] - D.start[a]; }), n = list.length, km = 0, ms = 0, nt = 0;
+  list.forEach(function (i) { km += D.km[i] || 0; if (D.end[i] > D.start[i]) { ms += D.end[i] - D.start[i]; nt++; } });
+  var rows = [['Trips', fmt(n)], ['Distance', dist(km)]];
+  if (n > 1) rows.push(['Average trip', dist(km / n) + (nt ? ', ' + duration(ms / nt) : '')]);
+  if (n > 1 && D.day[list[0]] !== D.day[list[n - 1]]) rows.push(['First trip', niceDate(D.day[list[n - 1]])], ['Last trip', niceDate(D.day[list[0]])]);
+  $('tripSheetTitle').textContent = o.title;
+  $('tripBody').innerHTML = (tab !== 'map' ? '<div class="trip-map" id="tripMap" role="img" aria-label="Map of these trips"></div>' : '') +
+    '<div class="trip-head">' + (o.badge || '') + '<div><h3>' + o.name + '</h3>' + (o.sub ? '<p>' + o.sub + '</p>' : '') + '</div></div>' +
+    '<div class="btn-row u-mt-5">' + btn(o.button[0], { icon: o.button[1], attrs: 'data-page-act' }) + '</div>' +
+    '<dl class="kv u-mt-6">' + rows.map(function (x) { return '<div><dt>' + x[0] + '</dt><dd>' + x[1] + '</dd></div>'; }).join('') + '</dl>' +
+    '<h4 class="place-h">Trips</h4><div class="list-rows">' + list.slice(0, 300).map(function (i) { return tripRowHtml(i, true); }).join('') + '</div>' +
+    (n > 300 ? '<p class="fine">Showing the latest 300.</p>' : '');
+  openSheet('tripSheet');
+  $('tripBody').scrollTop = 0;
+  sheetMap(list.slice(0, 300).map(function (i) { return { pts: tripPath(i), color: cssVar(groupOf(modeOf(i)).v) }; }));
+}
+$('tripBody').addEventListener('click', function (ev) {
+  var b = ev.target.closest('[data-page-act],[data-trip-map]');
+  if (!b) return;
+  if (b.dataset.tripMap != null) mapFrom(function () { showTripOnMap(+b.dataset.tripMap); });
+  else if (TRIPS_PAGE) TRIPS_PAGE.button[2]();
+});
+// The map, with this trip in view and drawn on top. On a phone the sheet goes, or it would cover it.
+function showTripOnMap(i) {
+  if (PREFS.proj !== 'merc') setProj('merc');
+  setTab('map');
+  if (!initMap()) return;
+  if (wide()) openTrip(i); else { closeSheets(); highlight(i); }
+  var pts = tripPath(i);
+  if (pts.length) map.fitBounds(L.latLngBounds(pts), wide() ? { paddingTopLeft: [60, 100], paddingBottomRight: [420, 100], maxZoom: 16 } : { padding: [40, 120], maxZoom: 16 });
+}
+
+// ---------- tools ----------
+// Where a tool was started: the tab, and the page or Menu page that was open.
+var TOOL = null;
+function toolStart() {
+  TOOL = { tab: tab, page: openId === 'tripSheet' ? PAGE : null, pages: PAGES.slice(), menu: menuSheet(openId) ? openId : null };
+}
+// Leaving a tool. then draws what should show instead of the page you came from (after a save).
+function toolBack(then) {
+  var t = TOOL;
+  TOOL = null;
+  if (t && t.tab !== tab) setTab(t.tab);
+  if (then) { then(); return; }
+  if (!t) return;
+  if (t.page) { t.page.redo(); PAGES = t.pages; $('tripBack').hidden = !PAGES.length; navSoon(); }
+  else if (t.menu) openMenuPage(t.menu);
+}
+
+// Show on the map, from a page in another tab: Back returns to that page, until you pick a tab yourself.
+var MAP_FROM = null;
+function mapFrom(show) {
+  toolStart();
+  MAP_FROM = tab !== 'map' ? TOOL : null;
+  TOOL = null;
+  show();
+  navSoon();
+}
+document.querySelector('.dock').addEventListener('click', function () { MAP_FROM = null; navSoon(); });
+
+// ---------- back ----------
+function navTool() { return document.querySelector('.prompt:not([hidden]) [data-a="cancel"]'); }
+function navDialogs() { return document.querySelectorAll('dialog[open]'); }
+// How many things are open over the app, each closed by one press of Back.
+function navDepth() {
+  var n = navDialogs().length + document.querySelectorAll('.more-menu:not([hidden])').length;
+  if (!$('calPop').hidden) n++;
+  if (!$('toolsMenu').hidden) n++;
+  if (navTool()) n++;
+  if (document.body.classList.contains('play-mode')) n++;
+  if (MAP_FROM && tab === 'map') n++;
+  if (openId) n += 1 + (openId === 'tripSheet' ? PAGES.length : sheetBackBtn() ? 1 : 0);
+  return n;
+}
+function sheetBackBtn() { return openId && $(openId).querySelector('.head-back .icon-btn:not([hidden])'); }
+function navCloseTop() {
+  var d = navDialogs(), b;
+  if (document.querySelector('.more-menu:not([hidden])')) moreClose(null);
+  else if (!$('calPop').hidden) { b = calBtn; closeCal(); if (b) b.focus(); }
+  else if (!$('toolsMenu').hidden) toolsMenu(false);
+  else if (d.length) { d = d[d.length - 1]; if (d.dispatchEvent(new Event('cancel', { cancelable: true })) && d.open) d.close(); }
+  else if (openId) { b = sheetBackBtn(); if (b) b.click(); else closeSheets(); }
+  else if ((b = navTool())) b.click();
+  else if (document.body.classList.contains('play-mode')) setScrub(false);
+  else if (MAP_FROM && tab === 'map') { TOOL = MAP_FROM; MAP_FROM = null; toolBack(); }
+}
+// Every open layer has an entry in the browser's history, so Back closes it instead of leaving the app.
+// NAV.d is how many are there; navSync makes it match what is open.
+var NAV = { d: history.state && history.state.nav || 0, t: 0, going: 0 };
+function navSoon() { if (!NAV.t) NAV.t = setTimeout(navSync, 0); }
+function navSync() {
+  NAV.t = 0;
+  if (NAV.going) return;
+  var n = navDepth();
+  if (n > NAV.d) while (NAV.d < n) history.pushState({ nav: ++NAV.d }, '');
+  else if (n < NAV.d) {
+    // The pop it causes is ours; if none comes (the entries are gone), carry on from here.
+    NAV.going = setTimeout(function () { NAV.going = 0; NAV.d = navDepth(); }, 600);
+    history.go(n - NAV.d);
+  }
+}
+window.addEventListener('popstate', function (ev) {
+  var at = ev.state && ev.state.nav || 0, steps = NAV.d - at;
+  NAV.d = at;
+  if (NAV.going) { clearTimeout(NAV.going); NAV.going = 0; }
+  else for (; steps > 0 && navDepth(); steps--) navCloseTop();
+  navSoon();
+});
+var navSeen = new MutationObserver(navSoon);
+function navWatch(el, what) { navSeen.observe(el, { attributes: true, attributeFilter: [what] }); }
+navWatch(document.body, 'class');
+navWatch($('calPop'), 'hidden');
+navWatch($('toolsMenu'), 'hidden');
+document.querySelectorAll('dialog').forEach(function (d) { navWatch(d, 'open'); });
+document.addEventListener('click', function (ev) { if (ev.target.closest('.more-btn, .more-menu')) navSoon(); });
+// Escape does the same as Back. A dialog that covers everything handles its own.
+document.addEventListener('keydown', function (ev) {
+  if (ev.key !== 'Escape' || ev.defaultPrevented) return;
+  hideTip();
+  if (!document.querySelector('dialog:modal')) navCloseTop();
+});
+navSoon();
+
+// ---------- dragging a sheet closed (phones) ----------
+(function () {
+  var g = null;
+  document.addEventListener('pointerdown', function (ev) {
+    var head = !wide() && ev.isPrimary && ev.target.closest('.sheet.open > .sheet-head');
+    if (!head || ev.target.closest('button')) return;
+    g = { el: head.parentNode, y: ev.clientY, dy: 0, t: ev.timeStamp };
+    head.setPointerCapture(ev.pointerId);
+  });
+  document.addEventListener('pointermove', function (ev) {
+    if (!g || !ev.isPrimary) return;
+    g.dy = Math.max(0, ev.clientY - g.y);
+    g.el.style.transition = 'none';
+    g.el.style.transform = 'translateY(' + g.dy + 'px)';
+  });
+  function end(ev) {
+    if (!g || !ev.isPrimary) return;
+    var was = g, fast = was.dy > 30 && was.dy / Math.max(1, ev.timeStamp - was.t) > 0.5;
+    g = null;
+    was.el.style.transition = was.el.style.transform = '';
+    if (ev.type === 'pointerup' && (was.dy > 110 || fast)) closeSheets();
+  }
+  document.addEventListener('pointerup', end);
+  document.addEventListener('pointercancel', end);
+})();
 
 })();
 </script>

@@ -1357,7 +1357,7 @@ $('mrDlg').addEventListener('close', function () {
   this.classList.remove('mr-side');
   MR_SIDE = false;
   mrGhostClear(true);
-  if (SN && SN.phase === 'edit') snapEnd();
+  if (SN && SN.phase === 'edit') { snapEnd(); toolBack(); }
 });
 // A panel isn't modal, so Escape is ours to handle.
 $('mrDlg').addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && MR_SIDE && !ev.defaultPrevented) { ev.preventDefault(); ev.stopPropagation(); this.close(); } });
@@ -1910,7 +1910,7 @@ function mrEditTop(i) {
   var more = [];
   if (mrSimilarOk(i)) more.push(moreItem('data-mr-act="similar" data-t="' + i + '"', 'groupWork', 'Group with similar trips…'));
   if (F.dm !== 'one' || F.unit !== 'day' || tab !== 'map') more.push(moreItem('data-act="day" data-i="' + i + '"', 'calendar', 'Show this day on the map'));
-  if (tab !== 'timeline') more.push(moreItem('data-act="tl" data-i="' + i + '"', 'history', 'Open in Google Timeline'));
+  if (tab !== 'timeline') more.push(moreItem('data-act="tl" data-i="' + i + '"', 'history', 'Open in Timeline'));
   more.push(moreItem('data-act="raw" data-i="' + i + '" aria-expanded="false"', 'file', 'Raw data'));
   return moreMenu(more, 'More for this trip', 'more', 'end');
 }
@@ -2247,13 +2247,13 @@ function mrEditRule(ref) {
   if (sec === 'gps_spots') { mrSpotDialog(r); return; }
   if (sec === 'stay_notes') { mrStayNoteDialog(r.stay.start, stayFind(r.stay.start), r); return; }
   if (sec === 'splits' || sec === 'place_merges') { mrUndoRuleDialog(sec, r); return; }
-  if (sec === 'snaps') { closeSheets(true); snapStart(r); return; }
+  if (sec === 'snaps') { snapStart(r); return; }
   if (!D) { toast('Load your Google Timeline file to edit this'); return; }
   if (sec === 'moves') { mvEditRule(r); return; }
   if (sec === 'places') {
     if (!Array.isArray(r.at)) { toast('This place has no position to edit'); return; }
     // A place only for GPS drifts here opens its walks.
-    if (!mrNames(r)) { closeSheets(true); driftStart({ rule: r }); return; }
+    if (!mrNames(r)) { driftStart({ rule: r }); return; }
     needPlaces(); mrPlaceDialog('mr:' + r.id); return;
   }
   if (sec === 'corrections') {

@@ -779,7 +779,7 @@ function renderRoutes() {
   $('topRoutes').innerHTML = ROUTE_TOP.map(function (r, k) {
     var ms = Object.keys(r.modes).sort(function (x, y) { return r.modes[y] - r.modes[x]; });
     // v2.0: each route is also drawn as a line on a transit map, as long as its share of trips
-    return '<button type="button" class="hit-row" data-route="' + k + '" aria-label="Show these ' + fmt(r.n) + ' trips on the map" style="--c:' + modeColor(ms[0]) + ';--w:' + Math.max(12, r.n / list[0].n * 100).toFixed(1) + '%">' + badge(ms[0], true) +
+    return '<button type="button" class="hit-row" data-route="' + k + '" aria-label="Open this route, ' + fmt(r.n) + ' trips" style="--c:' + modeColor(ms[0]) + ';--w:' + Math.max(12, r.n / list[0].n * 100).toFixed(1) + '%">' + badge(ms[0], true) +
       '<span class="t"><b>' + routeEnd(r.a) + ' ↔ ' + routeEnd(r.b) + '</b><small>' + ms.slice(0, 3).map(function (m) { return LABEL[m] || m; }).join(', ') + ' · ' + dist(r.km / r.n) + ' each way</small></span>' +
       '<span class="r num">' + fmt(r.n) + '<small>trips</small></span></button>';
   }).join('');
@@ -807,7 +807,7 @@ function renderPlaces() {
   if (routes) {
     $('placesSeg').hidden = true;
     $('placesTitle').textContent = 'Top routes';
-    $('placesNote').textContent = 'Trips between the same two places, either way. Tap one to see its trips on the map.';
+    $('placesNote').textContent = 'Trips between the same two places, either way. Tap one for its trips.';
     return;
   }
   $('placesSeg').hidden = !useStays;
@@ -1625,26 +1625,38 @@ $('cctlAllModes').addEventListener('click', function () {
 document.querySelector('#insightsPage .cards').addEventListener('click', function (ev) {
   var b = ev.target.closest('[data-i],[data-day],[data-place],[data-gear],[data-spot],[data-route]');
   if (!b) return;
-  if (b.dataset.route) { var rt = ROUTE_TOP[+b.dataset.route]; if (rt) selStart(rt.trips); return; }
+  if (b.dataset.route) { var rt = ROUTE_TOP[+b.dataset.route]; if (rt) routePage(rt); return; }
   if (b.dataset.spot) { openSpot(b.dataset.spot); return; }
   if (b.dataset.gear) {
-    // Only this gear's trips: the types it was used for on (with their sports), every other type and gear off.
-    var g = +b.dataset.gear, used = M.gear[g].modes;
-    M.modes.forEach(function (m) { setMode(m, !!used[m]); });
-    F.gear = new Set([g]);
-    syncFilterUI(); apply();
-    toast('Showing only ' + M.gear[g].name + '. Change it under Transport in Filters.');
+    var g = +b.dataset.gear, G = M.gear[g];
+    tripsPage({ key: 'g' + g, title: 'Gear', name: esc(G.name), badge: badge(G.mode), trips: Array.from(sel).filter(function (i) { return D.gear[i] === g; }),
+      button: ['Show only these trips', 'filter', function () {
+        // The types it was used for on (with their sports), every other type and gear off.
+        M.modes.forEach(function (m) { setMode(m, !!G.modes[m]); });
+        F.gear = new Set([g]);
+        closeSheets(); syncFilterUI(); apply();
+        toast('Showing only ' + G.name + '. Change it under Transport in Filters.');
+      }] });
   }
-  else if (b.dataset.i) { setTab('timeline'); tlSelect(+b.dataset.i, true); }
-  else if (b.dataset.day) { setTab('map'); showDay(+b.dataset.day); }
-  else if (!openPlace(+b.dataset.place)) {
-    // A place you only reached by trip (no stays there) has no page: show it on the map.
-    var q = D.places[+b.dataset.place];
-    if (PREFS.proj !== 'merc') setProj('merc');
-    setTab('map');
-    if (map) map.setView([q.lat, q.lng], 15);
+  else if (b.dataset.i) openTrip(+b.dataset.i);
+  else if (b.dataset.day) {
+    var d = +b.dataset.day;
+    tripsPage({ key: 'd' + d, title: 'Day', name: longDate(d), badge: badgeHtml('var(--accent)', 'calendar'), trips: Array.from(sel).filter(function (i) { return D.day[i] === d; }),
+      button: ['Show on the map', 'pin', function () { mapFrom(function () { closeSheets(); setTab('map'); showDay(d); }); }] });
+  }
+  else {
+    // A place you only reached by trip (no stays there) shows those trips.
+    var p = +b.dataset.place, q = D.places[p];
+    if (!openPlace(p)) tripsPage({ key: 'p' + p, title: 'Place', name: esc(placeLabel(p)), badge: lookBadge(mrLook(mrRuleOf(q), p === D.home)), trips: Array.from(sel).filter(function (i) { return D.pa[i] === p || D.pb[i] === p; }),
+      button: ['Show on the map', 'pin', function () { mapFrom(function () { showPlaceOnMap(q.lat, q.lng); }); }] });
   }
 });
+// A route in Top routes. Its trips on the map open picked, so you can change them together.
+function routePage(r) {
+  var ms = Object.keys(r.modes).sort(function (x, y) { return r.modes[y] - r.modes[x]; });
+  tripsPage({ key: 'r' + r.a + '|' + r.b, title: 'Route', name: esc(placeLabel(r.a)) + ' ↔ ' + esc(placeLabel(r.b)), sub: ms.map(function (m) { return LABEL[m] || m; }).join(', '), badge: badge(ms[0]), trips: r.trips,
+    button: ['Show on the map', 'pin', function () { selStart(r.trips); }] });
+}
 
 // ---------- place page ----------
 // Everything about one place in the Places list, over your whole history (not just the filters):
@@ -2008,7 +2020,6 @@ function placePage(o, keepScroll) {
 function showPlaceHtml(html, keepScroll) {
   var top = $('tripBody').scrollTop;
   $('tripSheetTitle').textContent = 'Place';
-  $('tripBack').hidden = true;
   $('tripBody').innerHTML = html;
   openSheet('tripSheet');
   $('tripBody').scrollTop = keepScroll ? top : 0;
@@ -2020,6 +2031,7 @@ function openPlace(p) {
   needPlaces(); findHome();
   var lbl = placeLabel(p), vs = placeStays(lbl);
   if (!vs.length) return false;
+  pageGo('p' + p, function () { openPlace(p); });
   var q = D.places[p];
   placePage({ title: lbl, vs: vs, home: p === D.home, spots: true, ll: [q.lat, q.lng], look: mrLook(mrRuleOf(q), p === D.home) });
   return true;
@@ -2054,6 +2066,7 @@ function openSpot(key) {
   needPlaces(); findHome();
   var vs = spotStays(key);
   if (!vs.length) return false;
+  pageGo(key, function () { openSpot(key); });
   var s = spotsOf(vs)[0], name = spotName(s), town = placeLabel(s.p), others = placeStays(town).length > vs.length;
   placePage({ title: name, sub: name.indexOf(town) < 0 && town !== 'Home' ? town : '', vs: vs, home: s.home, spots: false, town: others ? s.p : null, spot: key, look: spotLook(s) });
   return true;
@@ -2075,5 +2088,5 @@ $('tripBody').addEventListener('click', function (ev) {
   if (b.dataset.ptown) { openPlace(+b.dataset.ptown); return; }
   if (b.hasAttribute('data-pall')) { $('placeVisits').innerHTML = placeVisits.map(visitRow).join(''); b.remove(); return; }
   var ll = b.dataset.pmap.split(',');
-  showPlaceOnMap(+ll[0], +ll[1]);
+  mapFrom(function () { showPlaceOnMap(+ll[0], +ll[1]); });
 });
