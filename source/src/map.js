@@ -2374,24 +2374,31 @@ function heatLabel() {
   if (PREFS.heatSrc === 'stays') return by === 'points' ? 'Visits' : 'Time stayed';
   return by === 'points' ? 'GPS points' : by === 'paths' ? 'Trips through' : 'Time travelled';
 }
+// What the heatmap shows, in words: behind the (i) beside its switch, also while it is off.
+function heatNoteText() {
+  var by = heatBy();
+  if (PREFS.heatSrc === 'stays') return (!D || selV.length ? (by === 'points' ? 'Places you stayed, each visit counting once.' : 'Places you stayed, weighted by how long you were there.') :
+    'This file has no stays, so the heatmap shows where your trips ended.') + (PREFS.heatBy === 'paths' ? ' Stays have no lines, so this uses time spent.' : '');
+  return (by === 'points' ? 'Where you travelled, with every GPS point counting once, so places with dense trails stand out.'
+    : by === 'paths' ? 'Where you travelled, by how many trips went along each route.'
+    : 'Where you travelled, by the time spent moving along each GPS track.') +
+    (by === 'paths' ? ' Flights follow the shortest route over the globe.' : ' Flights count only where they took off and landed.');
+}
 function heatPoints() {
   var by = heatBy(), ver = selVer() + PREFS.heatSrc + by;
   if (heatData && heatData.ver === ver) return heatData;
   // link[k] = 1 when point k continues the line from point k-1 (paths only); trip[k] keeps
   // each trip from counting twice in the same cell.
-  var lat = [], lng = [], w = [], link = [], trip = [], note = '', i, j, k;
+  var lat = [], lng = [], w = [], link = [], trip = [], i, j, k;
   if (PREFS.heatSrc === 'stays') {
     if (selV.length) {
       for (k = 0; k < selV.length; k++) {
         var v = selV[k], hrs = (D.ve[v] - D.vs[v]) / 36e5;
         lat.push(D.vll[2 * v]); lng.push(D.vll[2 * v + 1]); w.push(by === 'points' ? 1 : Math.sqrt(Math.min(hrs, 72)));
       }
-      note = by === 'points' ? 'Places you stayed, each visit counting once.' : 'Places you stayed, weighted by how long you were there.';
     } else {
       for (k = 0; k < sel.length; k++) { i = sel[k]; lat.push(D.to[2 * i]); lng.push(D.to[2 * i + 1]); w.push(1); }
-      note = 'This file has no stays, so the heatmap shows where your trips ended.';
     }
-    if (PREFS.heatBy === 'paths') note += ' Stays have no lines, so this uses time spent.';
   } else {
     for (k = 0; k < sel.length; k++) {
       i = sel[k];
@@ -2427,10 +2434,6 @@ function heatPoints() {
         w.push(by === 'time' ? 0.5 : 1, by === 'time' ? 0.5 : 1); link.push(0, 0); trip.push(k, k);
       }
     }
-    note = by === 'points' ? 'Where you travelled, with every GPS point counting once, so places with dense trails stand out.'
-      : by === 'paths' ? 'Where you travelled, by how many trips went along each route.'
-      : 'Where you travelled, by the time spent moving along each GPS track.';
-    note += by === 'paths' ? ' Flights follow the shortest route over the globe.' : ' Flights count only where they took off and landed.';
   }
   var n = lat.length, X = new Float64Array(n), Y = new Float64Array(n), W = Float32Array.from(w), r = Math.PI / 180;
   for (k = 0; k < n; k++) {
@@ -2439,9 +2442,9 @@ function heatPoints() {
     Y[k] = (1 - Math.log(Math.tan(la * r) + 1 / Math.cos(la * r)) / Math.PI) / 2;
     if (!isFinite(X[k]) || !isFinite(Y[k])) W[k] = 0;
   }
-  heatData = { ver: ver, x: X, y: Y, w: W, lat: lat, lng: lng, note: note,
+  heatData = { ver: ver, x: X, y: Y, w: W, lat: lat, lng: lng,
     link: by === 'paths' ? Uint8Array.from(link) : null, trip: by === 'paths' ? Int32Array.from(trip) : null };
-  $('heatNote').textContent = note;
+  $('heatNote').textContent = heatNoteText();
   return heatData;
 }
 var spriteCache = {};
@@ -2565,6 +2568,7 @@ function syncLayersUI() {
   document.querySelector('#heatBy [data-by="paths"]').disabled = PREFS.heatSrc === 'stays';
   $('layPaths').checked = PREFS.paths; $('laySpeed').checked = PREFS.speedPaths; $('layHr').checked = !!PREFS.hrPaths; $('laySquares').checked = PREFS.squares; $('layHeat').checked = PREFS.heat; $('layLegend').checked = PREFS.legend !== false; $('layCC').checked = PREFS.cc; $('layPins').checked = PREFS.pins;
   setPressed('#linesSeg button', function (b) { return b.dataset.lines === linesMode(); });
+  $('heatNote').textContent = heatNoteText();
   $('heatOpts').hidden = !PREFS.heat;
   $('heatSize').value = PREFS.heatSize; $('heatGain').value = PREFS.heatGain;
   $('map').hidden = PREFS.proj !== 'merc';

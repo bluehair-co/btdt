@@ -1395,7 +1395,7 @@ function mrConfirm(what, lost, go) {
     var r = MR ? mrCount(MR.doc) : '';
     mrAsk({
       title: what === 'Remove' ? 'Remove your data from this device?' : 'Replace your edits?',
-      text: what === 'Remove' ? 'Your trips, stays' + (MR ? ' and your edits (' + r + ')' : '') + ' will be deleted from this browser. Your original files are not affected.' : 'Your ' + r + ' will be replaced by the new file.',
+      text: what === 'Remove' ? 'Your trips' + (MR ? ', stays and edits (' + r + ')' : ' and stays') + ' will be deleted from this browser. Your original files are not affected.' : 'Your ' + r + ' will be replaced by the new file.',
       buttons: [[(what === 'Remove' ? 'Remove' : 'Replace') + (lost ? ', and lose ' + lost + ' change' + (lost === 1 ? '' : 's') : ''), 'danger', go], ['Cancel', 'quiet', null]],
       note: lost ? '' : MR && MR.exported ? 'Your exported edits file has all of your edits.' : ''
     });

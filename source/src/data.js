@@ -1004,11 +1004,19 @@ function guessHome() {
   for (var k in score) if (score[k] > bs) { bs = score[k]; best = +k; }
   return best >= 0 ? { p: best, how: how } : null;
 }
+// Is anything over the app that a question should wait for?
+function somethingOpen() {
+  return !!(document.querySelector('dialog[open], .prompt-mode:not([hidden])') || !$('busy').hidden || !$('toast').hidden ||
+    (openId && !wide()) || /\b(play|sel|snap|drift)-mode\b/.test(document.body.className));
+}
 // Asked once after loading, when you have no Home in Your edits: "Looks like home … Set as Home?".
 // Yes saves a home place there (like naming one yourself); no is remembered for that spot.
 function homeKey(q) { return q.lat.toFixed(3) + ',' + q.lng.toFixed(3); }
 function homeAsk() {
   if (!D || DEMO || findHome() >= 0) return;
+  // One thing at a time: it waits for the pack offer, an open sheet or dialog, a message or a map tool.
+  clearTimeout(homeAsk.t);
+  if (somethingOpen()) { homeAsk.t = setTimeout(homeAsk, 1000); return; }
   var g = guessHome();
   if (!g) return;
   var q = D.places[g.p], key = homeKey(q);
@@ -1438,7 +1446,7 @@ function importLocationFiles(list) {
         // Saved after the trips are set up, which leaves out bad GPS jumps, so the saved copy is the cleaned one.
         saveData(next);
         busy('');
-        var nv = next.vs.length;
+        var nv = D.vs.length;
         var onlyStrava = r.results.every(function (x) { return x.strava; }), nfiles = new Set(r.results.map(function (x) { return x.name; })).size;
         var msg = onlyStrava ? '' : 'Loaded ' + tripsText(tripTotal()) + (nv ? ' and ' + fmt(nv) + ' stays' : '') + ' from ' + nfiles + ' file' + (nfiles > 1 ? 's' : '') + '.';
         if (r.skipped) msg += ' Skipped ' + r.skipped + ' file' + (r.skipped > 1 ? 's' : '') + ' without location data.';
