@@ -683,7 +683,7 @@ function syncFilterUI() {
   $('rangeFields').hidden = F.dm !== 'range';
   $('yearsSec').hidden = $('monthsSec').hidden = !ymFilters();
   $('dowsSec').hidden = !calFilters();
-  $('oneDay').value = isoDay(F.one); $('from').value = isoDay(F.from); $('to').value = isoDay(F.to);
+  setField('oneDay', isoDay(F.one)); setField('from', isoDay(F.from)); setField('to', isoDay(F.to));
   $('h0').value = F.h0; $('h1').value = F.h1;
   var k = activeFilters();
   $('filterBadge').hidden = !k; $('filterBadge').textContent = k;

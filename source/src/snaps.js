@@ -160,13 +160,13 @@ function snapPanel() {
     text: 'Your trips between <b>' + esc(SN.a.name) + '</b> and <b>' + esc(SN.b.name) + '</b>, both ways, drawn along one line of your station packs. Solid trips follow it closely enough and take it; dashed ones keep their own line.',
     extra: '<div class="mr-form">' +
       (modes.length ? seg({ id: 'snapMode', cls: 'full', label: 'Type', key: 'm', items: modes.map(function (m) { return { v: m, label: esc(LABEL[m] || m), icon: icon(m), pressed: m === SN.mode }; }) }) +
-        '<label class="field"><span>Way</span><select id="snapWay"></select></label>' :
+        field('Way', select('id="snapWay"', '')) :
         '<p class="fine mr-warn">Your station packs have no railway, tram or metro line between these two. Pick other ends.</p>') +
-      '<label class="field"><span>Name</span><input type="text" id="snapName" value="' + esc(name) + '" placeholder="' + esc(snapDefaultName()) + '"></label>' +
+      field('Name', input('text', 'id="snapName" value="' + esc(name) + '" placeholder="' + esc(snapDefaultName()) + '"')) +
       '<div class="mr-ghost-map" id="snapMap"></div>' +
-      '<label class="field mr-match"><span>Within <b class="num" id="snapRaV"></b> of ' + esc(SN.a.name) + '</span><input type="range" id="snapRa" min="100" max="2000" step="50" value="' + SN.ra + '"></label>' +
-      '<label class="field mr-match"><span>Within <b class="num" id="snapRbV"></b> of ' + esc(SN.b.name) + '</span><input type="range" id="snapRb" min="100" max="2000" step="50" value="' + SN.rb + '"></label>' +
-      '<label class="field mr-match"><span>Follow the line for at least <b class="num" id="snapMatchV"></b></span><input type="range" id="snapMatch" min="10" max="100" step="5" value="' + SN.match + '"></label>' +
+      field('Within <b class="num" id="snapRaV"></b> of ' + esc(SN.a.name), input('range', 'id="snapRa" min="100" max="2000" step="50" value="' + SN.ra + '"')) +
+      field('Within <b class="num" id="snapRbV"></b> of ' + esc(SN.b.name), input('range', 'id="snapRb" min="100" max="2000" step="50" value="' + SN.rb + '"')) +
+      field('Follow the line for at least <b class="num" id="snapMatchV"></b>', input('range', 'id="snapMatch" min="10" max="100" step="5" value="' + SN.match + '"')) +
       switchRow('Other transport too', { id: 'snapOther', info: ['snapOtherInfo', 'About other transport'], checked: SN.other }) +
       infoBox('snapOtherInfo', 'Also trips your files give another transport (a bus, a car), which then become ' + esc((LABEL[SN.mode] || 'this transport').toLowerCase()) + '. Without it, only trips of this transport, with no transport, Vehicle or a guessed one.') +
       '<small class="fine" id="snapTxt" aria-live="polite"></small>' +

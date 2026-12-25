@@ -188,13 +188,12 @@ function setMask(w, url) {
 // over the tiles, one multiplied (the paper) and one screened (the ink), done by the graphics chip
 // with no work per tile. The place names get the ink too. The night side of a day's playback has
 // its own pair, under the same mask as its dark tiles.
-var TINT = { light: ['#F2E8D9', '#14286E'], dark: ['#A9B8FF', '#0E1644'] };
 function tintPair(m, a, b) {
   var ws = [wrapPane(m, a, b === 'tintB' ? 206 : 211).parentNode, wrapPane(m, b, b === 'tintB' ? 207 : 212).parentNode];
   ws[0].style.mixBlendMode = 'multiply'; ws[1].style.mixBlendMode = 'screen';
   return ws;
 }
-function paintTint(ws, dark) { var c = TINT[dark ? 'dark' : 'light']; ws[0].style.background = c[0]; ws[1].style.background = c[1]; if (ws[2]) ws[2].classList.toggle('dark', dark); }
+function paintTint(ws, dark) { var t = dark ? '--map-night-' : '--map-day-'; ws[0].style.background = 'var(' + t + 'paper)'; ws[1].style.background = 'var(' + t + 'ink)'; if (ws[2]) ws[2].classList.toggle('dark', dark); }
 function inkLabels(w, dark) {
   w.style.mixBlendMode = dark ? 'screen' : 'multiply';
   w.style.filter = dark ? 'sepia(.5) saturate(1.4)' : 'sepia(1) saturate(4) hue-rotate(185deg) brightness(.8)';
@@ -1162,7 +1161,7 @@ function tripChart(i, where, W, H) {
   return '<div class="trip-chart" data-k="' + where + '">' +
     '<div class="tc-key">' + (sp.length >= 4 ? '<span><i style="background:' + col + '"></i>Speed (' + unit + ')</span>' : '') + (hr ? '<span><i style="background:linear-gradient(90deg,' + HR_COLORS.join(',') + ')"></i>Heart rate (bpm, by zone)</span>' : '') +
     // On a phone the panel goes with the map, so the button is only there on the Map tab.
-    (where === 'sheet' && (wide() || tab === 'map') ? '<button type="button" class="icon-btn tc-open" data-act="chart" data-i="' + i + '" aria-label="Open the chart under the map" title="Open under the map">' + icon('expand') + '</button>' : '') + '</div>' +
+    (where === 'sheet' && (wide() || tab === 'map') ? iconBtn('expand', 'Open the chart under the map', { cls: 'tc-open', attrs: 'data-act="chart" data-i="' + i + '"' }) : '') + '</div>' +
     '<div class="tc-read" aria-live="off"></div>' +
     '<svg class="tc-svg" viewBox="0 0 ' + W + ' ' + H + '"' + (where === 'panel' ? ' width="' + W + '" height="' + H + '"' : '') + ' role="img" aria-label="' + (hr ? 'Speed and heart rate' : 'Speed') + ' over the trip">' + g +
     (sp.length >= 4 ? '<polyline points="' + sl + '" fill="none" stroke="' + col + '" stroke-width="1.6" stroke-linejoin="round"/>' : '') +
@@ -1602,11 +1601,11 @@ function renderCal() {
   for (i = 0; i < nd.length; i++) if (nd[i] >= m0 && nd[i] <= m1) has[nd[i]] = 1;
   var p0 = periodStart(F.one, F.unit), p1 = periodEnd(F.one, F.unit), lo = monthStart(M.minD), hi = Math.max(M.maxD, today);
   var lead = (x.getUTCDay() + 6) % 7, h = '<div class="cal-head">' +
-    '<button type="button" class="icon-btn" data-cal="-12" aria-label="Previous year"' + (m0 <= lo ? ' disabled' : '') + '>' + icon('left2') + '</button>' +
-    '<button type="button" class="icon-btn" data-cal="-1" aria-label="Previous month"' + (m0 <= lo ? ' disabled' : '') + '>' + icon('left') + '</button>' +
+    iconBtn('left2', 'Previous year', { attrs: 'data-cal="-12"' + (m0 <= lo ? ' disabled' : '') }) +
+    iconBtn('left', 'Previous month', { attrs: 'data-cal="-1"' + (m0 <= lo ? ' disabled' : '') }) +
     '<b>' + MONTHS_LONG[x.getUTCMonth()] + ' ' + x.getUTCFullYear() + '</b>' +
-    '<button type="button" class="icon-btn" data-cal="1" aria-label="Next month"' + (m1 >= hi ? ' disabled' : '') + '>' + icon('right') + '</button>' +
-    '<button type="button" class="icon-btn" data-cal="12" aria-label="Next year"' + (m1 >= hi ? ' disabled' : '') + '>' + icon('right2') + '</button></div><div class="cal-grid">';
+    iconBtn('right', 'Next month', { attrs: 'data-cal="1"' + (m1 >= hi ? ' disabled' : '') }) +
+    iconBtn('right2', 'Next year', { attrs: 'data-cal="12"' + (m1 >= hi ? ' disabled' : '') }) + '</div><div class="cal-grid">';
   DOW_ORDER.forEach(function (k) { h += '<span class="cal-dow">' + DOW[k].slice(0, 2) + '</span>'; });
   for (i = 0; i < lead; i++) h += '<span class="cal-pad"></span>';
   for (var d = m0; d <= m1; d++) {

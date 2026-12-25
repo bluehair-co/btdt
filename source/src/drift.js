@@ -378,7 +378,7 @@ function driftBars() {
     top.querySelector('.prompt-title').id = 'drTitle';
     var bot = document.createElement('div'), id = infoId();
     bot.id = 'drBot'; bot.className = 'sel-bar dr-bar';
-    bot.innerHTML = '<div class="dr-head"><label class="dr-rad"><span>Radius</span><input type="range" id="drRad" min="' + DRIFT_RAD_MIN + '" max="' + DRIFT_RAD_MAX + '" step="25" aria-label="Radius"><b class="num" id="drRadTxt"></b></label>' +
+    bot.innerHTML = '<div class="dr-head"><label class="dr-rad"><span>Radius</span>' + input('range', 'id="drRad" min="' + DRIFT_RAD_MIN + '" max="' + DRIFT_RAD_MAX + '" step="25" aria-label="Radius"') + '<b class="num" id="drRadTxt"></b></label>' +
       '<div class="dr-sum"><span id="drSum"></span>' + infoBtn(id, 'About walks that may be stays', 'sm') + '<button type="button" class="link-btn" id="drAll"></button></div>' +
       infoBox(id, 'Each walk here starts or ends at a stay inside the circle. Ticked walks that never leave the circle become part of that stay. Walks marked <i>Cut back</i> stood still at one end: only those still minutes join the stay, and the part where you moved stays a walk. Untick the walks that were real. Saving keeps this as a place in your edits with <i>GPS drifts here</i>, so walks loaded later are handled the same way.') + '</div>' +
       '<div class="dr-list" id="drList"></div>' +
@@ -443,7 +443,7 @@ function driftRender(keepList) {
   if (!keepList) {
     $('drList').innerHTML = DR.cands.slice(0, 400).map(function (x) {
       var w = driftWhen(x), off = DR.off.has(x.i);
-      return '<div class="dr-item' + (off ? ' off' : '') + (x.i === DR.sel ? ' sel' : '') + '" data-row="' + x.i + '"><input type="checkbox" data-i="' + x.i + '"' + (off ? '' : ' checked') + ' aria-label="Make the walk on ' + esc(w.day) + ' part of the stay">' +
+      return '<div class="dr-item' + (off ? ' off' : '') + (x.i === DR.sel ? ' sel' : '') + '" data-row="' + x.i + '">' + input('checkbox', 'data-i="' + x.i + '"' + (off ? '' : ' checked') + ' aria-label="Make the walk on ' + esc(w.day) + ' part of the stay"') +
         '<button type="button" class="sel-open" data-i="' + x.i + '"><b>' + esc(w.day) + '</b><small>' + esc(w.t) + '</small></button>' +
         '<span class="dr-n"><span class="num">' + w.dur + '</span>' + (x.kind === 'cut' ? '<span class="tag-cut">Cut back</span>' : '') + '</span></div>';
     }).join('') + (n > 400 ? '<p class="fine dr-more">Showing the latest 400 of ' + fmt(n) + '.</p>' : '');

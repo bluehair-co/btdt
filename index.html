@@ -132,6 +132,9 @@ document.documentElement.setAttribute('data-theme', t); })();</script>
   --font-body: "Archivo", "Helvetica Neue", Arial, system-ui, sans-serif;
   --font-mono: "Archivo", "Helvetica Neue", Arial, system-ui, sans-serif;
 
+  /* The grey map, printed */
+  --map-day-paper: #F2E8D9; --map-day-ink: #14286E;      /* the grey map printed in paper and ink */
+  --map-night-paper: #A9B8FF; --map-night-ink: #0E1644;  /* the same in dark, and for the night side in playback */
   /* Text sizes, named by job. 12 px is the floor: nothing the user reads is smaller. On phones most
      steps are one or two pixels larger (body 16 px), in the media rule after :root. */
   --fs-label: 12px;       /* tags, small capitals headings, dock labels, small numbers */
@@ -141,7 +144,12 @@ document.documentElement.setAttribute('data-theme', t); })();</script>
   --fs-field: 15px;       /* inputs, drop-downs, date buttons */
   --fs-heading: 16px;     /* card, day and trip headings */
   --fs-heading-lg: 18px;  /* big headings and record values */
-  --fs-title: 20px;       /* sheet and dialog titles */
+  --fs-title: 20px;       /* dialog titles */
+  --fs-sheet: 26px;       /* sheet and page titles, printed */
+  --fs-card: 24px;        /* Insights card titles, printed, and big figures */
+  --fs-period: 17px;      /* the period in the top bar, printed */
+  --fs-period-lg: 21px;   /* the period when it is short */
+  --fs-map: 11px;         /* the map's own credit line */
 
   /* Spacing: --sp-N is N steps of --space-unit (2px), so --sp-4 is 8px.
      Change --space-unit to make the whole app roomier or tighter. */
@@ -288,8 +296,57 @@ svg.stroke { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: 
 .quick { display: flex; gap: var(--sp-1); }
 .quick button { font-size: var(--fs-note); color: var(--accent); background: none; border: 0; padding: var(--sp-2) var(--sp-4); border-radius: 6px; cursor: pointer; }
 .quick button:hover { background: var(--grid); }
-input[type="date"], input[type="number"], input[type="search"], select { font: inherit; font-size: var(--fs-field); color: var(--fg); background: var(--grid); border: 1px solid var(--line); border-radius: var(--r-control); padding: var(--sp-4) var(--sp-5); min-width: 0; width: 100%; }
-input[type="range"] { width: 100%; accent-color: var(--accent); }
+/* ---------- Fields: the one definition of every form control ----------
+   Text, number, search, date and time fields and drop-downs are printed like a tax form: a pale, grainy
+   print of the ink with no outline. Focus prints a bar of the ink down the left (yellow stays for what's
+   chosen). Every icon in them is ours, never the device's. Build them with input(), select() and field()
+   in components.js; a place may set a field's width, never its look. */
+:root { --grain: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='120'%20height='120'%3E%3Cfilter%20id='g'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='1.6'%20numOctaves='2'%20seed='4'/%3E%3CfeColorMatrix%20values='0%200%200%200%200.984%200%200%200%200%200.965%200%200%200%200%200.925%200%200%200%206%20-4.4'/%3E%3C/filter%3E%3Crect%20width='120'%20height='120'%20filter='url(%23g)'/%3E%3C/svg%3E"); --tint: color-mix(in srgb, var(--fg) 11%, transparent); --tint-hi: color-mix(in srgb, var(--fg) 17%, transparent); }
+:root[data-theme="dark"] { --grain: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='120'%20height='120'%3E%3Cfilter%20id='g'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='1.6'%20numOctaves='2'%20seed='4'/%3E%3CfeColorMatrix%20values='0%200%200%200%200.106%200%200%200%200%200.153%200%200%200%200%200.4%200%200%200%206%20-4.4'/%3E%3C/filter%3E%3Crect%20width='120'%20height='120'%20filter='url(%23g)'/%3E%3C/svg%3E"); --tint: color-mix(in srgb, var(--fg) 12%, transparent); --tint-hi: color-mix(in srgb, var(--fg) 19%, transparent); }
+:root { --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath fill='%231E3A9E' d='M216.49,104.49l-80,80a12,12,0,0,1-17,0l-80-80a12,12,0,0,1,17-17L128,159l71.51-71.52a12,12,0,0,1,17,17Z'/%3E%3C/svg%3E"); }
+:root[data-theme="dark"] { --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath fill='%23F2E8D9' d='M216.49,104.49l-80,80a12,12,0,0,1-17,0l-80-80a12,12,0,0,1,17-17L128,159l71.51-71.52a12,12,0,0,1,17,17Z'/%3E%3C/svg%3E"); }
+:root { --i-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M216.49,104.49l-80,80a12,12,0,0,1-17,0l-80-80a12,12,0,0,1,17-17L128,159l71.51-71.52a12,12,0,0,1,17,17Z'/%3E%3C/svg%3E"); }
+:where(input:is([type="text"], [type="number"], [type="search"], :not([type])), select, textarea, .pick) {
+  font: inherit; font-size: var(--fs-field); line-height: 1.35; color: var(--fg); background: var(--grain), var(--tint); border: 0; border-radius: 3px; box-shadow: none;
+  box-sizing: border-box; min-width: 0; width: 100%; min-height: 42px; padding: var(--sp-4) var(--sp-6); }
+:where(input:is([type="text"], [type="number"], [type="search"], :not([type])), select, textarea):is(:focus, :focus-visible), .pick:focus-within {
+  outline: none; background: var(--grain), var(--tint-hi); box-shadow: inset 4px 0 0 var(--fg); }
+textarea { resize: vertical; min-height: 5em; }
+select { appearance: none; -webkit-appearance: none; padding-right: 34px; background: var(--chev) no-repeat right 12px center / 14px 14px, var(--grain), var(--tint); }
+select:focus, select:focus-visible { background: var(--chev) no-repeat right 12px center / 14px 14px, var(--grain), var(--tint-hi); }
+input[type="number"] { appearance: textfield; -moz-appearance: textfield; }
+input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+/* Date and time: our words and icon, with the device's own field lying see-through over them to take the tap. */
+.pick { position: relative; display: flex; align-items: center; justify-content: space-between; gap: var(--sp-5); cursor: pointer; }
+.pick[hidden] { display: none; }
+.pick > svg { flex: none; width: 18px; height: 18px; fill: currentColor; }
+.field .pick .pick-t, .pick-t { font-size: inherit; color: inherit; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.field .pick .pick-t.none, .pick-t.none { color: var(--muted); }
+.pick > input { position: absolute; inset: 0; box-sizing: border-box; width: 100%; height: 100%; min-width: 0; margin: 0; padding: 0 var(--sp-6); border: 0; font: inherit; color: var(--fg); background: none; opacity: 0; cursor: pointer; -webkit-appearance: none; appearance: none; }
+.pick > input:is(:focus, :focus-visible) { outline: none; }
+.pick > input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; opacity: 0; cursor: pointer; }
+.pick.typing > input { opacity: 1; }
+.pick.typing > .pick-t { visibility: hidden; }
+.mr-dates .pick { width: auto; flex: 1 1 108px; max-width: 200px; gap: var(--sp-3); padding: var(--sp-4) var(--sp-5); }
+/* Tick boxes and round options: chosen is a yellow dot with a printed tick, as on a chip. */
+input[type="checkbox"]:not(.switch), input[type="radio"] { appearance: none; -webkit-appearance: none; position: relative; flex: none; width: 20px; height: 20px; margin: 0; border: 1.5px solid var(--fg); border-radius: var(--r-mark); background: transparent; cursor: pointer; }
+input[type="radio"] { border-radius: 50%; }
+:is(input[type="checkbox"]:not(.switch), input[type="radio"]):checked { background: var(--chip-on-bg); }
+input[type="checkbox"]:not(.switch):checked::after { content: ""; position: absolute; left: 5.5px; top: 1.5px; width: 4px; height: 9px; border: solid var(--chip-on-fg); border-width: 0 2.2px 2.2px 0; transform: rotate(45deg); }
+input[type="radio"]:checked::after { content: ""; position: absolute; inset: 4.5px; border-radius: 50%; background: var(--chip-on-fg); }
+/* Sliders: a line of ink up to a round paper knob, a pale line after it. */
+input[type="range"] { --knob: 22px; --rail: color-mix(in srgb, var(--fg) 24%, var(--panel)); appearance: none; -webkit-appearance: none; width: 100%; min-width: 0; height: 28px; margin: 0; background: none; cursor: pointer; overflow: hidden; }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; box-sizing: border-box; width: var(--knob); height: var(--knob); border-radius: 50%; background: var(--panel); box-shadow: inset 0 0 0 2px var(--fg);
+  border-image: linear-gradient(90deg, var(--fg) 50%, var(--rail) 0) 0 1 / calc(50% - 2px) 100vw / 0 100vw; }
+input[type="range"]::-moz-range-track { height: 4px; background: var(--rail); }
+input[type="range"]::-moz-range-progress { height: 4px; background: var(--fg); }
+input[type="range"]::-moz-range-thumb { box-sizing: border-box; width: var(--knob); height: var(--knob); border: 2px solid var(--fg); border-radius: 50%; background: var(--panel); }
+/* Fold-outs: the same chevron as the drop-downs, never the device's triangle. */
+summary { list-style: none; cursor: pointer; }
+summary::-webkit-details-marker { display: none; }
+details:not(.mr-acc) > summary { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); }
+details:not(.mr-acc) > summary::after { content: ""; flex: none; width: 18px; height: 18px; background: currentColor; -webkit-mask: var(--i-down) center / contain no-repeat; mask: var(--i-down) center / contain no-repeat; transition: transform .15s; }
+details:not(.mr-acc)[open] > summary::after { transform: rotate(180deg); }
 .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-6); padding: var(--sp-5) 0; cursor: pointer; }
 .toggle-row + .toggle-row { border-top: 1px solid var(--grid); }
 .toggle-row .lbl { display: flex; align-items: center; gap: var(--sp-5); }
@@ -425,6 +482,7 @@ body:has(#playBar:not([hidden])) .map-legend { bottom: calc(var(--dock-h) + var(
 .field label { font-size: var(--fs-note); color: var(--muted); }
 .slider-row { display: grid; grid-template-columns: 96px 1fr; align-items: center; gap: var(--sp-5); font-size: var(--fs-small); }
 .factors { display: grid; grid-template-columns: 1fr 92px; gap: var(--sp-3) var(--sp-5); align-items: center; font-size: var(--fs-small); }
+.factors .full { grid-column: 1 / -1; }
 .factors input { font-family: var(--font-mono); text-align: right; font-size: var(--fs-body); padding: var(--sp-3) var(--sp-4); }
 details.help summary { cursor: pointer; font-weight: 500; font-size: var(--fs-small); padding: var(--sp-2) 0; }
 details.help ol { margin: var(--sp-4) 0 0; padding-left: var(--sp-10); display: flex; flex-direction: column; gap: var(--sp-3); color: var(--muted); font-size: var(--fs-small); }
@@ -542,8 +600,6 @@ details.help b { color: var(--fg); font-weight: 500; }
 .check-btn { width: 100%; justify-content: center; margin-top: var(--sp-4); }
 .check-btn[aria-pressed="true"] { border-color: var(--check); }
 .mr-chg { border-left: 3px solid var(--rule); padding: 3px 0 3px var(--sp-5); margin: var(--sp-4) 0; font-size: var(--fs-small); }
-.mr-dlg { width: min(440px, calc(100vw - 32px)); max-height: calc(100vh - 48px); overflow-y: auto; border: 0; border-radius: var(--r-panel); padding: var(--sp-10); background: var(--panel); color: var(--fg); box-shadow: var(--shadow); }
-.mr-dlg::backdrop { background: rgb(from var(--night-veil) r g b / .45); }
 /* On a wide screen the routine dialogs open as a panel on the right, next to the main map. */
 @media (min-width: 960px) {
   dialog.mr-dlg.mr-side { position: fixed; z-index: 60; inset: 0 0 0 auto; margin: 0; width: min(440px, 40vw); height: 100dvh; max-height: 100dvh; border-radius: 0; border-left: 1px solid var(--line); padding: calc(var(--sp-10) + var(--safe-t)) var(--sp-10) calc(var(--sp-10) + var(--safe-b)); }
@@ -551,7 +607,6 @@ details.help b { color: var(--fg); font-weight: 500; }
 .mr-dlg h2 { margin: 0 0 var(--sp-4); font-family: var(--font-display); font-size: var(--fs-title); }
 .mr-dlg > p { margin: 0 0 var(--sp-5); }
 .mr-off-warn { display: block; margin-top: var(--sp-4); padding: var(--sp-4) var(--sp-5); border-radius: var(--r-control); background: color-mix(in srgb, var(--accent) 14%, transparent); font-weight: 600; }
-.mr-dlg-btns { display: flex; flex-direction: column; gap: var(--sp-4); margin: var(--sp-7) 0 var(--sp-3); }
 .mr-clean-g { border-top: 1px solid var(--grid); padding: var(--sp-1) 0 var(--sp-4); }
 .mr-clean-g:first-child { border-top: 0; }
 .mr-clean-g .toggle-row { padding: var(--sp-4) 0 var(--sp-2); }
@@ -560,13 +615,9 @@ details.help b { color: var(--fg); font-weight: 500; }
 .mr-changes { margin: var(--sp-3) 0 0; padding-left: var(--sp-9); max-height: 180px; overflow-y: auto; font-size: var(--fs-small); }
 .mr-form { display: flex; flex-direction: column; gap: var(--sp-5); }
 #mrGDefMore:not([hidden]) { display: flex; flex-direction: column; gap: var(--sp-5); }
-.mr-form select, .mr-form input[type=text], .mr-form input[type=date], .mr-form input[type=number] { font: inherit; color: inherit; padding: var(--sp-3) var(--sp-4); }
-.mr-form input[type=text], .mr-form input[type=date], .mr-form input[type=number] { background: var(--bg); border: 1px solid var(--line); border-radius: var(--r-field); }
-.mr-form select { padding-right: 34px; }
 .mr-form .field span { font-size: var(--fs-note); color: var(--muted); }
 .mr-opt { display: flex; gap: var(--sp-5); align-items: flex-start; border: 1px solid var(--line); border-radius: var(--r-button); padding: var(--sp-5); cursor: pointer; }
 .mr-opt:has(input:checked) { border-color: var(--accent); }
-.mr-opt input[type=radio] { margin-top: 3px; accent-color: var(--accent); }
 .mr-opt > span { display: flex; flex-direction: column; gap: var(--sp-3); min-width: 0; }
 .mr-opt-more { display: flex; flex-direction: column; gap: var(--sp-3); }
 .mr-opt-more[hidden] { display: none; }
@@ -580,7 +631,7 @@ details.help b { color: var(--fg); font-weight: 500; }
 
 /* Map tooltip and hover (mouse only) */
 .leaflet-container { font-family: var(--font-body); background: var(--grid); }
-.leaflet-control-attribution { font-size: 11px; }
+.leaflet-control-attribution { font-size: var(--fs-map); }
 .leaflet-tooltip.trip-tip, .proj-tip { background: var(--panel); color: var(--fg); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: var(--r-control); padding: var(--sp-4) var(--sp-5); font-size: var(--fs-note); min-width: 160px; max-width: 300px; }
 .leaflet-tooltip.trip-tip::before { display: none; }
 .proj-tip { position: absolute; z-index: 6; pointer-events: none; }
@@ -625,7 +676,7 @@ span.info-box { margin-top: var(--sp-3); }
 .sec-head .info-head h3 { margin: 0; }
 .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-7) var(--sp-8); }
 .stat .label { font-size: var(--fs-note); color: var(--muted); }
-.stat .value { font-size: 24px; font-weight: 600; letter-spacing: -.01em; line-height: 1.15; }
+.stat .value { font-size: var(--fs-card); font-weight: 600; letter-spacing: -.01em; line-height: 1.15; }
 .stat .value small { font-size: var(--fs-small); font-weight: 500; color: var(--muted); margin-left: 3px; }
 .stat .note { font-size: var(--fs-note); color: var(--muted); }
 /* The distance scores, as David drew them: a dashed route, the part travelled as a solid line in the score's
@@ -881,9 +932,8 @@ svg text { font-family: var(--font-body); font-size: var(--fs-label); fill: var(
   box-shadow: 0 20px 60px rgb(from var(--night-shadow) r g b / .5);
 }
 .about[open] { display: flex; }
-.about::backdrop { background: rgb(from var(--night-veil) r g b / .45); }
 .about-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); padding: var(--sp-8) var(--sp-6) var(--sp-5) var(--sp-11); }
-.about-head h2 { margin: 0; font-family: var(--font-display); font-size: 22px; font-weight: 700; letter-spacing: -.01em; }
+.about-head h2 { margin: 0; font-family: var(--font-display); font-weight: 700; letter-spacing: -.01em; }
 .about-close { display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 50%; background: transparent; color: rgb(from var(--white) r g b / .85); cursor: pointer; }
 .about-close:hover { background: rgb(from var(--white) r g b / .12); color: var(--on-color); }
 .about-close .ic { width: 22px; height: 22px; fill: currentColor; }
@@ -896,9 +946,6 @@ svg text { font-family: var(--font-body); font-size: var(--fs-label); fill: var(
 .about .about-privacy p { margin: 0; font-size: var(--fs-small); color: rgb(from var(--white) r g b / .86); }
 .about details { border-top: 1px solid rgb(from var(--white) r g b / .16); }
 .about summary { display: flex; align-items: center; justify-content: space-between; padding: 13px 0; font-weight: 600; font-size: var(--fs-field); color: var(--on-color); cursor: pointer; list-style: none; }
-.about summary::-webkit-details-marker { display: none; }
-.about summary::after { content: ""; width: 8px; height: 8px; margin-right: var(--sp-3); border: solid rgb(from var(--white) r g b / .8); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .15s ease; }
-.about details[open] > summary::after { transform: rotate(-135deg); }
 .about details > :last-child { margin-bottom: var(--sp-8); }
 .about ul, .about ol { margin: 0 0 var(--sp-5); padding-left: var(--sp-10); display: flex; flex-direction: column; gap: var(--sp-3); }
 .about p { margin: 0 0 var(--sp-5); }
@@ -1149,7 +1196,6 @@ div.hit-row:hover { background: none; }
 .demo-msg { flex: 1; min-width: 0; margin: 0; color: rgb(from var(--white) r g b / .86); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .demo-msg .narrow-only { display: none; }
 @media (max-width: 600px) { :root.demo { --demo-h: 44px; } .demo-msg .wide-only { display: none; } .demo-msg .narrow-only { display: inline; } }
-.mr-dates input { width: auto; }
 .mr-ghost { display: flex; flex-direction: column; gap: var(--sp-3); }
 .mr-pick { display: flex; align-items: center; gap: var(--sp-3); }
 .mr-pick-t { flex: 1; text-align: center; font-size: var(--fs-small); line-height: 1.35; }
@@ -1166,8 +1212,6 @@ div.hit-row:hover { background: none; }
 .mr-rad-panel { padding: var(--sp-7) var(--sp-8) calc(var(--sp-7) + var(--safe-b)); background: var(--panel); box-shadow: 0 -6px 20px rgb(from var(--night-soft) r g b / .12); display: flex; flex-direction: column; gap: var(--sp-6); }
 .mr-rad-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-6); }
 .mr-rad-head h2 { margin: 0; font-family: var(--font-display); font-size: var(--fs-heading-lg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mr-rad-btns { display: flex; justify-content: flex-end; gap: var(--sp-4); }
-.mr-rad-btns .btn.primary { min-width: 140px; }
 @media (min-width: 960px) { .mr-rad-panel { width: 480px; align-self: center; border-radius: var(--r-panel) var(--r-panel) 0 0; } }
 
 /* Time by kind of place: the kind's badge and name, then its bar. */
@@ -1196,7 +1240,6 @@ div.hit-row:hover { background: none; }
 .mr-tabbed .sec > h3 { display: none; }
 .mr-osm { display: flex; flex-direction: column; gap: var(--sp-3); }
 .mr-osm select { width: 100%; }
-.mr-match input[type=range] { width: 100%; accent-color: var(--accent); }
 #mrBody .sec[hidden] { display: none; }
 
 /* Trips Timeline merged (split.js) and station packs (packs.js) */
@@ -1251,11 +1294,10 @@ div.hit-row:hover { background: none; }
 #packOfferList .pack-head h3 { margin: 0; font-size: var(--fs-body, 1rem); }
 #packOfferList .cp-part::before { content: ""; position: absolute; left: 10px; top: 30px; bottom: 0; width: 2px; background: currentColor; opacity: .6; }
 #packOfferList .cp-part:not(:last-child)::before { bottom: calc(-1 * var(--sp-5) - 3px); }
-.pack-dlg .about-lead .info-btn { vertical-align: middle; margin-left: var(--sp-2); }
+.pack-dlg #packOfferLead .info-btn { vertical-align: middle; margin-left: var(--sp-2); }
 .pack-offer .lbl { flex-wrap: wrap; gap: var(--sp-2) var(--sp-4); color: var(--fg); }
 .pack-offer .fine { color: var(--muted); }
 .pack-dlg #packOfferMsg { color: var(--fg); min-height: 1em; }
-.pack-btns { display: flex; justify-content: flex-end; gap: var(--sp-4); margin-top: var(--sp-4); }
 
 /* Map snaps: the bar over the map while you tap the two stations. */
 .leaflet-tooltip.snap-tip { font: 600 var(--fs-note) var(--font-body); padding: var(--sp-1) var(--sp-4); border-radius: var(--r-field); }
@@ -1283,14 +1325,9 @@ div.hit-row:hover { background: none; }
 .sel-list { max-height: min(30vh, 320px); overflow-y: auto; border-bottom: 1px solid var(--line); border-radius: var(--r-panel) var(--r-panel) 0 0; }
 .sel-item { display: flex; align-items: center; gap: var(--sp-5); padding: var(--sp-3) var(--sp-7); border-top: 1px solid var(--line); font-size: var(--fs-small); }
 .sel-item:first-child { border-top: 0; }
-.sel-item input { width: 18px; height: 18px; accent-color: var(--accent); flex: none; }
 .sel-open { flex: 1; min-width: 0; text-align: left; border: 0; background: none; color: var(--fg); font: inherit; padding: var(--sp-2) 0; cursor: pointer; }
 .sel-open b, .sel-open small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sel-open small { color: var(--muted); }
-.sel-types { display: grid; grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); gap: var(--sp-4); margin: var(--sp-2) 0 var(--sp-6); }
-.sel-types button { display: flex; align-items: center; gap: var(--sp-4); min-height: 48px; padding: var(--sp-3) var(--sp-5); border: 1px solid var(--line); border-radius: var(--r-button); background: var(--panel); color: var(--fg); font: inherit; font-size: var(--fs-body); cursor: pointer; text-align: left; }
-.sel-types button[aria-checked="true"] { border: 2px solid var(--accent); background: var(--chip-on-bg); color: var(--chip-on-fg); font-weight: 600; }
-.sel-types button[data-m="UNKNOWN"] { grid-column: span 2; }
 #map .leaflet-control-zoom a.sel-btn { display: flex; align-items: center; justify-content: center; border-top: 1px solid var(--map-grey-soft); }
 #map .leaflet-control-zoom a.sel-btn svg { width: 18px; height: 18px; fill: currentColor; }
 .sel-on .leaflet-control-zoom a.sel-btn { background: var(--chip-on-bg); color: var(--chip-on-fg); }
@@ -1365,10 +1402,8 @@ body.sel-mode .sel-bar { bottom: calc(16px + var(--safe-b)); }
 .active-chips { display: flex; flex-wrap: wrap; gap: var(--sp-3); padding: var(--sp-6) 0 var(--sp-1); }
 .active-chips .on-chip span { font-size: var(--fs-label); opacity: .7; }
 details.when-more { border-bottom: 1px solid var(--grid); }
-details.when-more > summary { list-style: none; cursor: pointer; display: flex; flex-direction: column; gap: var(--sp-1); padding: var(--sp-7) var(--sp-14) var(--sp-7) 0; position: relative; }
-details.when-more > summary::-webkit-details-marker { display: none; }
-details.when-more > summary::after { content: ""; position: absolute; right: 6px; top: 20px; width: 8px; height: 8px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); transition: transform .15s; }
-details.when-more[open] > summary::after { transform: rotate(-135deg); top: 24px; }
+details.when-more > summary { flex-direction: column; align-items: stretch; justify-content: flex-start; gap: var(--sp-1); padding: var(--sp-7) var(--sp-14) var(--sp-7) 0; position: relative; }
+details.when-more > summary::after { position: absolute; right: 0; top: 15px; }
 .when-more-t { font-weight: 600; font-size: var(--fs-body); }
 details.when-more > summary small { font-size: var(--fs-note); color: var(--muted); }
 details.when-more > .sec:last-child { border-bottom: 0; }
@@ -1415,7 +1450,7 @@ details.when-more > .sec:last-child { border-bottom: 0; }
 .dr-bar { display: flex; flex-direction: column; max-height: min(56vh, 560px); padding: var(--sp-4) var(--sp-6) var(--sp-6); }
 .dr-head { flex: none; }
 .dr-rad { display: flex; align-items: center; gap: var(--sp-5); font-size: var(--fs-note); color: var(--muted); }
-.dr-rad input { flex: 1; min-width: 0; accent-color: var(--accent); min-height: 36px; margin: 0; }
+.dr-rad input { flex: 1; }
 .dr-rad b { min-width: 56px; text-align: right; color: var(--fg); font-weight: 500; font-size: var(--fs-small); }
 .dr-sum { display: flex; align-items: center; gap: var(--sp-3); font-size: var(--fs-small); margin: 0 0 var(--sp-3); }
 .dr-sum #drSum { flex: 1; min-width: 0; }
@@ -1424,7 +1459,6 @@ details.when-more > .sec:last-child { border-bottom: 0; }
 .dr-list { flex: 1 1 auto; min-height: 64px; overflow-y: auto; border-top: 1px solid var(--line); margin: 0 -12px; }
 .dr-item { display: flex; align-items: center; gap: var(--sp-5); padding: 5px var(--sp-6); border-top: 1px solid var(--grid); font-size: var(--fs-small); }
 .dr-item:first-child { border-top: 0; }
-.dr-item input { width: 18px; height: 18px; accent-color: var(--accent); flex: none; margin: 0; }
 .dr-item.sel { background: var(--chip-on-bg); }
 .dr-item.off .sel-open b, .dr-item.off .dr-n .num { color: var(--muted); text-decoration: line-through; }
 .dr-n { display: flex; flex-direction: column; align-items: flex-end; gap: var(--sp-1); font-size: var(--fs-note); color: var(--muted); flex: none; }
@@ -1675,7 +1709,6 @@ details.when-more > .sec:last-child { border-bottom: 0; }
 /* ---------- v2.0 About (and the other landing dialogs): a sheet of paper in the print ---------- */
 .about { color: var(--fg); color-scheme: light dark; }
 :root[data-theme="dark"] .about { color-scheme: dark; }
-.about::backdrop { background: color-mix(in srgb, var(--bg) 70%, transparent); }
 .about-head h2 { font-weight: 800; }
 .about-close { color: var(--fg); }
 .about-close:hover { background: var(--grid); color: var(--fg); }
@@ -1686,7 +1719,6 @@ details.when-more > .sec:last-child { border-bottom: 0; }
 .about .about-privacy p { color: var(--fg); }
 .about details { border-top: 1.5px dotted var(--fg); }
 .about summary { color: var(--fg); font-family: var(--font-display); font-weight: 800; }
-.about summary::after { border-color: var(--fg); }
 .about h3 { font-family: var(--font-body); font-stretch: 75%; letter-spacing: .12em; color: var(--muted); }
 .about b { color: var(--fg); }
 .about a { color: var(--fg); text-decoration-color: var(--pink); text-decoration-thickness: 2px; text-underline-offset: 3px; }
@@ -1824,8 +1856,6 @@ body:has(#playBar:not([hidden])) #mapPage .fab { bottom: calc(var(--dock-gap) + 
 /* Any other panel, dialog or block on paper just takes the class "paper" (and is added to nothing
    else). The paper reaches --bleed (2px) past the printed outline, so the misregistration shows. */
 .paper { position: relative; }
-.mr-dlg.paper { overflow: visible; padding: 0; border-radius: var(--r-paper); }
-.mr-dlg-body { max-height: calc(100vh - 48px); overflow-y: auto; padding: var(--sp-10); box-sizing: border-box; }
 .mr-dlg-body > p { margin: 0 0 var(--sp-5); }
 .map-legend, .play-date { --bleed: 0px; }
 
@@ -1853,19 +1883,6 @@ body:has(#playBar:not([hidden])) #mapPage .fab { bottom: calc(var(--dock-gap) + 
 .tip.paper { position: fixed; border-radius: var(--r-paper); }
 
 /* ---------- Print: fields, hover, bigger titles ---------- */
-/* Fields (text, number, date, search, drop-downs) are printed like a tax form: a pale, grainy print of
-   the ink with no outline. Focus prints a bar of the ink down the left (yellow stays for what's chosen). */
-:root { --grain: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='120'%20height='120'%3E%3Cfilter%20id='g'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='1.6'%20numOctaves='2'%20seed='4'/%3E%3CfeColorMatrix%20values='0%200%200%200%200.984%200%200%200%200%200.965%200%200%200%200%200.925%200%200%200%206%20-4.4'/%3E%3C/filter%3E%3Crect%20width='120'%20height='120'%20filter='url(%23g)'/%3E%3C/svg%3E"); --tint: color-mix(in srgb, var(--fg) 11%, transparent); --tint-hi: color-mix(in srgb, var(--fg) 17%, transparent); }
-:root[data-theme="dark"] { --grain: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='120'%20height='120'%3E%3Cfilter%20id='g'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='1.6'%20numOctaves='2'%20seed='4'/%3E%3CfeColorMatrix%20values='0%200%200%200%200.106%200%200%200%200%200.153%200%200%200%200%200.4%200%200%200%206%20-4.4'/%3E%3C/filter%3E%3Crect%20width='120'%20height='120'%20filter='url(%23g)'/%3E%3C/svg%3E"); --tint: color-mix(in srgb, var(--fg) 12%, transparent); --tint-hi: color-mix(in srgb, var(--fg) 19%, transparent); }
-input[type="text"], input[type="date"], input[type="number"], input[type="search"], input[type="time"], input:not([type]), select, textarea {
-  background: var(--grain), var(--tint); border: 0; border-radius: 3px; box-shadow: none; color: var(--fg); }
-:is(input[type="text"], input[type="date"], input[type="number"], input[type="search"], input[type="time"], input:not([type]), select, textarea):focus,
-:is(input[type="text"], input[type="date"], input[type="number"], input[type="search"], input[type="time"], input:not([type]), select, textarea):focus-visible {
-  outline: none; background: var(--grain), var(--tint-hi); box-shadow: inset 4px 0 0 var(--fg); }
-select { appearance: none; -webkit-appearance: none; padding-right: 34px; background: var(--chev) no-repeat right 12px center / 14px 14px, var(--grain), var(--tint); }
-select:focus, select:focus-visible { background: var(--chev) no-repeat right 12px center / 14px 14px, var(--grain), var(--tint-hi); }
-:root { --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath fill='%231E3A9E' d='M216.49,104.49l-80,80a12,12,0,0,1-17,0l-80-80a12,12,0,0,1,17-17L128,159l71.51-71.52a12,12,0,0,1,17,17Z'/%3E%3C/svg%3E"); }
-:root[data-theme="dark"] { --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath fill='%23F2E8D9' d='M216.49,104.49l-80,80a12,12,0,0,1-17,0l-80-80a12,12,0,0,1,17-17L128,159l71.51-71.52a12,12,0,0,1,17,17Z'/%3E%3C/svg%3E"); }
 
 /* Hover: everything you can tap gets the same pale, grainy print of the ink under it. On tabs and
    segmented controls it sits where the yellow stamp would go, askew like it. */
@@ -1882,11 +1899,11 @@ select:focus, select:focus-visible { background: var(--chev) no-repeat right 12p
 .dock button:not([aria-current="page"]):hover { background: var(--hover); }
 
 /* Bigger, bolder titles, and the date in the top bar printed like one (no trips and distance under it). */
-.sheet-head h2, .about-head h2 { font-size: 26px; }
-.card-head h2, .card-title h2 { font-size: 24px; }
-.daynav .date-btn b, .summary-pill b { font-family: var(--font-display); font-weight: 850; font-stretch: 112%; font-size: 17px; line-height: 1.1; letter-spacing: -.01em; }
+.sheet-head h2, .about-head h2 { font-size: var(--fs-sheet); }
+.card-head h2, .card-title h2 { font-size: var(--fs-card); }
+.daynav .date-btn b, .summary-pill b { font-family: var(--font-display); font-weight: 850; font-stretch: 112%; font-size: var(--fs-period); line-height: 1.1; letter-spacing: -.01em; }
 /* A year or All time is short: printed bigger. */
-.daynav .date-btn b.big, .summary-pill b.big { font-size: 21px; }
+.daynav .date-btn b.big, .summary-pill b.big { font-size: var(--fs-period-lg); }
 .daynav .date-btn small, .summary-pill small { display: none; }
 
 /* The main navigation (the dock): the open tab is stamped in the dry yellow ink, like the tabs. */
@@ -1913,7 +1930,6 @@ select:focus, select:focus-visible { background: var(--chev) no-repeat right 12p
 .mr-acc { border-top: 1.5px dotted var(--fg); }
 .mr-acc:last-of-type { border-bottom: 1.5px dotted var(--fg); }
 .mr-acc > summary { display: flex; align-items: center; gap: var(--sp-4); padding: var(--sp-6) var(--sp-2); cursor: pointer; list-style: none; font-stretch: 80%; font-weight: 650; text-transform: uppercase; letter-spacing: .08em; font-size: var(--fs-small); color: var(--fg); }
-.mr-acc > summary::-webkit-details-marker { display: none; }
 .mr-acc > summary:hover { background: var(--hover); }
 .mr-acc > summary .n { font-stretch: 88%; font-variant-numeric: tabular-nums; color: var(--muted); letter-spacing: 0; }
 .mr-acc > summary .ic { margin-left: auto; width: 18px; height: 18px; fill: currentColor; transition: transform .15s; }
@@ -1980,7 +1996,6 @@ body.play-mode .playbar { transition: bottom .6s var(--ease-bounce), left 0s lin
 /* Notes on stays: the note under a visit on a place page, with its Add note / Edit note link. */
 .visit-note { display: block; margin-top: var(--sp-1); color: var(--fg); white-space: pre-wrap; overflow-wrap: anywhere; }
 .hit-row .visit-edit { flex: none; margin-left: var(--sp-4); font-size: var(--fs-small); }
-.field textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: var(--fs-field); padding: var(--sp-4) var(--sp-5); resize: vertical; min-height: 5em; }
 
 /* ---------- About as a page of its own (#about.about-page) ----------
    Like the landing: the picture over the whole screen (a copy of the landing's, .about-art, put in
@@ -2090,6 +2105,28 @@ body.play-mode .playbar { transition: bottom .6s var(--ease-bounce), left 0s lin
 .btn-row { display: flex; flex-wrap: wrap; gap: var(--sp-4); }
 .map-legend i.lg-cc { opacity: .5; height: 10px; }
 #heatOpts { display: flex; flex-direction: column; gap: var(--sp-6); padding: var(--sp-2) 0 var(--sp-6); }
+
+/* ---------- Dialogs: the one definition ----------
+   mrAsk() (rules.js) and the pack dialogs. Phones: attached to the bottom edge, buttons full width with
+   the main one on top. Wide screens: centred, the main button at the right. The veil is always dark, and
+   the buttons stay in view while a long form scrolls. */
+dialog::backdrop { background: rgb(from var(--night-veil) r g b / .45); }
+.mr-dlg.paper { width: min(440px, calc(100vw - 32px)); max-height: none; overflow: visible; border: 0; padding: 0; background: transparent; color: var(--fg); }
+.mr-dlg-body { max-height: calc(100dvh - 48px); overflow-y: auto; overscroll-behavior: contain; padding: var(--sp-10) var(--sp-10) 0; box-sizing: border-box; }
+.mr-dlg-btns { position: sticky; bottom: 0; z-index: 2; display: flex; flex-direction: row-reverse; flex-wrap: wrap; align-items: center; gap: var(--sp-4); margin: var(--sp-6) calc(-1 * var(--sp-4)) 0; padding: var(--sp-5) var(--sp-4) var(--sp-9); background: var(--panel); }
+.mr-dlg-btns .btn { min-width: 96px; }
+.mr-rad .mr-dlg-btns { margin: 0; padding: 0; }
+@media (max-width: 700px) {
+  .mr-dlg.paper:not(.mr-side) { width: 100%; max-width: 100%; margin: auto 0 0; overflow: clip; border-radius: var(--r-paper) var(--r-paper) 0 0;
+    --ppr: 0deg !important; --ppx: 0px !important; --ppy: 0px !important; --por: 0deg !important; --pox: 0px !important; }
+  .mr-dlg.paper:not(.mr-side)::after { border-bottom: 0; }
+  .mr-dlg-body { padding: var(--sp-9) var(--sp-9) 0; }
+  .mr-dlg-btns { flex-direction: column; align-items: stretch; padding-bottom: calc(var(--sp-7) + var(--safe-b)); }
+  .mr-dlg-btns .btn { width: 100%; min-height: 48px; }
+  .mr-rad .mr-dlg-btns { padding: 0; }
+}
+#mrDlgNote:empty { display: none; }
+.mr-dlg-body > #mrDlgNote { margin: var(--sp-6) 0 0; }
 </style>
 </head>
 <body>
@@ -2216,20 +2253,15 @@ body.play-mode .playbar { transition: bottom .6s var(--ease-bounce), left 0s lin
       </div>
     </div>
   </dialog>
-  <dialog class="about pack-dlg" id="packDlg" aria-labelledby="packDlgTitle">
-    <div class="about-head">
-      <h2 id="packDlgTitle">Download packs for your trips?</h2>
-      <button type="button" class="about-close" aria-label="Close"><span data-icon="close"></span></button>
-    </div>
-    <div class="about-body">
-      <p class="about-lead" id="packOfferLead">Packs of OpenStreetMap data for where your trips are, kept on this device so they work offline.<button type="button" class="icon-btn info-btn" aria-expanded="false" aria-controls="packOfferInfo" aria-label="About packs" title="About packs"><span data-icon="info"></span></button></p>
+  <dialog class="mr-dlg paper pack-dlg" id="packDlg" aria-labelledby="packDlgTitle"><div class="mr-dlg-body">
+    <h2 id="packDlgTitle">Download packs for your trips?</h2>
+      <p id="packOfferLead">Packs of OpenStreetMap data for where your trips are, kept on this device so they work offline.<button type="button" class="icon-btn info-btn" aria-expanded="false" aria-controls="packOfferInfo" aria-label="About packs" title="About packs"><span data-icon="info"></span></button></p>
       <p class="fine info-box" id="packOfferInfo" hidden>A station pack holds a country’s railway stations, tram and metro stops and lines: with it, a train ride and the tram after it that Google Timeline merged into one trip are split at the station you changed at, and train trips are drawn along the railway. A road pack holds a country’s motorways and main roads (a state’s or province’s in the United States and Canada): with it, car trips can be drawn along the roads they drove. Downloading one tells GitHub, where the packs are kept, which country you chose and nothing about your trips. You can add or remove packs in Menu › Trip clean-up any time.</p>
       <div id="packOfferList" class="pack-offer"></div>
       <div class="dl-bar" id="packOfferBar" hidden><i></i></div>
       <p class="fine" id="packOfferMsg" aria-live="polite"></p>
-      <div class="pack-btns"><button type="button" class="btn" id="packOfferNo">Not now</button><button type="button" class="btn primary" id="packOfferYes">Download</button></div>
-    </div>
-  </dialog>
+      <div class="mr-dlg-btns"><button type="button" class="btn primary" id="packOfferYes">Download</button><button type="button" class="btn quiet" id="packOfferNo">Not now</button></div>
+  </div></dialog>
   <dialog class="about" id="getFiles" aria-labelledby="getFilesTitle">
     <div class="about-head">
       <h2 id="getFilesTitle">How to get your files</h2>
@@ -2699,7 +2731,7 @@ body.play-mode .playbar { transition: bottom .6s var(--ease-bounce), left 0s lin
   <div class="mr-rad-panel">
     <div class="mr-rad-head"><h2 id="mrRadTitle"></h2><span><b id="mrRadTxt" class="num"></b> <span class="fine" id="mrRadCount"></span></span></div>
     <input type="range" id="mrRadIn" min="25" max="1000" step="25" aria-label="Radius">
-    <div class="mr-rad-btns"><button type="button" class="btn quiet" id="mrRadCancel">Cancel</button><button type="button" class="btn primary" id="mrRadSave">Save radius</button></div>
+    <div class="mr-dlg-btns"><button type="button" class="btn primary" id="mrRadSave">Save radius</button><button type="button" class="btn quiet" id="mrRadCancel">Cancel</button></div>
   </div>
 </dialog>
 <!-- Country packs: pick a country, then its download and the snapping, all here -->
@@ -2724,8 +2756,8 @@ body.play-mode .playbar { transition: bottom .6s var(--ease-bounce), left 0s lin
   <p id="mrDlgText"></p>
   <p class="fine info-box" id="mrDlgInfo" hidden></p>
   <div id="mrDlgExtra"></div>
-  <div class="mr-dlg-btns" id="mrDlgBtns"></div>
   <p class="fine" id="mrDlgNote"></p>
+  <div class="mr-dlg-btns" id="mrDlgBtns"></div>
 </div></dialog>
 
 
@@ -6191,7 +6223,7 @@ function promptBar(id, o) {
     el.innerHTML = '<div class="prompt-t">' + (o.spin ? SPIN_HTML : o.icon ? icon(o.icon) : '') +
       '<span class="prompt-words"><b class="prompt-title"></b><span class="prompt-sub"></span></span></div>' +
       '<div class="prompt-acts">' + (o.extra || '') + (o.acts || []).map(function (a) { return btn(a[0], { cls: a[1], attrs: { 'data-a': a[2] } }); }).join('') +
-      (o.close ? '<button type="button" class="icon-btn prompt-x" data-a="close" aria-label="' + esc(o.close) + '">' + icon('close') + '</button>' : '') + '</div>';
+      (o.close ? iconBtn('close', o.close, { cls: 'prompt-x', attrs: 'data-a="close"' }) : '') + '</div>';
     el.addEventListener('click', function (ev) {
       var b = ev.target.closest('button');
       if (b && b.dataset.a === 'close' && !o.on) { el.hidden = true; return; }
@@ -6829,7 +6861,80 @@ function switchRow(label, o) {
   o = o || {};
   return '<label class="toggle-row' + (o.cls ? ' ' + o.cls : '') + '"><span class="lbl">' + label + (o.after || '') +
     (o.info ? infoBtn(o.info[0], o.info[1]) : '') + (o.sub ? '<small class="fine sub">' + o.sub + '</small>' : '') + '</span>' +
-    '<input type="checkbox" class="switch"' + (o.id ? ' id="' + o.id + '"' : '') + cAttrs(o.attrs) + (o.checked ? ' checked' : '') + '></label>';
+    switchBox((o.id ? ' id="' + o.id + '"' : '') + cAttrs(o.attrs) + (o.checked ? ' checked' : '')) + '</label>';
+}
+// The switch on its own, for a row that has more in it than a label.
+function switchBox(attrs) { return '<input type="checkbox" class="switch"' + cAttrs(attrs) + '>'; }
+
+/* Form fields. Their look (one fill, one height, our own icons) is the Fields block of app.css, and
+   nothing else styles them. attrs is the control's own attributes as HTML ('id="x" value="…"') or an object.
+   input(type, attrs): 'text', 'number', 'range' (a slider), 'checkbox', 'radio', 'date' or 'time'.
+   A date or time shows our own field, with the value written the way Preferences says; a tap opens
+   the device's picker. Set its value from code with setField(id, value), so the words follow. */
+function input(type, attrs) {
+  attrs = cAttrs(attrs);
+  var el = '<input type="' + type + '"' + attrs + '>';
+  if (type !== 'date' && type !== 'time') return el;
+  var v = (/ value="([^"]*)"/.exec(attrs) || [])[1] || '';
+  return '<span class="pick pick-' + type + '">' + el + '<span class="pick-t' + (v ? '' : ' none') + '" aria-hidden="true">' + pickText(type, v) + '</span>' + icon(type === 'date' ? 'calendar' : 'clock') + '</span>';
+}
+function pickText(type, v) {
+  if (!v) return type === 'date' ? 'Pick a date' : 'Pick a time';
+  if (type === 'time') { var p = v.split(':'); return fmtHM(+p[0], +p[1]); }
+  var d = parseIsoDay(v);
+  return d == null ? 'Pick a date' : niceDate(d);
+}
+// The words of a date or time field follow its value.
+function pickSync(el) {
+  var t = el.parentNode.querySelector('.pick-t');
+  if (!t) return;
+  t.textContent = pickText(el.type, el.value); t.classList.toggle('none', !el.value);
+}
+function setField(id, v) { var el = document.getElementById(id); el.value = v; pickSync(el); }
+/* Drop-down: select('id="x"', optionsHtml). */
+function select(attrs, options) { return '<select' + cAttrs(attrs) + '>' + options + '</select>'; }
+/* A field: its label above its control. field('Name', input('text', 'id="x"')). label is HTML. */
+function field(label, control, o) {
+  o = o || {};
+  return '<label class="field' + (o.cls ? ' ' + o.cls : '') + '"' + cAttrs(o.attrs) + '><span>' + label + '</span>' + control + '</label>';
+}
+// The same with more than one control under the label (two dates, a row of chips).
+function fieldGroup(label, controls, attrs) { return '<div class="field"' + cAttrs(attrs) + '><span>' + label + '</span>' + controls + '</div>'; }
+// Two dates or times on one line, with the words between them.
+function pickRange(inner) { return '<span class="mr-dates">' + inner + '</span>'; }
+function textarea(attrs, text) { return '<textarea' + cAttrs(attrs) + '>' + esc(text || '') + '</textarea>'; }
+/* A choice with words beside it: optRow(input('radio', …) + '<span><b>Just this trip</b>…</span>'). */
+function optRow(inner) { return '<label class="mr-opt">' + inner + '</label>'; }
+// The date fields written in app.html become the component too.
+document.querySelectorAll('input[type=date], input[type=time]').forEach(function (el) {
+  var box = document.createElement('span');
+  box.innerHTML = input(el.type, 'x');
+  box = box.firstChild; box.replaceChild(el.cloneNode(true), box.querySelector('input'));
+  el.parentNode.replaceChild(box, el);
+});
+['input', 'change'].forEach(function (n) { document.addEventListener(n, function (ev) { if (ev.target.closest && ev.target.closest('.pick')) pickSync(ev.target); }, true); });
+document.addEventListener('click', function (ev) {
+  var el = ev.target.closest && ev.target.closest('.pick') && ev.target.closest('.pick').querySelector('input');
+  // Phones open their picker by themselves; a mouse click opens it from anywhere in the field.
+  if (el && el.showPicker && !el.disabled && !window.matchMedia('(pointer: coarse)').matches) try { el.showPicker(); } catch (e) { /* open already */ }
+});
+// Typing a date with a keyboard: the browser's own digits show until you leave the field.
+document.addEventListener('keydown', function (ev) {
+  var p = ev.target.closest && ev.target.closest('.pick');
+  if (p && /^([0-9]|Arrow(Up|Down|Left|Right)|Backspace|Delete)$/.test(ev.key)) p.classList.add('typing');
+});
+document.addEventListener('focusout', function (ev) { var p = ev.target.closest && ev.target.closest('.pick'); if (p) p.classList.remove('typing'); });
+/* The transport picker: one drop-down, the same types in the same order everywhere.
+   typeSelect('id="x"', { cur, none: 'Choose a transport', note: function (m) { return ' (guessed)'; }, only: [modes] }).
+   none adds an empty first choice, so nothing is picked for you. */
+var TYPE_ORDER = ['TRAIN', 'BUS', 'CAR', 'TRAM', 'SUBWAY', 'FERRY', 'CYCLING', 'WALKING', 'RUNNING', 'MOTORCYCLE', 'TAXI', 'FLYING', 'VEHICLE'];
+function typeSelect(attrs, o) {
+  o = o || {};
+  var all = o.only || Object.keys(LABEL).filter(function (m) { return m !== 'UNKNOWN'; }).concat(o.unknown === false ? [] : ['UNKNOWN']);
+  var rank = function (m) { var k = TYPE_ORDER.indexOf(m); return m === 'UNKNOWN' ? 999 : k < 0 ? 100 + all.indexOf(m) : k; };
+  return select(attrs, (o.none ? '<option value="">' + o.none + '</option>' : '') + all.slice().sort(function (a, b) { return rank(a) - rank(b); }).map(function (m) {
+    return '<option value="' + m + '"' + (m === o.cur ? ' selected' : '') + '>' + esc(LABEL[m] || m) + (o.note ? o.note(m) : '') + '</option>';
+  }).join(''));
 }
 
 // ---------- state ----------
@@ -7517,7 +7622,7 @@ function syncFilterUI() {
   $('rangeFields').hidden = F.dm !== 'range';
   $('yearsSec').hidden = $('monthsSec').hidden = !ymFilters();
   $('dowsSec').hidden = !calFilters();
-  $('oneDay').value = isoDay(F.one); $('from').value = isoDay(F.from); $('to').value = isoDay(F.to);
+  setField('oneDay', isoDay(F.one)); setField('from', isoDay(F.from)); setField('to', isoDay(F.to));
   $('h0').value = F.h0; $('h1').value = F.h1;
   var k = activeFilters();
   $('filterBadge').hidden = !k; $('filterBadge').textContent = k;
@@ -8635,13 +8740,12 @@ function setMask(w, url) {
 // over the tiles, one multiplied (the paper) and one screened (the ink), done by the graphics chip
 // with no work per tile. The place names get the ink too. The night side of a day's playback has
 // its own pair, under the same mask as its dark tiles.
-var TINT = { light: ['#F2E8D9', '#14286E'], dark: ['#A9B8FF', '#0E1644'] };
 function tintPair(m, a, b) {
   var ws = [wrapPane(m, a, b === 'tintB' ? 206 : 211).parentNode, wrapPane(m, b, b === 'tintB' ? 207 : 212).parentNode];
   ws[0].style.mixBlendMode = 'multiply'; ws[1].style.mixBlendMode = 'screen';
   return ws;
 }
-function paintTint(ws, dark) { var c = TINT[dark ? 'dark' : 'light']; ws[0].style.background = c[0]; ws[1].style.background = c[1]; if (ws[2]) ws[2].classList.toggle('dark', dark); }
+function paintTint(ws, dark) { var t = dark ? '--map-night-' : '--map-day-'; ws[0].style.background = 'var(' + t + 'paper)'; ws[1].style.background = 'var(' + t + 'ink)'; if (ws[2]) ws[2].classList.toggle('dark', dark); }
 function inkLabels(w, dark) {
   w.style.mixBlendMode = dark ? 'screen' : 'multiply';
   w.style.filter = dark ? 'sepia(.5) saturate(1.4)' : 'sepia(1) saturate(4) hue-rotate(185deg) brightness(.8)';
@@ -9609,7 +9713,7 @@ function tripChart(i, where, W, H) {
   return '<div class="trip-chart" data-k="' + where + '">' +
     '<div class="tc-key">' + (sp.length >= 4 ? '<span><i style="background:' + col + '"></i>Speed (' + unit + ')</span>' : '') + (hr ? '<span><i style="background:linear-gradient(90deg,' + HR_COLORS.join(',') + ')"></i>Heart rate (bpm, by zone)</span>' : '') +
     // On a phone the panel goes with the map, so the button is only there on the Map tab.
-    (where === 'sheet' && (wide() || tab === 'map') ? '<button type="button" class="icon-btn tc-open" data-act="chart" data-i="' + i + '" aria-label="Open the chart under the map" title="Open under the map">' + icon('expand') + '</button>' : '') + '</div>' +
+    (where === 'sheet' && (wide() || tab === 'map') ? iconBtn('expand', 'Open the chart under the map', { cls: 'tc-open', attrs: 'data-act="chart" data-i="' + i + '"' }) : '') + '</div>' +
     '<div class="tc-read" aria-live="off"></div>' +
     '<svg class="tc-svg" viewBox="0 0 ' + W + ' ' + H + '"' + (where === 'panel' ? ' width="' + W + '" height="' + H + '"' : '') + ' role="img" aria-label="' + (hr ? 'Speed and heart rate' : 'Speed') + ' over the trip">' + g +
     (sp.length >= 4 ? '<polyline points="' + sl + '" fill="none" stroke="' + col + '" stroke-width="1.6" stroke-linejoin="round"/>' : '') +
@@ -10049,11 +10153,11 @@ function renderCal() {
   for (i = 0; i < nd.length; i++) if (nd[i] >= m0 && nd[i] <= m1) has[nd[i]] = 1;
   var p0 = periodStart(F.one, F.unit), p1 = periodEnd(F.one, F.unit), lo = monthStart(M.minD), hi = Math.max(M.maxD, today);
   var lead = (x.getUTCDay() + 6) % 7, h = '<div class="cal-head">' +
-    '<button type="button" class="icon-btn" data-cal="-12" aria-label="Previous year"' + (m0 <= lo ? ' disabled' : '') + '>' + icon('left2') + '</button>' +
-    '<button type="button" class="icon-btn" data-cal="-1" aria-label="Previous month"' + (m0 <= lo ? ' disabled' : '') + '>' + icon('left') + '</button>' +
+    iconBtn('left2', 'Previous year', { attrs: 'data-cal="-12"' + (m0 <= lo ? ' disabled' : '') }) +
+    iconBtn('left', 'Previous month', { attrs: 'data-cal="-1"' + (m0 <= lo ? ' disabled' : '') }) +
     '<b>' + MONTHS_LONG[x.getUTCMonth()] + ' ' + x.getUTCFullYear() + '</b>' +
-    '<button type="button" class="icon-btn" data-cal="1" aria-label="Next month"' + (m1 >= hi ? ' disabled' : '') + '>' + icon('right') + '</button>' +
-    '<button type="button" class="icon-btn" data-cal="12" aria-label="Next year"' + (m1 >= hi ? ' disabled' : '') + '>' + icon('right2') + '</button></div><div class="cal-grid">';
+    iconBtn('right', 'Next month', { attrs: 'data-cal="1"' + (m1 >= hi ? ' disabled' : '') }) +
+    iconBtn('right2', 'Next year', { attrs: 'data-cal="12"' + (m1 >= hi ? ' disabled' : '') }) + '</div><div class="cal-grid">';
   DOW_ORDER.forEach(function (k) { h += '<span class="cal-dow">' + DOW[k].slice(0, 2) + '</span>'; });
   for (i = 0; i < lead; i++) h += '<span class="cal-pad"></span>';
   for (var d = m0; d <= m1; d++) {
@@ -12694,7 +12798,7 @@ function renderCountries() {
 function ccColor(r) {
   var c = 'var(--cc' + (r % 8 + 1) + ')', t = Math.floor(r / 8);
   if (!t) return c;
-  return 'repeating-linear-gradient(' + (t % 2 ? 45 : 135) + 'deg,' + c + ' 0 5px,color-mix(in srgb,' + c + ' 55%,#000) 5px 8px)';
+  return 'repeating-linear-gradient(' + (t % 2 ? 45 : 135) + 'deg,' + c + ' 0 5px,color-mix(in srgb,' + c + ' 55%,black) 5px 8px)';
 }
 var CT = null;   // the strip's state: period, day runs, zoom
 // Every record's day and country, from all the data, to look up where you were last seen
@@ -15066,8 +15170,8 @@ function mrAsk(o) {
   var bt = $('mrDlgBtns');
   bt.textContent = '';
   o.buttons.forEach(function (b) {
-    var el = document.createElement('button');
-    el.type = 'button'; el.className = 'btn' + (b[1] ? ' ' + b[1] : ''); el.innerHTML = b[0];
+    bt.insertAdjacentHTML('beforeend', btn(b[0], { kind: b[1] }));
+    var el = bt.lastElementChild;
     el.addEventListener('click', function () {
       function run() { if (b[3] !== 'stay') d.close(); if (b[2]) b[2](el); }
       // Save, Delete and the like show the pill at once; the dialog closes when the work starts,
@@ -15148,7 +15252,7 @@ function renderEdits() {
   if (D) for (var i = 0; i < D.day.length; i++) { if (mrInferred(i)) nGear++; if (mrEdited(i)) nEd++; }
   // The card: the edits, on or off. Where they're kept, and Export, sit under it.
   el.innerHTML = '<div class="mr-card"><div class="mr-card-head"><span class="mr-ic">' + icon('edit') + '</span><span class="file-txt"><b>' + esc(MR.name) + ' ' + infoBtn('mrIntro', 'About your edits') + '</b><small>' + mrCount(MR.doc) + '</small></span>' +
-    '<input type="checkbox" class="switch" id="mrOn" aria-label="Apply your edits"' + (MR.on ? ' checked' : '') + '></div>' + intro +
+    switchBox('id="mrOn" aria-label="Apply your edits"' + (MR.on ? ' checked' : '')) + '</div>' + intro +
     '<p class="fine u-mt-4">' + (!MR.on ? 'Off: everything shows as your files have it.' : D ? 'Gear filled in on ' + tripsText(nGear) + (nEd ? ', ' + tripsText(nEd) + ' edited' : '') + '.' + (MR_AMB ? ' ' + tripsText(MR_AMB) + ' fit two gear periods equally, so got none.' : '') + ' Recorded data is never overwritten.' : 'Applied once you load your location files.') + '</p></div>' +
     driveRow();
   // Export sits at the bottom of the panel, under all the edits.
@@ -15182,8 +15286,8 @@ function mrRuleRow(sec, r, title, sub, ic, color, count) {
   return '<div class="mr-rule' + (on ? '' : ' off') + '">' + badgeHtml(color, ic, true)+ '<span class="file-txt mr-edit" role="button" tabindex="0" data-mr-edit="' + esc(sec) + ':' + esc(r.id) + '" aria-label="Edit ' + esc(title) + '"><b>' + esc(title) + icon('right', 'mr-chev') + '</b><small>' + sub +
     (ex ? ' · ' + ex + ' exception' + (ex === 1 ? '' : 's') : '') + (note ? '<br>' + note : '') + mrUnlessTags(r) + '</small></span>' +
     (count != null && MR.on && !would ? '<span class="num fine">' + fmt(count) + '</span>' : count != null ? '<span class="num fine mr-would" title="' + (would ? 'Trips it would change when turned on' : 'Trips it would change with your edits on') + '">' + fmt(count) + '</span>' : '') +
-    '<input type="checkbox" class="switch" data-mr-on="' + esc(r.id) + '" aria-label="Apply ' + esc(title) + '"' + (on ? ' checked' : '') + '>' +
-    '<button type="button" class="icon-btn" data-mr-del="' + esc(sec) + ':' + esc(r.id) + '" aria-label="Delete ' + esc(title) + '">' + icon('close') + '</button></div>';
+    switchBox('data-mr-on="' + esc(r.id) + '" aria-label="Apply ' + esc(title) + '"' + (on ? ' checked' : '')) +
+    iconBtn('close', 'Delete ' + title, { attrs: 'data-mr-del="' + esc(sec) + ':' + esc(r.id) + '"' }) + '</div>';
 }
 // A rule's unless conditions, each with Undo.
 function mrUnlessTags(r) {
@@ -15826,15 +15930,13 @@ function mrTripCorrection(i) {
 // survives loading the files again.
 function mrEditDialog(i) {
   var was = MODES[D.base.mode[i]], cur = MODES[D.mode[i]];
-  // Unclassified last: for a trip that looks wrong (a GPS glitch?) when you aren't sure what it was.
-  var modes = MODES.filter(function (m) { return m !== 'UNKNOWN'; }).concat(['UNKNOWN']);
   mrAsk({
     title: 'Trip info',
     text: esc(tripRoute(i)) + ' · ' + mrWhere(i) + ' · ' + dist(D.km[i]),
-    extra: '<div class="mr-form"><label class="field"><span>Transport</span><select id="mrEType">' + modes.map(function (m) {
-      return '<option value="' + m + '"' + (m === cur ? ' selected' : '') + '>' + esc(LABEL[m] || m) + (m === 'UNKNOWN' && m !== was ? ' (not sure what it was)' : '') + (m === was ? (D.base.est[i] & GUESSED ? ' (guessed from speed)' : ' (from your files)') : '') + '</option>';
-    }).join('') + '</select></label>' +
-      '<label class="field"><span>Title</span><input type="text" id="mrEName" value="' + esc(tripName(i)) + '" placeholder="' + esc(recName(i) || 'e.g. Ride to the coast') + '"></label>' +
+    extra: '<div class="mr-form">' + field('Transport', typeSelect('id="mrEType"', { cur: cur, note: function (m) {
+      return (m === 'UNKNOWN' && m !== was ? ' (not sure what it was)' : '') + (m === was ? (D.base.est[i] & GUESSED ? ' (guessed from speed)' : ' (from your files)') : '');
+    } })) +
+      field('Title', input('text', 'id="mrEName" value="' + esc(tripName(i)) + '" placeholder="' + esc(recName(i) || 'e.g. Ride to the coast') + '"')) +
       mrGearField(i) + '</div>',
     buttons: [['Save', 'primary', function () { mrSaveEdit(i); }], ['Cancel', 'quiet', null]],
     note: 'Saved in your edits as a trip edit. It replaces what your files say.',
@@ -15846,8 +15948,8 @@ function mrEditDialog(i) {
 function mrGearField(i) {
   var m = MODES[D.mode[i]], g = D.mrGear && D.mrGear[i], has = D.gear[i], rec = has && !g;
   if (!MR_GEAR_MODES[m]) return '';
-  return '<div class="field"><span>Gear</span><div class="mr-rad-row"><span>' + (has ? '<b>' + esc(gearName(has)) + '</b>' + (rec ? ' <small class="fine">recorded by your activity</small>' : '') : '<span class="fine">None</span>') + '</span>' +
-    (rec ? '' : btn((icon('gear') + (has ? 'Change gear…' : 'Set gear…')), { attrs: 'id="mrEGear"' })) + '</div></div>';
+  return fieldGroup('Gear', '<div class="mr-rad-row"><span>' + (has ? '<b>' + esc(gearName(has)) + '</b>' + (rec ? ' <small class="fine">recorded by your activity</small>' : '') : '<span class="fine">None</span>') + '</span>' +
+    (rec ? '' : btn((icon('gear') + (has ? 'Change gear…' : 'Set gear…')), { attrs: 'id="mrEGear"' })) + '</div>');
 }
 function mrSaveEdit(i) {
   var type = $('mrEType').value, name = $('mrEName').value.trim();
@@ -15900,15 +16002,15 @@ function mrGearDialog(i) {
   mrAsk({
     title: 'Set gear',
     text: esc(tripRoute(i)) + ' · ' + niceDate(D.day[i]) + ', ' + clock(D.start[i], D.off[i]) + ' · ' + dist(D.km[i]),
-    extra: '<div class="mr-form"><label class="field"><span>Gear</span><select id="mrG">' + opts.map(function (g) { return '<option value="' + g + '">' + esc(GEAR[g].name) + '</option>'; }).join('') + listed.map(function (r) { return '<option value="r:' + esc(r.id) + '">' + esc(r.name) + '</option>'; }).join('') + '<option value="new">New gear…</option></select></label>' +
-      '<div id="mrNew" hidden class="grid2"><label class="field"><span>Name</span><input type="text" id="mrName" placeholder="e.g. ' + esc(MR_GEAR_EG[mode] || 'Work bike') + '"></label><label class="field"><span>Kind</span><select id="mrKind">' + kinds.map(function (k) { return '<option value="' + k + '">' + MR_KINDS[k] + '</option>'; }).join('') + '</select></label></div>' +
-      '<label class="mr-opt"><input type="radio" name="mrScope" value="one" checked><span><b>Just this trip</b><small class="fine">Saved as a trip edit.</small></span></label>' +
-      '<label class="mr-opt"><input type="radio" name="mrScope" value="period"><span><b>Every ' + esc((LABEL[mode] || mode).toLowerCase()) + ' trip without gear in a period</b>' +
+    extra: '<div class="mr-form">' + field('Gear', select('id="mrG"', opts.map(function (g) { return '<option value="' + g + '">' + esc(GEAR[g].name) + '</option>'; }).join('') + listed.map(function (r) { return '<option value="r:' + esc(r.id) + '">' + esc(r.name) + '</option>'; }).join('') + '<option value="new">New gear…</option>')) +
+      '<div id="mrNew" hidden class="grid2">' + field('Name', input('text', 'id="mrName" placeholder="e.g. ' + esc(MR_GEAR_EG[mode] || 'Work bike') + '"')) + field('Kind', select('id="mrKind"', kinds.map(function (k) { return '<option value="' + k + '">' + MR_KINDS[k] + '</option>'; }).join(''))) + '</div>' +
+      optRow(input('radio', 'name="mrScope" value="one" checked') + '<span><b>Just this trip</b><small class="fine">Saved as a trip edit.</small></span>') +
+      optRow(input('radio', 'name="mrScope" value="period"') + '<span><b>Every ' + esc((LABEL[mode] || mode).toLowerCase()) + ' trip without gear in a period</b>' +
       // The period's details show once this option is picked.
-      '<span class="mr-opt-more" id="mrPeriodMore" hidden><span class="mr-dates"><input type="date" id="mrFrom" aria-label="From"> to <input type="date" id="mrTo" aria-label="To (empty: until now)"></span>' +
+      '<span class="mr-opt-more" id="mrPeriodMore" hidden><span class="mr-dates">' + input('date', 'id="mrFrom" aria-label="From"') + ' to ' + input('date', 'id="mrTo" aria-label="To (empty: until now)"') + '</span>' +
       mrCcRow({ how: 'all', list: [] }) +
-      '<span class="mr-dates">Only trips under <input type="number" id="mrMax" min="0" step="any" class="u-w-5em" aria-label="Maximum distance in ' + distUnit() + '"> ' + distUnit() + ' (optional)</span>' +
-      '<small class="fine" id="mrCountTxt"></small><small class="fine">Gear recorded by Strava or another activity file is never replaced by a period.</small></span></span></label></div>',
+      '<span class="mr-dates">Only trips under ' + input('number', 'id="mrMax" min="0" step="any" class="u-w-5em" aria-label="Maximum distance in ' + distUnit() + '"') + ' ' + distUnit() + ' (optional)</span>' +
+      '<small class="fine" id="mrCountTxt"></small><small class="fine">Gear recorded by Strava or another activity file is never replaced by a period.</small></span></span>') + '</div>',
     buttons: [['Save bulk edit', 'primary', function () { mrSaveGear(i); }], ['Cancel', 'quiet', null]],
     after: function () {
       var sel = $('mrG');
@@ -15916,7 +16018,7 @@ function mrGearDialog(i) {
         var nw = sel.value === 'new';
         $('mrNew').hidden = !nw;
         var lr = /^r:/.test(sel.value), s = nw || lr ? [D.day[i], D.day[i]] : span(+sel.value);
-        $('mrFrom').value = isoDay(s[0]); $('mrTo').value = nw || lr ? '' : isoDay(s[1]);
+        setField('mrFrom', isoDay(s[0])); setField('mrTo', nw || lr ? '' : isoDay(s[1]));
         count();
       }
       function count() {
@@ -15996,7 +16098,7 @@ function mrEditRule(ref) {
 }
 function mrDateRow(w) {
   w = w || {};
-  return '<div class="field"><span>Period</span><span class="mr-dates"><input type="date" id="mrWFrom" value="' + esc(w.from || '') + '" aria-label="From"> to <input type="date" id="mrWTo" value="' + esc(w.to || '') + '" aria-label="To (empty: until now)"></span></div>';
+  return fieldGroup('Period', pickRange(input('date', 'id="mrWFrom" value="' + esc(w.from || '') + '" aria-label="From"') + ' to ' + input('date', 'id="mrWTo" value="' + esc(w.to || '') + '" aria-label="To (empty: until now)"')));
 }
 // Days of the week (chips, none on: every day) and the time it leaves (empty: any time).
 var MR_WEEK = [1, 2, 3, 4, 5, 6, 0];
@@ -16005,11 +16107,11 @@ function mrDaysRow(w) {
   var on = {}, t = Array.isArray(w.time) ? w.time : [];
   (Array.isArray(w.days) ? w.days : []).forEach(function (d) { on[String(d).toLowerCase().slice(0, 3)] = 1; });
   var all = !Object.keys(on).length;
-  return '<div class="field"><span>Days</span><span class="chips" id="mrWDays">' + MR_WEEK.map(function (k) {
+  return fieldGroup('Days', '<span class="chips" id="mrWDays">' + MR_WEEK.map(function (k) {
     var d = MR_DOW[k];
     return chipBtn(d.charAt(0).toUpperCase() + d.slice(1), { sub: true, attrs: 'data-d="' + d + '"', pressed: !!(all || on[d]) });
-  }).join('') + '</span></div>' +
-    '<div class="field"><span>Leaving between</span><span class="mr-dates"><input type="time" id="mrWT0" value="' + esc(t[0] || '') + '" aria-label="Earliest start"> and <input type="time" id="mrWT1" value="' + esc(t[1] || '') + '" aria-label="Latest start"><small class="fine">Empty: any time.</small></span></div>';
+  }).join('') + '</span>') +
+    fieldGroup('Leaving between', pickRange(input('time', 'id="mrWT0" value="' + esc(t[0] || '') + '" aria-label="Earliest start"') + ' and ' + input('time', 'id="mrWT1" value="' + esc(t[1] || '') + '" aria-label="Latest start"') + '<small class="fine">Empty: any time.</small>'));
 }
 // Writes the days and time from mrDaysRow into a when.
 function mrDaysInto(w) {
@@ -16050,12 +16152,12 @@ function mrCcCodes(extra) {
 function mrCcRow(st) {
   var on = {}; st.list.forEach(function (c) { on[c] = 1; });
   var codes = mrCcCodes(st.list);
-  return '<div class="field"><span>Countries</span>' +
+  return fieldGroup('Countries',
     seg({ id: 'mrCcHow', cls: 'full', label: 'Countries', key: 'how', items: [['all', 'Everywhere'], ['only', 'Only in'], ['not', 'Not in']].map(function (o) { return { v: o[0], label: o[1], pressed: st.how === o[0] }; }) }) +
     '<span class="chips mr-cc" id="mrCc"' + (st.how === 'all' ? ' hidden' : '') + '>' + (codes.length ? codes.map(function (c) {
       return chipBtn(esc(ccName(c)), { sub: true, attrs: 'data-cc="' + c + '"', pressed: !!on[c], lead: flag(c, true) });
     }).join('') : '<small class="fine">Load your location files to pick countries.</small>') + '</span>' +
-    '<small class="fine" id="mrCcNote"' + (st.how === 'all' ? ' hidden' : '') + '>A trip counts when it starts or ends in one.</small></div>';
+    '<small class="fine" id="mrCcNote"' + (st.how === 'all' ? ' hidden' : '') + '>A trip counts when it starts or ends in one.</small>');
 }
 function mrCcWire(onChange) {
   $('mrCcHow').addEventListener('click', function (ev) {
@@ -16110,14 +16212,14 @@ function mrGearRuleDialog(r) {
   mrAsk({
     title: isNew ? 'New gear' : 'Edit gear',
     text: '<span id="mrGLead">' + lead(r.mode) + '</span>',
-    extra: '<div class="mr-form"><div class="grid2"><label class="field"><span>Name</span><input type="text" id="mrGName" value="' + esc(r.name || '') + '" placeholder="e.g. ' + esc(MR_GEAR_EG[r.mode] || 'Work bike') + '"></label>' +
-      '<label class="field"><span>Transport</span><select id="mrGMode">' + modes.map(function (m) { return '<option value="' + esc(m) + '"' + (m === r.mode ? ' selected' : '') + '>' + esc(LABEL[m] || m) + '</option>'; }).join('') + '</select></label></div>' +
-      '<label class="field"><span>Kind</span><select id="mrGKind">' + kindOpts(r.mode, r.kind) + '</select></label>' +
+    extra: '<div class="mr-form"><div class="grid2">' + field('Name', input('text', 'id="mrGName" value="' + esc(r.name || '') + '" placeholder="e.g. ' + esc(MR_GEAR_EG[r.mode] || 'Work bike') + '"')) +
+      field('Transport', typeSelect('id="mrGMode"', { cur: r.mode, only: modes })) + '</div>' +
+      field('Kind', select('id="mrGKind"', kindOpts(r.mode, r.kind))) +
       // Off: gear in your list, set on trips by hand (Set gear). On: trips without gear in the period
       // and countries get it.
-      '<label class="mr-switch-row"><span><b>Use as default</b><small class="fine" id="mrGDefTxt"></small></span><input type="checkbox" class="switch" id="mrGDef"' + (isDef ? ' checked' : '') + '></label>' +
+      '<label class="mr-switch-row"><span><b>Use as default</b><small class="fine" id="mrGDefTxt"></small></span>' + switchBox('id="mrGDef"' + (isDef ? ' checked' : '')) + '</label>' +
       '<div id="mrGDefMore"' + (isDef ? '' : ' hidden') + '>' + mrDateRow(r.when) + mrCcRow(mrCcState(r)) +
-      '<label class="field"><span>Only trips under (' + distUnit() + ', optional)</span><input type="number" id="mrGMax" min="0" step="any" value="' + distField(mx) + '"></label></div></div>',
+      field('Only trips under (' + distUnit() + ', optional)', input('number', 'id="mrGMax" min="0" step="any" value="' + distField(mx) + '"')) + '</div></div>',
     buttons: [[isNew ? 'Add gear' : 'Save', 'primary', function () {
       var name = $('mrGName').value.trim(), m = distSave(parseFloat($('mrGMax').value), mx);
       if (!name) { toast('Give the gear a name'); return; }
@@ -16169,18 +16271,16 @@ function mrRoutineDialog(r, isNew) {
       (MR && !MR.on ? '<b class="mr-off-warn">Your edits are off, so this routine won’t change any trips until you turn them on.</b>' : ''),
     info: isNew ? (t.snap ? 'Only those that follow this trip’s line closely enough: set how closely below, then save them as a routine.' :
       'This trip has too few GPS points to be a line, so they go by their ends: set how close below, then save them as a routine.') : '',
-    extra: '<div class="mr-form"><label class="field"><span>Name</span><input type="text" id="mrRName" value="' + esc(r.name || '') + '" placeholder="e.g. Train to work"></label>' +
-      '<label class="field"><span>Transport</span><select id="mrRMode"><option value="">Leave the transport as it is</option>' + MODES.filter(function (m) { return m !== 'UNKNOWN'; }).map(function (m) {
-        return '<option value="' + m + '"' + (m === t.mode ? ' selected' : '') + '>' + esc(LABEL[m] || m) + '</option>';
-      }).join('') + '</select></label>' +
+    extra: '<div class="mr-form">' + field('Name', input('text', 'id="mrRName" value="' + esc(r.name || '') + '" placeholder="e.g. Train to work"')) +
+      field('Transport', typeSelect('id="mrRMode"', { cur: t.mode, none: 'Leave the transport as it is', unknown: false })) +
       mrDateRow(r.when) + mrDaysRow(r.when) +
       ['from', 'to'].map(function (e) {
         var v = mrEndM(r, e), E = e === 'from' ? 'From' : 'To';
-        return '<label class="field mr-match"><span>' + (e === 'from' ? 'Starts within <b class="num" id="mrREndFromV">' : 'Ends within <b class="num" id="mrREndToV">') + dist(v / 1000) + '</b> of its ' + (e === 'from' ? 'start' : 'end') + '</span>' +
-          '<input type="range" id="mrREnd' + E + '" min="100" max="3000" step="50" value="' + v + '"></label>';
+        return field((e === 'from' ? 'Starts within <b class="num" id="mrREndFromV">' : 'Ends within <b class="num" id="mrREndToV">') + dist(v / 1000) + '</b> of its ' + (e === 'from' ? 'start' : 'end'),
+          input('range', 'id="mrREnd' + E + '" min="100" max="3000" step="50" value="' + v + '"'));
       }).join('') +
       switchRow('Both ways', { id: 'mrRBoth', sub: 'Also the trips back.', checked: r.both_ways }) +
-      '<div class="field" id="mrWBackRow"' + (r.both_ways ? '' : ' hidden') + '><span>Back between</span><span class="mr-dates"><input type="time" id="mrWB0" value="' + esc(rt[0] || '') + '" aria-label="Earliest return"> and <input type="time" id="mrWB1" value="' + esc(rt[1] || '') + '" aria-label="Latest return"><small class="fine">Empty: the same times as there.</small></span></div>' +
+      fieldGroup('Back between', pickRange(input('time', 'id="mrWB0" value="' + esc(rt[0] || '') + '" aria-label="Earliest return"') + ' and ' + input('time', 'id="mrWB1" value="' + esc(rt[1] || '') + '" aria-label="Latest return"') + '<small class="fine">Empty: the same times as there.</small>'), 'id="mrWBackRow"' + (r.both_ways ? '' : ' hidden')) +
       switchRow('Always', { id: 'mrRForce', info: ['mrRForceInfo', 'About Always'], checked: r.force }) +
       infoBox('mrRForceInfo', 'Replace the transport your files have, not only a missing, generic (Vehicle) or guessed one. Without it, trips your files give another transport stay out of the routine.') +
       switchRow('Draw them along one line', { id: 'mrRSnap', sub: 'Trips that don’t follow it closely enough stay out of the routine.', checked: t.snap }) + mrGhostHtml() + '</div>',
@@ -16288,13 +16388,13 @@ function mrPlaceDialog(key) {
   mrAsk({
     title: r ? 'Edit this place' : 'Name this place',
     text: 'Stays within the radius take this name, in every list and on the map.',
-    extra: '<div class="mr-form"><label class="field"><span>Name</span><input type="text" id="mrPName" value="' + esc(nm) + '" placeholder="e.g. Climbing gym"></label>' +
+    extra: '<div class="mr-form">' + field('Name', input('text', 'id="mrPName" value="' + esc(nm) + '" placeholder="e.g. Climbing gym"')) +
       '<div class="g-name">' + btn('Get the name from OpenStreetMap', { kind: 'quiet', icon: 'search', attrs: 'id="mrPOsm"' }) + '<div id="mrPGOut" class="g-out" aria-live="polite"></div></div>' +
-      '<label class="field"><span>What it is</span><select id="mrPRole">' + MR_ROLES.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === role ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></label>' +
-      '<div id="mrPLife"' + (MR_LIFE[role] ? '' : ' hidden') + '><label class="mr-opt"><input type="radio" name="mrPNow" value="now"' + (past ? '' : ' checked') + '><span><b>Current</b><small class="fine">Its pin gets the sunrise colour.</small></span></label>' +
-      '<label class="mr-opt"><input type="radio" name="mrPNow" value="past"' + (past ? ' checked' : '') + '><span><b>Past</b><span class="mr-dates">Until <input type="date" id="mrPTo" value="' + esc(until) + '" aria-label="Until"></span></span></label></div>' +
-      '<div class="field"><span>Counts as this place within</span><div class="mr-rad-row"><span><b id="mrPRadTxt"></b> <small class="fine" id="mrPCount"></small></span>' +
-      btn('Define radius', { icon: 'pin', attrs: 'id="mrPRadBtn"' }) + '</div><input type="hidden" id="mrPRad" value="' + rad + '"></div>' +
+      field('What it is', select('id="mrPRole"', MR_ROLES.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === role ? ' selected' : '') + '>' + x[1] + '</option>'; }).join(''))) +
+      '<div id="mrPLife"' + (MR_LIFE[role] ? '' : ' hidden') + '>' + optRow(input('radio', 'name="mrPNow" value="now"' + (past ? '' : ' checked')) + '<span><b>Current</b><small class="fine">Its pin gets the sunrise colour.</small></span>') +
+      optRow(input('radio', 'name="mrPNow" value="past"' + (past ? ' checked' : '')) + '<span><b>Past</b><span class="mr-dates">Until ' + input('date', 'id="mrPTo" value="' + esc(until) + '" aria-label="Until"') + '</span></span>') + '</div>' +
+      fieldGroup('Counts as this place within', '<div class="mr-rad-row"><span><b id="mrPRadTxt"></b> <small class="fine" id="mrPCount"></small></span>' +
+      btn('Define radius', { icon: 'pin', attrs: 'id="mrPRadBtn"' }) + '</div>' + input('hidden', 'id="mrPRad" value="' + rad + '"')) +
       switchRow('Hide from pins, heatmap and places', { id: 'mrPHide', checked: r && r.hide }) + driftPlaceHtml(r) + '</div>',
     buttons: [['Save', 'primary', function () { mrSavePlace(key, r, c); }]].concat(r ? [['Delete the name', 'danger', function () {
       var vs = spotStays(key);
@@ -16490,11 +16590,11 @@ function mrOfferRoutine(i, mode) {
     text: 'You made <b>' + fmt(x.there.length) + '</b> trips like this from ' + esc(A) + ' to ' + esc(B) + (x.wk ? ' on weekdays' : ' at weekends') + ' around ' + fmtMin(m0) +
       (x.back.length ? ', and ' + fmt(x.back.length) + ' back' : '') + '. Your files have them as ' + Object.keys(modes).map(function (m) { return esc(m.toLowerCase()) + ' (' + fmt(modes[m]) + ')'; }).join(', ') + '.',
     extra: '<div class="mr-form">' + mrGhostHtml() +
-      '<span class="mr-dates">From <input type="date" id="mrRFrom" value="' + isoDay(d0) + '" aria-label="From"> to <input type="date" id="mrRTo" value="' + isoDay(d1) + '" aria-label="To (empty: until now)"></span>' +
-      '<span class="mr-dates">Leaving between <input type="time" id="mrRT0" value="' + mrHm(m0 - 90) + '" aria-label="Earliest start"> and <input type="time" id="mrRT1" value="' + mrHm(m0 + 90) + '" aria-label="Latest start"></span>' +
-      (x.back.length ? '<label class="mr-opt"><input type="checkbox" id="mrRBoth"' + (x.back.length >= 3 ? ' checked' : '') + '><span><b>Both ways</b><span class="mr-dates">Back between <input type="time" id="mrRB0" value="' + (mb != null ? mrHm(mb - 120) : '15:00') + '" aria-label="Earliest return"> and <input type="time" id="mrRB1" value="' + (mb != null ? mrHm(mb + 120) : '20:00') + '" aria-label="Latest return"></span></span></label>' : '') +
-      '<label class="mr-opt"><input type="checkbox" id="mrRForce"><span><b>Also where your files recorded another transport</b><small class="fine">Off: only trips whose transport was missing or guessed from speed.</small></span></label>' +
-      '<label class="mr-opt"><input type="checkbox" id="mrRSnap"' + (MR_RAIL[mode] ? ' checked' : '') + '><span><b>Draw them along one line</b><small class="fine">From one of these trips, or from OpenStreetMap for public transport. Trips that don’t follow it closely enough keep their own.</small></span></label></div>',
+      '<span class="mr-dates">From ' + input('date', 'id="mrRFrom" value="' + isoDay(d0) + '" aria-label="From"') + ' to ' + input('date', 'id="mrRTo" value="' + isoDay(d1) + '" aria-label="To (empty: until now)"') + '</span>' +
+      '<span class="mr-dates">Leaving between ' + input('time', 'id="mrRT0" value="' + mrHm(m0 - 90) + '" aria-label="Earliest start"') + ' and ' + input('time', 'id="mrRT1" value="' + mrHm(m0 + 90) + '" aria-label="Latest start"') + '</span>' +
+      (x.back.length ? optRow(input('checkbox', 'id="mrRBoth"' + (x.back.length >= 3 ? ' checked' : '')) + '<span><b>Both ways</b><span class="mr-dates">Back between ' + input('time', 'id="mrRB0" value="' + (mb != null ? mrHm(mb - 120) : '15:00') + '" aria-label="Earliest return"') + ' and ' + input('time', 'id="mrRB1" value="' + (mb != null ? mrHm(mb + 120) : '20:00') + '" aria-label="Latest return"') + '</span></span>') + '' : '') +
+      optRow(input('checkbox', 'id="mrRForce"') + '<span><b>Also where your files recorded another transport</b><small class="fine">Off: only trips whose transport was missing or guessed from speed.</small></span>') +
+      optRow(input('checkbox', 'id="mrRSnap"' + (MR_RAIL[mode] ? ' checked' : '')) + '<span><b>Draw them along one line</b><small class="fine">From one of these trips, or from OpenStreetMap for public transport. Trips that don’t follow it closely enough keep their own.</small></span>') + '</div>',
     buttons: [['Make a routine', 'primary', function () { mrSaveRoutine(i, mode, x, A, B); }], ['Not now', 'quiet', null]],
     after: function () { mrGhostStart(function () { return mrOfferDraft(i, mode, x, A, B); }); },
     note: 'Saved in your edits. What it fills in is marked Bulk edit, and you can leave out any trip.'
@@ -16549,13 +16649,13 @@ function mrWays(trips) {
 }
 function mrGhostHtml() {
   return '<div class="mr-ghost"><div class="mr-ghost-map" id="mrGhostMap"></div>' +
-    '<div class="mr-pick" id="mrPick" hidden><button type="button" class="icon-btn" id="mrPickPrev" aria-label="Previous way">' + icon('left') + '</button>' +
-    '<span class="mr-pick-t" id="mrPickTxt" aria-live="polite"></span><button type="button" class="icon-btn" id="mrPickNext" aria-label="Next way">' + icon('right') + '</button></div>' +
+    '<div class="mr-pick" id="mrPick" hidden>' + iconBtn('left', 'Previous way', { id: 'mrPickPrev' }) +
+    '<span class="mr-pick-t" id="mrPickTxt" aria-live="polite"></span>' + iconBtn('right', 'Next way', { id: 'mrPickNext' }) + '</div>' +
     btn('Back to the recommended line', { kind: 'quiet', cls: 'mr-pick-rec', attrs: 'id="mrPickRec" hidden' }) +
     '<div class="mr-osm" id="mrOsm" hidden>' + btn('Use the line from OpenStreetMap', { icon: 'map', attrs: 'id="mrOsmBtn"' }) +
-    '<select id="mrOsmSel" aria-label="OpenStreetMap line" hidden></select><small class="fine" id="mrOsmTxt"></small></div>' +
-    '<label class="field mr-match" id="mrMatchRow" hidden><span>Follows the line for at least <b class="num" id="mrMatchV"></b></span>' +
-    '<input type="range" id="mrMatch" min="10" max="100" step="5" value="' + MR_MATCH + '"></label>' +
+    select('id="mrOsmSel" aria-label="OpenStreetMap line" hidden', '') + '<small class="fine" id="mrOsmTxt"></small></div>' +
+    field('Follows the line for at least <b class="num" id="mrMatchV"></b>',
+    input('range', 'id="mrMatch" min="10" max="100" step="5" value="' + MR_MATCH + '"'), { cls: 'mr-match', attrs: 'id="mrMatchRow" hidden' }) +
     '<small class="fine" id="mrGhostTxt"></small></div>';
 }
 // A learned line (not one from a polyline or a GeoJSON file)?
@@ -16943,8 +17043,8 @@ function mrTurnOffHere(id) {
   var noun = lk.gear && r.mode === 'CYCLING' ? 'rides' : 'trips', what = n === 1 ? noun.replace(/s$/, '') : noun;
   var chips = fc.words.map(function (w) { return chipBtn(esc(w), { tag: 'span', pressed: true, cls: 'u-no-tap' }); }).join(' ');
   var extra = '<div class="mr-form">' + (fc.cond ? '<p class="fine mr-here-f">Your filters: ' + chips + '</p>' +
-    '<label class="mr-opt"><input type="radio" name="mrOffHow" value="cond" checked><span><b>' + (noun === 'rides' ? 'Rides' : 'Trips') + ' like these: ' + esc(mrUnlessText(fc.cond)) + '</b><small class="fine">Saved on the bulk edit as “not on ' + esc(mrUnlessText(fc.cond)) + '”. ' + (noun === 'rides' ? 'Rides' : 'Trips') + ' loaded later follow it too.</small></span></label>' : '') +
-    '<label class="mr-opt"><input type="radio" name="mrOffHow" value="trips"' + (fc.cond ? '' : ' checked') + '><span><b>Just ' + (n === 1 ? 'this ' : 'these ') + fmt(n) + ' ' + what + '</b><small class="fine">Saved as the bulk edit’s exceptions, one per ' + what.replace(/s$/, '') + '. Nothing else changes.</small></span></label></div>';
+    optRow(input('radio', 'name="mrOffHow" value="cond" checked') + '<span><b>' + (noun === 'rides' ? 'Rides' : 'Trips') + ' like these: ' + esc(mrUnlessText(fc.cond)) + '</b><small class="fine">Saved on the bulk edit as “not on ' + esc(mrUnlessText(fc.cond)) + '”. ' + (noun === 'rides' ? 'Rides' : 'Trips') + ' loaded later follow it too.</small></span>') + '' : '') +
+    optRow(input('radio', 'name="mrOffHow" value="trips"' + (fc.cond ? '' : ' checked')) + '<span><b>Just ' + (n === 1 ? 'this ' : 'these ') + fmt(n) + ' ' + what + '</b><small class="fine">Saved as the bulk edit’s exceptions, one per ' + what.replace(/s$/, '') + '. Nothing else changes.</small></span>') + '</div>';
   mrAsk({
     title: name + ': not for these trips?',
     text: lk.gear ? 'It gave gear to <b>' + fmt(n) + '</b> ' + what + ' in what the filters show now. They’ll have no gear, unless another bulk edit fits them.'
@@ -16978,9 +17078,9 @@ function mrDefaultCarDialog() {
     text: 'Car trips without gear get this car as a guess.',
     info: 'They are tagged Default car until you confirm them, one trip or a whole period at once, and their CO₂ follows what the car runs on. Cars you add with Set gear on a trip count for their own trips. The default car is saved in your edits.',
     extra: '<div class="mr-dates u-stack">' +
-      '<label class="field"><span>Name</span><input type="text" id="mrDcName" maxlength="60" placeholder="e.g. Family car" value="' + esc(r ? r.name || '' : '') + '"></label>' +
-      '<label class="field"><span>Make and model (optional)</span><input type="text" id="mrDcModel" maxlength="80" placeholder="e.g. Volvo XC40" value="' + esc(r && r.model || '') + '"></label>' +
-      '<label class="field"><span>Runs on</span><select id="mrDcKind">' + MR_CAR_FUELS.map(function (k) { return '<option value="' + k + '"' + (k === kind ? ' selected' : '') + '>' + esc(MR_KINDS[k]) + '</option>'; }).join('') + '</select></label></div>',
+      field('Name', input('text', 'id="mrDcName" maxlength="60" placeholder="e.g. Family car" value="' + esc(r ? r.name || '' : '') + '"')) +
+      field('Make and model (optional)', input('text', 'id="mrDcModel" maxlength="80" placeholder="e.g. Volvo XC40" value="' + esc(r && r.model || '') + '"')) +
+      field('Runs on', select('id="mrDcKind"', MR_CAR_FUELS.map(function (k) { return '<option value="' + k + '"' + (k === kind ? ' selected' : '') + '>' + esc(MR_KINDS[k]) + '</option>'; }).join(''))) + '</div>',
     buttons: [[r ? 'Save' : 'Set default', 'primary', function () {
       var name = $('mrDcName').value.trim() || 'Car', model = $('mrDcModel').value.trim(), k = $('mrDcKind').value;
       mrEnsure();
@@ -17070,7 +17170,7 @@ function mrStayNoteDialog(key, v, r) {
   mrAsk({
     title: r ? 'Note on a stay' : 'Add a note',
     text: 'The stay that started ' + esc(when) + '.',
-    extra: '<label class="field"><span>Note</span><textarea id="mrSnText" rows="4" maxlength="1000">' + esc(r ? r.note : '') + '</textarea></label>',
+    extra: field('Note', textarea('id="mrSnText" rows="4" maxlength="1000"', r ? r.note : '')),
     buttons: [['Save', 'primary', function () {
       var t = $('mrSnText').value.trim();
       if (!t) { if (r) { MR.doc.stay_notes = mrList('stay_notes').filter(function (x) { return x !== r; }); mrNote('Note on a stay deleted'); } stayNoteDone(); return; }
@@ -17108,7 +17208,7 @@ function mrSpotDialog(r) {
   mrAsk({
     title: 'Bad GPS area',
     text: fmt(n) + ' spot' + (n === 1 ? '' : 's') + (t != null ? ', on ' + tripsText(t) : '') + '. GPS points within ' + distShort(GPS_SPOT_KM * 1000) + ' of ' + (n === 1 ? 'it' : 'them') + ' are left out of every trip, except where a trip starts or ends.',
-    extra: '<label class="field"><span>Name</span><input type="text" id="mrSpName" maxlength="80" value="' + esc(r.name || '') + '"></label>',
+    extra: field('Name', input('text', 'id="mrSpName" maxlength="80" value="' + esc(r.name || '') + '"')),
     buttons: [['Save', 'primary', function () {
       r.name = $('mrSpName').value.trim() || r.name;
       mrChange('Bad GPS area renamed: ' + r.name);
@@ -17328,9 +17428,9 @@ function mvDialog(key, r) {
     title: 'This place moved',
     text: 'Put the pin where this place was when you went there.',
     info: 'Google keeps one location per place: today’s. Your stays here in those dates, with the trips to and from them, move to where you put the pin.',
-    extra: '<div class="mr-form"><div class="field"><span>When it was there</span><span class="mr-dates">From <input type="date" id="mvFrom" value="' + esc(w.from || '') + '" aria-label="From"> until <input type="date" id="mvTo" value="' + esc(w.to || (r ? '' : isFinite(last) ? isoDay(last) : '')) + '" aria-label="Until"></span>' +
-      '<small class="fine">Leave a date empty for no limit on that side.</small></div>' +
-      '<label class="field"><span>Where it was</span><input type="text" id="mvAt" placeholder="52.0786, 4.3358 · 38HP+C8 · a Google Maps link" autocomplete="off" spellcheck="false"></label>' +
+    extra: '<div class="mr-form">' + fieldGroup('When it was there', pickRange('From ' + input('date', 'id="mvFrom" value="' + esc(w.from || '') + '" aria-label="From"') + ' until ' + input('date', 'id="mvTo" value="' + esc(w.to || (r ? '' : isFinite(last) ? isoDay(last) : '')) + '" aria-label="Until"')) +
+      '<small class="fine">Leave a date empty for no limit on that side.</small>') +
+      field('Where it was', input('text', 'id="mvAt" placeholder="52.0786, 4.3358 · 38HP+C8 · a Google Maps link" autocomplete="off" spellcheck="false"')) +
       '<div id="mvMap" class="mv-map" role="application" aria-label="Map: tap where the place was"></div>' +
       '<p class="fine" id="mvInfo" aria-live="polite"></p></div>',
     buttons: [['Save', 'primary', function () {
@@ -17953,7 +18053,7 @@ function packOfferClose() {
   if (dlg.close) dlg.close(); else dlg.removeAttribute('open');
 }
 $('packOfferNo').addEventListener('click', packOfferClose);
-$('packDlg').querySelector('.about-close').addEventListener('click', packOfferClose);
+$('packDlg').addEventListener('cancel', function (e) { e.preventDefault(); packOfferClose(); });
 $('packOfferYes').addEventListener('click', function () {
   var on = Array.prototype.map.call($('packOfferList').querySelectorAll('input:checked'), function (x) { return x.value; });
   var ccs = on.filter(function (v) { return v[0] === 's'; }).map(function (v) { return v.slice(2); }), rks = on.filter(function (v) { return v[0] === 'r'; }).map(function (v) { return v.slice(2); });
@@ -18274,13 +18374,13 @@ function snapPanel() {
     text: 'Your trips between <b>' + esc(SN.a.name) + '</b> and <b>' + esc(SN.b.name) + '</b>, both ways, drawn along one line of your station packs. Solid trips follow it closely enough and take it; dashed ones keep their own line.',
     extra: '<div class="mr-form">' +
       (modes.length ? seg({ id: 'snapMode', cls: 'full', label: 'Type', key: 'm', items: modes.map(function (m) { return { v: m, label: esc(LABEL[m] || m), icon: icon(m), pressed: m === SN.mode }; }) }) +
-        '<label class="field"><span>Way</span><select id="snapWay"></select></label>' :
+        field('Way', select('id="snapWay"', '')) :
         '<p class="fine mr-warn">Your station packs have no railway, tram or metro line between these two. Pick other ends.</p>') +
-      '<label class="field"><span>Name</span><input type="text" id="snapName" value="' + esc(name) + '" placeholder="' + esc(snapDefaultName()) + '"></label>' +
+      field('Name', input('text', 'id="snapName" value="' + esc(name) + '" placeholder="' + esc(snapDefaultName()) + '"')) +
       '<div class="mr-ghost-map" id="snapMap"></div>' +
-      '<label class="field mr-match"><span>Within <b class="num" id="snapRaV"></b> of ' + esc(SN.a.name) + '</span><input type="range" id="snapRa" min="100" max="2000" step="50" value="' + SN.ra + '"></label>' +
-      '<label class="field mr-match"><span>Within <b class="num" id="snapRbV"></b> of ' + esc(SN.b.name) + '</span><input type="range" id="snapRb" min="100" max="2000" step="50" value="' + SN.rb + '"></label>' +
-      '<label class="field mr-match"><span>Follow the line for at least <b class="num" id="snapMatchV"></b></span><input type="range" id="snapMatch" min="10" max="100" step="5" value="' + SN.match + '"></label>' +
+      field('Within <b class="num" id="snapRaV"></b> of ' + esc(SN.a.name), input('range', 'id="snapRa" min="100" max="2000" step="50" value="' + SN.ra + '"')) +
+      field('Within <b class="num" id="snapRbV"></b> of ' + esc(SN.b.name), input('range', 'id="snapRb" min="100" max="2000" step="50" value="' + SN.rb + '"')) +
+      field('Follow the line for at least <b class="num" id="snapMatchV"></b>', input('range', 'id="snapMatch" min="10" max="100" step="5" value="' + SN.match + '"')) +
       switchRow('Other transport too', { id: 'snapOther', info: ['snapOtherInfo', 'About other transport'], checked: SN.other }) +
       infoBox('snapOtherInfo', 'Also trips your files give another transport (a bus, a car), which then become ' + esc((LABEL[SN.mode] || 'this transport').toLowerCase()) + '. Without it, only trips of this transport, with no transport, Vehicle or a guessed one.') +
       '<small class="fine" id="snapTxt" aria-live="polite"></small>' +
@@ -19484,14 +19584,14 @@ function selRender(keepList) {
   $('selSum').innerHTML = n ? '<b>' + tripsText(n) + '</b> · <span class="sel-km">' + dist(kmT) + '</span> <span class="sel-caret">' + (SEL.list ? 'Hide list' : 'List') + '</span>' : '<b>No trips yet</b>';
   $('selSum').setAttribute('aria-expanded', String(SEL.list && n > 0));
   $('selBot').querySelector('[data-a="clear"]').disabled = !n;
-  $('selBot').querySelector('[data-a="type"]').disabled = !n;
+  $('selBot').querySelector('[data-a="type"]').disabled = $('selBot').querySelector('[data-a="gear"]').disabled = !n;
   $('selBot').querySelector('.more-btn').disabled = !n;
   var box = $('selList');
   box.hidden = !(SEL.list && n);
   if (!box.hidden && !keepList) {
     var rows = SEL.picked.slice().sort(function (a, b) { return D.start[b] - D.start[a]; }).slice(0, 300);
     box.innerHTML = rows.map(function (i) {
-      return '<div class="sel-item"><input type="checkbox" checked data-i="' + i + '" aria-label="Keep ' + esc(tripRoute(i)) + ' selected">' +
+      return '<div class="sel-item">' + input('checkbox', 'checked data-i="' + i + '" aria-label="Keep ' + esc(tripRoute(i)) + ' selected"') +
         '<button type="button" class="sel-open" data-i="' + i + '"><b>' + esc(tripRoute(i)) + '</b><small>' + niceDate(D.day[i]) + ', ' + clock(D.start[i], D.off[i]) + ' · ' + esc(tripLabel(i)) + '</small></button><span class="num">' + dist(D.km[i]) + '</span></div>';
     }).join('') + (n > 300 ? '<p class="fine">Showing the latest 300.</p>' : '');
   }
@@ -19588,35 +19688,27 @@ function selInside(shape) {
   }
   return out;
 }
-// Change transport…: one correction listing every picked trip. Unclassified last, for trips that look wrong.
-var SEL_TYPES = ['TRAIN', 'BUS', 'CAR', 'TRAM', 'SUBWAY', 'FERRY', 'CYCLING', 'WALKING', 'RUNNING', 'MOTORCYCLE', 'TAXI', 'FLYING', 'VEHICLE', 'UNKNOWN'];
+// Change transport…: one correction listing every picked trip.
 function selTypeDialog() {
   if (!SEL || !SEL.picked.length) return;
   var n = SEL.picked.length, now = {}, kmT = 0;
   SEL.picked.forEach(function (i) { var m = MODES[D.mode[i]]; now[m] = (now[m] || 0) + 1; kmT += D.km[i]; });
   var nowTxt = Object.keys(now).sort(function (a, b) { return now[b] - now[a]; }).map(function (m) { return (n > 1 && Object.keys(now).length > 1 ? fmt(now[m]) + ' ' : '') + esc((LABEL[m] || m).toLowerCase()); }).join(', ');
   var days = SEL.picked.map(function (i) { return D.day[i]; }), d0 = Math.min.apply(null, days), d1 = Math.max.apply(null, days);
-  var types = SEL_TYPES.filter(function (m) { return MODE_IDX[m] != null; });
-  var pick = types.filter(function (m) { return !now[m]; })[0] || types[0];
   mrAsk({
     title: 'Change ' + tripsText(n),
     text: (Object.keys(now).length === 1 ? (n > 1 ? 'All are ' : 'It is ') : 'Now ') + nowTxt + ', ' + dist(kmT) + ' in all, ' + (d0 === d1 ? niceDate(d0) : niceDate(d0) + ' to ' + niceDate(d1)) + '.',
-    extra: '<div class="sel-types" role="radiogroup" aria-label="New transport">' + types.map(function (m) {
-      return '<button type="button" role="radio" data-m="' + m + '" aria-checked="' + (m === pick) + '">' + badge(m, true) + '<span>' + esc(LABEL[m] || m) + '</span></button>';
-    }).join('') + '</div><label class="field"><span>Name</span><input type="text" id="selName" placeholder="Bulk edit"></label>',
-    buttons: [['Make ' + tripsText(n) + ' ' + esc(LABEL[pick] || pick), 'primary', function () { selSave(); }], ['Back to map', 'quiet', null]],
-    note: 'Saved in your edits as one trip edit listing these trips, marked Edited. Not this trip in a trip’s details leaves it out.',
+    info: 'Saved in your edits as one trip edit listing these trips, marked Edited. Not this trip in a trip’s details leaves it out.',
+    extra: '<div class="mr-form">' + field('New transport', typeSelect('id="selType"', { none: 'Choose a transport' })) + field('Name', input('text', 'id="selName" placeholder="Bulk edit"')) + '</div>',
+    buttons: [['Change ' + tripsText(n), 'primary', function () { selSave(); }], ['Cancel', 'quiet', null]],
+    // Nothing is picked for you: the button waits for a choice.
     after: function () {
-      SEL.type = pick;
-      function name() { return 'Bulk edit: ' + tripsText(n) + ' to ' + (LABEL[SEL.type] || SEL.type).toLowerCase(); }
-      $('selName').placeholder = name();
-      $('mrDlgExtra').querySelector('.sel-types').onclick = function (ev) {
-        var b = ev.target.closest('[data-m]');
-        if (!b) return;
-        SEL.type = b.dataset.m;
-        this.querySelectorAll('[data-m]').forEach(function (x) { x.setAttribute('aria-checked', String(x === b)); });
-        $('mrDlgBtns').querySelector('.primary').textContent = 'Make ' + tripsText(n) + ' ' + (LABEL[SEL.type] || SEL.type);
-        $('selName').placeholder = name();
+      var go = $('mrDlgBtns').querySelector('.primary');
+      SEL.type = null; go.disabled = true;
+      $('selType').onchange = function () {
+        SEL.type = this.value || null; go.disabled = !SEL.type;
+        go.textContent = SEL.type ? 'Change to ' + (LABEL[SEL.type] || SEL.type).toLowerCase() : 'Change ' + tripsText(n);
+        $('selName').placeholder = SEL.type ? 'Bulk edit: ' + tripsText(n) + ' to ' + (LABEL[SEL.type] || SEL.type).toLowerCase() : 'Bulk edit';
       };
     }
   });
@@ -19657,13 +19749,13 @@ function selGearDialog() {
   mrAsk({
     title: 'Set gear on ' + tripsText(n),
     text: ms.map(function (m) { return fmt(types[m]) + ' ' + esc((LABEL[m] || m).toLowerCase()); }).join(', ') + (Object.keys(types).length > ms.length ? ', and others that have no gear' : '') + '.',
-    extra: '<div class="mr-form"><label class="field"><span>Gear</span><select id="selG">' + opts.map(function (o) { return '<option value="' + esc(o.v) + '">' + esc(lab(o)) + '</option>'; }).join('') + '<option value="new">New gear…</option></select></label>' +
-      '<div id="selGNew" class="mr-form" hidden><div class="grid2"><label class="field"><span>Name</span><input type="text" id="selGName" maxlength="60"></label>' +
-      '<label class="field"><span>Transport</span><select id="selGMode">' + ms.map(function (m) { return '<option value="' + m + '">' + esc(LABEL[m] || m) + '</option>'; }).join('') + '</select></label></div>' +
-      '<label class="field"><span>Kind</span><select id="selGKind"></select></label></div>' +
-      '<p class="fine" id="selGCount"></p><label class="field"><span>Name of the edit</span><input type="text" id="selName"></label></div>',
+    extra: '<div class="mr-form">' + field('Gear', select('id="selG"', opts.map(function (o) { return '<option value="' + esc(o.v) + '">' + esc(lab(o)) + '</option>'; }).join('') + '<option value="new">New gear…</option>')) +
+      '<div id="selGNew" class="mr-form" hidden><div class="grid2">' + field('Name', input('text', 'id="selGName" maxlength="60"')) +
+      field('Transport', typeSelect('id="selGMode"', { only: ms })) + '</div>' +
+      field('Kind', select('id="selGKind"', '')) + '</div>' +
+      '<p class="fine" id="selGCount"></p>' + field('Name of the edit', input('text', 'id="selName"')) + '</div>',
     info: 'Saved in your edits as one trip edit listing these trips, marked Edited. Not this trip in a trip’s details leaves it out. Gear goes only on trips of its own transport. Gear recorded by Strava or another activity file is kept.',
-    buttons: [['Set gear', 'primary', function () { selGearSave(); }], ['Back to map', 'quiet', null]],
+    buttons: [['Set gear', 'primary', function () { selGearSave(); }], ['Cancel', 'quiet', null]],
     after: function () {
       function pick() {
         var v = $('selG').value, nw = v === 'new', o = opts.filter(function (x) { return x.v === v; })[0];
@@ -20341,7 +20433,7 @@ function driftBars() {
     top.querySelector('.prompt-title').id = 'drTitle';
     var bot = document.createElement('div'), id = infoId();
     bot.id = 'drBot'; bot.className = 'sel-bar dr-bar';
-    bot.innerHTML = '<div class="dr-head"><label class="dr-rad"><span>Radius</span><input type="range" id="drRad" min="' + DRIFT_RAD_MIN + '" max="' + DRIFT_RAD_MAX + '" step="25" aria-label="Radius"><b class="num" id="drRadTxt"></b></label>' +
+    bot.innerHTML = '<div class="dr-head"><label class="dr-rad"><span>Radius</span>' + input('range', 'id="drRad" min="' + DRIFT_RAD_MIN + '" max="' + DRIFT_RAD_MAX + '" step="25" aria-label="Radius"') + '<b class="num" id="drRadTxt"></b></label>' +
       '<div class="dr-sum"><span id="drSum"></span>' + infoBtn(id, 'About walks that may be stays', 'sm') + '<button type="button" class="link-btn" id="drAll"></button></div>' +
       infoBox(id, 'Each walk here starts or ends at a stay inside the circle. Ticked walks that never leave the circle become part of that stay. Walks marked <i>Cut back</i> stood still at one end: only those still minutes join the stay, and the part where you moved stays a walk. Untick the walks that were real. Saving keeps this as a place in your edits with <i>GPS drifts here</i>, so walks loaded later are handled the same way.') + '</div>' +
       '<div class="dr-list" id="drList"></div>' +
@@ -20406,7 +20498,7 @@ function driftRender(keepList) {
   if (!keepList) {
     $('drList').innerHTML = DR.cands.slice(0, 400).map(function (x) {
       var w = driftWhen(x), off = DR.off.has(x.i);
-      return '<div class="dr-item' + (off ? ' off' : '') + (x.i === DR.sel ? ' sel' : '') + '" data-row="' + x.i + '"><input type="checkbox" data-i="' + x.i + '"' + (off ? '' : ' checked') + ' aria-label="Make the walk on ' + esc(w.day) + ' part of the stay">' +
+      return '<div class="dr-item' + (off ? ' off' : '') + (x.i === DR.sel ? ' sel' : '') + '" data-row="' + x.i + '">' + input('checkbox', 'data-i="' + x.i + '"' + (off ? '' : ' checked') + ' aria-label="Make the walk on ' + esc(w.day) + ' part of the stay"') +
         '<button type="button" class="sel-open" data-i="' + x.i + '"><b>' + esc(w.day) + '</b><small>' + esc(w.t) + '</small></button>' +
         '<span class="dr-n"><span class="num">' + w.dur + '</span>' + (x.kind === 'cut' ? '<span class="tag-cut">Cut back</span>' : '') + '</span></div>';
     }).join('') + (n > 400 ? '<p class="fine dr-more">Showing the latest 400 of ' + fmt(n) + '.</p>' : '');
@@ -21178,21 +21270,20 @@ function buildFactors() {
   var rows = [['CAR', 'Car, no car known (per vehicle)']].concat(EDIT.map(function (m) { return [m, LABEL[m] + (m === 'MOTORCYCLE' ? ' (per vehicle)' : '')]; }));
   var el = $('factors'); el.textContent = '';
   rows.forEach(function (r) {
-    var id = 'g_' + r[0], l = document.createElement('label'), inp = document.createElement('input');
-    l.htmlFor = id; l.textContent = r[1];
+    var id = 'g_' + r[0], inp;
     // Typed per km or per mile, as in Settings; kept per km. Only a field you change is converted back.
     var per = PREFS.unit === 'mi' ? 1 / MI : 1;
-    inp.type = 'number'; inp.id = id; inp.min = 0; inp.step = 'any'; inp.value = Math.round(A.g[r[0]] * per);
+    el.insertAdjacentHTML('beforeend', '<label for="' + id + '">' + esc(r[1]) + '</label>' + input('number', 'id="' + id + '" min="0" step="any" value="' + Math.round(A.g[r[0]] * per) + '"'));
+    inp = el.lastElementChild;
     inp.addEventListener('input', function () {
       var v = parseFloat(inp.value); if (!isFinite(v) || v < 0) return;
       A.g[r[0]] = v / per;
       if (r[0] === 'CAR') A.car = 'custom';
       saveFactors(); co2Changed();
     });
-    el.appendChild(l); el.appendChild(inp);
   });
   var note = document.createElement('p');
-  note.className = 'fine'; note.style.gridColumn = '1 / -1';
+  note.className = 'fine full';
   $('factorsSum').textContent = 'Grams of CO₂e per ' + (PREFS.unit === 'mi' ? 'mile' : 'km');
   var fp = PREFS.unit === 'mi' ? 1 / MI : 1, fg = function (x) { return fmt(Math.round(x * fp)); };
   note.textContent = 'Flights, per passenger by distance: under ' + dist(500) + ' ' + fg(A.fly.dom[A.rf ? 0 : 1]) + ' g, ' + dist(500).replace(/ \S+$/, '') + '–' + dist(3700) + ' ' + fg(A.fly.short[A.rf ? 0 : 1]) + ' g, longer ' + fg(A.fly.long[A.rf ? 0 : 1]) + ' g. Car trips count by what their car runs on, your default car included: petrol ' + fg(CAR.petrol) + ' g, diesel ' + fg(CAR.diesel) + ' g, hybrid ' + fg(CAR.hybrid) + ' g, electric ' + fg(CAR.ev) + ' g. Car trips with no car known use the car factor above. Walking and cycling count as zero. Factors are UK government averages for 2025.';

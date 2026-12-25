@@ -1303,7 +1303,7 @@ function renderCountries() {
 function ccColor(r) {
   var c = 'var(--cc' + (r % 8 + 1) + ')', t = Math.floor(r / 8);
   if (!t) return c;
-  return 'repeating-linear-gradient(' + (t % 2 ? 45 : 135) + 'deg,' + c + ' 0 5px,color-mix(in srgb,' + c + ' 55%,#000) 5px 8px)';
+  return 'repeating-linear-gradient(' + (t % 2 ? 45 : 135) + 'deg,' + c + ' 0 5px,color-mix(in srgb,' + c + ' 55%,black) 5px 8px)';
 }
 var CT = null;   // the strip's state: period, day runs, zoom
 // Every record's day and country, from all the data, to look up where you were last seen

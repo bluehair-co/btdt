@@ -121,20 +121,15 @@
       </div>
     </div>
   </dialog>
-  <dialog class="about pack-dlg" id="packDlg" aria-labelledby="packDlgTitle">
-    <div class="about-head">
-      <h2 id="packDlgTitle">Download packs for your trips?</h2>
-      <button type="button" class="about-close" aria-label="Close"><span data-icon="close"></span></button>
-    </div>
-    <div class="about-body">
-      <p class="about-lead" id="packOfferLead">Packs of OpenStreetMap data for where your trips are, kept on this device so they work offline.<button type="button" class="icon-btn info-btn" aria-expanded="false" aria-controls="packOfferInfo" aria-label="About packs" title="About packs"><span data-icon="info"></span></button></p>
+  <dialog class="mr-dlg paper pack-dlg" id="packDlg" aria-labelledby="packDlgTitle"><div class="mr-dlg-body">
+    <h2 id="packDlgTitle">Download packs for your trips?</h2>
+      <p id="packOfferLead">Packs of OpenStreetMap data for where your trips are, kept on this device so they work offline.<button type="button" class="icon-btn info-btn" aria-expanded="false" aria-controls="packOfferInfo" aria-label="About packs" title="About packs"><span data-icon="info"></span></button></p>
       <p class="fine info-box" id="packOfferInfo" hidden>A station pack holds a country’s railway stations, tram and metro stops and lines: with it, a train ride and the tram after it that Google Timeline merged into one trip are split at the station you changed at, and train trips are drawn along the railway. A road pack holds a country’s motorways and main roads (a state’s or province’s in the United States and Canada): with it, car trips can be drawn along the roads they drove. Downloading one tells GitHub, where the packs are kept, which country you chose and nothing about your trips. You can add or remove packs in Menu › Trip clean-up any time.</p>
       <div id="packOfferList" class="pack-offer"></div>
       <div class="dl-bar" id="packOfferBar" hidden><i></i></div>
       <p class="fine" id="packOfferMsg" aria-live="polite"></p>
-      <div class="pack-btns"><button type="button" class="btn" id="packOfferNo">Not now</button><button type="button" class="btn primary" id="packOfferYes">Download</button></div>
-    </div>
-  </dialog>
+      <div class="mr-dlg-btns"><button type="button" class="btn primary" id="packOfferYes">Download</button><button type="button" class="btn quiet" id="packOfferNo">Not now</button></div>
+  </div></dialog>
   <dialog class="about" id="getFiles" aria-labelledby="getFilesTitle">
     <div class="about-head">
       <h2 id="getFilesTitle">How to get your files</h2>
@@ -604,7 +599,7 @@
   <div class="mr-rad-panel">
     <div class="mr-rad-head"><h2 id="mrRadTitle"></h2><span><b id="mrRadTxt" class="num"></b> <span class="fine" id="mrRadCount"></span></span></div>
     <input type="range" id="mrRadIn" min="25" max="1000" step="25" aria-label="Radius">
-    <div class="mr-rad-btns"><button type="button" class="btn quiet" id="mrRadCancel">Cancel</button><button type="button" class="btn primary" id="mrRadSave">Save radius</button></div>
+    <div class="mr-dlg-btns"><button type="button" class="btn primary" id="mrRadSave">Save radius</button><button type="button" class="btn quiet" id="mrRadCancel">Cancel</button></div>
   </div>
 </dialog>
 <!-- Country packs: pick a country, then its download and the snapping, all here -->
@@ -629,8 +624,8 @@
   <p id="mrDlgText"></p>
   <p class="fine info-box" id="mrDlgInfo" hidden></p>
   <div id="mrDlgExtra"></div>
-  <div class="mr-dlg-btns" id="mrDlgBtns"></div>
   <p class="fine" id="mrDlgNote"></p>
+  <div class="mr-dlg-btns" id="mrDlgBtns"></div>
 </div></dialog>
 
 

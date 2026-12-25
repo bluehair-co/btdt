@@ -562,7 +562,7 @@ function packOfferClose() {
   if (dlg.close) dlg.close(); else dlg.removeAttribute('open');
 }
 $('packOfferNo').addEventListener('click', packOfferClose);
-$('packDlg').querySelector('.about-close').addEventListener('click', packOfferClose);
+$('packDlg').addEventListener('cancel', function (e) { e.preventDefault(); packOfferClose(); });
 $('packOfferYes').addEventListener('click', function () {
   var on = Array.prototype.map.call($('packOfferList').querySelectorAll('input:checked'), function (x) { return x.value; });
   var ccs = on.filter(function (v) { return v[0] === 's'; }).map(function (v) { return v.slice(2); }), rks = on.filter(function (v) { return v[0] === 'r'; }).map(function (v) { return v.slice(2); });

@@ -90,7 +90,51 @@ PREVIEW_TAG = ('<a href="../" style="position:fixed;z-index:2000;right:10px;top:
                'font:600 12px/1.4 Archivo,sans-serif;text-decoration:none" title="Back to the current app">v2.0 preview</a>\n')
 
 
+# The design system is the only place a look is defined. Each rule: which files, what must not be
+# there, and what to use instead. A break stops the build.
+PARTS = ('components.js', 'design.js', 'parser.js')
+GUARD = [
+    ('js', r'<(?:input|select|textarea)\b', 'a hand-made form field: use input(), select(), switchBox() or typeSelect()'),
+    ('js', r'''<button\b[^>]*class="(?:btn|icon-btn(?! info-btn))\b''', 'a hand-made button: use btn() or iconBtn()'),
+    ('js', r'''createElement\('(?:input|select|textarea|button)'\)''', 'a hand-made control: use the functions in components.js'),
+    ('js', r'''class="(?:seg|field|toggle-row|mr-opt)[ "]''', 'a hand-made component: use seg(), field(), switchRow() or optRow()'),
+    ('js', r'''#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})(?=['",; )])''', 'a raw colour: use a token, var(--name) or cssVar()'),
+    ('js', r'''style="(?:[^"'<>]*;)?\s*(?:margin|padding|font|gap|border-radius|grid|text-align)[^"']*"''', 'a fixed inline style: use a class'),
+    ('css', r'#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b', 'a raw colour: use a token'),
+    ('css', r'rgba?\(\s*\d', 'a raw colour: use rgb(from var(--name) r g b / a)'),
+    ('css', r'font-size:\s*[\d.]+px', 'a raw text size: use a --fs- token'),
+]
+
+
+def guard():
+    """Stop the build when a colour, text size or control is hard-coded instead of taken from the design system."""
+    bad = []
+
+    def blank(m):
+        return re.sub(r'[^\n]', ' ', m.group(0))
+
+    for name in JS + ['app.css']:
+        if name in PARTS:
+            continue
+        text = read(name)
+        if name.endswith('.css'):
+            text = re.sub(r'/\*.*?\*/', blank, text, flags=re.S)
+            text = re.sub(r'url\("[^"]*"\)', blank, text)
+            text = re.sub(r'--[\w-]+\s*:[^;}]*', blank, text)      # where tokens are defined
+        else:
+            text = re.sub(r'^\s*//.*$', blank, text, flags=re.M)
+        kind = name.rsplit('.', 1)[1]
+        for k, pattern, why in GUARD:
+            if k != kind:
+                continue
+            for m in re.finditer(pattern, text):
+                bad.append('%s:%d  %s\n    %s' % (name, text.count('\n', 0, m.start()) + 1, why, m.group(0)[:80]))
+    if bad:
+        raise SystemExit('Hard-coded styling, the build stops here:\n' + '\n'.join(bad))
+
+
 def main():
+    guard()
     preview = '--preview' in sys.argv
     dist = DIST + '-preview' if preview else DIST
     js = '\n'.join(read(n) for n in JS)

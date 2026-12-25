@@ -54,6 +54,17 @@
       seg({ label: 'Theme', key: 'v', cls: 'full', items: [{ v: 'a', label: 'System', pressed: true }, { v: 'b', label: 'Light', pressed: false }, { v: 'c', label: 'Dark', pressed: false }] })),
     example('Switch row', "switchRow(label, { id, info, sub, checked })", 'Label · (i) · switch, with a status line underneath that stays in view.',
       '<div class="ds-stack">' + switchRow('Show the heatmap', { checked: true, info: ['dsHeatInfo', 'About the heatmap'] }) + infoBox('dsHeatInfo', 'Where you spent the most time, printed in the three inks.') + switchRow('Both ways', { sub: 'Also the trips back.' }) + '</div>'),
+    example('Fields', "field(label, input(type, attrs)) · select(attrs, options) · setField(id, value)", 'One fill, one height, our own icons. A date or time shows our field, written the way Preferences says; a tap opens the device’s picker.',
+      '<div class="ds-stack mr-form">' + field('Name', input('text', 'placeholder="e.g. Train to work"')) + field('Maximum heart rate', input('number', 'value="190"')) + field('Kind', select('', '<option>Bike</option><option>Cargo bike</option>')) +
+      '<div class="field"><span>Period</span><span class="mr-dates">' + input('date', 'value="2026-11-17" aria-label="From"') + ' to ' + input('date', 'aria-label="To"') + '</span></div>' +
+      '<div class="field"><span>Leaving between</span><span class="mr-dates">' + input('time', 'value="07:30" aria-label="Earliest"') + ' and ' + input('time', 'aria-label="Latest"') + '</span></div>' +
+      field('Dot size', input('range', 'min="0" max="100" value="40"')) + '</div>'),
+    example('Transport picker', "typeSelect(attrs, { cur, none, note })", 'The same types in the same order everywhere. With none, nothing is picked for you and the main button waits.',
+      '<div class="ds-stack">' + field('New transport', typeSelect('', { none: 'Choose a transport' })) + '</div>'),
+    example('Choice with words', "optRow(input('radio', …) + '<span>…</span>')", 'A choice of one that needs a line of explanation, or a tick box with one.',
+      '<div class="ds-stack mr-form">' + optRow(input('radio', 'name="dsOpt" checked') + '<span><b>Just this trip</b><small class="fine">Saved as a trip edit.</small></span>') + optRow(input('radio', 'name="dsOpt"') + '<span><b>Every trip in a period</b></span>') + optRow(input('checkbox', 'checked') + '<span><b>Both ways</b></span>') + '</div>'),
+    example('Dialog', "mrAsk({ title, text, info, extra, buttons })", 'Attached to the bottom on a phone with full-width buttons, centred on a wide screen with the main button at the right. Cancel leaves a form, Not now declines an offer, Close ends something you only read.',
+      btn('Show a dialog', { attrs: { 'data-ds': 'dialog' } })),
     example('Chip', "chipBtn(label, { pressed, lead, n, sub })", 'Filters and picks. Selection is a shape (a yellow check), not only a colour; a chip that clears a filter ends in ✕.',
       '<div class="chips">' + chipBtn('Road', { pressed: true, lead: chipDot('var(--m-road)'), n: 129 }) + chipBtn('Cycling', { pressed: false, lead: chipDot('var(--m-bike)'), n: 1936 }) +
       chipBtn('Public transport', { pressed: 'mixed', lead: chipDot('var(--m-transit)'), n: 399 }) + chipBtn('Netherlands', { pressed: true, lead: flag('NL', true) }) + chipBtn('2026', { cls: 'on-chip' }) + '</div>'),
@@ -100,6 +111,13 @@
     }
     if (b.closest('.seg') && b.closest('#dsTheme') === null) { b.parentNode.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); return; }
     if (b.classList.contains('chip') && b.hasAttribute('aria-pressed')) { b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); return; }
+    if (b.dataset.ds === 'dialog') {
+      var dl = document.createElement('dialog');
+      dl.className = 'mr-dlg paper';
+      dl.innerHTML = '<div class="mr-dlg-body"><h2>Rename this trip</h2>' + field('Name', input('text', '')) + '<div class="mr-dlg-btns">' + btn('Save', { kind: 'primary' }) + btn('Cancel', { kind: 'quiet' }) + '</div></div>';
+      dl.querySelectorAll('button').forEach(function (x) { x.addEventListener('click', function (e) { e.stopPropagation(); dl.close(); dl.remove(); }); });
+      document.body.appendChild(dl); dl.showModal(); return;
+    }
     if (b.dataset.ds === 'paper') { page.querySelectorAll('.ds-paper').forEach(paperize); return; }
     if (b.dataset.ds === 'pill') { spinPill('dsPill', 'Working on it…', 0.4); setTimeout(function () { spinPill('dsPill', null); }, 2500); return; }
     if (b.dataset.ds === 'prompt') {
