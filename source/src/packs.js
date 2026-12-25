@@ -533,7 +533,8 @@ var HINT_RAIL = { TRAIN: 1, TRAM: 1, SUBWAY: 1 };
 // On a train or car trip, the pack for where it is when you don't have it. Not now is remembered per pack.
 function packHint(i) {
   var m = MODES[D.mode[i]], rail = !!HINT_RAIL[m];
-  if (DEMO || !navigator.onLine || !rail && !ROAD_MODES[m]) return;
+  // One question at a time: not beside Is this the right transport?
+  if (DEMO || !navigator.onLine || mrCheck(i) || !rail && !ROAD_MODES[m]) return;
   var ends = [[D.from[2 * i], D.from[2 * i + 1], D.ccList[D.cs[i]]], [D.to[2 * i], D.to[2 * i + 1], D.ccList[D.ce[i]]]];
   var data = D;
   packList().then(function (L) {

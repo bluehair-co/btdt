@@ -1629,7 +1629,7 @@ document.querySelector('#insightsPage .cards').addEventListener('click', functio
   if (b.dataset.spot) { openSpot(b.dataset.spot); return; }
   if (b.dataset.gear) {
     var g = +b.dataset.gear, G = M.gear[g];
-    tripsPage({ key: 'g' + g, title: 'Gear', name: esc(G.name), badge: badge(G.mode), trips: Array.from(sel).filter(function (i) { return D.gear[i] === g; }),
+    tripsPage({ key: 'g' + g, title: G.name, what: 'Gear', badge: badge(G.mode), trips: Array.from(sel).filter(function (i) { return D.gear[i] === g; }),
       button: ['Show only these trips', 'filter', function () {
         // The types it was used for on (with their sports), every other type and gear off.
         M.modes.forEach(function (m) { setMode(m, !!G.modes[m]); });
@@ -1641,20 +1641,20 @@ document.querySelector('#insightsPage .cards').addEventListener('click', functio
   else if (b.dataset.i) openTrip(+b.dataset.i);
   else if (b.dataset.day) {
     var d = +b.dataset.day;
-    tripsPage({ key: 'd' + d, title: 'Day', name: longDate(d), badge: badgeHtml('var(--accent)', 'calendar'), trips: Array.from(sel).filter(function (i) { return D.day[i] === d; }),
+    tripsPage({ key: 'd' + d, title: longDate(d), what: 'Day', badge: badgeHtml('var(--accent)', 'calendar'), trips: Array.from(sel).filter(function (i) { return D.day[i] === d; }),
       button: ['Show on the map', 'pin', function () { mapFrom(function () { closeSheets(); setTab('map'); showDay(d); }); }] });
   }
   else {
     // A place you only reached by trip (no stays there) shows those trips.
     var p = +b.dataset.place, q = D.places[p];
-    if (!openPlace(p)) tripsPage({ key: 'p' + p, title: 'Place', name: esc(placeLabel(p)), badge: lookBadge(mrLook(mrRuleOf(q), p === D.home)), trips: Array.from(sel).filter(function (i) { return D.pa[i] === p || D.pb[i] === p; }),
+    if (!openPlace(p)) tripsPage({ key: 'p' + p, title: placeLabel(p), what: 'Place', badge: lookBadge(mrLook(mrRuleOf(q), p === D.home)), trips: Array.from(sel).filter(function (i) { return D.pa[i] === p || D.pb[i] === p; }),
       button: ['Show on the map', 'pin', function () { mapFrom(function () { showPlaceOnMap(q.lat, q.lng); }); }] });
   }
 });
 // A route in Top routes. Its trips on the map open picked, so you can change them together.
 function routePage(r) {
   var ms = Object.keys(r.modes).sort(function (x, y) { return r.modes[y] - r.modes[x]; });
-  tripsPage({ key: 'r' + r.a + '|' + r.b, title: 'Route', name: esc(placeLabel(r.a)) + ' ↔ ' + esc(placeLabel(r.b)), sub: ms.map(function (m) { return LABEL[m] || m; }).join(', '), badge: badge(ms[0]), trips: r.trips,
+  tripsPage({ key: 'r' + r.a + '|' + r.b, title: placeLabel(r.a) + ' ↔ ' + placeLabel(r.b), what: 'Route', sub: ms.map(function (m) { return LABEL[m] || m; }).join(', '), badge: badge(ms[0]), trips: r.trips,
     button: ['Show on the map', 'pin', function () { selStart(r.trips); }] });
 }
 
@@ -1951,16 +1951,24 @@ function scopeSeg(nAll, nF) {
   return seg({ id: 'placeScope', cls: 'full', label: 'Visits counted', key: 'pscope', attrs: { style: 'margin-top:12px' },
     items: [{ v: 'all', label: 'All time · ' + fmt(nAll), pressed: !f }, { v: 'filters', label: 'These filters · ' + fmt(nF), pressed: f }] });
 }
-// The top of a place page: Edit (or Name) this place on a spot, Show on the map, and ⋯ with Google
-// Maps, the whole town and This place moved….
+// The pencil (names the place, or changes its name and kind) and ⋯ of a place page.
 function placeActs(o, lat, lng, pid) {
-  var more = [];
+  var more = [], ll = (o.ll || [lat, lng]).join(',');
+  if (tab === 'map') more.push(moreItem('data-pmap="' + ll + '"', 'fit', 'Show on the map'));
   more.push('<a role="menuitem" href="' + esc(mapsUrl(lat, lng, pid)) + '" target="_blank" rel="noopener noreferrer">' + icon('pin') + '<span>Open in Google Maps</span></a>');
   if (o.town != null) more.push(moreItem('data-ptown="' + o.town + '"', 'pin', 'All of ' + esc(placeLabel(o.town))));
   if (o.spot && mvCanNew(o.spot)) more.push(moreItem('data-mv-new="' + esc(o.spot) + '"', 'pin', 'This place moved…'));
   if (o.spot) more.push(moreItem('data-drift-spot="' + esc(o.spot) + '"', 'WALKING', 'Check walks here…'));
-  return '<div class="trip-edit">' + (o.spot ? btn((icon('edit') + (mrSpotRule(o.spot) ? 'Edit this place…' : 'Name this place…')), { kind: 'primary', attrs: 'data-mr-place="' + esc(o.spot) + '"' }) : '') +
-    btn('Show on the map', { kind: o.spot ? '' : 'primary', icon: 'fit', attrs: { 'data-pmap': o.ll ? o.ll.join(',') : lat + ',' + lng } }) + moreMenu(more, 'More for this place') + '</div>';
+  var name = o.spot && mrSpotRule(o.spot) ? 'Edit this place' : 'Name this place';
+  return (o.spot ? btn(icon('edit'), { cls: 'more-btn', attrs: { 'data-mr-place': o.spot, 'aria-label': name, title: name } }) : '') + moreMenu(more, 'More for this place', 'more', 'end');
+}
+// The top of a place page: what it is and where, and its map.
+function placeTop(o, s) {
+  var cc = countryAt(s.lat, s.lng), r = o.spot && mrSpotRule(o.spot), st = o.spot && !r && spotStop(s);
+  var kind = r && r.role ? mrKindName(r.role) : o.home ? 'Home' : st ? st.kind || 'Airport' : '', where = (flag(cc) ? flag(cc) + ' ' : '') + esc(ccName(cc)), sub = o.sub ? esc(o.sub) : '';
+  // What it is, unless its name says so already.
+  if (!kind || kind === o.title) return pageHead({ badge: lookBadge(o.look || mrLook(null, o.home)), lead: where, sub: sub, acts: placeActs(o, s.lat, s.lng, s.pid) });
+  return pageHead({ badge: lookBadge(o.look || mrLook(null, o.home)), lead: esc(kind), sub: (sub ? sub + ' · ' : '') + where, acts: placeActs(o, s.lat, s.lng, s.pid) });
 }
 function placePage(o, keepScroll) {
   placeLast = o;
@@ -1970,9 +1978,7 @@ function placePage(o, keepScroll) {
   var inF = o.vs.filter(function (v) { return inSel[v]; }), scoped = PREFS.placeScope === 'filters';
   var seg = scopeSeg(o.vs.length, inF.length), scopeTxt = scoped ? esc(filterText()) : 'all time';
   if (scoped && !inF.length) {
-    var s0 = spotsOf(o.vs)[0], c0 = countryAt(s0.lat, s0.lng);
-    showPlaceHtml('<div class="trip-head">' + lookBadge(o.look || mrLook(null, o.home)) + '<div><h3>' + esc(o.title) + '</h3><p>' +
-      esc(o.sub ? o.sub + ' · ' : '') + (flag(c0) ? flag(c0) + ' ' : '') + esc(ccName(c0)) + '</p></div></div>' + placeActs(o, s0.lat, s0.lng, s0.pid) + seg +
+    showPlaceHtml(o.title, placeTop(o, spotsOf(o.vs)[0]) + seg +
       '<p class="empty u-mt-7">No visits here in ' + scopeTxt + '. Change the filters or choose All time.</p>', keepScroll);
     return;
   }
@@ -1987,7 +1993,7 @@ function placePage(o, keepScroll) {
     byHour[localHour(D.vs[v], D.voff[v])]++;
   });
   durs.sort(function (a, b) { return a - b; });
-  var spots = spotsOf(vs), top = spots[0], cc = countryAt(top.lat, top.lng);
+  var spots = spotsOf(vs), top = spots[0];
   var bd = DOW_ORDER.reduce(function (b, d) { return byDow[d] > byDow[b] ? d : b; }, DOW_ORDER[0]);
   var bh = byHour.reduce(function (b, x, k) { return x > byHour[b] ? k : b; }, 0);
   // How often: visits per week or month over the time from the first visit to the last
@@ -1996,14 +2002,13 @@ function placePage(o, keepScroll) {
   var oftenTxt = n < 2 ? 'Once' : perWeek >= 1 ? fmt(Math.round(perWeek * 10) / 10) + ' a week' : perMonth >= 1 ? fmt(Math.round(perMonth * 10) / 10) + ' a month' : perMonth > 2 / 3 ? 'About once a month' : 'Every ' + fmt(Math.round(1 / perMonth)) + ' months';
   var withIds = spots.filter(function (s) { return s.pid; }).length;
   placeVisits = vs.slice().sort(function (a, b) { return D.vs[b] - D.vs[a]; });
-  var html = '<div class="trip-head">' + lookBadge(o.look || mrLook(null, o.home)) + '<div><h3>' + esc(o.title) + '</h3><p>' +
-    esc(o.sub ? o.sub + ' · ' : '') + (flag(cc) ? flag(cc) + ' ' : '') + esc(ccName(cc)) + ' · ' + scopeTxt + '</p></div></div>' + placeActs(o, top.lat, top.lng, top.pid) + seg +
-    '<dl class="kv u-mt-6">' + [
-      ['Visits', fmt(n)], ['How often', oftenTxt],
-      ['Time there', hoursLabel(h).replace(/ \d+ min$/, '')], ['Average stay', hoursLabel(h / n)],
-      ['Typical stay', duration(durs[Math.floor((n - 1) / 2)])], ['Longest stay', duration(durs[n - 1])],
+  var html = placeTop(o, top) + seg +
+    facts([['Visits', fmt(n)], ['Time there', hoursLabel(h).replace(/ \d+ min$/, '')], ['How often', oftenTxt]]) +
+    pageMap('Map of this place', { 'data-pmap': (o.ll || [top.lat, top.lng]).join(',') }) +
+    kvList([
+      ['Average stay', hoursLabel(h / n)], ['Typical stay', duration(durs[Math.floor((n - 1) / 2)])], ['Longest stay', duration(durs[n - 1])],
       ['First visit', niceDate(D.vday[fv]) + ', ' + clock(D.vs[fv], D.voff[fv])], ['Last visit', niceDate(D.vday[lv]) + ', ' + clock(D.vs[lv], D.voff[lv])]
-    ].concat(o.spots ? [['Places', fmt(spots.length)]] : []).map(function (x) { return '<div><dt>' + x[0] + '</dt><dd>' + x[1] + '</dd></div>'; }).join('') + '</dl>' +
+    ].concat(o.spots ? [['Places', fmt(spots.length)]] : [])) +
     '<h4 class="place-h">When you’re there</h4><p class="fine">Most often on ' + DOW_LONG[bd] + 's, arriving around ' + fmtHour(bh) + '.</p>' + presenceGrid(presence(vs));
   if (o.spots) html += '<h4 class="place-h">Places here</h4><p class="fine">' + (withIds ? 'Grouped by the place Google matched each stay to, so two places on one street stay apart.' : 'Grouped by distance (' + distShort(300) + '). Load your Google Timeline file again to group them by the place Google matched each stay to.') +
     ' Tap one for its own page. Google Maps shows what it is; only that place is sent to Google, and only when you tap.</p>' +
@@ -2016,11 +2021,12 @@ function placePage(o, keepScroll) {
   if (o.spot) html += mrSpotHtml(o.spot) + mvSpotHtml(o.spot) + mergeHtml(o.spot);
   html += '<h4 class="place-h">Visits</h4><div class="list-rows" id="placeVisits">' + placeVisits.slice(0, 20).map(visitRow).join('') + '</div>' +
     (n > 20 ? btn('Show all ' + fmt(n) + ' visits', { kind: 'quiet', attrs: 'data-pall' }) : '');
-  showPlaceHtml(html, keepScroll);
+  showPlaceHtml(o.title, html, keepScroll);
+  sheetMap(spots.slice(0, 40).map(function (s) { return { pts: [[s.lat, s.lng]], color: cssVar('--accent') }; }));
 }
-function showPlaceHtml(html, keepScroll) {
+function showPlaceHtml(title, html, keepScroll) {
   var top = $('tripBody').scrollTop;
-  $('tripSheetTitle').textContent = 'Place';
+  $('tripSheetTitle').textContent = title;
   $('tripBody').innerHTML = html;
   openSheet('tripSheet');
   $('tripBody').scrollTop = keepScroll ? top : 0;

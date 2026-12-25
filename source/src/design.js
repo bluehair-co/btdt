@@ -80,6 +80,8 @@
       btn('Show the spin pill', { attrs: { 'data-ds': 'pill' } })),
     example('Spinner in a row', "spinLine(text)", 'When only one row or dialog waits and everything else can be used.',
       spinLine('Syncing…')),
+    example('Top of a page', "pageHead({ badge, lead, sub, acts }) · facts([[label, value]]) · kvList(rows)", 'A trip, place, route or gear page: its name is in the sheet header, then what it is, the figures it is about, its map and the details.',
+      '<div class="ds-stack">' + pageHead({ badge: badgeHtml(modeColor('TRAIN'), 'TRAIN'), lead: 'Train', sub: 'Friday 13 March 2026 · 08:12–08:49' }) + facts([['Distance', '41 km'], ['Duration', '37 min'], ['Average speed', '66 km/h']]) + kvList([['From', 'Amsterdam'], ['To', 'Utrecht']]) + '</div>'),
     example('Notice in a page', "notice(title, text, [btn(…)], { cls: 'check' })", 'A question or offer about what the page shows. Never a dialog for something that can wait.',
       notice('Draw this trip along the railway?', 'Download the station pack (Belgium, 1.2 MB) to see your train trips on the tracks.', [btn('Download', { kind: 'primary' }), btn('Not now', { kind: 'quiet' })]) +
       notice('Is this the right transport?', 'Guessed: car, but not for sure. It may have been bus.', [btn('Car is right', { kind: 'primary' }), btn('It was bus')], { cls: 'check' })),
