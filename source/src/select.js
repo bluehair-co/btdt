@@ -8,7 +8,7 @@
 var SEL = null, SEL_TAP_PX = 6;
 function selStart(preset) {
   if (!D) { toast('Load your Google Timeline file first'); return; }
-  closeSheets(true);
+  toolStart(); closeSheets(true);
   if (PREFS.proj !== 'merc') setProj('merc');
   setTab('map');
   if (!initMap()) return;
@@ -48,7 +48,7 @@ function selBars() {
       on: function (a, b) {
         if (!b || !SEL) return;
         if (b.dataset.shape) { SEL.shape = PREFS.selShape = b.dataset.shape; savePrefs(); selRender(); }
-        else if (a === 'cancel') selEnd();
+        else if (a === 'cancel') { selEnd(); toolBack(); }
       } });
     var bot = document.createElement('div');
     bot.id = 'selBot'; bot.className = 'sel-bar';
@@ -231,7 +231,7 @@ function selSave() {
   var b = D.base || D, refs = SEL.picked.slice().sort(function (x, y) { return D.start[x] - D.start[y]; }).map(function (i) { return { start: mrIsoLocal(i), mode: MODES[b.mode[i]] }; });
   var c = { id: mrNewId('bulk-' + type.toLowerCase()), name: name, trip: { trips: refs }, then: { mode: type } };
   (MR.doc.corrections || (MR.doc.corrections = [])).push(c);
-  selEnd();
+  selEnd(); toolBack(function () {});
   // Applying the rules again over the whole Timeline takes a moment: the spinner shows meanwhile
   // (given a frame to appear first).
   busy('Changing ' + tripsText(n) + ' to ' + (LABEL[type] || type).toLowerCase() + '…');
@@ -313,7 +313,7 @@ function selGearSave() {
   var label = ($('selName').value || '').trim() || $('selName').placeholder;
   var c = { id: mrNewId('bulk-gear-' + name), name: label, trip: { trips: trips.map(function (i) { return { start: mrIsoLocal(i), mode: MODES[b.mode[i]] }; }) }, then: { gear: gv } };
   (MR.doc.corrections || (MR.doc.corrections = [])).push(c);
-  selEnd();
+  selEnd(); toolBack(function () {});
   busy('Setting ' + name + ' on ' + tripsText(trips.length) + '…');
   setTimeout(function () {
     try { mrChange(label); } finally { busy(''); }

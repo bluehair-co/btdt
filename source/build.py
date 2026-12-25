@@ -17,7 +17,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, 'src')
 DIST = os.path.join(HERE, 'dist')
 V1 = os.path.join(HERE, 'place-data.html')
-JS = ['core.js', 'components.js', 'data.js', 'map.js', 'insights.js', 'timeline.js', 'rules.js', 'moved.js', 'packs.js', 'snaps.js','roads.js', 'split.js', 'select.js', 'ignore.js', 'drift.js', 'drive.js', 'settings.js']
+JS = ['core.js', 'components.js', 'data.js', 'map.js', 'insights.js', 'timeline.js', 'rules.js', 'moved.js', 'packs.js', 'snaps.js','roads.js', 'split.js', 'select.js', 'ignore.js', 'drift.js', 'drive.js', 'settings.js', 'nav.js']
 LEAFLET = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/'
 
 
@@ -100,6 +100,7 @@ GUARD = [
     ('js', r'''class="(?:seg|field|toggle-row|mr-opt)[ "]''', 'a hand-made component: use seg(), field(), switchRow() or optRow()'),
     ('js', r'''#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})(?=['",; )])''', 'a raw colour: use a token, var(--name) or cssVar()'),
     ('js', r'''style="(?:[^"'<>]*;)?\s*(?:margin|padding|font|gap|border-radius|grid|text-align)[^"']*"''', 'a fixed inline style: use a class'),
+    ('html', r'''class="sheet-head''', 'a hand-made sheet header: use <div data-sheet-head="Title">'),
     ('css', r'#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b', 'a raw colour: use a token'),
     ('css', r'rgba?\(\s*\d', 'a raw colour: use rgb(from var(--name) r g b / a)'),
     ('css', r'font-size:\s*[\d.]+px', 'a raw text size: use a --fs- token'),
@@ -113,7 +114,7 @@ def guard():
     def blank(m):
         return re.sub(r'[^\n]', ' ', m.group(0))
 
-    for name in JS + ['app.css']:
+    for name in JS + ['app.css', 'app.html']:
         if name in PARTS:
             continue
         text = read(name)
@@ -121,7 +122,7 @@ def guard():
             text = re.sub(r'/\*.*?\*/', blank, text, flags=re.S)
             text = re.sub(r'url\("[^"]*"\)', blank, text)
             text = re.sub(r'--[\w-]+\s*:[^;}]*', blank, text)      # where tokens are defined
-        else:
+        elif name.endswith('.js'):
             text = re.sub(r'^\s*//.*$', blank, text, flags=re.M)
         kind = name.rsplit('.', 1)[1]
         for k, pattern, why in GUARD:

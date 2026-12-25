@@ -96,6 +96,19 @@ function pickRange(inner) { return '<span class="mr-dates">' + inner + '</span>'
 function textarea(attrs, text) { return '<textarea' + cAttrs(attrs) + '>' + esc(text || '') + '</textarea>'; }
 /* A choice with words beside it: optRow(input('radio', …) + '<span><b>Just this trip</b>…</span>'). */
 function optRow(inner) { return '<label class="mr-opt">' + inner + '</label>'; }
+/* The header of a sheet: a back arrow at the left when there is a page before it, the title, and Close at
+   the right. o: { id (the title's), back: label, backId, backHidden, backMenu (goes to the Menu), acts (before Close) }.
+   In app.html: <div data-sheet-head="Title" data-back="Back to the menu"></div>, with its other actions inside. */
+function sheetHead(title, o) {
+  o = o || {};
+  var h = '<h2' + (o.id ? ' id="' + o.id + '"' : '') + '>' + title + '</h2>';
+  return '<div class="sheet-head"><div class="head-back">' + (o.back ? iconBtn('left', o.back, { id: o.backId, attrs: (o.backMenu ? 'data-back' : '') + (o.backHidden ? ' hidden' : '') }) : '') + h + '</div>' +
+    '<div class="acts">' + (o.acts || '') + iconBtn('close', 'Close', { attrs: 'data-close' }) + '</div></div>';
+}
+document.querySelectorAll('[data-sheet-head]').forEach(function (el) {
+  var d = el.dataset;
+  el.outerHTML = sheetHead(d.sheetHead, { id: d.titleId, back: d.back, backId: d.backId, backHidden: 'backHidden' in d, backMenu: !d.backId || 'backMenu' in d, acts: el.innerHTML.trim() });
+});
 // The date fields written in app.html become the component too.
 document.querySelectorAll('input[type=date], input[type=time]').forEach(function (el) {
   var box = document.createElement('span');

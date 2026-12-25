@@ -34,6 +34,7 @@ Every place in the app answers one question, and a new feature goes where its qu
 | Components | See them all, live, on the reference page (`/btdt/design/`, built from the same code). Build a piece with its function, never by hand: `btn()`, `iconBtn()`, `seg()`, `switchRow()`/`switchBox()`, `field()`/`fieldGroup()`, `input()`, `select()`, `textarea()`, `pickRange()`, `optRow()`, `typeSelect()` (`components.js`), `chipBtn()`, `badgeHtml()`, `infoBtn()`/`infoBox()`/`infoHead()`/`infoMore()`, `moreMenu()`, `promptBar()`, `spinPill()`/`working()` (`core.js`), `mrAsk()` (dialogs), `emptyCard()`. A piece that has no function yet gets one before it is used a second time. **Nothing is hard-coded:** colours and text sizes are tokens in `app.css`, and `guard()` in `build.py` stops the build on a raw colour, a raw text size, a fixed inline style or a hand-made control. |
 | Fields | One look for every form control, set in the Fields block of `app.css` and nowhere else. No icon of the device or browser shows: chevrons, calendar and clock, ticks and sliders are ours. A date or time shows our field, written the way Preferences says; only the picker it opens is the device's. Set one from code with `setField(id, value)`. |
 | Choosing a transport | `typeSelect()`, a drop-down with the same types in the same order everywhere. For many trips at once it starts on "Choose a transport" and the main button waits for a choice. |
+| Sheets and side panels | A `.sheet` with `sheetHead()`: back arrow top left when there is a page before it, title, Close top right. From the bottom on a phone, at the side on a wide screen. |
 | Dialogs | `mrAsk()`. On a phone attached to the bottom with full-width buttons, the main one on top; on a wide screen centred, the main one at the right. **Cancel** leaves a form, **Not now** declines an offer, **Close** ends something you only read. No ✕ beside those. |
 | Sheet header | ‹ back when drilled in · title · (i) · at most one action · ✕ |
 | Buttons | One filled button per sheet or dialog, at most one outline button, the rest in ⋯ (`moreMenu`) |
@@ -42,6 +43,15 @@ Every place in the app answers one question, and a new feature goes where its qu
 | Names | One name per thing: *Zoom to all trips*, *Export trips*, *Export edits file*, *Country packs* (stations and roads) |
 | Where it goes | A filter › Filters · how the map looks › map sheet · an action on the map › *Map tools* · a change to how trips are cleaned › *Menu › Trip clean-up* · an action on one trip › its pencil menu · a new Insights card › one of its groups (Scores, Overview, Places, Countries, Fitness), with a `data-span` (1, 2, 3 or `all` columns on a wide screen) and a place in `INS_CARDS` |
 | Lists of trips | One tap opens the trip. Where the main map isn't in view, the sheet shows the trip's own map at the top. |
+
+## Opening and closing (Dec 2026)
+
+All of it lives in `nav.js`.
+
+- **A tap opens a page over where you are.** Insights never sends you to another tab by itself: a trip, place, route, day or piece of gear opens in the sheet over it (`openTrip`, `openPlace`, `openSpot`, `tripsPage`), with *Show on the map* inside. A page opened from a page keeps the one before it (`pageGo`), and the back arrow returns there.
+- **Back closes one thing.** The phone's back button, the browser's Back and Escape all close only the top layer: menu, dialog, page, sheet, tool. Anything new that opens over the app must count in `navDepth()` and close in `navCloseTop()`, and never gets an Escape handler of its own.
+- **On a phone a sheet closes by dragging its header down.**
+- **Leaving a tool puts you back where you started it**: the same tab, with the same page open. A tool calls `toolStart()` before it closes anything, and `toolBack()` on Cancel and after Save. *Show on the map* goes through `mapFrom()`, so Back returns to the page it came from.
 
 ## Transitions: standard UI and focused tasks
 
@@ -88,7 +98,7 @@ The standard UI is the top bar, the dock, the buttons by the dock (zoom to all, 
 - **Insights on a wide screen.** From 720 px of room (screens of 960 px and up) the cards are masonry (`insLayout` in `insights.js`): as many columns of 300 px or more as fit, two to six, up to 2,400 px wide. Each card is 1, 2 or 3 columns wide (`data-span`; `all` for the whole row) and drops into the highest free spot in `INS_CARDS` order. The scores are cards of their own side by side, all as tall as the tallest, instead of the carousel, and the section headings go. Cards are containers, so what's inside follows the card's width (`@container`), not the screen's. A card that is mostly a timeline gets more columns; lists and small charts stay at one.
 - **Empty state.** When the filters let no trip through, the Map, Insights and Timeline all show the same printed slip (`emptyCard()` in `data.js`): the dotted route ending in a dashed empty circle, a headline, one line saying what is filtered, and buttons (*Clear filters* keeps the dates, *Show all history* when only the dates narrow it, *Change dates* opens Filters). On the map it sits over the dimmed map (`#mapEmpty`). Never write a bare "No trips match" line on a tab.
 - **The rule under a panel's head** is a printed dotted line, a little out of true (seeded like the title), not a solid divider.
-- **Panels are paper left blank for the print (the off-print rule).** Everything that floats over the app is a sheet of paper with ink printed on it: the bars, the dock, the playback bar, map buttons (zoom, round buttons), sheets and side panels, menus, prompts, dialogs (About) and the landing panel. Three layers, each a little out of register:
+- **Panels are paper left blank for the print (the off-print rule).** Everything that floats over the app is a sheet of paper with ink printed on it: the bars, the dock, the playback bar, map buttons (zoom, round buttons), sheets and side panels, menus, prompts, dialogs and the landing panel. Three layers, each a little out of register:
     1. the **paper** (`--paper`, the panel colour; yellow when a round button is pressed), fed slightly crooked: a small tilt and a 1–2px shift;
     2. the **pink block** (`--offset`) behind it, 3–5.5px down and right;
     3. the **ink outline** (1.5px `--edge`), printed on top with its own small shift (up to 2px) and tilt.

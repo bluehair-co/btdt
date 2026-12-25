@@ -188,25 +188,29 @@ function tlSelect(i, scroll) {
 }
 // The trip's own map at the top of its sheet, when it is opened from Timeline (the main map isn't
 // in view there). Made again for each trip; the one before is let go.
-function tlSheetMap(i) {
+function tlSheetMap(i) { sheetMap([{ pts: tripPath(i), color: cssVar(groupOf(modeOf(i)).v) }]); }
+// lines: [{ pts, color }]. One line gets its start and end marked; many are drawn thinner.
+function sheetMap(lines) {
   if (TL.map) { TL.map.remove(); TL.map = null; }
   var el = $('tripMap');
   if (!el) return;
   if (!window.L) { el.innerHTML = '<p class="empty">The map couldn’t load. Check your internet connection and try again.</p>'; return; }
-  TL.map = L.map(el, { worldCopyJump: true, minZoom: 2, zoomControl: false, attributionControl: true }).setView([50, 8], 4);
+  TL.map = L.map(el, { worldCopyJump: true, minZoom: 0, zoomControl: false, attributionControl: true, preferCanvas: lines.length > 1 }).setView([50, 8], 4);
   addTiles(TL.map);
   TL.layer = L.layerGroup().addTo(TL.map);
-  var pts = tripPath(i), color = cssVar(groupOf(modeOf(i)).v), panel = cssVar('--panel');
+  var panel = cssVar('--panel'), bb = L.latLngBounds([]), one = lines.length === 1;
+  lines = lines.filter(function (l) { return l.pts.length; });
+  lines.forEach(function (l) { l.pts.forEach(function (q) { bb.extend(q); }); });
   function fit() {
-    if (!TL.map || !pts.length) return;
+    if (!TL.map || !bb.isValid()) return;
     TL.map.invalidateSize();
-    var bb = L.latLngBounds(pts);
     if (bb.getNorthEast().equals(bb.getSouthWest())) TL.map.setView(bb.getCenter(), 15);
     else TL.map.fitBounds(bb, { padding: [20, 20], maxZoom: 16 });
   }
-  if (pts.length) {
-    L.polyline(pts, { color: panel, weight: 8, opacity: 0.9, interactive: false }).addTo(TL.layer);
-    L.polyline(pts, { color: color, weight: 4.5, opacity: 1, interactive: false }).addTo(TL.layer);
+  if (one) lines.forEach(function (l) { L.polyline(l.pts, { color: panel, weight: 8, opacity: 0.9, interactive: false }).addTo(TL.layer); });
+  lines.forEach(function (l) { L.polyline(l.pts, { color: l.color, weight: one ? 4.5 : 2.5, opacity: one ? 1 : 0.6, interactive: false }).addTo(TL.layer); });
+  if (one && lines.length) {
+    var pts = lines[0].pts, color = lines[0].color;
     L.circleMarker(pts[0], { radius: 7, color: panel, weight: 2, fillColor: color, fillOpacity: 1 }).bindTooltip('Start').addTo(TL.layer);
     L.circleMarker(pts[pts.length - 1], { radius: 7, color: color, weight: 3, fillColor: panel, fillOpacity: 1 }).bindTooltip('End').addTo(TL.layer);
   }

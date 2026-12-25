@@ -44,83 +44,6 @@
 
   </section>
 
-  <!-- About and How to get your files: closed until the links under the Load button open them -->
-  <dialog class="about about-page" id="about" aria-labelledby="aboutTitle">
-    <div class="about-art welcome-art" aria-hidden="true"></div>
-    <div class="about-panel">
-      <div class="about-head">
-        <h2 id="aboutTitle">About BT•DT</h2>
-        <button type="button" class="about-close" aria-label="Close"><span data-icon="close"></span></button>
-      </div>
-      <div class="about-body">
-        <p class="about-lead">BT•DT (been there, done that) turns your location history into a map of everywhere you’ve been, a timeline of every trip, and insights into how you get around and the CO₂ it costs. Start with your Google Timeline, add the activities from your watch or bike computer, or load any GPS track.</p>
-
-        <div class="about-privacy" role="note" aria-labelledby="privacyTitle">
-          <span data-icon="shield"></span>
-          <div>
-            <h3 id="privacyTitle">Your data never leaves your device</h3>
-            <p>Your files are read in this browser and kept only here. There is no server, no account and no tracking, so nobody, me included, ever sees your files. Clearing the app’s data in your browser removes it completely.</p>
-          </div>
-        </div>
-
-        <details>
-          <summary>How it works</summary>
-          <ul>
-            <li><b>Saved in your browser.</b> Your last import is kept in this browser’s storage, so the app opens with it next time.</li>
-            <li><b>Trips are cleaned up.</b> Bad GPS jumps, stale start and end points, time parked counted as driving and places Google moved are fixed, and loose GPS points become trips. Fixed trips are flagged in their details.</li>
-            <li><b>Local times and countries</b> come from time zone data and country borders built into the app, so they work offline.</li>
-            <li><b>CO₂</b> is estimated per trip from its distance and transport, with the UK government’s 2025 averages.</li>
-            <li>The only things fetched from the internet are the map tiles (Esri), the map and globe libraries, the fonts, the station and road packs you choose, and, only when you turn it on, Google sign-in and your edits file in Google Drive. Add the app to your home screen and it opens offline.</li>
-            <li><b>Your edits in Google Drive</b> only when you choose <i>Keep your edits › In Google Drive</i> in Your edits: BT•DT signs in with Google and keeps your edits file, nothing else, in your own Google Drive. It asks only for the files it makes itself, so it can’t see the rest of your Drive. Your location history never goes there.</li>
-            <li><b>Place names</b> are only looked up when you press <i>Get the name from OpenStreetMap</i> while naming a place: that place’s location goes to OpenStreetMap (Nominatim and Overpass), nothing else.</li>
-            <li><b>Public transport lines</b> for a routine come only from your station packs when you have one for that country (never online there). Elsewhere, and for buses and ferries, they are only looked up when you press <i>Use the line from OpenStreetMap</i> while editing it: the routine’s two ends go to OpenStreetMap (Overpass), nothing else.</li>
-            <li><b>Station packs</b> (railway stations, tram and metro stops and lines, per country) and <b>road packs</b> (motorways and main roads, per country, or per state or province in the United States and Canada) are downloaded from GitHub only when you choose one, after an import or in Menu › Trip clean-up. Only the country you chose goes to GitHub; the pack stays on your device and works offline.</li>
-            <li><b>Trips Google Timeline merged</b>, such as a train ride and the tram after it kept as one trip, are split into their legs where the GPS points show a stop or a change of speed. Each leg shows the trip it came from, and <i>Keep as one trip</i> undoes it.</li>
-          </ul>
-        </details>
-
-        <details>
-          <summary>Credits &amp; licence</summary>
-          <h3>This project</h3>
-          <p>BT•DT is free to use, copy and change for <b>non-commercial</b> purposes, as long as you credit the original: “Based on BT•DT by BlueHair (www.bluehair.co)”. It is licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a>; the code is on <a href="https://github.com/bluehair-co/btdt" target="_blank" rel="noopener">GitHub</a>. The BlueHair name and logo are not part of the licence.</p>
-          <h3>Built with</h3>
-          <ul class="about-credits">
-            <li><a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>, the map library <small>BSD 2-Clause</small></li>
-            <li><a href="https://d3js.org" target="_blank" rel="noopener">D3</a>, for the globe view <small>ISC License</small></li>
-            <li>Map tiles from <a href="https://www.esri.com" target="_blank" rel="noopener">Esri</a> and its data providers <small>Esri terms of use</small></li>
-            <li><a href="https://developers.google.com/identity/gsi/web" target="_blank" rel="noopener">Google Identity Services</a> and the <a href="https://developers.google.com/drive" target="_blank" rel="noopener">Google Drive API</a>, for keeping your edits in Google Drive (only when you choose it) <small>Google APIs Terms of Service</small></li>
-            <li>Demo Halfbike routes from <a href="https://brouter.de" target="_blank" rel="noopener">BRouter</a> on <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> data <small>© OpenStreetMap contributors, ODbL</small></li>
-            <li>Place names and the public transport lines of routines, on request, from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> via <a href="https://nominatim.org" target="_blank" rel="noopener">Nominatim</a> and the <a href="https://overpass-api.de" target="_blank" rel="noopener">Overpass API</a> <small>© OpenStreetMap contributors, ODbL</small></li>
-            <li>Road packs: motorways, trunk and main roads from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, via <a href="https://download.geofabrik.de" target="_blank" rel="noopener">Geofabrik</a> extracts, read with <a href="https://osmcode.org" target="_blank" rel="noopener">Osmium</a> <small>© OpenStreetMap contributors, ODbL</small></li>
-            <li>Station packs: railway stations, tram and metro stops and lines from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, via <a href="https://download.geofabrik.de" target="_blank" rel="noopener">Geofabrik</a> extracts, read with <a href="https://osmcode.org" target="_blank" rel="noopener">Osmium</a> <small>© OpenStreetMap contributors, ODbL</small></li>
-            <li>Country borders from <a href="https://www.naturalearthdata.com" target="_blank" rel="noopener">Natural Earth</a> <small>Public domain</small></li>
-            <li>Towns and cities from <a href="https://www.geonames.org" target="_blank" rel="noopener">GeoNames</a> <small>CC BY 4.0</small></li>
-            <li>Airports from <a href="https://ourairports.com" target="_blank" rel="noopener">OurAirports</a> <small>Public domain</small></li>
-            <li>Plus codes read with the <a href="https://github.com/google/open-location-code" target="_blank" rel="noopener">Open Location Code</a> algorithm <small>Apache License 2.0</small></li>
-            <li>Sunrise and sunset worked out with the formulas of <a href="https://github.com/mourner/suncalc" target="_blank" rel="noopener">SunCalc</a> <small>BSD 2-Clause</small></li>
-            <li>Time zone names from the <a href="https://www.iana.org/time-zones" target="_blank" rel="noopener">IANA tz database</a> <small>Public domain</small></li>
-            <li>CO₂ factors from the <a href="https://www.gov.uk/government/collections/government-conversion-factors-for-company-reporting" target="_blank" rel="noopener">UK government’s conversion factors</a> <small>Open Government Licence v3.0</small></li>
-            <li>Icons from <a href="https://phosphoricons.com" target="_blank" rel="noopener">Phosphor Icons</a> <small>MIT License</small></li>
-            <li>More icons from Google’s <a href="https://fonts.google.com/icons" target="_blank" rel="noopener">Material Icons</a> <small>Apache License 2.0</small></li>
-            <li>Country flags from <a href="https://github.com/lipis/flag-icons" target="_blank" rel="noopener">flag-icons</a>, printed in BT•DT’s inks <small>MIT License</small></li>
-            <li>Landing picture made with <a href="https://gemini.google.com" target="_blank" rel="noopener">Google Gemini</a> <small>AI-generated</small></li>
-            <li>Font: Archivo by Omnibus-Type, via Google Fonts <small>SIL Open Font License</small></li>
-          </ul>
-        </details>
-
-        <details>
-          <summary>Who made this</summary>
-          <p>BT•DT is a hobby project, made for fun and for my own travels. It is vibe coded: built by describing what I wanted to an AI (Claude) rather than writing the code by hand. Expect rough edges, and check anything important against your own records.</p>
-        </details>
-      </div>
-      <div class="about-foot">
-        <a class="about-maker" href="https://www.bluehair.co" target="_blank" rel="noopener">
-          <span class="about-stamp" aria-hidden="true"></span>
-          <span><b>Made by BlueHair</b><small>www.bluehair.co ↗</small></span>
-        </a>
-      </div>
-    </div>
-  </dialog>
   <dialog class="mr-dlg paper pack-dlg" id="packDlg" aria-labelledby="packDlgTitle"><div class="mr-dlg-body">
     <h2 id="packDlgTitle">Download packs for your trips?</h2>
       <p id="packOfferLead">Packs of OpenStreetMap data for where your trips are, kept on this device so they work offline.<button type="button" class="icon-btn info-btn" aria-expanded="false" aria-controls="packOfferInfo" aria-label="About packs" title="About packs"><span data-icon="info"></span></button></p>
@@ -130,72 +53,6 @@
       <p class="fine" id="packOfferMsg" aria-live="polite"></p>
       <div class="mr-dlg-btns"><button type="button" class="btn primary" id="packOfferYes">Download</button><button type="button" class="btn quiet" id="packOfferNo">Not now</button></div>
   </div></dialog>
-  <dialog class="about" id="getFiles" aria-labelledby="getFilesTitle">
-    <div class="about-head">
-      <h2 id="getFilesTitle">How to get your files</h2>
-      <button type="button" class="about-close" aria-label="Close"><span data-icon="close"></span></button>
-    </div>
-    <div class="about-body">
-      <div class="about-privacy" role="note" aria-labelledby="filesPrivacyTitle">
-        <span data-icon="shield"></span>
-        <div>
-          <h3 id="filesPrivacyTitle">Your data never leaves your device</h3>
-          <p>Your files are read in this browser and kept only here. There is no server, no account and no tracking, so nobody, me included, ever sees your files. Clearing the app’s data in your browser removes it completely.</p>
-        </div>
-      </div>
-
-      <details open>
-        <summary>What you can load</summary>
-        <ul>
-          <li><b>Timeline.json</b> exported from Google Maps on an Android phone (the current format).</li>
-          <li><b>Google Timeline export from an iPhone</b> (Google Maps for iOS).</li>
-          <li><b>Google Takeout</b> files from before Google Timeline moved to phones: <b>Records.json</b> (raw GPS points) and <b>Semantic Location History</b> (one file per month). Load them together with Timeline.json and the app uses the best of each.</li>
-          <li><b>Dawarich</b>: an export from the Points page (GeoJSON or GPX, as the ZIP Dawarich gives you or unzipped), or the whole account export from <b>Export my data</b>. Trips and stays are worked out from its GPS points, with your visits' names and Dawarich’s transport when the account export has them.</li>
-          <li><b>Strava</b>: the account export ZIP. Each activity replaces the Google Timeline trip it covers and keeps its sport, name and gear.</li>
-          <li><b>Garmin Connect</b>: the account export ZIP, or single <b>.fit</b>, <b>.gpx</b> or <b>.tcx</b> activities. <b>Fitbit</b>, <b>Polar</b>, <b>Suunto</b>, <b>Coros</b> and <b>Wahoo</b> activities load the same way. Each activity keeps its sport and its full GPS track, and replaces the Google Timeline trip it covers.</li>
-          <li><b>Any GPS track</b>: <b>.gpx</b> from Komoot, OsmAnd, GPSLogger and most apps, <b>.kml</b> or <b>.kmz</b> from Google Earth, and <b>.geojson</b>. A track of a single trip loads as one trip; a log of whole days (a tracker that records everything) has its trips and stays worked out from its points, as with Dawarich.</li>
-        </ul>
-        <p>Flights don’t need a file of their own: they come from Google Timeline, and long jumps Google Timeline missed are recognised as flights too. You can load several files at once, or a whole folder.</p>
-      </details>
-
-      <details>
-        <summary>How to export your data</summary>
-        <h3>Android</h3>
-        <ol>
-          <li>Open <b>Settings → Location → Location services → Timeline</b>.</li>
-          <li>Tap <b>Export Timeline data</b> and save <b>Timeline.json</b>.</li>
-        </ol>
-        <h3>iPhone</h3>
-        <ol>
-          <li>In Google Maps, tap your profile picture, then <b>Settings → Personal content</b>.</li>
-          <li>Tap <b>Export Timeline data</b> and save the file.</li>
-        </ol>
-        <h3>Older Google Takeout</h3>
-        <p>If you downloaded <b>Location History</b> from takeout.google.com before Google moved Google Timeline onto phones, load <b>Records.json</b> and the files in <b>Semantic Location History</b>. Takeout no longer offers new ones.</p>
-        <h3>Dawarich</h3>
-        <ol>
-          <li>On the <b>Points</b> page, pick the dates and choose <b>Export as GeoJSON</b> (or GPX). Download the ZIP from the <b>Exports</b> page and load it as it is.</li>
-          <li>Or, for everything with your visits and transport, use <b>Export my data</b> in Dawarich’s settings and load that ZIP.</li>
-        </ol>
-        <h3>Strava</h3>
-        <ol>
-          <li>On strava.com open <b>Settings → My Account → Download or Delete Your Account</b> and request your archive.</li>
-          <li>Strava emails a ZIP. Load it as it is; only the activity files inside are read, so photos don’t slow it down.</li>
-        </ol>
-        <h3>Garmin Connect</h3>
-        <ol>
-          <li>For everything: request your data at <b>garmin.com → Account → Data Management → Export Your Data</b>. Garmin emails a ZIP; load it as it is.</li>
-          <li>For one activity: open it on connect.garmin.com, choose the gear menu and <b>Export Original</b> (a .fit file, in a ZIP) or <b>Export to GPX</b>.</li>
-        </ol>
-        <h3>Fitbit</h3>
-        <ol>
-          <li>On fitbit.com open an activity with GPS, choose the menu and <b>Export as TCX File</b>. Load the .tcx files, or several in a ZIP.</li>
-        </ol>
-        <h3>Other apps</h3>
-        <p>Komoot, Polar Flow, Suunto, Coros, Wahoo, OsmAnd and most trackers can export an activity or a track as <b>GPX</b>. Only recorded tracks have times; planned routes have none, so they can’t be placed on your timeline.</p>
-      </details>
-    </div>
-  </dialog>
   <input type="file" id="fileIn" class="visually-hidden" accept=".json,.geojson,.jsonl,.zip,.gpx,.kml,.kmz,.tcx,.fit,.gz,application/json,application/geo+json,application/zip,application/gzip,application/gpx+xml,application/vnd.google-earth.kml+xml,application/vnd.google-earth.kmz,application/octet-stream" multiple>
   <input type="file" id="dirIn" class="visually-hidden" webkitdirectory multiple>
 
@@ -417,12 +274,7 @@
 <!-- Filters -->
 <div class="scrim" id="scrim" hidden></div>
 <aside class="sheet" id="filtersSheet" aria-label="Filters" role="dialog">
-  <div class="sheet-head"><h2>Filters</h2>
-    <div class="acts">
-      <button type="button" class="btn quiet" id="resetFilters">Reset</button>
-      <button type="button" class="icon-btn" data-close aria-label="Close"><span data-icon="close"></span></button>
-    </div>
-  </div>
+  <div data-sheet-head="Filters"><button type="button" class="btn quiet" id="resetFilters">Reset</button></div>
   <div class="sheet-body">
     <div class="active-chips" id="activeChips" hidden aria-label="Filters in use"></div>
     <div class="tl-search f-search" role="search">
@@ -499,7 +351,7 @@
 
 <!-- Map layers -->
 <aside class="sheet right" id="layersSheet" aria-label="Map layers" role="dialog">
-  <div class="sheet-head"><h2>Map layers</h2><div class="acts"><button type="button" class="icon-btn" data-close aria-label="Close"><span data-icon="close"></span></button></div></div>
+  <div data-sheet-head="Map layers"></div>
   <div class="sheet-body">
     <div class="sec">
       <h3>View</h3>
@@ -545,7 +397,7 @@
 
 <!-- Your data: files, export and Home, from the Menu -->
 <aside class="sheet right" id="importsSheet" aria-label="Your data" role="dialog">
-  <div class="sheet-head"><div class="head-back"><button type="button" class="icon-btn" data-back aria-label="Back to the menu"><span data-icon="left"></span></button><h2>Your data</h2></div><div class="acts"><button type="button" class="icon-btn" data-close aria-label="Close"><span data-icon="close"></span></button></div></div>
+  <div data-sheet-head="Your data" data-back="Back to the menu"></div>
   <div class="sheet-body">
     <div class="sec">
       <h3 id="filesHead">Loaded files</h3>
@@ -576,14 +428,14 @@
 
 <!-- Bulk edits in these filters: opened from Your edits -->
 <aside class="sheet right" id="mrHereSheet" aria-label="Bulk edits in these filters" role="dialog">
-  <div class="sheet-head"><div class="head-back"><button type="button" class="icon-btn" id="mrHereBack" aria-label="Back to Your edits"><span data-icon="left"></span></button><h2>Bulk edits in these filters</h2></div><div class="acts"><button type="button" class="icon-btn" data-close aria-label="Close"><span data-icon="close"></span></button></div></div>
+  <div data-sheet-head="Bulk edits in these filters" data-back="Back to Your edits" data-back-id="mrHereBack"></div>
   <div class="sheet-body">
     <p class="fine" id="mrHereLead"></p>
     <div class="sec" id="mrHereList"></div>
   </div>
 </aside>
 <aside class="sheet right" id="mrSheet" aria-label="Your edits" role="dialog">
-  <div class="sheet-head"><div class="head-back"><button type="button" class="icon-btn" data-back aria-label="Back to the menu"><span data-icon="left"></span></button><h2>Your edits</h2></div><div class="acts"><button type="button" class="icon-btn" data-close aria-label="Close"><span data-icon="close"></span></button></div></div>
+  <div data-sheet-head="Your edits" data-back="Back to the menu"></div>
   <div class="sheet-body">
     <div id="mrCard"></div>
     <div class="sec mr-here-sec" id="mrHereSec" hidden>
@@ -631,7 +483,7 @@
 
 <!-- Menu: the gear opens it; each row opens a page with a back arrow -->
 <aside class="sheet right" id="settingsSheet" aria-label="Menu" role="dialog">
-  <div class="sheet-head"><h2>Menu</h2><div class="acts"><button type="button" class="icon-btn" data-close aria-label="Close"><span data-icon="close"></span></button></div></div>
+  <div data-sheet-head="Menu"></div>
   <div class="sheet-body menu-body">
     <button type="button" class="data-row" data-menu="importsSheet"><span data-icon="folder"></span><span class="data-row-txt"><b>Your data</b><small>Your files, export and home</small><span class="menu-stat" id="menuStat-importsSheet" hidden></span></span><span data-icon="right"></span></button>
     <button type="button" class="data-row" data-menu="mrSheet"><span data-icon="edit"></span><span class="data-row-txt"><b>Your edits</b><small>What only you know: gear, places, routines</small><span class="menu-stat" id="menuStat-mrSheet" hidden></span></span><span data-icon="right"></span></button>
@@ -643,7 +495,7 @@
 
 <!-- Preferences -->
 <aside class="sheet right" id="prefsSheet" aria-label="Preferences" role="dialog">
-  <div class="sheet-head"><div class="head-back"><button type="button" class="icon-btn" data-back aria-label="Back to the menu"><span data-icon="left"></span></button><h2>Preferences</h2></div><div class="acts"><button type="button" class="icon-btn" data-close aria-label="Close"><span data-icon="close"></span></button></div></div>
+  <div data-sheet-head="Preferences" data-back="Back to the menu"></div>
   <div class="sheet-body">
     <div class="sec">
       <h3>Theme</h3>
@@ -677,7 +529,7 @@
 
 <!-- Trip clean-up: every switch that changes how trips are split or drawn -->
 <aside class="sheet right" id="cleanupSheet" aria-label="Trip clean-up" role="dialog">
-  <div class="sheet-head"><div class="head-back"><button type="button" class="icon-btn" data-back aria-label="Back to the menu"><span data-icon="left"></span></button><h2>Trip clean-up</h2></div><div class="acts"><button type="button" class="icon-btn" data-close aria-label="Close"><span data-icon="close"></span></button></div></div>
+  <div data-sheet-head="Trip clean-up" data-back="Back to the menu"></div>
   <div class="sheet-body">
     <div class="sec" id="checkSec" hidden>
       <div class="info-head"><h3>Transport to check</h3><button type="button" class="icon-btn info-btn" aria-expanded="false" aria-controls="checkInfo" aria-label="About transport to check" title="About transport to check"><span data-icon="info"></span></button></div>
@@ -733,9 +585,142 @@
 </aside>
 
 
+<!-- About and How to get your files: the same side panel, from the landing and (About) from the Menu -->
+<aside class="sheet right" id="about" aria-label="About BT•DT" role="dialog">
+  <div data-sheet-head="About BT•DT" data-back="Back to the menu" data-back-id="aboutBack" data-back-menu data-back-hidden></div>
+  <div class="sheet-body about-body">
+        <p class="about-lead">BT•DT (been there, done that) turns your location history into a map of everywhere you’ve been, a timeline of every trip, and insights into how you get around and the CO₂ it costs. Start with your Google Timeline, add the activities from your watch or bike computer, or load any GPS track.</p>
+
+        <div class="about-privacy" role="note" aria-labelledby="privacyTitle">
+          <span data-icon="shield"></span>
+          <div>
+            <h3 id="privacyTitle">Your data never leaves your device</h3>
+            <p>Your files are read in this browser and kept only here. There is no server, no account and no tracking, so nobody, me included, ever sees your files. Clearing the app’s data in your browser removes it completely.</p>
+          </div>
+        </div>
+
+        <details>
+          <summary>How it works</summary>
+          <ul>
+            <li><b>Saved in your browser.</b> Your last import is kept in this browser’s storage, so the app opens with it next time.</li>
+            <li><b>Trips are cleaned up.</b> Bad GPS jumps, stale start and end points, time parked counted as driving and places Google moved are fixed, and loose GPS points become trips. Fixed trips are flagged in their details.</li>
+            <li><b>Local times and countries</b> come from time zone data and country borders built into the app, so they work offline.</li>
+            <li><b>CO₂</b> is estimated per trip from its distance and transport, with the UK government’s 2025 averages.</li>
+            <li>The only things fetched from the internet are the map tiles (Esri), the map and globe libraries, the fonts, the station and road packs you choose, and, only when you turn it on, Google sign-in and your edits file in Google Drive. Add the app to your home screen and it opens offline.</li>
+            <li><b>Your edits in Google Drive</b> only when you choose <i>Keep your edits › In Google Drive</i> in Your edits: BT•DT signs in with Google and keeps your edits file, nothing else, in your own Google Drive. It asks only for the files it makes itself, so it can’t see the rest of your Drive. Your location history never goes there.</li>
+            <li><b>Place names</b> are only looked up when you press <i>Get the name from OpenStreetMap</i> while naming a place: that place’s location goes to OpenStreetMap (Nominatim and Overpass), nothing else.</li>
+            <li><b>Public transport lines</b> for a routine come only from your station packs when you have one for that country (never online there). Elsewhere, and for buses and ferries, they are only looked up when you press <i>Use the line from OpenStreetMap</i> while editing it: the routine’s two ends go to OpenStreetMap (Overpass), nothing else.</li>
+            <li><b>Station packs</b> (railway stations, tram and metro stops and lines, per country) and <b>road packs</b> (motorways and main roads, per country, or per state or province in the United States and Canada) are downloaded from GitHub only when you choose one, after an import or in Menu › Trip clean-up. Only the country you chose goes to GitHub; the pack stays on your device and works offline.</li>
+            <li><b>Trips Google Timeline merged</b>, such as a train ride and the tram after it kept as one trip, are split into their legs where the GPS points show a stop or a change of speed. Each leg shows the trip it came from, and <i>Keep as one trip</i> undoes it.</li>
+          </ul>
+        </details>
+
+        <details>
+          <summary>Credits &amp; licence</summary>
+          <h3>This project</h3>
+          <p>BT•DT is free to use, copy and change for <b>non-commercial</b> purposes, as long as you credit the original: “Based on BT•DT by BlueHair (www.bluehair.co)”. It is licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a>; the code is on <a href="https://github.com/bluehair-co/btdt" target="_blank" rel="noopener">GitHub</a>. The BlueHair name and logo are not part of the licence.</p>
+          <h3>Built with</h3>
+          <ul class="about-credits">
+            <li><a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>, the map library <small>BSD 2-Clause</small></li>
+            <li><a href="https://d3js.org" target="_blank" rel="noopener">D3</a>, for the globe view <small>ISC License</small></li>
+            <li>Map tiles from <a href="https://www.esri.com" target="_blank" rel="noopener">Esri</a> and its data providers <small>Esri terms of use</small></li>
+            <li><a href="https://developers.google.com/identity/gsi/web" target="_blank" rel="noopener">Google Identity Services</a> and the <a href="https://developers.google.com/drive" target="_blank" rel="noopener">Google Drive API</a>, for keeping your edits in Google Drive (only when you choose it) <small>Google APIs Terms of Service</small></li>
+            <li>Demo Halfbike routes from <a href="https://brouter.de" target="_blank" rel="noopener">BRouter</a> on <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> data <small>© OpenStreetMap contributors, ODbL</small></li>
+            <li>Place names and the public transport lines of routines, on request, from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> via <a href="https://nominatim.org" target="_blank" rel="noopener">Nominatim</a> and the <a href="https://overpass-api.de" target="_blank" rel="noopener">Overpass API</a> <small>© OpenStreetMap contributors, ODbL</small></li>
+            <li>Road packs: motorways, trunk and main roads from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, via <a href="https://download.geofabrik.de" target="_blank" rel="noopener">Geofabrik</a> extracts, read with <a href="https://osmcode.org" target="_blank" rel="noopener">Osmium</a> <small>© OpenStreetMap contributors, ODbL</small></li>
+            <li>Station packs: railway stations, tram and metro stops and lines from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, via <a href="https://download.geofabrik.de" target="_blank" rel="noopener">Geofabrik</a> extracts, read with <a href="https://osmcode.org" target="_blank" rel="noopener">Osmium</a> <small>© OpenStreetMap contributors, ODbL</small></li>
+            <li>Country borders from <a href="https://www.naturalearthdata.com" target="_blank" rel="noopener">Natural Earth</a> <small>Public domain</small></li>
+            <li>Towns and cities from <a href="https://www.geonames.org" target="_blank" rel="noopener">GeoNames</a> <small>CC BY 4.0</small></li>
+            <li>Airports from <a href="https://ourairports.com" target="_blank" rel="noopener">OurAirports</a> <small>Public domain</small></li>
+            <li>Plus codes read with the <a href="https://github.com/google/open-location-code" target="_blank" rel="noopener">Open Location Code</a> algorithm <small>Apache License 2.0</small></li>
+            <li>Sunrise and sunset worked out with the formulas of <a href="https://github.com/mourner/suncalc" target="_blank" rel="noopener">SunCalc</a> <small>BSD 2-Clause</small></li>
+            <li>Time zone names from the <a href="https://www.iana.org/time-zones" target="_blank" rel="noopener">IANA tz database</a> <small>Public domain</small></li>
+            <li>CO₂ factors from the <a href="https://www.gov.uk/government/collections/government-conversion-factors-for-company-reporting" target="_blank" rel="noopener">UK government’s conversion factors</a> <small>Open Government Licence v3.0</small></li>
+            <li>Icons from <a href="https://phosphoricons.com" target="_blank" rel="noopener">Phosphor Icons</a> <small>MIT License</small></li>
+            <li>More icons from Google’s <a href="https://fonts.google.com/icons" target="_blank" rel="noopener">Material Icons</a> <small>Apache License 2.0</small></li>
+            <li>Country flags from <a href="https://github.com/lipis/flag-icons" target="_blank" rel="noopener">flag-icons</a>, printed in BT•DT’s inks <small>MIT License</small></li>
+            <li>Landing picture made with <a href="https://gemini.google.com" target="_blank" rel="noopener">Google Gemini</a> <small>AI-generated</small></li>
+            <li>Font: Archivo by Omnibus-Type, via Google Fonts <small>SIL Open Font License</small></li>
+          </ul>
+        </details>
+
+        <details>
+          <summary>Who made this</summary>
+          <p>BT•DT is a hobby project, made for fun and for my own travels. It is vibe coded: built by describing what I wanted to an AI (Claude) rather than writing the code by hand. Expect rough edges, and check anything important against your own records.</p>
+        </details>
+        <a class="about-maker" href="https://www.bluehair.co" target="_blank" rel="noopener">
+          <span class="about-stamp" aria-hidden="true"></span>
+          <span><b>Made by BlueHair</b><small>www.bluehair.co ↗</small></span>
+        </a>
+  </div>
+</aside>
+<aside class="sheet right" id="getFiles" aria-label="How to get your files" role="dialog">
+  <div data-sheet-head="How to get your files"></div>
+  <div class="sheet-body about-body">
+      <div class="about-privacy" role="note" aria-labelledby="filesPrivacyTitle">
+        <span data-icon="shield"></span>
+        <div>
+          <h3 id="filesPrivacyTitle">Your data never leaves your device</h3>
+          <p>Your files are read in this browser and kept only here. There is no server, no account and no tracking, so nobody, me included, ever sees your files. Clearing the app’s data in your browser removes it completely.</p>
+        </div>
+      </div>
+
+      <details open>
+        <summary>What you can load</summary>
+        <ul>
+          <li><b>Timeline.json</b> exported from Google Maps on an Android phone (the current format).</li>
+          <li><b>Google Timeline export from an iPhone</b> (Google Maps for iOS).</li>
+          <li><b>Google Takeout</b> files from before Google Timeline moved to phones: <b>Records.json</b> (raw GPS points) and <b>Semantic Location History</b> (one file per month). Load them together with Timeline.json and the app uses the best of each.</li>
+          <li><b>Dawarich</b>: an export from the Points page (GeoJSON or GPX, as the ZIP Dawarich gives you or unzipped), or the whole account export from <b>Export my data</b>. Trips and stays are worked out from its GPS points, with your visits' names and Dawarich’s transport when the account export has them.</li>
+          <li><b>Strava</b>: the account export ZIP. Each activity replaces the Google Timeline trip it covers and keeps its sport, name and gear.</li>
+          <li><b>Garmin Connect</b>: the account export ZIP, or single <b>.fit</b>, <b>.gpx</b> or <b>.tcx</b> activities. <b>Fitbit</b>, <b>Polar</b>, <b>Suunto</b>, <b>Coros</b> and <b>Wahoo</b> activities load the same way. Each activity keeps its sport and its full GPS track, and replaces the Google Timeline trip it covers.</li>
+          <li><b>Any GPS track</b>: <b>.gpx</b> from Komoot, OsmAnd, GPSLogger and most apps, <b>.kml</b> or <b>.kmz</b> from Google Earth, and <b>.geojson</b>. A track of a single trip loads as one trip; a log of whole days (a tracker that records everything) has its trips and stays worked out from its points, as with Dawarich.</li>
+        </ul>
+        <p>Flights don’t need a file of their own: they come from Google Timeline, and long jumps Google Timeline missed are recognised as flights too. You can load several files at once, or a whole folder.</p>
+      </details>
+
+      <details>
+        <summary>How to export your data</summary>
+        <h3>Android</h3>
+        <ol>
+          <li>Open <b>Settings → Location → Location services → Timeline</b>.</li>
+          <li>Tap <b>Export Timeline data</b> and save <b>Timeline.json</b>.</li>
+        </ol>
+        <h3>iPhone</h3>
+        <ol>
+          <li>In Google Maps, tap your profile picture, then <b>Settings → Personal content</b>.</li>
+          <li>Tap <b>Export Timeline data</b> and save the file.</li>
+        </ol>
+        <h3>Older Google Takeout</h3>
+        <p>If you downloaded <b>Location History</b> from takeout.google.com before Google moved Google Timeline onto phones, load <b>Records.json</b> and the files in <b>Semantic Location History</b>. Takeout no longer offers new ones.</p>
+        <h3>Dawarich</h3>
+        <ol>
+          <li>On the <b>Points</b> page, pick the dates and choose <b>Export as GeoJSON</b> (or GPX). Download the ZIP from the <b>Exports</b> page and load it as it is.</li>
+          <li>Or, for everything with your visits and transport, use <b>Export my data</b> in Dawarich’s settings and load that ZIP.</li>
+        </ol>
+        <h3>Strava</h3>
+        <ol>
+          <li>On strava.com open <b>Settings → My Account → Download or Delete Your Account</b> and request your archive.</li>
+          <li>Strava emails a ZIP. Load it as it is; only the activity files inside are read, so photos don’t slow it down.</li>
+        </ol>
+        <h3>Garmin Connect</h3>
+        <ol>
+          <li>For everything: request your data at <b>garmin.com → Account → Data Management → Export Your Data</b>. Garmin emails a ZIP; load it as it is.</li>
+          <li>For one activity: open it on connect.garmin.com, choose the gear menu and <b>Export Original</b> (a .fit file, in a ZIP) or <b>Export to GPX</b>.</li>
+        </ol>
+        <h3>Fitbit</h3>
+        <ol>
+          <li>On fitbit.com open an activity with GPS, choose the menu and <b>Export as TCX File</b>. Load the .tcx files, or several in a ZIP.</li>
+        </ol>
+        <h3>Other apps</h3>
+        <p>Komoot, Polar Flow, Suunto, Coros, Wahoo, OsmAnd and most trackers can export an activity or a track as <b>GPX</b>. Only recorded tracks have times; planned routes have none, so they can’t be placed on your timeline.</p>
+      </details>
+  </div>
+</aside>
+
 <!-- Trip details -->
 <aside class="sheet right" id="tripSheet" aria-label="Trip" role="dialog">
-  <div class="sheet-head"><h2 id="tripSheetTitle">Trip</h2><div class="acts"><button type="button" class="icon-btn" id="tripBack" aria-label="Back to the list" hidden><span data-icon="left"></span></button><button type="button" class="icon-btn" data-close aria-label="Close"><span data-icon="close"></span></button></div></div>
+  <div data-sheet-head="Trip" data-title-id="tripSheetTitle" data-back="Back" data-back-id="tripBack" data-back-hidden></div>
   <div class="sheet-body" id="tripBody"></div>
 </aside>
 

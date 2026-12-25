@@ -839,7 +839,7 @@ document.querySelector('.dock').addEventListener('click', function (ev) { var b 
 // ---------- sheets ----------
 var openId = null;
 // The Menu (the gear) and the pages it opens, each with a back arrow to it.
-var MENU_SHEETS = ['settingsSheet', 'importsSheet', 'mrSheet', 'mrHereSheet', 'prefsSheet', 'cleanupSheet'];
+var MENU_SHEETS = ['settingsSheet', 'importsSheet', 'mrSheet', 'mrHereSheet', 'prefsSheet', 'cleanupSheet', 'about'];
 function menuSheet(id) { return MENU_SHEETS.indexOf(id) >= 0; }
 function openMenuPage(id) {
   renderSettings();
@@ -849,6 +849,7 @@ function openMenuPage(id) {
 function openSheet(id) {
   if (openId && openId !== id) closeSheets(true);
   openId = id;
+  navSoon();
   $(id).classList.add('open');
   fitSoon();
   // On a wide screen the side panels sit next to the map, so it stays usable.
@@ -864,6 +865,7 @@ function closeSheets(quiet) {
   var was = openId;
   $(was).classList.remove('open');
   openId = null;
+  navSoon();
   $('scrim').hidden = true;
   $('filtersBtn').setAttribute('aria-expanded', 'false');
   $('layersBtn').setAttribute('aria-expanded', 'false');
@@ -890,7 +892,6 @@ document.addEventListener('click', function (ev) {
   else if (ev.target.closest('[data-close]')) closeSheets();
 });
 $('scrim').addEventListener('click', function () { closeSheets(); });
-document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') { closeSheets(); hideTip(); } });
 
 // ---------- tooltips (mouse only; taps open sheets instead) ----------
 var tipEl = $('tip');
@@ -1417,6 +1418,7 @@ function runParser(files) {
 }
 // Your edits files are picked out first (see mrIsFile) and loaded on their own; the rest are location files.
 function importFiles(list) {
+  if (openId === 'about' || openId === 'getFiles') closeSheets();
   var all = Array.prototype.slice.call(list);
   Promise.all(all.map(mrIsFile)).then(function (is) {
     var rules = all.filter(function (_, k) { return is[k]; }), rest = all.filter(function (_, k) { return !is[k]; });
@@ -1480,29 +1482,15 @@ $('dirIn').addEventListener('change', function () { importFiles(this.files); thi
   document.addEventListener('click', function (e) { if (!menu.hidden && !$('loadSplit').contains(e.target)) show(false); });
   $('loadSplit').addEventListener('keydown', function (e) { if (e.key === 'Escape' && !menu.hidden) { show(false); more.focus(); } });
 })();
-// About and How to get your files: dialogs over the welcome picture, closed until asked for.
-// The close button or a click on the backdrop closes them.
-(function () {
-  function open(dlg) {
-    // About is a page over the landing's picture: a copy of it (and its stamp) goes in the first time.
-    var art = dlg.querySelector('.about-art');
-    if (art && !art.childElementCount) {
-      // Its own names for the stamp's parts, so it never leans on the landing (hidden once trips are loaded).
-      art.innerHTML = document.querySelector('#welcome .welcome-art').innerHTML
-        .replace(/\bid="([^"]+)"/g, 'id="$1-ab"').replace(/url\(#([^)]+)\)/g, 'url(#$1-ab)').replace(/href="#([^"]+)"/g, 'href="#$1-ab"');
-      art.querySelectorAll('[id="welcomeTitle-ab"], [id="stampDate-ab"]').forEach(function (el) { el.removeAttribute('id'); });
-    }
-    if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
-  }
-  [$('about'), $('getFiles')].forEach(function (dlg) {
-    dlg.querySelector('.about-close').addEventListener('click', function () { dlg.close ? dlg.close() : dlg.removeAttribute('open'); });
-    dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
-  });
-  $('aboutBtn').addEventListener('click', function () { open($('about')); });
-  $('filesBtn').addEventListener('click', function () { open($('getFiles')); });
-  // Settings has a link too: the sheet closes first so the dialog isn't stacked over it.
-  $('settingsAbout').addEventListener('click', function () { closeSheets(); open($('about')); });
-})();
+// About and How to get your files: side panels, from the landing; About also from the Menu, with a way back.
+function openAbout(id, fromMenu) {
+  $('aboutBack').hidden = !fromMenu;
+  openSheet(id);
+  $(id).querySelector('.about-body').scrollTop = 0;
+}
+$('aboutBtn').addEventListener('click', function () { openAbout('about'); });
+$('filesBtn').addEventListener('click', function () { openAbout('getFiles'); });
+$('settingsAbout').addEventListener('click', function () { openAbout('about', true); });
 document.body.addEventListener('dragover', function (e) { e.preventDefault(); });
 document.body.addEventListener('drop', function (e) { e.preventDefault(); if (e.dataTransfer.files.length) importFiles(e.dataTransfer.files); });
 
@@ -1513,6 +1501,7 @@ document.body.addEventListener('drop', function (e) { e.preventDefault(); if (e.
 // DEMO holds your own Countries visited setting, which the demo turns on for itself.
 var DEMO = null;
 $('demoBtn').addEventListener('click', function () {
+  closeSheets();
   setStatus('');
   busy('Opening the demo…');
   // The demo's Timeline, and the Strava export of the activities the same made-up person recorded

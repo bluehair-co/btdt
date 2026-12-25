@@ -86,6 +86,7 @@ var SN = null;
 function snapStart(r) {
   if (!D) { toast('Load your Google Timeline file first'); return; }
   if (!packCodes().length) { toast('Map snaps follow the lines of a station pack: add one in Menu › Trip clean-up first'); return; }
+  if (!SN) toolStart();
   taskStart(); closeSheets(true);
   if (PREFS.proj !== 'merc') setProj('merc');
   setTab('map');
@@ -106,7 +107,7 @@ function snapStart(r) {
 // The bar over the map while you tap the ends.
 function snapPickBar() {
   SN.phase = 'pick';
-  promptBar('snapBar', { mode: true, icon: 'pin', acts: [['Cancel', 'quiet', 'cancel']], on: function (a) { if (a === 'cancel') snapEnd(); } });
+  promptBar('snapBar', { mode: true, icon: 'pin', acts: [['Cancel', 'quiet', 'cancel']], on: function (a) { if (a === 'cancel') { snapEnd(); toolBack(); } } });
   snapBarText();
 }
 function snapBarText() {
@@ -275,6 +276,7 @@ function snapSave() {
   var list = MR.doc.snaps || (MR.doc.snaps = []), k = SN.r ? list.indexOf(SN.r) : -1;
   if (k >= 0) list[k] = s; else list.push(s);
   snapEnd();   // back to the normal map: the bar and panel go, the top bar and tabs return
+  toolBack(function () {});
   mrChange((k >= 0 ? 'Map snap changed: ' : 'Map snap added: ') + s.name);
   toast(s.name + ': ' + tripsText(MR_COUNT[s.id] || 0) + ' snapped.');
 }

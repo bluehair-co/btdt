@@ -377,7 +377,7 @@ function splitHandStart(i) {
   if (!splitHandOk(i)) return;
   var l = legOf(i), key = l ? l.key : splitKey(D.start[i]), pts = [], t = [];
   for (var q = D.pathOff[i]; q < D.pathOff[i + 1]; q++) { pts.push([D.pathPts[2 * q], D.pathPts[2 * q + 1]]); t.push(Math.round((D.start[i] + D.pathT[q] * 1000) / 1000)); }
-  closeSheets(true);
+  toolStart(); closeSheets(true);
   if (PREFS.proj !== 'merc') setProj('merc');
   setTab('map');
   if (!initMap()) return;
@@ -391,7 +391,7 @@ function splitHandStart(i) {
     on: function (a) {
       if (!a || !SPL) return;
       if (a === 'undo') { SPL.cuts.pop(); splitHandDraw(); }
-      else if (a === 'cancel') { var ii = SPL.i; splitHandEnd(); openTrip(ii); }
+      else if (a === 'cancel') { splitHandEnd(); toolBack(); }
       else if (a === 'save') splitHandSave();
     } });
   splitHandDraw();
@@ -444,6 +444,7 @@ function splitHandSaveNow() {
   var t0 = SPL.t[SPL.cuts.slice().sort(function (a, b) { return a - b; })[0]] * 1000, from = D.start[SPL.i];
   splitHandEnd();
   mrChange('Split by hand into ' + (n + 1) + ' trips: ' + niceDate(dayNumOf(ms, tr.off)));
+  toolBack(function () {});
   // The first of the new legs.
   for (var i = 0; i < D.start.length; i++) if (Math.abs(D.start[i] - from) < 1000 && !isDup(i) && D.end[i] <= t0 + 1000) { openTrip(i); break; }
   toast('Split into ' + (n + 1) + ' trips. Keep as one trip in its details undoes it.');

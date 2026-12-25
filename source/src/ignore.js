@@ -15,7 +15,7 @@ function ignOk(i) {
 }
 function ignStart(i) {
   if (!ignOk(i)) return;
-  closeSheets(true);
+  toolStart(); closeSheets(true);
   if (PREFS.proj !== 'merc') setProj('merc');
   setTab('map');
   if (!initMap()) return;
@@ -50,7 +50,7 @@ function ignBars() {
       on: function (a, b) {
         if (!b || !IGN) return;
         if (b.dataset.shape) { IGN.shape = PREFS.selShape = b.dataset.shape; savePrefs(); ignRender(); }
-        else if (a === 'cancel') { var i = IGN.i; ignEnd(); openTrip(i); }
+        else if (a === 'cancel') { ignEnd(); toolBack(); }
       } });
     var bot = document.createElement('div');
     bot.id = 'ignBot'; bot.className = 'sel-bar';
@@ -195,7 +195,7 @@ function ignSaveDo(fresh, at) {
   ignEnd();
   working(n ? 'Leaving out ' + fmt(n) + ' GPS point' + (n === 1 ? '' : 's') + '…' : 'Bringing the GPS points back…', function () {
     mrChange(spot ? 'Bad GPS area marked on ' + mrWhere(i) : 'Trip on ' + mrWhere(i) + ': ' + (n ? fmt(n) + ' GPS point' + (n === 1 ? '' : 's') + ' ignored' : 'GPS points back'));
-    openTrip(i);
+    toolBack(function () { openTrip(i); });
   });
   toast(spot ? 'Left out on every trip there. Turn it off or delete it in Menu › Your edits › Trip edits.' : n ? fmt(n) + ' GPS point' + (n === 1 ? '' : 's') + ' ignored. Delete edit in the trip details brings them back.' : 'All its GPS points are back.');
 }
