@@ -52,5 +52,78 @@ function switchRow(label, o) {
   o = o || {};
   return '<label class="toggle-row' + (o.cls ? ' ' + o.cls : '') + '"><span class="lbl">' + label + (o.after || '') +
     (o.info ? infoBtn(o.info[0], o.info[1]) : '') + (o.sub ? '<small class="fine sub">' + o.sub + '</small>' : '') + '</span>' +
-    '<input type="checkbox" class="switch"' + (o.id ? ' id="' + o.id + '"' : '') + cAttrs(o.attrs) + (o.checked ? ' checked' : '') + '></label>';
+    switchBox((o.id ? ' id="' + o.id + '"' : '') + cAttrs(o.attrs) + (o.checked ? ' checked' : '')) + '</label>';
+}
+// The switch on its own, for a row that has more in it than a label.
+function switchBox(attrs) { return '<input type="checkbox" class="switch"' + cAttrs(attrs) + '>'; }
+
+/* Form fields. Their look (one fill, one height, our own icons) is the Fields block of app.css, and
+   nothing else styles them. attrs is the control's own attributes as HTML ('id="x" value="…"') or an object.
+   input(type, attrs): 'text', 'number', 'range' (a slider), 'checkbox', 'radio', 'date' or 'time'.
+   A date or time shows our own field, with the value written the way Preferences says; a tap opens
+   the device's picker. Set its value from code with setField(id, value), so the words follow. */
+function input(type, attrs) {
+  attrs = cAttrs(attrs);
+  var el = '<input type="' + type + '"' + attrs + '>';
+  if (type !== 'date' && type !== 'time') return el;
+  var v = (/ value="([^"]*)"/.exec(attrs) || [])[1] || '';
+  return '<span class="pick pick-' + type + '">' + el + '<span class="pick-t' + (v ? '' : ' none') + '" aria-hidden="true">' + pickText(type, v) + '</span>' + icon(type === 'date' ? 'calendar' : 'clock') + '</span>';
+}
+function pickText(type, v) {
+  if (!v) return type === 'date' ? 'Pick a date' : 'Pick a time';
+  if (type === 'time') { var p = v.split(':'); return fmtHM(+p[0], +p[1]); }
+  var d = parseIsoDay(v);
+  return d == null ? 'Pick a date' : niceDate(d);
+}
+// The words of a date or time field follow its value.
+function pickSync(el) {
+  var t = el.parentNode.querySelector('.pick-t');
+  if (!t) return;
+  t.textContent = pickText(el.type, el.value); t.classList.toggle('none', !el.value);
+}
+function setField(id, v) { var el = document.getElementById(id); el.value = v; pickSync(el); }
+/* Drop-down: select('id="x"', optionsHtml). */
+function select(attrs, options) { return '<select' + cAttrs(attrs) + '>' + options + '</select>'; }
+/* A field: its label above its control. field('Name', input('text', 'id="x"')). label is HTML. */
+function field(label, control, o) {
+  o = o || {};
+  return '<label class="field' + (o.cls ? ' ' + o.cls : '') + '"' + cAttrs(o.attrs) + '><span>' + label + '</span>' + control + '</label>';
+}
+// The same with more than one control under the label (two dates, a row of chips).
+function fieldGroup(label, controls, attrs) { return '<div class="field"' + cAttrs(attrs) + '><span>' + label + '</span>' + controls + '</div>'; }
+// Two dates or times on one line, with the words between them.
+function pickRange(inner) { return '<span class="mr-dates">' + inner + '</span>'; }
+function textarea(attrs, text) { return '<textarea' + cAttrs(attrs) + '>' + esc(text || '') + '</textarea>'; }
+/* A choice with words beside it: optRow(input('radio', …) + '<span><b>Just this trip</b>…</span>'). */
+function optRow(inner) { return '<label class="mr-opt">' + inner + '</label>'; }
+// The date fields written in app.html become the component too.
+document.querySelectorAll('input[type=date], input[type=time]').forEach(function (el) {
+  var box = document.createElement('span');
+  box.innerHTML = input(el.type, 'x');
+  box = box.firstChild; box.replaceChild(el.cloneNode(true), box.querySelector('input'));
+  el.parentNode.replaceChild(box, el);
+});
+['input', 'change'].forEach(function (n) { document.addEventListener(n, function (ev) { if (ev.target.closest && ev.target.closest('.pick')) pickSync(ev.target); }, true); });
+document.addEventListener('click', function (ev) {
+  var el = ev.target.closest && ev.target.closest('.pick') && ev.target.closest('.pick').querySelector('input');
+  // Phones open their picker by themselves; a mouse click opens it from anywhere in the field.
+  if (el && el.showPicker && !el.disabled && !window.matchMedia('(pointer: coarse)').matches) try { el.showPicker(); } catch (e) { /* open already */ }
+});
+// Typing a date with a keyboard: the browser's own digits show until you leave the field.
+document.addEventListener('keydown', function (ev) {
+  var p = ev.target.closest && ev.target.closest('.pick');
+  if (p && /^([0-9]|Arrow(Up|Down|Left|Right)|Backspace|Delete)$/.test(ev.key)) p.classList.add('typing');
+});
+document.addEventListener('focusout', function (ev) { var p = ev.target.closest && ev.target.closest('.pick'); if (p) p.classList.remove('typing'); });
+/* The transport picker: one drop-down, the same types in the same order everywhere.
+   typeSelect('id="x"', { cur, none: 'Choose a transport', note: function (m) { return ' (guessed)'; }, only: [modes] }).
+   none adds an empty first choice, so nothing is picked for you. */
+var TYPE_ORDER = ['TRAIN', 'BUS', 'CAR', 'TRAM', 'SUBWAY', 'FERRY', 'CYCLING', 'WALKING', 'RUNNING', 'MOTORCYCLE', 'TAXI', 'FLYING', 'VEHICLE'];
+function typeSelect(attrs, o) {
+  o = o || {};
+  var all = o.only || Object.keys(LABEL).filter(function (m) { return m !== 'UNKNOWN'; }).concat(o.unknown === false ? [] : ['UNKNOWN']);
+  var rank = function (m) { var k = TYPE_ORDER.indexOf(m); return m === 'UNKNOWN' ? 999 : k < 0 ? 100 + all.indexOf(m) : k; };
+  return select(attrs, (o.none ? '<option value="">' + o.none + '</option>' : '') + all.slice().sort(function (a, b) { return rank(a) - rank(b); }).map(function (m) {
+    return '<option value="' + m + '"' + (m === o.cur ? ' selected' : '') + '>' + esc(LABEL[m] || m) + (o.note ? o.note(m) : '') + '</option>';
+  }).join(''));
 }

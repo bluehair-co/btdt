@@ -179,21 +179,20 @@ function buildFactors() {
   var rows = [['CAR', 'Car, no car known (per vehicle)']].concat(EDIT.map(function (m) { return [m, LABEL[m] + (m === 'MOTORCYCLE' ? ' (per vehicle)' : '')]; }));
   var el = $('factors'); el.textContent = '';
   rows.forEach(function (r) {
-    var id = 'g_' + r[0], l = document.createElement('label'), inp = document.createElement('input');
-    l.htmlFor = id; l.textContent = r[1];
+    var id = 'g_' + r[0], inp;
     // Typed per km or per mile, as in Settings; kept per km. Only a field you change is converted back.
     var per = PREFS.unit === 'mi' ? 1 / MI : 1;
-    inp.type = 'number'; inp.id = id; inp.min = 0; inp.step = 'any'; inp.value = Math.round(A.g[r[0]] * per);
+    el.insertAdjacentHTML('beforeend', '<label for="' + id + '">' + esc(r[1]) + '</label>' + input('number', 'id="' + id + '" min="0" step="any" value="' + Math.round(A.g[r[0]] * per) + '"'));
+    inp = el.lastElementChild;
     inp.addEventListener('input', function () {
       var v = parseFloat(inp.value); if (!isFinite(v) || v < 0) return;
       A.g[r[0]] = v / per;
       if (r[0] === 'CAR') A.car = 'custom';
       saveFactors(); co2Changed();
     });
-    el.appendChild(l); el.appendChild(inp);
   });
   var note = document.createElement('p');
-  note.className = 'fine'; note.style.gridColumn = '1 / -1';
+  note.className = 'fine full';
   $('factorsSum').textContent = 'Grams of CO₂e per ' + (PREFS.unit === 'mi' ? 'mile' : 'km');
   var fp = PREFS.unit === 'mi' ? 1 / MI : 1, fg = function (x) { return fmt(Math.round(x * fp)); };
   note.textContent = 'Flights, per passenger by distance: under ' + dist(500) + ' ' + fg(A.fly.dom[A.rf ? 0 : 1]) + ' g, ' + dist(500).replace(/ \S+$/, '') + '–' + dist(3700) + ' ' + fg(A.fly.short[A.rf ? 0 : 1]) + ' g, longer ' + fg(A.fly.long[A.rf ? 0 : 1]) + ' g. Car trips count by what their car runs on, your default car included: petrol ' + fg(CAR.petrol) + ' g, diesel ' + fg(CAR.diesel) + ' g, hybrid ' + fg(CAR.hybrid) + ' g, electric ' + fg(CAR.ev) + ' g. Car trips with no car known use the car factor above. Walking and cycling count as zero. Factors are UK government averages for 2025.';

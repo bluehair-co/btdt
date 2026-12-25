@@ -1337,8 +1337,8 @@ function mrAsk(o) {
   var bt = $('mrDlgBtns');
   bt.textContent = '';
   o.buttons.forEach(function (b) {
-    var el = document.createElement('button');
-    el.type = 'button'; el.className = 'btn' + (b[1] ? ' ' + b[1] : ''); el.innerHTML = b[0];
+    bt.insertAdjacentHTML('beforeend', btn(b[0], { kind: b[1] }));
+    var el = bt.lastElementChild;
     el.addEventListener('click', function () {
       function run() { if (b[3] !== 'stay') d.close(); if (b[2]) b[2](el); }
       // Save, Delete and the like show the pill at once; the dialog closes when the work starts,
@@ -1419,7 +1419,7 @@ function renderEdits() {
   if (D) for (var i = 0; i < D.day.length; i++) { if (mrInferred(i)) nGear++; if (mrEdited(i)) nEd++; }
   // The card: the edits, on or off. Where they're kept, and Export, sit under it.
   el.innerHTML = '<div class="mr-card"><div class="mr-card-head"><span class="mr-ic">' + icon('edit') + '</span><span class="file-txt"><b>' + esc(MR.name) + ' ' + infoBtn('mrIntro', 'About your edits') + '</b><small>' + mrCount(MR.doc) + '</small></span>' +
-    '<input type="checkbox" class="switch" id="mrOn" aria-label="Apply your edits"' + (MR.on ? ' checked' : '') + '></div>' + intro +
+    switchBox('id="mrOn" aria-label="Apply your edits"' + (MR.on ? ' checked' : '')) + '</div>' + intro +
     '<p class="fine u-mt-4">' + (!MR.on ? 'Off: everything shows as your files have it.' : D ? 'Gear filled in on ' + tripsText(nGear) + (nEd ? ', ' + tripsText(nEd) + ' edited' : '') + '.' + (MR_AMB ? ' ' + tripsText(MR_AMB) + ' fit two gear periods equally, so got none.' : '') + ' Recorded data is never overwritten.' : 'Applied once you load your location files.') + '</p></div>' +
     driveRow();
   // Export sits at the bottom of the panel, under all the edits.
@@ -1453,8 +1453,8 @@ function mrRuleRow(sec, r, title, sub, ic, color, count) {
   return '<div class="mr-rule' + (on ? '' : ' off') + '">' + badgeHtml(color, ic, true)+ '<span class="file-txt mr-edit" role="button" tabindex="0" data-mr-edit="' + esc(sec) + ':' + esc(r.id) + '" aria-label="Edit ' + esc(title) + '"><b>' + esc(title) + icon('right', 'mr-chev') + '</b><small>' + sub +
     (ex ? ' · ' + ex + ' exception' + (ex === 1 ? '' : 's') : '') + (note ? '<br>' + note : '') + mrUnlessTags(r) + '</small></span>' +
     (count != null && MR.on && !would ? '<span class="num fine">' + fmt(count) + '</span>' : count != null ? '<span class="num fine mr-would" title="' + (would ? 'Trips it would change when turned on' : 'Trips it would change with your edits on') + '">' + fmt(count) + '</span>' : '') +
-    '<input type="checkbox" class="switch" data-mr-on="' + esc(r.id) + '" aria-label="Apply ' + esc(title) + '"' + (on ? ' checked' : '') + '>' +
-    '<button type="button" class="icon-btn" data-mr-del="' + esc(sec) + ':' + esc(r.id) + '" aria-label="Delete ' + esc(title) + '">' + icon('close') + '</button></div>';
+    switchBox('data-mr-on="' + esc(r.id) + '" aria-label="Apply ' + esc(title) + '"' + (on ? ' checked' : '')) +
+    iconBtn('close', 'Delete ' + title, { attrs: 'data-mr-del="' + esc(sec) + ':' + esc(r.id) + '"' }) + '</div>';
 }
 // A rule's unless conditions, each with Undo.
 function mrUnlessTags(r) {
@@ -2097,15 +2097,13 @@ function mrTripCorrection(i) {
 // survives loading the files again.
 function mrEditDialog(i) {
   var was = MODES[D.base.mode[i]], cur = MODES[D.mode[i]];
-  // Unclassified last: for a trip that looks wrong (a GPS glitch?) when you aren't sure what it was.
-  var modes = MODES.filter(function (m) { return m !== 'UNKNOWN'; }).concat(['UNKNOWN']);
   mrAsk({
     title: 'Trip info',
     text: esc(tripRoute(i)) + ' · ' + mrWhere(i) + ' · ' + dist(D.km[i]),
-    extra: '<div class="mr-form"><label class="field"><span>Transport</span><select id="mrEType">' + modes.map(function (m) {
-      return '<option value="' + m + '"' + (m === cur ? ' selected' : '') + '>' + esc(LABEL[m] || m) + (m === 'UNKNOWN' && m !== was ? ' (not sure what it was)' : '') + (m === was ? (D.base.est[i] & GUESSED ? ' (guessed from speed)' : ' (from your files)') : '') + '</option>';
-    }).join('') + '</select></label>' +
-      '<label class="field"><span>Title</span><input type="text" id="mrEName" value="' + esc(tripName(i)) + '" placeholder="' + esc(recName(i) || 'e.g. Ride to the coast') + '"></label>' +
+    extra: '<div class="mr-form">' + field('Transport', typeSelect('id="mrEType"', { cur: cur, note: function (m) {
+      return (m === 'UNKNOWN' && m !== was ? ' (not sure what it was)' : '') + (m === was ? (D.base.est[i] & GUESSED ? ' (guessed from speed)' : ' (from your files)') : '');
+    } })) +
+      field('Title', input('text', 'id="mrEName" value="' + esc(tripName(i)) + '" placeholder="' + esc(recName(i) || 'e.g. Ride to the coast') + '"')) +
       mrGearField(i) + '</div>',
     buttons: [['Save', 'primary', function () { mrSaveEdit(i); }], ['Cancel', 'quiet', null]],
     note: 'Saved in your edits as a trip edit. It replaces what your files say.',
@@ -2117,8 +2115,8 @@ function mrEditDialog(i) {
 function mrGearField(i) {
   var m = MODES[D.mode[i]], g = D.mrGear && D.mrGear[i], has = D.gear[i], rec = has && !g;
   if (!MR_GEAR_MODES[m]) return '';
-  return '<div class="field"><span>Gear</span><div class="mr-rad-row"><span>' + (has ? '<b>' + esc(gearName(has)) + '</b>' + (rec ? ' <small class="fine">recorded by your activity</small>' : '') : '<span class="fine">None</span>') + '</span>' +
-    (rec ? '' : btn((icon('gear') + (has ? 'Change gear…' : 'Set gear…')), { attrs: 'id="mrEGear"' })) + '</div></div>';
+  return fieldGroup('Gear', '<div class="mr-rad-row"><span>' + (has ? '<b>' + esc(gearName(has)) + '</b>' + (rec ? ' <small class="fine">recorded by your activity</small>' : '') : '<span class="fine">None</span>') + '</span>' +
+    (rec ? '' : btn((icon('gear') + (has ? 'Change gear…' : 'Set gear…')), { attrs: 'id="mrEGear"' })) + '</div>');
 }
 function mrSaveEdit(i) {
   var type = $('mrEType').value, name = $('mrEName').value.trim();
@@ -2171,15 +2169,15 @@ function mrGearDialog(i) {
   mrAsk({
     title: 'Set gear',
     text: esc(tripRoute(i)) + ' · ' + niceDate(D.day[i]) + ', ' + clock(D.start[i], D.off[i]) + ' · ' + dist(D.km[i]),
-    extra: '<div class="mr-form"><label class="field"><span>Gear</span><select id="mrG">' + opts.map(function (g) { return '<option value="' + g + '">' + esc(GEAR[g].name) + '</option>'; }).join('') + listed.map(function (r) { return '<option value="r:' + esc(r.id) + '">' + esc(r.name) + '</option>'; }).join('') + '<option value="new">New gear…</option></select></label>' +
-      '<div id="mrNew" hidden class="grid2"><label class="field"><span>Name</span><input type="text" id="mrName" placeholder="e.g. ' + esc(MR_GEAR_EG[mode] || 'Work bike') + '"></label><label class="field"><span>Kind</span><select id="mrKind">' + kinds.map(function (k) { return '<option value="' + k + '">' + MR_KINDS[k] + '</option>'; }).join('') + '</select></label></div>' +
-      '<label class="mr-opt"><input type="radio" name="mrScope" value="one" checked><span><b>Just this trip</b><small class="fine">Saved as a trip edit.</small></span></label>' +
-      '<label class="mr-opt"><input type="radio" name="mrScope" value="period"><span><b>Every ' + esc((LABEL[mode] || mode).toLowerCase()) + ' trip without gear in a period</b>' +
+    extra: '<div class="mr-form">' + field('Gear', select('id="mrG"', opts.map(function (g) { return '<option value="' + g + '">' + esc(GEAR[g].name) + '</option>'; }).join('') + listed.map(function (r) { return '<option value="r:' + esc(r.id) + '">' + esc(r.name) + '</option>'; }).join('') + '<option value="new">New gear…</option>')) +
+      '<div id="mrNew" hidden class="grid2">' + field('Name', input('text', 'id="mrName" placeholder="e.g. ' + esc(MR_GEAR_EG[mode] || 'Work bike') + '"')) + field('Kind', select('id="mrKind"', kinds.map(function (k) { return '<option value="' + k + '">' + MR_KINDS[k] + '</option>'; }).join(''))) + '</div>' +
+      optRow(input('radio', 'name="mrScope" value="one" checked') + '<span><b>Just this trip</b><small class="fine">Saved as a trip edit.</small></span>') +
+      optRow(input('radio', 'name="mrScope" value="period"') + '<span><b>Every ' + esc((LABEL[mode] || mode).toLowerCase()) + ' trip without gear in a period</b>' +
       // The period's details show once this option is picked.
-      '<span class="mr-opt-more" id="mrPeriodMore" hidden><span class="mr-dates"><input type="date" id="mrFrom" aria-label="From"> to <input type="date" id="mrTo" aria-label="To (empty: until now)"></span>' +
+      '<span class="mr-opt-more" id="mrPeriodMore" hidden><span class="mr-dates">' + input('date', 'id="mrFrom" aria-label="From"') + ' to ' + input('date', 'id="mrTo" aria-label="To (empty: until now)"') + '</span>' +
       mrCcRow({ how: 'all', list: [] }) +
-      '<span class="mr-dates">Only trips under <input type="number" id="mrMax" min="0" step="any" class="u-w-5em" aria-label="Maximum distance in ' + distUnit() + '"> ' + distUnit() + ' (optional)</span>' +
-      '<small class="fine" id="mrCountTxt"></small><small class="fine">Gear recorded by Strava or another activity file is never replaced by a period.</small></span></span></label></div>',
+      '<span class="mr-dates">Only trips under ' + input('number', 'id="mrMax" min="0" step="any" class="u-w-5em" aria-label="Maximum distance in ' + distUnit() + '"') + ' ' + distUnit() + ' (optional)</span>' +
+      '<small class="fine" id="mrCountTxt"></small><small class="fine">Gear recorded by Strava or another activity file is never replaced by a period.</small></span></span>') + '</div>',
     buttons: [['Save bulk edit', 'primary', function () { mrSaveGear(i); }], ['Cancel', 'quiet', null]],
     after: function () {
       var sel = $('mrG');
@@ -2187,7 +2185,7 @@ function mrGearDialog(i) {
         var nw = sel.value === 'new';
         $('mrNew').hidden = !nw;
         var lr = /^r:/.test(sel.value), s = nw || lr ? [D.day[i], D.day[i]] : span(+sel.value);
-        $('mrFrom').value = isoDay(s[0]); $('mrTo').value = nw || lr ? '' : isoDay(s[1]);
+        setField('mrFrom', isoDay(s[0])); setField('mrTo', nw || lr ? '' : isoDay(s[1]));
         count();
       }
       function count() {
@@ -2267,7 +2265,7 @@ function mrEditRule(ref) {
 }
 function mrDateRow(w) {
   w = w || {};
-  return '<div class="field"><span>Period</span><span class="mr-dates"><input type="date" id="mrWFrom" value="' + esc(w.from || '') + '" aria-label="From"> to <input type="date" id="mrWTo" value="' + esc(w.to || '') + '" aria-label="To (empty: until now)"></span></div>';
+  return fieldGroup('Period', pickRange(input('date', 'id="mrWFrom" value="' + esc(w.from || '') + '" aria-label="From"') + ' to ' + input('date', 'id="mrWTo" value="' + esc(w.to || '') + '" aria-label="To (empty: until now)"')));
 }
 // Days of the week (chips, none on: every day) and the time it leaves (empty: any time).
 var MR_WEEK = [1, 2, 3, 4, 5, 6, 0];
@@ -2276,11 +2274,11 @@ function mrDaysRow(w) {
   var on = {}, t = Array.isArray(w.time) ? w.time : [];
   (Array.isArray(w.days) ? w.days : []).forEach(function (d) { on[String(d).toLowerCase().slice(0, 3)] = 1; });
   var all = !Object.keys(on).length;
-  return '<div class="field"><span>Days</span><span class="chips" id="mrWDays">' + MR_WEEK.map(function (k) {
+  return fieldGroup('Days', '<span class="chips" id="mrWDays">' + MR_WEEK.map(function (k) {
     var d = MR_DOW[k];
     return chipBtn(d.charAt(0).toUpperCase() + d.slice(1), { sub: true, attrs: 'data-d="' + d + '"', pressed: !!(all || on[d]) });
-  }).join('') + '</span></div>' +
-    '<div class="field"><span>Leaving between</span><span class="mr-dates"><input type="time" id="mrWT0" value="' + esc(t[0] || '') + '" aria-label="Earliest start"> and <input type="time" id="mrWT1" value="' + esc(t[1] || '') + '" aria-label="Latest start"><small class="fine">Empty: any time.</small></span></div>';
+  }).join('') + '</span>') +
+    fieldGroup('Leaving between', pickRange(input('time', 'id="mrWT0" value="' + esc(t[0] || '') + '" aria-label="Earliest start"') + ' and ' + input('time', 'id="mrWT1" value="' + esc(t[1] || '') + '" aria-label="Latest start"') + '<small class="fine">Empty: any time.</small>'));
 }
 // Writes the days and time from mrDaysRow into a when.
 function mrDaysInto(w) {
@@ -2321,12 +2319,12 @@ function mrCcCodes(extra) {
 function mrCcRow(st) {
   var on = {}; st.list.forEach(function (c) { on[c] = 1; });
   var codes = mrCcCodes(st.list);
-  return '<div class="field"><span>Countries</span>' +
+  return fieldGroup('Countries',
     seg({ id: 'mrCcHow', cls: 'full', label: 'Countries', key: 'how', items: [['all', 'Everywhere'], ['only', 'Only in'], ['not', 'Not in']].map(function (o) { return { v: o[0], label: o[1], pressed: st.how === o[0] }; }) }) +
     '<span class="chips mr-cc" id="mrCc"' + (st.how === 'all' ? ' hidden' : '') + '>' + (codes.length ? codes.map(function (c) {
       return chipBtn(esc(ccName(c)), { sub: true, attrs: 'data-cc="' + c + '"', pressed: !!on[c], lead: flag(c, true) });
     }).join('') : '<small class="fine">Load your location files to pick countries.</small>') + '</span>' +
-    '<small class="fine" id="mrCcNote"' + (st.how === 'all' ? ' hidden' : '') + '>A trip counts when it starts or ends in one.</small></div>';
+    '<small class="fine" id="mrCcNote"' + (st.how === 'all' ? ' hidden' : '') + '>A trip counts when it starts or ends in one.</small>');
 }
 function mrCcWire(onChange) {
   $('mrCcHow').addEventListener('click', function (ev) {
@@ -2381,14 +2379,14 @@ function mrGearRuleDialog(r) {
   mrAsk({
     title: isNew ? 'New gear' : 'Edit gear',
     text: '<span id="mrGLead">' + lead(r.mode) + '</span>',
-    extra: '<div class="mr-form"><div class="grid2"><label class="field"><span>Name</span><input type="text" id="mrGName" value="' + esc(r.name || '') + '" placeholder="e.g. ' + esc(MR_GEAR_EG[r.mode] || 'Work bike') + '"></label>' +
-      '<label class="field"><span>Transport</span><select id="mrGMode">' + modes.map(function (m) { return '<option value="' + esc(m) + '"' + (m === r.mode ? ' selected' : '') + '>' + esc(LABEL[m] || m) + '</option>'; }).join('') + '</select></label></div>' +
-      '<label class="field"><span>Kind</span><select id="mrGKind">' + kindOpts(r.mode, r.kind) + '</select></label>' +
+    extra: '<div class="mr-form"><div class="grid2">' + field('Name', input('text', 'id="mrGName" value="' + esc(r.name || '') + '" placeholder="e.g. ' + esc(MR_GEAR_EG[r.mode] || 'Work bike') + '"')) +
+      field('Transport', typeSelect('id="mrGMode"', { cur: r.mode, only: modes })) + '</div>' +
+      field('Kind', select('id="mrGKind"', kindOpts(r.mode, r.kind))) +
       // Off: gear in your list, set on trips by hand (Set gear). On: trips without gear in the period
       // and countries get it.
-      '<label class="mr-switch-row"><span><b>Use as default</b><small class="fine" id="mrGDefTxt"></small></span><input type="checkbox" class="switch" id="mrGDef"' + (isDef ? ' checked' : '') + '></label>' +
+      '<label class="mr-switch-row"><span><b>Use as default</b><small class="fine" id="mrGDefTxt"></small></span>' + switchBox('id="mrGDef"' + (isDef ? ' checked' : '')) + '</label>' +
       '<div id="mrGDefMore"' + (isDef ? '' : ' hidden') + '>' + mrDateRow(r.when) + mrCcRow(mrCcState(r)) +
-      '<label class="field"><span>Only trips under (' + distUnit() + ', optional)</span><input type="number" id="mrGMax" min="0" step="any" value="' + distField(mx) + '"></label></div></div>',
+      field('Only trips under (' + distUnit() + ', optional)', input('number', 'id="mrGMax" min="0" step="any" value="' + distField(mx) + '"')) + '</div></div>',
     buttons: [[isNew ? 'Add gear' : 'Save', 'primary', function () {
       var name = $('mrGName').value.trim(), m = distSave(parseFloat($('mrGMax').value), mx);
       if (!name) { toast('Give the gear a name'); return; }
@@ -2440,18 +2438,16 @@ function mrRoutineDialog(r, isNew) {
       (MR && !MR.on ? '<b class="mr-off-warn">Your edits are off, so this routine won’t change any trips until you turn them on.</b>' : ''),
     info: isNew ? (t.snap ? 'Only those that follow this trip’s line closely enough: set how closely below, then save them as a routine.' :
       'This trip has too few GPS points to be a line, so they go by their ends: set how close below, then save them as a routine.') : '',
-    extra: '<div class="mr-form"><label class="field"><span>Name</span><input type="text" id="mrRName" value="' + esc(r.name || '') + '" placeholder="e.g. Train to work"></label>' +
-      '<label class="field"><span>Transport</span><select id="mrRMode"><option value="">Leave the transport as it is</option>' + MODES.filter(function (m) { return m !== 'UNKNOWN'; }).map(function (m) {
-        return '<option value="' + m + '"' + (m === t.mode ? ' selected' : '') + '>' + esc(LABEL[m] || m) + '</option>';
-      }).join('') + '</select></label>' +
+    extra: '<div class="mr-form">' + field('Name', input('text', 'id="mrRName" value="' + esc(r.name || '') + '" placeholder="e.g. Train to work"')) +
+      field('Transport', typeSelect('id="mrRMode"', { cur: t.mode, none: 'Leave the transport as it is', unknown: false })) +
       mrDateRow(r.when) + mrDaysRow(r.when) +
       ['from', 'to'].map(function (e) {
         var v = mrEndM(r, e), E = e === 'from' ? 'From' : 'To';
-        return '<label class="field mr-match"><span>' + (e === 'from' ? 'Starts within <b class="num" id="mrREndFromV">' : 'Ends within <b class="num" id="mrREndToV">') + dist(v / 1000) + '</b> of its ' + (e === 'from' ? 'start' : 'end') + '</span>' +
-          '<input type="range" id="mrREnd' + E + '" min="100" max="3000" step="50" value="' + v + '"></label>';
+        return field((e === 'from' ? 'Starts within <b class="num" id="mrREndFromV">' : 'Ends within <b class="num" id="mrREndToV">') + dist(v / 1000) + '</b> of its ' + (e === 'from' ? 'start' : 'end'),
+          input('range', 'id="mrREnd' + E + '" min="100" max="3000" step="50" value="' + v + '"'));
       }).join('') +
       switchRow('Both ways', { id: 'mrRBoth', sub: 'Also the trips back.', checked: r.both_ways }) +
-      '<div class="field" id="mrWBackRow"' + (r.both_ways ? '' : ' hidden') + '><span>Back between</span><span class="mr-dates"><input type="time" id="mrWB0" value="' + esc(rt[0] || '') + '" aria-label="Earliest return"> and <input type="time" id="mrWB1" value="' + esc(rt[1] || '') + '" aria-label="Latest return"><small class="fine">Empty: the same times as there.</small></span></div>' +
+      fieldGroup('Back between', pickRange(input('time', 'id="mrWB0" value="' + esc(rt[0] || '') + '" aria-label="Earliest return"') + ' and ' + input('time', 'id="mrWB1" value="' + esc(rt[1] || '') + '" aria-label="Latest return"') + '<small class="fine">Empty: the same times as there.</small>'), 'id="mrWBackRow"' + (r.both_ways ? '' : ' hidden')) +
       switchRow('Always', { id: 'mrRForce', info: ['mrRForceInfo', 'About Always'], checked: r.force }) +
       infoBox('mrRForceInfo', 'Replace the transport your files have, not only a missing, generic (Vehicle) or guessed one. Without it, trips your files give another transport stay out of the routine.') +
       switchRow('Draw them along one line', { id: 'mrRSnap', sub: 'Trips that don’t follow it closely enough stay out of the routine.', checked: t.snap }) + mrGhostHtml() + '</div>',
@@ -2559,13 +2555,13 @@ function mrPlaceDialog(key) {
   mrAsk({
     title: r ? 'Edit this place' : 'Name this place',
     text: 'Stays within the radius take this name, in every list and on the map.',
-    extra: '<div class="mr-form"><label class="field"><span>Name</span><input type="text" id="mrPName" value="' + esc(nm) + '" placeholder="e.g. Climbing gym"></label>' +
+    extra: '<div class="mr-form">' + field('Name', input('text', 'id="mrPName" value="' + esc(nm) + '" placeholder="e.g. Climbing gym"')) +
       '<div class="g-name">' + btn('Get the name from OpenStreetMap', { kind: 'quiet', icon: 'search', attrs: 'id="mrPOsm"' }) + '<div id="mrPGOut" class="g-out" aria-live="polite"></div></div>' +
-      '<label class="field"><span>What it is</span><select id="mrPRole">' + MR_ROLES.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === role ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></label>' +
-      '<div id="mrPLife"' + (MR_LIFE[role] ? '' : ' hidden') + '><label class="mr-opt"><input type="radio" name="mrPNow" value="now"' + (past ? '' : ' checked') + '><span><b>Current</b><small class="fine">Its pin gets the sunrise colour.</small></span></label>' +
-      '<label class="mr-opt"><input type="radio" name="mrPNow" value="past"' + (past ? ' checked' : '') + '><span><b>Past</b><span class="mr-dates">Until <input type="date" id="mrPTo" value="' + esc(until) + '" aria-label="Until"></span></span></label></div>' +
-      '<div class="field"><span>Counts as this place within</span><div class="mr-rad-row"><span><b id="mrPRadTxt"></b> <small class="fine" id="mrPCount"></small></span>' +
-      btn('Define radius', { icon: 'pin', attrs: 'id="mrPRadBtn"' }) + '</div><input type="hidden" id="mrPRad" value="' + rad + '"></div>' +
+      field('What it is', select('id="mrPRole"', MR_ROLES.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === role ? ' selected' : '') + '>' + x[1] + '</option>'; }).join(''))) +
+      '<div id="mrPLife"' + (MR_LIFE[role] ? '' : ' hidden') + '>' + optRow(input('radio', 'name="mrPNow" value="now"' + (past ? '' : ' checked')) + '<span><b>Current</b><small class="fine">Its pin gets the sunrise colour.</small></span>') +
+      optRow(input('radio', 'name="mrPNow" value="past"' + (past ? ' checked' : '')) + '<span><b>Past</b><span class="mr-dates">Until ' + input('date', 'id="mrPTo" value="' + esc(until) + '" aria-label="Until"') + '</span></span>') + '</div>' +
+      fieldGroup('Counts as this place within', '<div class="mr-rad-row"><span><b id="mrPRadTxt"></b> <small class="fine" id="mrPCount"></small></span>' +
+      btn('Define radius', { icon: 'pin', attrs: 'id="mrPRadBtn"' }) + '</div>' + input('hidden', 'id="mrPRad" value="' + rad + '"')) +
       switchRow('Hide from pins, heatmap and places', { id: 'mrPHide', checked: r && r.hide }) + driftPlaceHtml(r) + '</div>',
     buttons: [['Save', 'primary', function () { mrSavePlace(key, r, c); }]].concat(r ? [['Delete the name', 'danger', function () {
       var vs = spotStays(key);
@@ -2761,11 +2757,11 @@ function mrOfferRoutine(i, mode) {
     text: 'You made <b>' + fmt(x.there.length) + '</b> trips like this from ' + esc(A) + ' to ' + esc(B) + (x.wk ? ' on weekdays' : ' at weekends') + ' around ' + fmtMin(m0) +
       (x.back.length ? ', and ' + fmt(x.back.length) + ' back' : '') + '. Your files have them as ' + Object.keys(modes).map(function (m) { return esc(m.toLowerCase()) + ' (' + fmt(modes[m]) + ')'; }).join(', ') + '.',
     extra: '<div class="mr-form">' + mrGhostHtml() +
-      '<span class="mr-dates">From <input type="date" id="mrRFrom" value="' + isoDay(d0) + '" aria-label="From"> to <input type="date" id="mrRTo" value="' + isoDay(d1) + '" aria-label="To (empty: until now)"></span>' +
-      '<span class="mr-dates">Leaving between <input type="time" id="mrRT0" value="' + mrHm(m0 - 90) + '" aria-label="Earliest start"> and <input type="time" id="mrRT1" value="' + mrHm(m0 + 90) + '" aria-label="Latest start"></span>' +
-      (x.back.length ? '<label class="mr-opt"><input type="checkbox" id="mrRBoth"' + (x.back.length >= 3 ? ' checked' : '') + '><span><b>Both ways</b><span class="mr-dates">Back between <input type="time" id="mrRB0" value="' + (mb != null ? mrHm(mb - 120) : '15:00') + '" aria-label="Earliest return"> and <input type="time" id="mrRB1" value="' + (mb != null ? mrHm(mb + 120) : '20:00') + '" aria-label="Latest return"></span></span></label>' : '') +
-      '<label class="mr-opt"><input type="checkbox" id="mrRForce"><span><b>Also where your files recorded another transport</b><small class="fine">Off: only trips whose transport was missing or guessed from speed.</small></span></label>' +
-      '<label class="mr-opt"><input type="checkbox" id="mrRSnap"' + (MR_RAIL[mode] ? ' checked' : '') + '><span><b>Draw them along one line</b><small class="fine">From one of these trips, or from OpenStreetMap for public transport. Trips that don’t follow it closely enough keep their own.</small></span></label></div>',
+      '<span class="mr-dates">From ' + input('date', 'id="mrRFrom" value="' + isoDay(d0) + '" aria-label="From"') + ' to ' + input('date', 'id="mrRTo" value="' + isoDay(d1) + '" aria-label="To (empty: until now)"') + '</span>' +
+      '<span class="mr-dates">Leaving between ' + input('time', 'id="mrRT0" value="' + mrHm(m0 - 90) + '" aria-label="Earliest start"') + ' and ' + input('time', 'id="mrRT1" value="' + mrHm(m0 + 90) + '" aria-label="Latest start"') + '</span>' +
+      (x.back.length ? optRow(input('checkbox', 'id="mrRBoth"' + (x.back.length >= 3 ? ' checked' : '')) + '<span><b>Both ways</b><span class="mr-dates">Back between ' + input('time', 'id="mrRB0" value="' + (mb != null ? mrHm(mb - 120) : '15:00') + '" aria-label="Earliest return"') + ' and ' + input('time', 'id="mrRB1" value="' + (mb != null ? mrHm(mb + 120) : '20:00') + '" aria-label="Latest return"') + '</span></span>') + '' : '') +
+      optRow(input('checkbox', 'id="mrRForce"') + '<span><b>Also where your files recorded another transport</b><small class="fine">Off: only trips whose transport was missing or guessed from speed.</small></span>') +
+      optRow(input('checkbox', 'id="mrRSnap"' + (MR_RAIL[mode] ? ' checked' : '')) + '<span><b>Draw them along one line</b><small class="fine">From one of these trips, or from OpenStreetMap for public transport. Trips that don’t follow it closely enough keep their own.</small></span>') + '</div>',
     buttons: [['Make a routine', 'primary', function () { mrSaveRoutine(i, mode, x, A, B); }], ['Not now', 'quiet', null]],
     after: function () { mrGhostStart(function () { return mrOfferDraft(i, mode, x, A, B); }); },
     note: 'Saved in your edits. What it fills in is marked Bulk edit, and you can leave out any trip.'
@@ -2820,13 +2816,13 @@ function mrWays(trips) {
 }
 function mrGhostHtml() {
   return '<div class="mr-ghost"><div class="mr-ghost-map" id="mrGhostMap"></div>' +
-    '<div class="mr-pick" id="mrPick" hidden><button type="button" class="icon-btn" id="mrPickPrev" aria-label="Previous way">' + icon('left') + '</button>' +
-    '<span class="mr-pick-t" id="mrPickTxt" aria-live="polite"></span><button type="button" class="icon-btn" id="mrPickNext" aria-label="Next way">' + icon('right') + '</button></div>' +
+    '<div class="mr-pick" id="mrPick" hidden>' + iconBtn('left', 'Previous way', { id: 'mrPickPrev' }) +
+    '<span class="mr-pick-t" id="mrPickTxt" aria-live="polite"></span>' + iconBtn('right', 'Next way', { id: 'mrPickNext' }) + '</div>' +
     btn('Back to the recommended line', { kind: 'quiet', cls: 'mr-pick-rec', attrs: 'id="mrPickRec" hidden' }) +
     '<div class="mr-osm" id="mrOsm" hidden>' + btn('Use the line from OpenStreetMap', { icon: 'map', attrs: 'id="mrOsmBtn"' }) +
-    '<select id="mrOsmSel" aria-label="OpenStreetMap line" hidden></select><small class="fine" id="mrOsmTxt"></small></div>' +
-    '<label class="field mr-match" id="mrMatchRow" hidden><span>Follows the line for at least <b class="num" id="mrMatchV"></b></span>' +
-    '<input type="range" id="mrMatch" min="10" max="100" step="5" value="' + MR_MATCH + '"></label>' +
+    select('id="mrOsmSel" aria-label="OpenStreetMap line" hidden', '') + '<small class="fine" id="mrOsmTxt"></small></div>' +
+    field('Follows the line for at least <b class="num" id="mrMatchV"></b>',
+    input('range', 'id="mrMatch" min="10" max="100" step="5" value="' + MR_MATCH + '"'), { cls: 'mr-match', attrs: 'id="mrMatchRow" hidden' }) +
     '<small class="fine" id="mrGhostTxt"></small></div>';
 }
 // A learned line (not one from a polyline or a GeoJSON file)?
@@ -3214,8 +3210,8 @@ function mrTurnOffHere(id) {
   var noun = lk.gear && r.mode === 'CYCLING' ? 'rides' : 'trips', what = n === 1 ? noun.replace(/s$/, '') : noun;
   var chips = fc.words.map(function (w) { return chipBtn(esc(w), { tag: 'span', pressed: true, cls: 'u-no-tap' }); }).join(' ');
   var extra = '<div class="mr-form">' + (fc.cond ? '<p class="fine mr-here-f">Your filters: ' + chips + '</p>' +
-    '<label class="mr-opt"><input type="radio" name="mrOffHow" value="cond" checked><span><b>' + (noun === 'rides' ? 'Rides' : 'Trips') + ' like these: ' + esc(mrUnlessText(fc.cond)) + '</b><small class="fine">Saved on the bulk edit as “not on ' + esc(mrUnlessText(fc.cond)) + '”. ' + (noun === 'rides' ? 'Rides' : 'Trips') + ' loaded later follow it too.</small></span></label>' : '') +
-    '<label class="mr-opt"><input type="radio" name="mrOffHow" value="trips"' + (fc.cond ? '' : ' checked') + '><span><b>Just ' + (n === 1 ? 'this ' : 'these ') + fmt(n) + ' ' + what + '</b><small class="fine">Saved as the bulk edit’s exceptions, one per ' + what.replace(/s$/, '') + '. Nothing else changes.</small></span></label></div>';
+    optRow(input('radio', 'name="mrOffHow" value="cond" checked') + '<span><b>' + (noun === 'rides' ? 'Rides' : 'Trips') + ' like these: ' + esc(mrUnlessText(fc.cond)) + '</b><small class="fine">Saved on the bulk edit as “not on ' + esc(mrUnlessText(fc.cond)) + '”. ' + (noun === 'rides' ? 'Rides' : 'Trips') + ' loaded later follow it too.</small></span>') + '' : '') +
+    optRow(input('radio', 'name="mrOffHow" value="trips"' + (fc.cond ? '' : ' checked')) + '<span><b>Just ' + (n === 1 ? 'this ' : 'these ') + fmt(n) + ' ' + what + '</b><small class="fine">Saved as the bulk edit’s exceptions, one per ' + what.replace(/s$/, '') + '. Nothing else changes.</small></span>') + '</div>';
   mrAsk({
     title: name + ': not for these trips?',
     text: lk.gear ? 'It gave gear to <b>' + fmt(n) + '</b> ' + what + ' in what the filters show now. They’ll have no gear, unless another bulk edit fits them.'
@@ -3249,9 +3245,9 @@ function mrDefaultCarDialog() {
     text: 'Car trips without gear get this car as a guess.',
     info: 'They are tagged Default car until you confirm them, one trip or a whole period at once, and their CO₂ follows what the car runs on. Cars you add with Set gear on a trip count for their own trips. The default car is saved in your edits.',
     extra: '<div class="mr-dates u-stack">' +
-      '<label class="field"><span>Name</span><input type="text" id="mrDcName" maxlength="60" placeholder="e.g. Family car" value="' + esc(r ? r.name || '' : '') + '"></label>' +
-      '<label class="field"><span>Make and model (optional)</span><input type="text" id="mrDcModel" maxlength="80" placeholder="e.g. Volvo XC40" value="' + esc(r && r.model || '') + '"></label>' +
-      '<label class="field"><span>Runs on</span><select id="mrDcKind">' + MR_CAR_FUELS.map(function (k) { return '<option value="' + k + '"' + (k === kind ? ' selected' : '') + '>' + esc(MR_KINDS[k]) + '</option>'; }).join('') + '</select></label></div>',
+      field('Name', input('text', 'id="mrDcName" maxlength="60" placeholder="e.g. Family car" value="' + esc(r ? r.name || '' : '') + '"')) +
+      field('Make and model (optional)', input('text', 'id="mrDcModel" maxlength="80" placeholder="e.g. Volvo XC40" value="' + esc(r && r.model || '') + '"')) +
+      field('Runs on', select('id="mrDcKind"', MR_CAR_FUELS.map(function (k) { return '<option value="' + k + '"' + (k === kind ? ' selected' : '') + '>' + esc(MR_KINDS[k]) + '</option>'; }).join(''))) + '</div>',
     buttons: [[r ? 'Save' : 'Set default', 'primary', function () {
       var name = $('mrDcName').value.trim() || 'Car', model = $('mrDcModel').value.trim(), k = $('mrDcKind').value;
       mrEnsure();
@@ -3341,7 +3337,7 @@ function mrStayNoteDialog(key, v, r) {
   mrAsk({
     title: r ? 'Note on a stay' : 'Add a note',
     text: 'The stay that started ' + esc(when) + '.',
-    extra: '<label class="field"><span>Note</span><textarea id="mrSnText" rows="4" maxlength="1000">' + esc(r ? r.note : '') + '</textarea></label>',
+    extra: field('Note', textarea('id="mrSnText" rows="4" maxlength="1000"', r ? r.note : '')),
     buttons: [['Save', 'primary', function () {
       var t = $('mrSnText').value.trim();
       if (!t) { if (r) { MR.doc.stay_notes = mrList('stay_notes').filter(function (x) { return x !== r; }); mrNote('Note on a stay deleted'); } stayNoteDone(); return; }
@@ -3379,7 +3375,7 @@ function mrSpotDialog(r) {
   mrAsk({
     title: 'Bad GPS area',
     text: fmt(n) + ' spot' + (n === 1 ? '' : 's') + (t != null ? ', on ' + tripsText(t) : '') + '. GPS points within ' + distShort(GPS_SPOT_KM * 1000) + ' of ' + (n === 1 ? 'it' : 'them') + ' are left out of every trip, except where a trip starts or ends.',
-    extra: '<label class="field"><span>Name</span><input type="text" id="mrSpName" maxlength="80" value="' + esc(r.name || '') + '"></label>',
+    extra: field('Name', input('text', 'id="mrSpName" maxlength="80" value="' + esc(r.name || '') + '"')),
     buttons: [['Save', 'primary', function () {
       r.name = $('mrSpName').value.trim() || r.name;
       mrChange('Bad GPS area renamed: ' + r.name);

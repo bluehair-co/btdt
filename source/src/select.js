@@ -95,14 +95,14 @@ function selRender(keepList) {
   $('selSum').innerHTML = n ? '<b>' + tripsText(n) + '</b> · <span class="sel-km">' + dist(kmT) + '</span> <span class="sel-caret">' + (SEL.list ? 'Hide list' : 'List') + '</span>' : '<b>No trips yet</b>';
   $('selSum').setAttribute('aria-expanded', String(SEL.list && n > 0));
   $('selBot').querySelector('[data-a="clear"]').disabled = !n;
-  $('selBot').querySelector('[data-a="type"]').disabled = !n;
+  $('selBot').querySelector('[data-a="type"]').disabled = $('selBot').querySelector('[data-a="gear"]').disabled = !n;
   $('selBot').querySelector('.more-btn').disabled = !n;
   var box = $('selList');
   box.hidden = !(SEL.list && n);
   if (!box.hidden && !keepList) {
     var rows = SEL.picked.slice().sort(function (a, b) { return D.start[b] - D.start[a]; }).slice(0, 300);
     box.innerHTML = rows.map(function (i) {
-      return '<div class="sel-item"><input type="checkbox" checked data-i="' + i + '" aria-label="Keep ' + esc(tripRoute(i)) + ' selected">' +
+      return '<div class="sel-item">' + input('checkbox', 'checked data-i="' + i + '" aria-label="Keep ' + esc(tripRoute(i)) + ' selected"') +
         '<button type="button" class="sel-open" data-i="' + i + '"><b>' + esc(tripRoute(i)) + '</b><small>' + niceDate(D.day[i]) + ', ' + clock(D.start[i], D.off[i]) + ' · ' + esc(tripLabel(i)) + '</small></button><span class="num">' + dist(D.km[i]) + '</span></div>';
     }).join('') + (n > 300 ? '<p class="fine">Showing the latest 300.</p>' : '');
   }
@@ -199,35 +199,27 @@ function selInside(shape) {
   }
   return out;
 }
-// Change transport…: one correction listing every picked trip. Unclassified last, for trips that look wrong.
-var SEL_TYPES = ['TRAIN', 'BUS', 'CAR', 'TRAM', 'SUBWAY', 'FERRY', 'CYCLING', 'WALKING', 'RUNNING', 'MOTORCYCLE', 'TAXI', 'FLYING', 'VEHICLE', 'UNKNOWN'];
+// Change transport…: one correction listing every picked trip.
 function selTypeDialog() {
   if (!SEL || !SEL.picked.length) return;
   var n = SEL.picked.length, now = {}, kmT = 0;
   SEL.picked.forEach(function (i) { var m = MODES[D.mode[i]]; now[m] = (now[m] || 0) + 1; kmT += D.km[i]; });
   var nowTxt = Object.keys(now).sort(function (a, b) { return now[b] - now[a]; }).map(function (m) { return (n > 1 && Object.keys(now).length > 1 ? fmt(now[m]) + ' ' : '') + esc((LABEL[m] || m).toLowerCase()); }).join(', ');
   var days = SEL.picked.map(function (i) { return D.day[i]; }), d0 = Math.min.apply(null, days), d1 = Math.max.apply(null, days);
-  var types = SEL_TYPES.filter(function (m) { return MODE_IDX[m] != null; });
-  var pick = types.filter(function (m) { return !now[m]; })[0] || types[0];
   mrAsk({
     title: 'Change ' + tripsText(n),
     text: (Object.keys(now).length === 1 ? (n > 1 ? 'All are ' : 'It is ') : 'Now ') + nowTxt + ', ' + dist(kmT) + ' in all, ' + (d0 === d1 ? niceDate(d0) : niceDate(d0) + ' to ' + niceDate(d1)) + '.',
-    extra: '<div class="sel-types" role="radiogroup" aria-label="New transport">' + types.map(function (m) {
-      return '<button type="button" role="radio" data-m="' + m + '" aria-checked="' + (m === pick) + '">' + badge(m, true) + '<span>' + esc(LABEL[m] || m) + '</span></button>';
-    }).join('') + '</div><label class="field"><span>Name</span><input type="text" id="selName" placeholder="Bulk edit"></label>',
-    buttons: [['Make ' + tripsText(n) + ' ' + esc(LABEL[pick] || pick), 'primary', function () { selSave(); }], ['Back to map', 'quiet', null]],
-    note: 'Saved in your edits as one trip edit listing these trips, marked Edited. Not this trip in a trip’s details leaves it out.',
+    info: 'Saved in your edits as one trip edit listing these trips, marked Edited. Not this trip in a trip’s details leaves it out.',
+    extra: '<div class="mr-form">' + field('New transport', typeSelect('id="selType"', { none: 'Choose a transport' })) + field('Name', input('text', 'id="selName" placeholder="Bulk edit"')) + '</div>',
+    buttons: [['Change ' + tripsText(n), 'primary', function () { selSave(); }], ['Cancel', 'quiet', null]],
+    // Nothing is picked for you: the button waits for a choice.
     after: function () {
-      SEL.type = pick;
-      function name() { return 'Bulk edit: ' + tripsText(n) + ' to ' + (LABEL[SEL.type] || SEL.type).toLowerCase(); }
-      $('selName').placeholder = name();
-      $('mrDlgExtra').querySelector('.sel-types').onclick = function (ev) {
-        var b = ev.target.closest('[data-m]');
-        if (!b) return;
-        SEL.type = b.dataset.m;
-        this.querySelectorAll('[data-m]').forEach(function (x) { x.setAttribute('aria-checked', String(x === b)); });
-        $('mrDlgBtns').querySelector('.primary').textContent = 'Make ' + tripsText(n) + ' ' + (LABEL[SEL.type] || SEL.type);
-        $('selName').placeholder = name();
+      var go = $('mrDlgBtns').querySelector('.primary');
+      SEL.type = null; go.disabled = true;
+      $('selType').onchange = function () {
+        SEL.type = this.value || null; go.disabled = !SEL.type;
+        go.textContent = SEL.type ? 'Change to ' + (LABEL[SEL.type] || SEL.type).toLowerCase() : 'Change ' + tripsText(n);
+        $('selName').placeholder = SEL.type ? 'Bulk edit: ' + tripsText(n) + ' to ' + (LABEL[SEL.type] || SEL.type).toLowerCase() : 'Bulk edit';
       };
     }
   });
@@ -268,13 +260,13 @@ function selGearDialog() {
   mrAsk({
     title: 'Set gear on ' + tripsText(n),
     text: ms.map(function (m) { return fmt(types[m]) + ' ' + esc((LABEL[m] || m).toLowerCase()); }).join(', ') + (Object.keys(types).length > ms.length ? ', and others that have no gear' : '') + '.',
-    extra: '<div class="mr-form"><label class="field"><span>Gear</span><select id="selG">' + opts.map(function (o) { return '<option value="' + esc(o.v) + '">' + esc(lab(o)) + '</option>'; }).join('') + '<option value="new">New gear…</option></select></label>' +
-      '<div id="selGNew" class="mr-form" hidden><div class="grid2"><label class="field"><span>Name</span><input type="text" id="selGName" maxlength="60"></label>' +
-      '<label class="field"><span>Transport</span><select id="selGMode">' + ms.map(function (m) { return '<option value="' + m + '">' + esc(LABEL[m] || m) + '</option>'; }).join('') + '</select></label></div>' +
-      '<label class="field"><span>Kind</span><select id="selGKind"></select></label></div>' +
-      '<p class="fine" id="selGCount"></p><label class="field"><span>Name of the edit</span><input type="text" id="selName"></label></div>',
+    extra: '<div class="mr-form">' + field('Gear', select('id="selG"', opts.map(function (o) { return '<option value="' + esc(o.v) + '">' + esc(lab(o)) + '</option>'; }).join('') + '<option value="new">New gear…</option>')) +
+      '<div id="selGNew" class="mr-form" hidden><div class="grid2">' + field('Name', input('text', 'id="selGName" maxlength="60"')) +
+      field('Transport', typeSelect('id="selGMode"', { only: ms })) + '</div>' +
+      field('Kind', select('id="selGKind"', '')) + '</div>' +
+      '<p class="fine" id="selGCount"></p>' + field('Name of the edit', input('text', 'id="selName"')) + '</div>',
     info: 'Saved in your edits as one trip edit listing these trips, marked Edited. Not this trip in a trip’s details leaves it out. Gear goes only on trips of its own transport. Gear recorded by Strava or another activity file is kept.',
-    buttons: [['Set gear', 'primary', function () { selGearSave(); }], ['Back to map', 'quiet', null]],
+    buttons: [['Set gear', 'primary', function () { selGearSave(); }], ['Cancel', 'quiet', null]],
     after: function () {
       function pick() {
         var v = $('selG').value, nw = v === 'new', o = opts.filter(function (x) { return x.v === v; })[0];

@@ -207,9 +207,9 @@ function mvDialog(key, r) {
     title: 'This place moved',
     text: 'Put the pin where this place was when you went there.',
     info: 'Google keeps one location per place: today’s. Your stays here in those dates, with the trips to and from them, move to where you put the pin.',
-    extra: '<div class="mr-form"><div class="field"><span>When it was there</span><span class="mr-dates">From <input type="date" id="mvFrom" value="' + esc(w.from || '') + '" aria-label="From"> until <input type="date" id="mvTo" value="' + esc(w.to || (r ? '' : isFinite(last) ? isoDay(last) : '')) + '" aria-label="Until"></span>' +
-      '<small class="fine">Leave a date empty for no limit on that side.</small></div>' +
-      '<label class="field"><span>Where it was</span><input type="text" id="mvAt" placeholder="52.0786, 4.3358 · 38HP+C8 · a Google Maps link" autocomplete="off" spellcheck="false"></label>' +
+    extra: '<div class="mr-form">' + fieldGroup('When it was there', pickRange('From ' + input('date', 'id="mvFrom" value="' + esc(w.from || '') + '" aria-label="From"') + ' until ' + input('date', 'id="mvTo" value="' + esc(w.to || (r ? '' : isFinite(last) ? isoDay(last) : '')) + '" aria-label="Until"')) +
+      '<small class="fine">Leave a date empty for no limit on that side.</small>') +
+      field('Where it was', input('text', 'id="mvAt" placeholder="52.0786, 4.3358 · 38HP+C8 · a Google Maps link" autocomplete="off" spellcheck="false"')) +
       '<div id="mvMap" class="mv-map" role="application" aria-label="Map: tap where the place was"></div>' +
       '<p class="fine" id="mvInfo" aria-live="polite"></p></div>',
     buttons: [['Save', 'primary', function () {

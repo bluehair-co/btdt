@@ -561,7 +561,7 @@ function promptBar(id, o) {
     el.innerHTML = '<div class="prompt-t">' + (o.spin ? SPIN_HTML : o.icon ? icon(o.icon) : '') +
       '<span class="prompt-words"><b class="prompt-title"></b><span class="prompt-sub"></span></span></div>' +
       '<div class="prompt-acts">' + (o.extra || '') + (o.acts || []).map(function (a) { return btn(a[0], { cls: a[1], attrs: { 'data-a': a[2] } }); }).join('') +
-      (o.close ? '<button type="button" class="icon-btn prompt-x" data-a="close" aria-label="' + esc(o.close) + '">' + icon('close') + '</button>' : '') + '</div>';
+      (o.close ? iconBtn('close', o.close, { cls: 'prompt-x', attrs: 'data-a="close"' }) : '') + '</div>';
     el.addEventListener('click', function (ev) {
       var b = ev.target.closest('button');
       if (b && b.dataset.a === 'close' && !o.on) { el.hidden = true; return; }
