@@ -2011,15 +2011,13 @@ dialog::backdrop { background: rgb(from var(--night-veil) r g b / .45); }
 .about-body a { font-weight: 500; text-decoration-color: var(--pink); text-decoration-thickness: 2px; text-underline-offset: 3px; }
 .about-body .about-credits { list-style: none; padding-left: 0; gap: var(--sp-4); }
 .about-credits small { display: block; font-size: var(--fs-note); color: var(--muted); }
-/* The BlueHair logo: the framed files, which have their margins built in, as high as the box. Blue on
-   light paper, white on dark. Never tilted, recoloured or printed in our inks: see Privacy and
-   attribution in docs/design-rules.md. */
-.about-maker { display: inline-flex; align-items: center; gap: var(--sp-2); margin: var(--sp-6) 0 0; padding: 0 var(--sp-7) 0 0; border-radius: var(--r-paper); background: var(--panel); border: 1.5px solid var(--fg); box-shadow: 3px 3px 0 var(--offset); color: inherit; text-decoration: none; }
-.about-maker img { display: block; flex: none; width: 64px; height: 64px; }
+/* The BlueHair logo with its name, straight on the paper: no box, and at least 22% of its height clear on
+   every side (11px of 50). Blue on light paper, white on dark. Never tilted, recoloured or printed in our
+   inks: see Privacy and attribution in docs/design-rules.md. */
+.about-maker { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-6); width: fit-content; margin: var(--sp-8) 0; color: inherit; text-decoration: none; }
+.about-maker img { display: block; flex: none; width: 167px; height: 50px; }
 :root:not([data-theme="dark"]) .about-maker .on-dark, :root[data-theme="dark"] .about-maker .on-light { display: none; }
-.about-maker:hover { background: var(--grid); }
-.about-maker span { display: flex; flex-direction: column; line-height: 1.3; }
-.about-maker small { font-size: var(--fs-note); color: var(--muted); }
+.about-maker:hover span { text-decoration: underline; text-decoration-color: var(--pink); text-decoration-thickness: 2px; }
 
 /* ---------- Opening and closing (nav.js) ---------- */
 .sheet-head .head-back { min-width: 0; }

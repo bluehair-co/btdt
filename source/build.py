@@ -22,7 +22,7 @@ DIST = os.path.join(HERE, 'dist')
 V1 = os.path.join(HERE, 'place-data.html')
 JS = ['core.js', 'components.js', 'data.js', 'map.js', 'insights.js', 'timeline.js', 'rules.js', 'moved.js', 'packs.js', 'snaps.js','roads.js', 'split.js', 'select.js', 'ignore.js', 'drift.js', 'drive.js', 'settings.js', 'nav.js']
 BRAND = 'https://bluehair.co/brand/'
-LOGOS = ['bluehair-logo-framed.svg', 'bluehair-logo-white-framed.svg']      # on light, on dark
+LOGOS = ['bluehair-logo-name.svg', 'bluehair-logo-name-white.svg']      # on light, on dark
 LEAFLET = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/'
 
 
