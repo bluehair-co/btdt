@@ -87,6 +87,7 @@ The standard UI is the top bar, the dock, the buttons by the dock (zoom to all, 
 - Files are read on the device and never uploaded. Anything fetched from the internet is fetched only when the user asks (a country's pack, *Get the name from OpenStreetMap*, *Use the line from OpenStreetMap*), sends as little as possible, and is described in About → *How it works*.
 - **Credits:** every library, data source, service or asset that needs attribution gets a line in About → *Credits & licence*, with its licence, in the same PR that adds it. The README's license section lists them too. (The landing picture is credited as made with Google Gemini.)
 - The app is CC BY-NC 4.0 by BlueHair; the BlueHair name and logo are not covered.
+- **The BlueHair logo follows the brand's rules, not ours** (full guide: https://bluehair.co/design/#logo). It is the one mark that is never printed in our inks: no recolouring, tilt, stretch, flip, off-print, grain, transparency or animation, and the open face is never filled in. The blue logo goes where its blue (`#1747C9`) has at least 3:1 contrast with the background, otherwise the white one, so white in the dark theme. In a box, use the framed files (margins built in) as high as the box; outside one, keep a fifth of the logo's height clear on every side. Set `width` and `height`, link it to https://bluehair.co, and leave `alt` empty only when the name is written beside it. The files come from `build.py`; never draw or edit them here.
 
 ## Look
 

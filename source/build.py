@@ -22,7 +22,7 @@ DIST = os.path.join(HERE, 'dist')
 V1 = os.path.join(HERE, 'place-data.html')
 JS = ['core.js', 'components.js', 'data.js', 'map.js', 'insights.js', 'timeline.js', 'rules.js', 'moved.js', 'packs.js', 'snaps.js','roads.js', 'split.js', 'select.js', 'ignore.js', 'drift.js', 'drive.js', 'settings.js', 'nav.js']
 BRAND = 'https://bluehair.co/brand/'
-LOGO = 'bluehair-logo-one-colour.svg'
+LOGOS = ['bluehair-logo-framed.svg', 'bluehair-logo-white-framed.svg']      # on light, on dark
 LEAFLET = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/'
 
 
@@ -33,29 +33,32 @@ def read(name):
 
 def brand_logo():
     """Fetch the shared BlueHair logo into static/, so a brand change arrives with the next build and the app
-    itself never contacts bluehair.co. Offline, or if the file doesn't match its checksum, the copy in
-    static/ stays."""
-    path = os.path.join(HERE, 'static', LOGO)
+    itself never contacts bluehair.co. Offline, or if a file doesn't match its checksum, the copies in
+    static/ stay, both of them, so light and dark never show different versions."""
+    def path(name):
+        return os.path.join(HERE, 'static', name)
 
     def get(name):
         with urllib.request.urlopen(urllib.request.Request(BRAND + name, headers={'User-Agent': 'btdt-build'}), timeout=20) as r:
             return r.read()
 
     try:
-        want = next(f['sha256'] for f in json.loads(get('logo.json'))['files'] if f['file'] == LOGO)
-        data = get(LOGO)
-        if hashlib.sha256(data).hexdigest() != want:
-            raise ValueError('checksum does not match logo.json')
+        want = {f['file']: f['sha256'] for f in json.loads(get('logo.json'))['files']}
+        new = {name: get(name) for name in LOGOS}
+        for name in LOGOS:
+            if hashlib.sha256(new[name]).hexdigest() != want.get(name):
+                raise ValueError(name + ' does not match its checksum in logo.json')
     except Exception as e:
-        if not os.path.exists(path):
+        if not all(os.path.exists(path(name)) for name in LOGOS):
             raise SystemExit('BlueHair logo not fetched, and there is no saved copy: %s' % e)
-        print('BlueHair logo not fetched, using the saved copy: %s' % e)
+        print('BlueHair logo not fetched, using the saved copies: %s' % e)
         return
-    old = open(path, 'rb').read() if os.path.exists(path) else None
-    if data != old:
-        with open(path, 'wb') as f:
-            f.write(data)
-        print('BlueHair logo updated from ' + BRAND + LOGO)
+    for name in LOGOS:
+        old = open(path(name), 'rb').read() if os.path.exists(path(name)) else None
+        if new[name] != old:
+            with open(path(name), 'wb') as f:
+                f.write(new[name])
+            print('BlueHair logo updated from ' + BRAND + name)
 
 
 def place_data():
