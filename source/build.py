@@ -190,6 +190,7 @@ def main():
         html = html.replace('<link rel="manifest" href="manifest.webmanifest">', '')
         html = html.replace('<title>', '<title>Preview · ', 1)
         html = html.replace('<body>\n', '<body>\n' + PREVIEW_TAG, 1)
+    shutil.rmtree(dist, ignore_errors=True)     # start empty, so a file removed from static/ can't come back
     os.makedirs(dist, exist_ok=True)
     with open(os.path.join(dist, 'index.html'), 'w', encoding='utf-8') as f:
         f.write(html)
