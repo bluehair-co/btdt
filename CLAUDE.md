@@ -90,7 +90,7 @@ Everything is plain ES5-style JavaScript with globals, concatenated by `build.py
 
 1. Edit files in `source/src/` (or `source/static/`).
 2. Bump `VERSION` in `source/static/sw.js` (`btdt-vNNN`) whenever a deployed file changes, so installed copies update.
-3. `python3 source/build.py` writes `source/dist/` (gitignored). It first fetches the shared BlueHair logo (`bluehair-logo-framed.svg` and `bluehair-logo-white-framed.svg`, for *Made by BlueHair* in About; how to show it is under *Privacy and attribution* in `docs/design-rules.md`) from `https://bluehair.co/brand/` into `source/static/`; if that fails it says so and uses the saved copies. Never edit those files by hand, and commit them when they change.
+3. `python3 source/build.py` writes `source/dist/` (gitignored). It first fetches the shared BlueHair logo (`bluehair-logo-name.svg` and `bluehair-logo-name-white.svg`, for *BT•DT is a product by* in About; how to show it is under *Privacy and attribution* in `docs/design-rules.md`) from `https://bluehair.co/brand/` into `source/static/`; if that fails it says so and uses the saved copies. Never edit those files by hand, and commit them when they change.
 4. Copy the built files to the repository root: `cp -r source/dist/* .` (at least `index.html` and `sw.js`, plus whatever changed in `static/`).
 5. Update docs in the same PR: `README.md` for user-visible features, `source/README.md` for data handling, `docs/edits.md` + schema for changes to the edits file, About → *How it works* if something new is fetched.
 6. Branch, commit, open a PR against `main`, test (below), merge. GitHub Pages publishes `main` within a minute or two.
